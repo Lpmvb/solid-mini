@@ -14,6 +14,7 @@
     "benchmark:node": "node benchmarks/run-node.mjs && node benchmarks/run-stress.mjs",
     "benchmark:compare": "node benchmarks/compare-node.mjs",
     "benchmark:profile": "node benchmarks/profile-node.mjs",
+    "benchmark:encoding": "node benchmarks/run-encoding.mjs",
     "benchmark:scaling": "node benchmarks/compare-scaling.mjs",
     "benchmark:projection": "node benchmarks/run-projection.mjs",
     "benchmark:projection:verify": "node --conditions=development --test benchmarks/tests/*.test.mjs && node --test benchmarks/tests/*.test.mjs",

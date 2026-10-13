@@ -20,7 +20,7 @@
 
 - **业务只声明，不搬运状态。** 业务给出 `key` 与展示 `fields`，其余（行订阅、字段路径、确认缓存、批处理、结构回退、失败恢复、清理）都在 `list.ts`。这是“框架处理、业务声明”这条线的落点：见 [../solid-mini/docs/performance-frontier.md](../../docs/performance-frontier.md) 的职责表。
 - **确认必须绑定到真正发出去的那个值。** 桥在提交时记录每 channel 的帧，只有对应的原生 callback 才能确认它；迟到或重复的回调不能确认更新的请求。这条规则由测试固定，见 [tests/runtime.test.mjs](../../tests/runtime.test.mjs)。
-- **编码只属于即将提交的帧。** 通用 `data` 绑定在 tracked phase 深拷贝并校验快照，但 JSON 指纹延迟到 `prepare()` 才计算并挂在帧上；标量直接比较。这样背压期间的中间值不付编码代价，也不会因为缓存被改而误确认。语义边界（`null` / `undefined` / `-0` / 对象与标量切换、非法值报错后恢复、反回旧值仍提交）由 [tests/encoding.test.mjs](../../tests/encoding.test.mjs) 固定。列表绑定走 `list.ts` 自己的字段编码与确认缓存，不经过这条路径。
+- **编码只属于即将提交的帧。** 通用 `data` 绑定在 tracked phase 深拷贝并校验快照，但 JSON 指纹延迟到 `prepare()` 才计算并挂在帧上；标量直接比较。这样背压期间的中间值不付编码代价，也不会因为缓存被改而误确认。语义边界（`null` / `undefined` / `-0` / 对象与标量切换、非法值报错后恢复、反回旧值仍提交）由 [tests/encoding.test.mjs](../../tests/encoding.test.mjs) 固定。列表绑定走 `list.ts` 自己的字段编码与确认缓存，不经过这条路径。[同输入编码对比](../../benchmarks/results/encoding-runs/2026-10-13T20-41-05-247Z-639d492d/README.md) 量化背压收益；严格快照成本仍存在，不据此推断 WXML 或设备性能。
 - **结构改动故意整表回退。** 追加、删除、清空、以及 `bindList` 遇到重复 key 或非路径字段名时，都发整表或全列表，而不是尝试尾部索引补丁；尾部补丁尚未实现，这是有意的正确性优先取舍。
 - **一次只飞一个请求。** 桥不排队、不轮询：失败的帧留在 channel 上，只有下一次更新到来才会重试，避免在原生命中失败时自旋。
 - **实验不能变成事实上的公开 API。** 行投影之外的紧凑数值列、批量列、TSX 仍留在 `benchmarks/`；公开面只有 `createList` / `bindList` / `lists` 与既有 `data`。

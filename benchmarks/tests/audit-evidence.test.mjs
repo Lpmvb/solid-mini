@@ -67,13 +67,13 @@ test('failed runs without a measurement are included and artifact JSON is not a 
   assert.deepEqual(inventory.runs, [{ file: `${failure}/run.json`, runId: 'failed', state: 'failed', error: 'fixture crash' }]);
 });
 
-test('list experiments, rendered columns, column UI, resources, size and startup reports include artifacts', async t => {
+test('list and encoding experiments, rendered columns, column UI, resources, size and startup reports include artifacts', async t => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'solid-mini-audit-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const [kind, name] of [['batch-list', 'batch-list.json'], ['resources', 'resources.json'],
     ['column-list', 'column-list.json'], ['wechat-columns', 'results.json'],
     ['wechat-column-ui', 'results.json'], ['window-list', 'window-list.json'],
-    ['wechat-window', 'results.json'],
+    ['wechat-window', 'results.json'], ['encoding', 'encoding.json'],
     ['size', 'size.json'], ['wechat-startup', 'startup.json']]) {
     const directory = `benchmarks/results/${kind}-runs/one`;
     await mkdir(path.join(root, directory), { recursive: true });
@@ -85,8 +85,8 @@ test('list experiments, rendered columns, column UI, resources, size and startup
     }));
   }
   const inventory = await auditInventory(root);
-  assert.equal(inventory.reports.length, 9);
-  assert.equal(inventory.runs.length, 9);
+  assert.equal(inventory.reports.length, 10);
+  assert.equal(inventory.runs.length, 10);
   for (const report of inventory.reports) {
     assert.equal(report.runState, 'complete');
     assert.equal(report.artifacts.length, 1);
