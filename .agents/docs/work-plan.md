@@ -7,9 +7,9 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 | 1 | 基准入口与归档保护 | 所有结果与截图按运行隔离；失败留下记录；源码与产物前后验证；严格比较保留可比性门槛 | 已完成，见下方证据 |
 | 2 | 记录与报告现状 | 历史测量、当前复测和漂移分开；路由正确；不重写历史数值 | 已完成，见下方证据 |
 | 3 | 密集更新批量入口 | 独立原型在逐行 effect 前选择策略；稀疏不退化；背压、反向更新、重试、结构与卸载测试 | 已完成独立原型，见下方证据；公开 API 与自动阈值未验收 |
-| 4 | 微信密度验证 | 表长、密度与字段大小变化；真实 WXML、callback、字节和耗时验证；策略由证据决定 | 待做 |
-| 5 | 初始化、内存、资源释放 | 首屏与安装分别测量；重复挂卸与 GC 后内存；资源释放有行为证据 | 待做 |
-| 6 | 通用模式与后续优化 | 减少重复编码并验证语义；列投影、窗口化、包体积和 TSX 分项验证 | 待做 |
+| 4 | 微信密度验证 | 表长、密度与字段大小变化；真实 WXML、callback、字节和耗时验证；策略由证据决定 | 入口与回归已实现；模拟器 AppService 无响应，尚未取得样本 |
+| 5 | 初始化、内存、资源释放 | 首屏与安装分别测量；重复挂卸与 GC 后内存；资源释放有行为证据 | 已达 Node 部分，见下方证据；微信首屏与设备内存未做 |
+| 6 | 通用模式与后续优化 | 减少重复编码并验证语义；列投影、窗口化、包体积和 TSX 分项验证 | 重复编码已实现并验证；列投影、窗口化、包体积、TSX、真机待做 |
 
 每项完成时补充提交及可复现命令。模拟器数据不推导真机结论；没有硬件或外部环境时明确记录阻塞，继续可独立完成的工作。第 5 项包含首次安装、真实 WXML 首屏、GC 后内存与挂卸行为；第 6 项包含通用模式编码、列投影、窗口化、当前包体积与 TSX，各自验收，不能以一个实验通过代替全部完成。
 
@@ -36,6 +36,32 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 
 - 原型实现：`f9b5f38`；测试扩充、适配器与基准收尾：`dd10624`。
 - 验证：`node --conditions=development --test benchmarks/tests/batch-list.test.mjs` 与默认条件各 21/21；`npm run check` 的公开回归两种条件各 45/45，类型和示例验证通过；`npm run benchmark:projection:verify` 两种条件各 43/43。
-- 基准：`npm run benchmark:batch`；[最终源码与测试哈希对应的运行](../../benchmarks/results/batch-list-runs/2026-10-13T15-32-23-872Z-6233b301/README.md)，4 组 × 12 场景 × 15 样本 = 720 次 host 和 JSON 补丁独立重放验证；保留实际 bundle、原始样本、p10/p90 和输入哈希。更早两次运行保留各自输入，第一轮早于确认编码免复制优化，第二轮尚未将测试文件纳入 runner 哈希。
+- 基准：`npm run benchmark:batch`；[当前源码与测试哈希对应的运行](../../benchmarks/results/batch-list-runs/2026-10-13T15-55-42-562Z-84940274/README.md)，4 组 × 12 场景 × 15 样本 = 720 次 host 和 JSON 补丁独立重放验证；保留实际 bundle、原始样本、p10/p90 和输入哈希。更早三次运行各自保留输入：第一轮早于确认编码免复制优化，第二轮尚未把测试文件纳入 runner 哈希，第三轮早于通用绑定的编码改动。
 - 5000 行改单项：原型 sparse 0.062 ms / 25 B；5000 行改全部：公开逐行 49.260 ms / 132641 B、公开整表 17.085 ms / 538047 B、原型 sparse 9.778 ms / 132641 B、原型 whole 14.530 ms / 538047 B。本次 Node 的全部场景中，原型 sparse 中位数低于原型 whole；不能用公开逐行与公开整表的交叉点校准另一种入口。
 - 限制：原型只接收标量展示字段和显式写入口，不具备公开行 store/accessor 与任意嵌套 JSON 的全部能力。初始化也没有行订阅，所以不是等功能冷启动排名。自动阈值、真实 WXML 成本与字段大小变化留给第 4 项；列契约和公开化留给第 6 项。
+
+## 4. 微信密度验证（环境阻塞）
+
+入口按验收要求写好：[run-wechat-density.mjs](../../benchmarks/run-wechat-density.mjs) 与 [build-wechat-density.mjs](../../benchmarks/build-wechat-density.mjs) 生成独立工程 `.generated/wechat-density`，四个页面共用同一份平铺七字段 WXML（无子组件、无窗口化）；场景为表长 100 / 1000 × 变化行 1 / 10% / 50% / 100% × city 追加 0 / 128 个汉字（每行 +0 / +384 UTF-8 B）。每个样本断言业务模型、每个 WXML 行的 dataset 与布局、callback 次数、在途峰值，并把实际 JSON 补丁独立重放到初始视图。
+
+- 复跑：`npm run benchmark:density:render`，默认端口 9443；重连需要 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<封签工程>`。
+- 2026-10-13 无法取得样本。两次 `cli close` + `cli auto --project <该工程> --auto-port 9443 --trust-project` 都报 `✔ auto`、`automator.connect` 成功，随后所有 AppService 调用在 20 秒超时（`Verify live project build timed out`）；`cli quit` 后换端口 9444 重试同样超时。失败运行保留在 [wechat-density-runs](../../benchmarks/results/wechat-density-runs/)，`run.json` 为 `failed`，不写归档。
+- 同一时段最小原生控制工程可以立即返回 `__benchmarkBuild`、真实节点与截图，见 [wechat-probe-runs](../../benchmarks/results/wechat-probe-runs/)。为区分工具与 harness，driver 的 bundle 另在 `node:vm` 内跑通 5 项断言（夹具、字段大小、补丁字节、最终视图），见 `benchmarks/tests/density.test.mjs`；因此这是工具侧 AppService 通道问题，不是 adapter 或 driver 的问题。
+- 阻塞条件没有消除：需要一次能在该多页工程上响应 AppService 调用的工具会话。密度阈值在取得样本前不作结论，也不从第 3 项 Node 交叉点推断。
+
+## 5. 初始化、内存、资源释放（Node 部分已完成）
+
+[run-resources.mjs](../../benchmarks/run-resources.mjs) 在生产构建上比较 `data` / `createList` / `bindList` 三种绑定、100/1000/5000 行：安装的同步返回与 callback 完成时间、初始补丁字节、显式 GC 后的 `heapUsed` 增量、连续 30 次挂卸后的堆与 WeakRef 回收。每格 15 样本、3 个独立进程、显式 `--expose-gc`。
+
+- 结果（[运行 2026-10-13T15-55-43-019Z-4c8ce223](../../benchmarks/results/resources-runs/2026-10-13T15-55-43-019Z-4c8ce223/README.md)）：5000 行挂载后堆增量为 `data` 约 3.25 MB、`createList` 约 21.2 MB、`bindList` 约 10.0 MB；释放一次后回到约 0（-2.4 KB / 4.7 KB），30 次挂卸后的增量在 ±1.1 MB 内波动、不随轮次增长。每格 90 次挂卸的 cleanup 各执行一次，全部宿主 WeakRef 均被回收。
+- 行为证据：`tests/resources.test.mjs` 保留旧 setter、已保存的方法引用和晚到 callback，在 30 轮挂卸后断言不再产生行读取与提交；两种构建条件各 2 项通过。
+- 结论边界：这是 Node/V8 的 `heapUsed`，不是设备 RSS 或渲染内存；`createList` 的行 store 副本显著高于通用 `data`，是第 6 项列投影/窗口化的直接动机。真实 WXML 首屏、整个应用冷启动与真机内存仍未测量，因此本项只算 Node 部分完成。
+
+## 6. 通用模式与后续优化（进行中）
+
+- **已实现：通用绑定只编码即将提交的帧。** 稳定快照仍在 tracked phase 深校验；等值判断改为标量直接比较、对象用挂在帧上的一次性编码指纹，背压期间的中间值不再编码。变更在 `src/runtime.ts`，提交 `601ac8b`。
+  - 行为证据：`tests/encoding.test.mjs` 在 20 次背压更新下断言只有即将提交的那一帧触发编码（1 次而不是 21 次）、非法值照常报错并恢复、反回旧值仍然提交、重载前后对象与标量切换的语义不变（`null` / `undefined` / `-0` / 字符串 / 布尔）；`npm run check` 两种条件各 49 项通过。
+  - 未量化：这只减少被覆盖的编码，不消除整表快照；第 3 项的公开逐行路径（`createList`）走 `list.ts`，不受此改动影响，故未重测其耗时。大对象长链路的收益需要单独测量，尚未做。
+- **未做：** 列投影与元数据/热字段分离、可见窗口与延迟绑定、当前包体积，以及 TSX 生成同一套声明。第 5 项测得的 `createList` 挂载堆增量与第 3 项的字节比是这些工作的门槛依据；真机与微信端到端成本仍缺。
+
+本轮的来源核对快照：[2026-10-13T15-57-01-733Z-4edd13c6](../../benchmarks/results/evidence-audit-runs/2026-10-13T15-57-01-733Z-4edd13c6/README.md)，HEAD `601ac8b`，覆盖含第 3/4/5 项新运行在内的 29 份报告。核对时记录文档改动尚未提交，快照内容不受影响。

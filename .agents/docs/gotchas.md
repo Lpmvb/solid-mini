@@ -12,6 +12,11 @@
 
 **这个工具构建下 SDK 的页面辅助接口不可靠。** `page.data` 为空，`page.$$` 会挂住，拿不到真实节点。渲染校验必须走 AppService 内的 `mini.evaluate(...)`，节点用组件自己的原生 `createSelectorQuery`（`benchmarks/wechat-render-driver.mjs` 就是这么做的）。
 
+**连通端口不等于这次打开的工程可用。** 2026-10-13 复现：`cli close` 旧工程、`cli auto --project <多页工程> --auto-port 9443 --trust-project` 报 `✔ auto`，`automator.connect` 也成功，随后所有 `mini.evaluate` 都在 20 秒超时（`Verify live project build timed out`）。同一时刻用最小原生控制工程重开却能立即返回 `__benchmarkBuild`、真实节点与截图（`benchmarks/results/wechat-probe-runs/`）。因此“探测工程通过”不能推出“被测工程可控”。
+
+- 判别手段：把入口 harness 的 bundle 放进 `node:vm` 里跑（`benchmarks/tests/density.test.mjs`）。5 项夹具、补丁字节与最终视图断言通过，说明问题不在 driver/adapter，而在工具侧的 AppService 通道；不要先把被测代码改“修好”。
+- 处理：失败运行照常留在 `results/<kind>-runs/<run>/`（`run.json` 为 `failed`），不写归档；把第 4 项记为环境阻塞，继续做独立可完成的工作，等工具恢复后再复跑。
+
 **渲染 tracker 统计的是页面 + 组件两边的提交。** 想证明“框架发了哪条补丁”时，不要拿 tracker 的计数当索引去配对页面级提交——分支挂载时组件会额外提交，索引对不上，症状是“找不到补丁见证”。页面级见证要单独在 `page.setData` 上包一层，两者分开记录。
 
 ## 基准与证据
