@@ -5,14 +5,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { flush } from '@solidjs/signals';
-import { createBatchList, selectByEstimate } from '../experimental/batch-list.mjs';
+import { createBatchList, utf8Bytes } from '../experimental/batch-list.mjs';
 import { coupons } from '../shared/workloads.mjs';
 
 const FIELDS = ['type', 'city', 'limit', 'amount', 'valid', 'date'];
-// Coefficients fitted from the archived public-API density run
-// (benchmarks/results/density.json, 2026-10-13): the sparse arm measured 0.0074-0.0093 ms
-// per changed row, the whole-table arm 0.000019-0.000026 ms per payload byte. Costs are
-// never defaults here -- tests inject them so the threshold stays an explicit choice.
+// Synthetic coefficients exercise estimator branches. They are not a calibrated
+// model of this prototype, the public list API, or the WeChat renderer.
 const COSTS = { rowMs: 0.0090, byteMs: 0.000023 };
 
 function apply(data, patch) {
@@ -30,16 +28,21 @@ function fixture(count, { delayed = false, fields = FIELDS, options = {} } = {})
   const errors = [];
   const host = {
     data: { listData: structuredClone(rows) }, pending: 0, peak: 0, bytes: 0, failNext: false,
-    patches: [], callbacks: [], json: [],
+    patches: [], callbacks: [], failedCallbacks: [], json: [],
     setData(patch, callback) {
-      if (this.failNext) { this.failNext = false; throw new Error('native failure'); }
+      if (this.failNext) {
+        this.failNext = false;
+        this.failedCallbacks.push(callback);
+        throw new Error('native failure');
+      }
       const json = JSON.stringify(patch);
       this.json.push(json);
       this.patches.push(JSON.parse(json));
       this.bytes += Buffer.byteLength(json, 'utf8');
       apply(this.data, JSON.parse(json));
       this.pending++; this.peak = Math.max(this.peak, this.pending);
-      const done = () => { this.pending--; callback?.(); };
+      let delivered = false;
+      const done = () => { if (!delivered) { delivered = true; this.pending--; } callback?.(); };
       if (delayed) this.callbacks.push(done); else done();
     },
   };
@@ -122,12 +125,7 @@ test('the strategy comes from batch metadata before any row is read', () => {
   assert.deepEqual(f.host.data.listData, f.list.rows());
 });
 
-test('the injected cost model reproduces the archived crossover decisions', () => {
-  // Winners measured by the archived public-API density run (benchmarks/results/density.json,
-  // 2026-10-13, public list API): the sparse loop won at 1 row and ~10%, the whole-table
-  // fallback at >= ~50%, at all three lengths. Fitting COSTS to that run and comparing the
-  // rule's choices against those winners checks the estimator's shape; it is neither a
-  // re-measurement of the archive nor evidence for another schema.
+test('injected costs select both strategies at multiple list sizes', () => {
   const expectations = [
     { n: 100, touched: 1, strategy: 'sparse' }, { n: 100, touched: 10, strategy: 'sparse' },
     { n: 100, touched: 50, strategy: 'whole' }, { n: 100, touched: 100, strategy: 'whole' },
@@ -151,9 +149,7 @@ test('the injected cost model reproduces the archived crossover decisions', () =
 });
 
 test('the cost model depends on the declared schema, not on a fixed density', () => {
-  // Same list length and same 10% density, different declared fields. The archived run
-  // only measured the seven-field schema, so this asserts estimator behaviour: one
-  // hardcoded percentage cannot reproduce both decisions.
+  // Same length/density, different schema: exercise the model, not measured winners.
   const wide = fixture(1000, { options: { costs: COSTS } });
   const narrow = fixture(1000, { fields: ['amount'], options: { costs: COSTS } });
   for (const f of [wide, narrow]) {
@@ -284,6 +280,9 @@ test('dispose drops queued work and ignores late callbacks', () => {
   assert.equal(queued.host.patches.length, 0);
   assert.throws(() => queued.list.rows(), /disposed/);
   queued.list.batch([{ key: 1, patch: { amount: 102 } }]);
+  queued.list.replace(coupons(3));
+  queued.list.append(...coupons(2));
+  assert.equal(queued.list.remove(1), false);
   flush();
   assert.equal(queued.host.patches.length, 0);
   const live = fixture(10, { delayed: true });
@@ -293,4 +292,134 @@ test('dispose drops queued work and ignores late callbacks', () => {
   live.host.callbacks.shift()();
   assert.equal(live.host.patches.length, 1);
   assert.equal(live.host.pending, 0);
+});
+
+test('without explicitly injected costs even a dense batch stays sparse', () => {
+  const f = fixture(1000);
+  f.list.batch(f.rows.map(row => ({ key: row.id, patch: { amount: row.amount + 1 } })));
+  flush();
+  assert.deepEqual(f.list.stats().strategies, { sparse: 1, whole: 0 });
+  assert.equal(f.list.stats().sparseRowsVisited, 1000);
+  assert.equal(f.list.stats().decisions[0].sparseMs, null);
+  assert.deepEqual(f.host.data.listData, f.list.rows());
+});
+
+test('cached whole bytes track current scalar sizes, Unicode and empty structure', () => {
+  const f = fixture(10, { options: { decide: () => 'whole' } });
+  for (const city of ['a', '中文😀', 'long'.repeat(1000), 'quote"\n\\', '\ud800', null, true, 0]) {
+    f.list.update(1, { city });
+    flush();
+    const stats = f.list.stats();
+    assert.equal(stats.decisions.at(-1).wholeBytes, Buffer.byteLength(JSON.stringify(f.host.patches.at(-1))));
+    assert.deepEqual(f.host.data.listData, f.list.rows());
+  }
+  f.list.replace([]);
+  flush();
+  assert.deepEqual(f.host.patches.at(-1), { listData: [] });
+  assert.equal(utf8Bytes(JSON.stringify(f.host.patches.at(-1))), Buffer.byteLength(JSON.stringify(f.host.patches.at(-1))));
+  for (const text of ['a', '中文😀', '\ud800']) assert.equal(utf8Bytes(text), Buffer.byteLength(text));
+});
+
+test('whole then sparse reversions acknowledge sent snapshots only', () => {
+  let strategy = 'whole';
+  const f = fixture(10, { delayed: true, options: { decide: () => strategy } });
+  const original = f.rows[0].amount;
+  f.list.update(1, { amount: original + 1 }); flush();
+  strategy = 'sparse';
+  f.list.update(1, { amount: original }); flush();
+  f.host.callbacks.shift()();
+  assert.deepEqual(f.host.patches[1], { 'listData[0].amount': original });
+  strategy = 'whole';
+  f.list.update(2, { city: 'changed' }); flush();
+  f.host.callbacks.shift()();
+  assert.deepEqual(Object.keys(f.host.patches[2]), ['listData']);
+  f.host.callbacks.shift()();
+  assert.deepEqual(f.host.data.listData, f.list.rows());
+  assert.equal(f.host.peak, 1);
+});
+
+test('structure changes during an old child request discard pending child paths', () => {
+  const f = fixture(10, { delayed: true });
+  f.list.update(1, { amount: 123 }); flush();
+  f.list.replace(f.list.rows().reverse());
+  f.list.update(1, { amount: 456 }); flush();
+  assert.equal(f.host.patches.length, 1);
+  f.host.callbacks.shift()();
+  assert.deepEqual(Object.keys(f.host.patches[1]), ['listData']);
+  assert.equal(f.host.data.listData.at(-1).amount, 456);
+  f.list.remove(2);
+  f.list.append(...coupons(1, false, 10)); flush();
+  f.host.callbacks.shift()();
+  assert.deepEqual(Object.keys(f.host.patches[2]), ['listData']);
+  f.host.callbacks.shift()();
+  assert.deepEqual(f.host.data.listData, f.list.rows());
+  assert.equal(f.host.peak, 1);
+});
+
+test('duplicate and failed callbacks cannot release a newer request', () => {
+  const f = fixture(10, { delayed: true });
+  f.host.failNext = true;
+  f.list.update(1, { amount: 101 }); flush();
+  f.list.update(1, { amount: 102 }); flush();
+  f.list.update(1, { amount: 103 }); flush();
+  f.host.failedCallbacks[0]();
+  assert.equal(f.host.patches.length, 1);
+  const first = f.host.callbacks.shift();
+  first();
+  assert.equal(f.host.patches.length, 2);
+  f.list.update(1, { amount: 104 }); flush();
+  first(); f.host.failedCallbacks[0]();
+  assert.equal(f.host.patches.length, 2);
+  assert.equal(f.host.pending, 1);
+  f.host.callbacks.shift()();
+  assert.equal(f.host.patches.length, 3);
+  f.host.callbacks.shift()();
+  assert.deepEqual(f.host.data.listData, f.list.rows());
+  assert.equal(f.host.peak, 1);
+});
+
+test('a throw after native mutation is repaired and callback cannot confirm it', () => {
+  const f = fixture(10, { delayed: true });
+  const originalSet = f.host.setData;
+  let failedCallback;
+  f.host.setData = function(patch, callback) {
+    apply(this.data, JSON.parse(JSON.stringify(patch)));
+    failedCallback = callback;
+    throw new Error('native changed data then threw');
+  };
+  f.list.update(1, { amount: 101 }); flush();
+  assert.equal(f.host.data.listData[0].amount, 101);
+  f.host.setData = originalSet;
+  f.list.update(1, { amount: f.rows[0].amount }); flush();
+  failedCallback();
+  assert.equal(f.host.pending, 1);
+  assert.deepEqual(Object.keys(f.host.patches[0]), ['listData']);
+  f.host.callbacks.shift()();
+  assert.deepEqual(f.host.data.listData, f.list.rows());
+});
+
+test('early native callback waits for the already scheduled batch settle boundary', () => {
+  const f = fixture(10, { delayed: true });
+  f.list.update(1, { amount: 101 }); flush();
+  f.list.update(1, { amount: 102 });
+  f.host.callbacks.shift()();
+  assert.equal(f.host.patches.length, 1);
+  f.list.update(1, { amount: 103 });
+  flush();
+  assert.deepEqual(f.host.patches[1], { 'listData[0].amount': 103 });
+  f.host.callbacks.shift()();
+  assert.deepEqual(f.host.data.listData, f.list.rows());
+});
+
+test('invalid scalar declarations, models and coefficients are rejected', () => {
+  const host = { setData() {} };
+  const declaration = { rows: coupons(2), key: 'id', fields: FIELDS };
+  for (const row of [new Date(), undefined, [1], Object.create({ id: 1 })]) {
+    assert.throws(() => createBatchList(host, { ...declaration, rows: [row] }), /plain objects/);
+  }
+  assert.throws(() => createBatchList(host, { ...declaration, rows: new Array(2) }), /plain objects/);
+  assert.throws(() => createBatchList(host, { ...declaration, fields: new Array(2) }), /Invalid list field/);
+  for (const costs of [{ rowMs: -1, byteMs: 1 }, { rowMs: NaN, byteMs: 1 }, { rowMs: 1, byteMs: Infinity }, {}]) {
+    assert.throws(() => createBatchList(host, declaration, { costs }), /finite nonnegative/);
+  }
 });

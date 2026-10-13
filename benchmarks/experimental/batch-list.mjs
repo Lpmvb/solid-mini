@@ -49,9 +49,9 @@ export function createBatchList(host, declaration, options = {}) {
   if (!isName(name)) throw new TypeError('Invalid list binding name');
   if (!isName(key)) throw new TypeError('Invalid list key');
   if (!Array.isArray(fields) || !fields.length) throw new TypeError('Batch list needs declared fields');
-  if (fields.some(field => !isName(field))) throw new TypeError('Invalid list field');
+  if (Array.from(fields).some(field => !isName(field))) throw new TypeError('Invalid list field');
   const declared = [...new Set([key, ...fields])];
-  const costs = options.costs;
+  const costs = options.costs ? { ...options.costs } : undefined;
   if (costs && ['rowMs', 'byteMs'].some(key => !Number.isFinite(costs[key]) || costs[key] < 0)) {
     throw new TypeError('Batch costs must be finite nonnegative rowMs and byteMs');
   }
@@ -96,7 +96,9 @@ export function createBatchList(host, declaration, options = {}) {
   function measure() { wholeBytes = pathOverhead + 2 + Math.max(0, records.length - 1) + records.reduce((sum, record) => sum + record.bytes, 0); }
   records = order(rows);
   index = new Map(records.map(record => [record.key, record]));
-  for (const record of records) acknowledged.set(record.key, record.encoded.slice());
+  // Encoded arrays are replaced, never mutated in place, so an acknowledgement can
+  // hold the array it sent without copying it per row.
+  for (const record of records) acknowledged.set(record.key, record.encoded);
   measure();
 
   function schedule() {
@@ -116,7 +118,7 @@ export function createBatchList(host, declaration, options = {}) {
       sparseMs, wholeMs };
   }
   function drain() {
-    if (!active || busy) return;
+    if (!active || busy || scheduled) return;
     // A failed native submission invalidates every path acknowledgement, so the next
     // drain repairs with a whole-table payload instead of trusting child paths.
     const repair = acknowledgedVersion === -1;
@@ -161,10 +163,10 @@ export function createBatchList(host, declaration, options = {}) {
     } else {
       patch = { [name]: records.map(record => view(record.values)) };
       stats.tableFieldReads += records.length * declared.length;
-      sent = records.slice();
+      sent = records;
     }
     const sentVersion = version;
-    const values = new Map(sent.map(record => [record.key, record.encoded.slice()]));
+    const values = new Map(sent.map(record => [record.key, record.encoded]));
     const request = busy = {};
     let completed = false;
     stats.drains++;
@@ -262,6 +264,11 @@ export function createBatchList(host, declaration, options = {}) {
     rows() {
       if (!active) throw new TypeError('Batch list is disposed');
       return records.map(record => view(record.values));
+    },
+    /** Declared order of keys, without projecting row objects. */
+    keys() {
+      if (!active) throw new TypeError('Batch list is disposed');
+      return records.map(record => record.key);
     },
     stats() { return { ...stats, strategies: { ...stats.strategies }, decisions: stats.decisions.map(info => ({ ...info })) }; },
     dispose() {
