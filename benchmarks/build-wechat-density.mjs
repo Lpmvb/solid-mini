@@ -20,9 +20,17 @@ export async function buildDensityProject(project) {
   }, null, 2));
   await writeFile(path.join(output, 'app.js'), 'App({});\n');
   await writeFile(path.join(output, 'app.json'), JSON.stringify({
-    pages: densityArms.map(arm => `pages/${arm.name}/index`), window: { navigationBarTitleText: 'Density evidence' },
+    pages: ['pages/startup/index', ...densityArms.map(arm => `pages/${arm.name}/index`)],
+    window: { navigationBarTitleText: 'Density evidence' },
   }));
   await writeFile(path.join(output, 'app.wxss'), 'page{padding:8px;box-sizing:border-box}.density-row{min-height:24px;overflow-wrap:break-word;border-bottom:1px solid #ddd}\n');
+  // A native landing page lets AppService initialize before loading any arm;
+  // setup/navigation is outside every density timing interval.
+  const startup = path.join(output, 'pages/startup');
+  await mkdir(startup, { recursive: true });
+  await writeFile(path.join(startup, 'index.js'), 'Page({data:{ok:true},onReady(){this.__renderReady=true;}});\n');
+  await writeFile(path.join(startup, 'index.json'), '{}');
+  await writeFile(path.join(startup, 'index.wxml'), '<view id="density-startup" data-ok="{{ok}}">Density ready</view>\n');
   const template = await readFile(path.join(root, 'benchmarks/templates/density.wxml'), 'utf8');
   for (const arm of densityArms) {
     const dir = path.join(output, 'pages', arm.name);

@@ -15,6 +15,7 @@ npm run benchmark:projection:verify
 npm run benchmark:projection
 npm run benchmark:list
 npm run benchmark:density
+npm run benchmark:density:render
 npm run benchmark:size
 npm run benchmark:render
 npm run benchmark:evidence
@@ -36,6 +37,8 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 旧三组入口重连也必须设置 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<工程路径>`；`WECHAT_PORT` 可指定其他端口（默认 9421）。脚本只运行本地模拟器。
 
+微信入口的启动顺序：先连 `--auto-port` 上已打开的自动化窗口，断言它跑的 `__benchmarkBuild` 就是本次封签的标识；端口空闲或跑的是别的工程时才调用 CLI `auto` 开窗，随后轮询到 AppService 真正响应。SDK `launch` 只对已观察的 `undefined.split` 版本比较错误回退到这条路径，其他失败原样抛出。复用能避免“Port is in use”，但也意味着**换了端口才会打开新工程**；改了被记入构建输入的文件后，旧工程会因输入哈希漂移被拒，必须换端口重建，而不是放宽校验。
+
 `WECHAT_LIB_VERSION` 可指定构建时的基础库版本（默认 3.16.2）；如工具生成 `project.private.config.json`，其版本可能覆盖公共配置。`WECHAT_PROJECT` 只控制 `benchmark:build` 的旧三组工程输出；测量默认使用各自运行的工程，重连通过 `WECHAT_PROJECT_PATH` 选择。实际微信测量会保存基础库环境；连接成功还必须通过页面数据及状态方法的预检。
 
 `npm run benchmark:probe` 可运行没有框架及计时代理的最小原生控制项目，以区分自动化环境与 benchmark 代码的问题，结果写入新的 `results/wechat-probe-runs/<run>/`。已启动该控制项目时，`WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<工程路径> npm run benchmark:probe` 只重连 9440。
@@ -51,7 +54,7 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 - **旧报告只记账，不改写。** 与旧归档的哈希漂移逐键记进本次运行的 `baselines`（`archivedBaselines()` / `hashDrift()`），报告正文只列漂移文件名；旧数值与旧哈希保持原样。
 - **微信工程封签。** `benchmarks/shared/wechat-evidence.mjs` 先校验构建输入哈希，再往 `miniprogram/app.js` 写一个随机的 `__benchmarkBuild` 标识，并把输入与产物哈希记进工程根目录的 `benchmark-build.json`。连接后 `verifyWeChatBuild()` 断言在跑的 AppService 携带同一个标识；产物快照复制进本次运行目录，构建目录被清掉也不影响后续校验。
 - **后续步骤另开运行。** `openRun()` 只按运行 id 或显式路径读取已有运行，从不创建或修改；真实点击与汇总各自新开 `wechat-ui` / `wechat-render-summary` 运行，并记录它们引用的测量运行 id。
-- **入口回归。** `npm run benchmark:evidence` 跑 `benchmarks/tests/evidence.test.mjs`：运行 id 不可复用、崩溃/半截/完成三种元数据、严格比较的拒绝面、产物快照独立性与错误构建拒绝、四个微信入口失败时不碰归档、重复成功运行彼此隔离、汇总记录源码漂移并拒绝被改动的快照、UI prepare/verify 链。该测试用 `benchmarks/tests/fixtures/automator.mjs` 这个协议夹具驱动控制流，夹具数据永不归档。
+- **入口回归。** `npm run benchmark:evidence` 跑 `benchmarks/tests/evidence.test.mjs`：运行 id 不可复用、崩溃/半截/完成三种元数据、严格比较的拒绝面、产物快照独立性与错误构建拒绝、五个微信入口失败时不碰归档、重复成功运行彼此隔离（包含密度矩阵）、成功的密度运行只留 `results.json` 不留中途快照、汇总记录源码漂移并拒绝被改动的快照、UI prepare/verify 链。该测试用 `benchmarks/tests/fixtures/automator.mjs` 这个协议夹具驱动控制流，夹具数据永不归档。
 - **现状核对。** `npm run benchmark:audit` 只读历史报告与各次复跑，保存 `results/evidence-audit-runs/<run>/`：列出输入覆盖、逐键漂移、产物/截图可用性、比较引用及未完成运行。没有哈希的旧文件保留“未知”，不把哈希核对当性能复测。结论与覆盖面见 [性能证据现状](../.agents/docs/evidence-status.md)。
 
 ## 结果与范围
@@ -59,7 +62,7 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 - [当前 API 生产包体积](results/size-runs/2026-10-13T16-14-53-465Z-89104213/README.md)：基础 Solid/Vue Mini gzip 20843/9856 B，Solid 列表入口 21477 B，全量入口 21655/11265 B。五组使用相同构建选项，保留入口、CJS、gzip、metafile 和源码/实际依赖哈希；二次构建一致、解压一致，VM 验证更新与卸载。全量功能集合不同，保留导出的体积也不是业务 tree shaking、上传包、首屏或 TSX 产物。`npm run benchmark:size` 写新的 `results/size-runs/<run>/`。
 - [独立批量入口 Node 对照](results/batch-list-runs/2026-10-13T15-32-23-872Z-6233b301/README.md)：在行投影与路径构造之前，通过显式写入元数据选择 sparse / whole；仅接收标量展示字段，不导出为公开 API。4 组 × 12 场景 × 15 样本，每次独立重放实际 JSON 补丁。原型 sparse 在本次所有测试点的中位数低于原型 whole，自动切换阈值尚未校准。`npm run benchmark:batch` 写新的 `results/batch-list-runs/<run>/`，保留实际 bundle、测试与源码哈希；21 项行为回归纳入 `benchmark:projection:verify`。
 - [初始化与资源释放的 Node 证据](results/resources-runs/2026-10-13T15-47-51-486Z-20343f3e/README.md)：`data`、`createList`、`bindList` 三种绑定在 100/1000/5000 行下的安装耗时、callback 完成时间、初始补丁字节、挂载后与释放后的 V8 堆增量，以及连续 30 次挂卸后的堆与 WeakRef 回收。每格 15 样本、3 个进程、显式 GC。结论：挂卸后堆增量不再随轮次增长，30 次 cleanup 各一次、宿主全部可回收；`createList` 的挂载堆增量明显高于通用 `data`，因为它持有行 store 副本。`npm run benchmark:resources` 写新的 `results/resources-runs/<run>/`。行为侧由 `tests/resources.test.mjs` 固定，两种构建条件各 2 项。
-- [微信密度与字段大小验证入口](run-wechat-density.mjs)（第 4 项）：独立工程 `.generated/wechat-density`，四个页面共用同一份平铺七字段 WXML，无子组件与窗口化。场景为表长 100/1000 × 变化行 1/10%/50%/100% × city 追加 0/128 个汉字，逐样本断言模型、每个 WXML 行的 dataset 与布局、callback 次数与在途数，并独立重放实际 JSON 补丁。`npm run benchmark:density:render` 写 `results/wechat-density-runs/<run>/`。2026-10-13 该工程在本机工具侧不可控：连接成功但所有 AppService 调用超时，只有失败运行与 VM 级 driver 回归，尚无密度样本，见 [性能证据现状](../.agents/docs/evidence-status.md)。
+- [微信密度与字段大小样本](results/wechat-density-runs/2026-10-13T16-52-30-231Z-a36a8998/README.md)（第 4 项；[首轮 16-23-53](results/wechat-density-runs/2026-10-13T16-23-53-295Z-59937d20/README.md) 保留）：四个页面共用七字段平铺 WXML，无子组件与窗口化。表长 100/1000 × 变化行 1/10%/50%/100% × city 追加 0/128 汉字，每轮 192 个正式样本、256 次模型/全部 WXML 行/callback/实际补丁重放校验、8 张截图。1000 行短字段改全部，公开逐行/整表中位数本轮 45/41 ms；静态字段每行加 384 B 后 118/118 ms。两轮的公开入口排序不一致，不能设通用密度阈值；原型 sparse 在 1000 行场景两轮都低于 whole。`npm run benchmark:density:render` 写新运行；端口由 `WECHAT_DENSITY_PORT` 指定，默认 9443，被占用时需显式换端口重建封签工程。工程有原生首页，SDK 版本比较的 `undefined.split` 错误触发 CLI auto + connect 回退，其他错误保持失败；启动方式与端口记进结果的 `launch` 字段，初始化/导航不在更新计时内。旧失败运行全部保留。
 - [Node 实测表](results/node.md)：每项 15 个样本，3 个独立进程，各预热 3 轮、测量 5 轮；进程及场景顺序轮转，中位数及 p10/p90 全部保留。最终数据严格校验在计时之外。复跑 `npm run benchmark:node` 写入新的 `results/node-runs/<run>/` 与 `results/backpressure-runs/<run>/`，不改写本表。
 - [Node 原始结果](results/node.json)：记录环境、精确版本、源码/锁文件哈希、各次时间、setData 次数及 UTF-8 字节。
 - [优化前后对比](results/optimization.md)：优化前在本机重新运行的 [基线](results/baseline/node.json) 及 [运行时源码](results/baseline/runtime.ts) 已保留。默认 `npm run benchmark:compare` 严格比较这两份历史报告，写入新的 `results/optimization-runs/<run>/`，不验证当前源码与旧报告吻合。比较新报告时显式运行 `node benchmarks/compare-node.mjs <before.json> <after.json>`；环境、依赖、工作负载、adapter、构建与计时规则及调用数/字节都必须可比，不能为通过门槛而放宽检查。`BENCH_RESULTS_DIR` 可指定 Node 报告父目录（相对 `benchmarks/`），其下仍新建运行 id；其他机器需要先建立该机器的基线。

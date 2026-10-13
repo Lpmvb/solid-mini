@@ -1,0 +1,1 @@
+<view id="control" data-ok="{{ok}}">Density startup control: {{ok}}</view>

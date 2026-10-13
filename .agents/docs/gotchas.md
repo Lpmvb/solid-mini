@@ -15,7 +15,9 @@
 **连通端口不等于这次打开的工程可用。** 2026-10-13 复现：`cli close` 旧工程、`cli auto --project <多页工程> --auto-port 9443 --trust-project` 报 `✔ auto`，`automator.connect` 也成功，随后所有 `mini.evaluate` 都在 20 秒超时（`Verify live project build timed out`）。同一时刻用最小原生控制工程重开却能立即返回 `__benchmarkBuild`、真实节点与截图（`benchmarks/results/wechat-probe-runs/`）。因此“探测工程通过”不能推出“被测工程可控”。
 
 - 判别手段：把入口 harness 的 bundle 放进 `node:vm` 里跑（`benchmarks/tests/density.test.mjs`）。5 项夹具、补丁字节与最终视图断言通过，说明问题不在 driver/adapter，而在工具侧的 AppService 通道；不要先把被测代码改“修好”。
-- 处理：失败运行照常留在 `results/<kind>-runs/<run>/`（`run.json` 为 `failed`），不写归档；把第 4 项记为环境阻塞，继续做独立可完成的工作，等工具恢复后再复跑。
+- 处理：失败运行照常留在 `results/<kind>-runs/<run>/`（`run.json` 为 `failed`），不写归档。2026-10-14 已跑通原生首页 + CLI auto/connect 的正式密度矩阵，见 [工作清单第 4 项](work-plan.md#4-微信密度验证已取得模拟器样本)；早期阻塞不再是当前状态。
+
+**SDK `launch` 的版本比较和可用连接是两回事。** 本机 SDK 0.12.1 从 `Tool.getInfo()` 取 `SDKVersion`，对缺失值调用 `licia/cmpVersion` 的 `.split()` 而抛 TypeError；同工程可经 CLI auto + `automator.connect` 工作。密度 runner 的 [启动 helper](../../benchmarks/shared/wechat-launch.mjs) 只为该已观察错误回退，保留错误与启动方法、探测 AppService 响应后再验证构建标识。端口占用与普通连接失败不会自动关闭其他工程或触发回退；重连路径不启动窗口。原生首页排障与 SDK 回退一起在正式运行验证，但这不是全应用冷启动测量。
 
 **渲染 tracker 统计的是页面 + 组件两边的提交。** 想证明“框架发了哪条补丁”时，不要拿 tracker 的计数当索引去配对页面级提交——分支挂载时组件会额外提交，索引对不上，症状是“找不到补丁见证”。页面级见证要单独在 `page.setData` 上包一层，两者分开记录。
 
@@ -31,9 +33,17 @@
 
 **连上的窗口不等于跑的是这份产物。** 微信工具会复用已打开的项目，`WECHAT_CONNECT=1` 重连时本地路径看着对、`miniprogram/app.js` 其实可能是上一轮构建的。现在构建时往 `app.js` 写一个随机 `__benchmarkBuild` 标识并把输入/产物哈希记进工程根目录的 `benchmark-build.json`，连接后断言在跑的 AppService 携带同一标识；产物快照复制进运行目录，构建目录被清掉也能回查。`WECHAT_SKIP_BUILD=1` 必须显式给出 `WECHAT_PROJECT_PATH`，不允许“跳过构建但随手用默认目录”。
 
+- **改了 harness 就重连不上旧工程。** 封签记录的是构建时的输入哈希，`prepareWeChatProject()` 在重连时仍逐项校验。只要后来改动 `benchmarks/run-wechat-density.mjs` 或 `benchmarks/shared/wechat-launch.mjs` 这类被记入输入的文件，旧工程就会以 `deepStrictEqual` 输入漂移失败——这是归档保护按设计工作，不是可以绕过的故障。要跑新报告就用新构建新封签；旧工程与旧运行保持原样，不要为了重连把哈希或输入清单改掉。
+
 **后续步骤只读已有的运行。** 真实点击与摘要各自新开运行，用 `openRun()` 按运行 id 或显式路径读取测量运行——它只解析 `run.json`，调用方检查状态与内容，从不修改源运行。这样一次点击链的 `prepare`/`verify` 与它引用的测量都能各自独立复查。
 
 **报告正文里的数字必须由同一次的数据算出。** 第一版 density runner 把 `0.133 ms` / `10.206 ms` / `20–40 倍` 写死在模板字符串里，和它自己输出的 JSON 对不上（实际约 `0.18` / `10.34 ms`，字节比随密度在 `4.1×` 到 `21515×` 之间）。错误只留在归档报告里，不会有人自动发现。现在结论段一律从 `summary` 现算。
+
+**同一入口的排序不会跨运行保持。** 密度两轮成功运行的公开逐行与公开整表在短字段上都是整表略低（48/44、45/41 ms），长字段却从 49/148 变成 118/118 ms —— 排序翻转，min-max 也大幅重叠；原型 sparse/whole 在 1000 行方向一致，但 100 行改全部本轮反成 8 比 7 ms。结论只能限定到“哪一轮的哪一格”，不能继承上一轮的分界或据此拟合阈值；每轮都要从自己的 `summary` 现算，并写清运行 id。
+
+**中途快照在完成的运行里是重复数据。** density runner 每格写一次 `progress.json`，整轮原始补丁很大：一轮 17.75 MB 的 `progress.json` 与 `results.json` 只差 `state` 和末尾 8 KB 的 `summary`。留着它会把归档翻倍，所以运行成功时删除中途快照，失败时保留作排障；两次已完成的运行按同一规则去掉 `progress.json`，`results.json` 未被改动。`run-wechat-render.mjs` / `run-wechat-list.mjs` 有同样的残留，别把它们的中途快照当成必须归档的证据。
+
+**审计器必须识别新报告名。** `audit-evidence.mjs` 的白名单先前遗漏 `batch-list.json`、`resources.json`、`size.json` 和 `startup.json`；运行状态虽被收录，报告自身的输入与产物却没检查。现已补齐四类并用临时目录验证报告/产物都入账；新增入口时同时维护此覆盖，不能把“发现 run.json”当成“核对了测量”。
 
 **改 `package.json` 会让旧报告哈希对不上。** 报告记录的是测量那一刻的源码哈希；新增一个 npm script 就会让 `package.json` 那一条失配（`public-list.json` 与 `projection.json` 都各中过一次，`package.json` 已从 `f728392e…` 走到 `3163c854…`）。正确做法是在报告里写明漂移范围，而不是偷偷重算哈希；被测源码与 bundle 没变时，结论仍然成立。
 

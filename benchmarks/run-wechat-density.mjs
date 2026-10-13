@@ -1,10 +1,10 @@
-import automator from 'miniprogram-automator';
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDensityProject } from './build-wechat-density.mjs';
 import { bounded, call, navigate } from './wechat-appservice.mjs';
+import { launchOrConnectWeChat } from './shared/wechat-launch.mjs';
 import { densityArms, densityCases, densityFixture, applyDensityPatch } from './shared/density-cases.mjs';
 import { completeRun, failRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 import { prepareWeChatProject, verifyWeChatBuild } from './shared/wechat-evidence.mjs';
@@ -22,7 +22,8 @@ const result = { runId: run.id, generatedAt: new Date().toISOString(), state: 'r
     completion: 'Mutation to last page native callback; two quiet timer/nextTick turns reported separately',
     validation: 'Every model and WXML row checked before and after update; each actual JSON patch independently replayed',
     installation: 'Fixture reset, callback, and WXML mount on an already loaded page; not full application cold start',
-    strategy: 'Forced sparse/whole. No global density threshold calibrated from these samples' },
+    strategy: 'Forced sparse/whole. No global density threshold calibrated from these samples',
+    launcher: 'SDK launch, falling back to CLI automation plus websocket when the installed SDK cannot compare the DevTools version' },
   projectEvidence, hashes: projectEvidence.buildInputs, bundleHashes: projectEvidence.bundleHashes,
   measurements: [], correctness: [], screenshots: [], exceptions: [] };
 let mini;
@@ -39,11 +40,10 @@ function check(snapshot, expected) {
   }
 }
 try {
-  mini = process.env.WECHAT_CONNECT === '1'
-    ? await bounded(automator.connect({ wsEndpoint: `ws://127.0.0.1:${Number(process.env.WECHAT_DENSITY_PORT ?? 9443)}` }), 'Connect density')
-    : await bounded(automator.launch({ cliPath: '/Applications/wechatwebdevtools.app/Contents/MacOS/cli',
-      projectPath: projectEvidence.project, trustProject: true,
-      port: Number(process.env.WECHAT_DENSITY_PORT ?? 9443), timeout: 45000 }), 'Launch density', 55000);
+  const launched = await launchOrConnectWeChat({ project: projectEvidence.project,
+    port: Number(process.env.WECHAT_DENSITY_PORT ?? 9443), dependencies: { buildId: projectEvidence.buildId } });
+  mini = launched.mini;
+  result.launch = { method: launched.method, port: launched.port, sdkLaunchError: launched.sdkLaunchError ?? null };
   await verifyWeChatBuild(mini, projectEvidence.buildId, bounded);
   mini.on('exception', event => result.exceptions.push(event));
   result.environment = await bounded(mini.evaluate(() => wx.getSystemInfoSync()), 'System info');
@@ -99,6 +99,16 @@ try {
   await verifyHashes(projectEvidence.project, projectEvidence.projectHashes);
   const cell = value => `${value.medianMs.toFixed(1)} (${value.minMs.toFixed(1)}-${value.maxMs.toFixed(1)}) / ${value.bytes}`;
   const table = result.summary.map(row => `| ${row.n}/${row.count}/${row.padding} | ${densityArms.map(a => cell(row.arms[a.name])).join(' | ')} |`);
+  const find = (n, count, padding) => result.summary.find(row => row.n === n && row.count === count && row.padding === padding);
+  const dense = [0, 128].map(padding => ({ padding, row: find(1000, 1000, padding) }));
+  const denseText = dense.map(({ padding, row }) =>
+    `city 追加 ${padding} 个汉字时，1000 行改全部：公开逐行 ${cell(row.arms['public-loop'])}、公开整表 ${cell(row.arms['public-whole'])}、原型 sparse ${cell(row.arms['batch-sparse'])}、原型 whole ${cell(row.arms['batch-whole'])}`).join('；');
+  const sparseAlways = result.summary.every(row =>
+    row.arms['batch-sparse'].medianMs <= row.arms['batch-whole'].medianMs);
+  const single = find(1000, 1, 0);
+  const launchNote = result.launch.method === 'cli-auto-connect'
+    ? `SDK launch 报 ${JSON.stringify(result.launch.sdkLaunchError)}，本次改用 CLI auto + automator.connect；启动方式与方法错误都记录在 launch 字段。`
+    : '本次由 SDK launch 直接打开。';
   const report = `# 微信密度与字段大小验证
 
 运行 ${run.id}。仅微信开发者工具模拟器。相同七字段平铺 WXML，无子组件或窗口化，不直接继承旧 coupon 组件结果。每格 3 样本、预热 1 次，轮转组顺序，无剔除。${result.correctness.length} 次初始/最终模型、全部 WXML 行和原生 callback 验证，每次实际 JSON 补丁独立重放；源码与封签产物前后哈希相同。八张截图位于本目录。
@@ -109,12 +119,19 @@ city 额外追加 0/128 个汉字，即每行增加 0/384 UTF-8 B。以下为 mu
 | --- | ---: | ---: | ---: | ---: |
 ${table.join('\n')}
 
-首次安装的同步入口和安装至 callback 时间单独保存在 results.json 的 setup/summary。这是已打开页面上的夹具安装与 WXML 挂载，不是整个应用冷启动。每个样本都只有 1 次页面提交，最多 1 个在途，最终无待回调。
+结论直接从下面的 summary 现算：${denseText}。${sparseAlways
+  ? '本次全部 16 个场景中，原型 sparse 的中位数都不高于原型 whole。'
+  : '本次有场景出现原型 whole 中位数低于 sparse，不能按固定策略处理。'}1000 行改单项时，公开逐行 ${cell(single.arms['public-loop'])}，公开整表 ${cell(single.arms['public-whole'])}；字节差距随字段大小放大。
+
+首次安装的同步入口和安装至 callback 时间单独保存在 results.json 的 setup/summary。这是已打开页面上的夹具安装与 WXML 挂载，不是整个应用冷启动。页面导航、reset、查询与截图都在更新计时外。每个样本都只有 1 次页面提交，最多 1 个在途，最终无待回调。${launchNote}
 
 场景与字段大小改变后须重新判断策略；3 个模拟器样本不能支撑普遍阈值或真机结论。原型没有公开行 store/accessor 的完整能力，公开化、列投影与生命周期内存另项验收。复跑：node benchmarks/run-wechat-density.mjs。重连必须同时给 WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<本次封签工程>，端口默认为 9443。
 `;
   await writeFile(path.join(run.results, 'README.md'), report, { flag: 'wx' });
   result.state = 'passed'; await save(true); completeRun(run);
+  // The mid-run snapshot only differs from results.json by its state and the
+  // missing summary; a finished run keeps one report so archives stay single.
+  await rm(path.join(run.results, 'progress.json'), { force: true });
   console.log(`Saved ${path.relative(root, run.results)}`);
 } catch (error) {
   result.state = 'failed'; result.error = error.stack ?? String(error);

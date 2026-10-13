@@ -13,7 +13,8 @@ async function connect(project) {
   const manifest = JSON.parse(await readFile(path.join(project, 'benchmark-build.json')));
   let state = await readFile(stateFile, 'utf8').then(JSON.parse).catch(error => {
     if (error.code !== 'ENOENT') throw error;
-    return { framework: 'native', route: 'pages/index/index', model: initialState(), selected: false, trace: [] };
+    return { framework: 'native', route: 'pages/index/index', model: initialState(), selected: false, trace: [],
+      densityModel: [] };
   });
   if (process.env.STUB_CLICK === '1' && !state.model.show2) state.selected = !state.selected;
   const save = () => writeFile(stateFile, JSON.stringify(state));
@@ -27,6 +28,7 @@ async function connect(project) {
       } }, number: { width: 40, height: 24, dataset: { amount: row.amount } } })),
       stats: { pending: 0 } };
   };
+  const densityRows = () => state.densityModel.map(row => ({ dataset: { ...row }, width: 320, height: 24 }));
   await save();
   return {
     on() { return this; }, disconnect() {},
@@ -49,21 +51,43 @@ async function connect(project) {
     },
     async evaluate(fn, ...args) {
       const source = String(fn);
+      const [method, methodArgs] = args;
       if (source.includes('__benchmarkBuild')) return mode === 'wrong-build' ? 'wrong' : manifest.buildId;
+      if (source.includes('wx.getSystemInfoSync')) return { platform: 'protocol-fixture', SDKVersion: 'fixture' };
       if (source.includes('route: page.route')) return { route: state.route, data: { ok: true }, ready: true };
+      if (method === 'densitySnapshot') {
+        return { model: structuredClone(state.densityModel),
+          summary: { dataset: { count: state.densityModel.length } }, rows: densityRows(),
+          pending: 0 };
+      }
       if (source.includes('createSelectorQuery')) return [{ dataset: { ok: true }, width: 320, height: 24 }];
       if (source.includes('__listPatchKeys')) {
         if (source.includes('= []')) { state.trace = []; await save(); return; }
         return state.trace;
       }
       if (source.includes('__renderReady') || source.includes('__renderTracker.settle')) return;
-      const [method, methodArgs] = args;
       if (method === 'ping') return 'pong';
       if (method === 'renderReset') {
         state.model = structuredClone(methodArgs[0]);
         state.selected = false;
         await save();
         return;
+      }
+      if (method === 'densityReset') {
+        state.densityModel = structuredClone(methodArgs[0]);
+        await save();
+        return { installationMs: 1, installationAndCallbackMs: 2, barrierMs: 3, clock: 'protocol-fixture' };
+      }
+      if (method === 'densityStep') {
+        const count = Math.min(methodArgs[0], state.densityModel.length);
+        for (let i = 0; i < count; i++) state.densityModel[i].amount++;
+        const patch = state.framework.endsWith('whole') ? { listData: state.densityModel }
+          : Object.fromEntries(Array.from({ length: count },
+            (_, i) => [`listData[${i}].amount`, state.densityModel[i].amount]));
+        const json = JSON.stringify(patch);
+        await save();
+        return { arm: state.route.split('/')[1], clock: 'protocol-fixture', calls: 1, bytes: Buffer.byteLength(json),
+          pending: 0, peak: 1, callbackMs: 1, barrierMs: 2, patches: [json], projection: null };
       }
       if (method === 'renderSnapshot') return snapshot();
       if (method === 'renderToggle') {

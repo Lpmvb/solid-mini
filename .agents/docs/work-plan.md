@@ -7,7 +7,7 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 | 1 | 基准入口与归档保护 | 所有结果与截图按运行隔离；失败留下记录；源码与产物前后验证；严格比较保留可比性门槛 | 已完成，见下方证据 |
 | 2 | 记录与报告现状 | 历史测量、当前复测和漂移分开；路由正确；不重写历史数值 | 已完成，见下方证据 |
 | 3 | 密集更新批量入口 | 独立原型在逐行 effect 前选择策略；稀疏不退化；背压、反向更新、重试、结构与卸载测试 | 已完成独立原型，见下方证据；公开 API 与自动阈值未验收 |
-| 4 | 微信密度验证 | 表长、密度与字段大小变化；真实 WXML、callback、字节和耗时验证；策略由证据决定 | 入口与回归已实现；模拟器 AppService 无响应，尚未取得样本 |
+| 4 | 微信密度验证 | 表长、密度与字段大小变化；真实 WXML、callback、字节和耗时验证；策略由证据决定 | 已取得模拟器样本与独立重放验证；自动阈值及真机另项验收 |
 | 5 | 初始化、内存、资源释放 | 首屏与安装分别测量；重复挂卸与 GC 后内存；资源释放有行为证据 | 已达 Node 部分，见下方证据；微信首屏与设备内存未做 |
 | 6 | 通用模式与后续优化 | 减少重复编码并验证语义；列投影、窗口化、包体积和 TSX 分项验证 | 重复编码与当前 API 包体积已验证；列投影、窗口化、TSX、真机待做 |
 
@@ -40,14 +40,18 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 - 5000 行改单项（[运行 2026-10-13T15-55-42-562Z-84940274](../../benchmarks/results/batch-list-runs/2026-10-13T15-55-42-562Z-84940274/README.md)）：原型 sparse 0.073 ms / 25 B；5000 行改全部：公开逐行 48.366 ms / 132641 B、公开整表 18.104 ms / 538047 B、原型 sparse 10.350 ms / 132641 B、原型 whole 13.725 ms / 538047 B。本次 Node 的 12 个场景中，原型 sparse 中位数全部低于原型 whole；不能用公开逐行与公开整表的交叉点校准另一种入口。
 - 限制：原型只接收标量展示字段和显式写入口，不具备公开行 store/accessor 与任意嵌套 JSON 的全部能力。初始化也没有行订阅，所以不是等功能冷启动排名。自动阈值、真实 WXML 成本与字段大小变化留给第 4 项；列契约和公开化留给第 6 项。
 
-## 4. 微信密度验证（环境阻塞）
+## 4. 微信密度验证（已取得模拟器样本）
 
 入口按验收要求写好：[run-wechat-density.mjs](../../benchmarks/run-wechat-density.mjs) 与 [build-wechat-density.mjs](../../benchmarks/build-wechat-density.mjs) 生成独立工程 `.generated/wechat-density`，四个页面共用同一份平铺七字段 WXML（无子组件、无窗口化）；场景为表长 100 / 1000 × 变化行 1 / 10% / 50% / 100% × city 追加 0 / 128 个汉字（每行 +0 / +384 UTF-8 B）。每个样本断言业务模型、每个 WXML 行的 dataset 与布局、callback 次数、在途峰值，并把实际 JSON 补丁独立重放到初始视图。
 
-- 复跑：`npm run benchmark:density:render`，默认端口 9443；重连需要 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<封签工程>`。
-- 2026-10-13 无法取得样本。两次 `cli close` + `cli auto --project <该工程> --auto-port 9443 --trust-project` 都报 `✔ auto`、`automator.connect` 成功，随后所有 AppService 调用在 20 秒超时（`Verify live project build timed out`）；`cli quit` 后换端口 9444 重试同样超时。失败运行保留在 [wechat-density-runs](../../benchmarks/results/wechat-density-runs/)，`run.json` 为 `failed`，不写归档。
-- 同一时段最小原生控制工程可以立即返回 `__benchmarkBuild`、真实节点与截图，见 [wechat-probe-runs](../../benchmarks/results/wechat-probe-runs/)。为区分工具与 harness，driver 的 bundle 另在 `node:vm` 内跑通 5 项断言（夹具、字段大小、补丁字节、最终视图），见 `benchmarks/tests/density.test.mjs`；因此这是工具侧 AppService 通道问题，不是 adapter 或 driver 的问题。
-- 阻塞条件没有消除：需要一次能在该多页工程上响应 AppService 调用的工具会话。密度阈值在取得样本前不作结论，也不从第 3 项 Node 交叉点推断。
+- 复跑：`npm run benchmark:density:render`，端口由 `WECHAT_DENSITY_PORT` 指定（默认 9443，被占用时须换端口重建封签工程）；重连需要 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<封签工程>`。
+- 已完成两次成功运行：[最新 2026-10-13T16-52-30-231Z-a36a8998](../../benchmarks/results/wechat-density-runs/2026-10-13T16-52-30-231Z-a36a8998/README.md)（runner 与启动 helper 定稿后的复跑）与[首轮 2026-10-13T16-23-53-295Z-59937d20](../../benchmarks/results/wechat-density-runs/2026-10-13T16-23-53-295Z-59937d20/README.md)，两份都保留，不互相改写。各为四组 × 16 场景 × 3 次正式样本 = 192 次更新，另有 64 次预热；256 次初始/最终模型、全部 WXML 行、callback 和实际 JSON 补丁独立重放通过，8 张截图保留，SDK exception 为 0，`launch.method` 都是 `cli-auto-connect`。前后验证输入、工程与快照哈希。
+- 最新运行的 1000 行改全部：短字段公开逐行 45 ms / 25639 B、公开整表 41 ms / 106806 B、原型 sparse 31 ms / 25639 B、原型 whole 44 ms / 106806 B；city 每行追加 384 B 后，公开逐行 118 ms / 25639 B、公开整表 118 ms / 490806 B、原型 sparse 41 ms / 25639 B、原型 whole 81 ms / 490806 B。改单项：公开逐行 20 ms / 24 B、公开整表 68 ms / 106772 B。
+- 稳定性边界：短字段改全部两轮都是整表中位数略低（48/44 与 45/41 ms），长字段改全部则从 49/148 变成 118/118 ms —— 公开逐行与整表的排序在两轮之间翻转，不能当成稳定分界。原型 sparse 在首轮 16 个场景的中位数都不高于 whole，本轮是 15/16：100 行改全部出现 8 比 7 ms 的反转，且 min-max 重叠。因此只保留“1000 行场景下 sparse 中位数低于 whole”这一方向，不拟合自动阈值。
+- 策略结论：显式批量原型暂保持 sparse，不从公开逐行入口的交叉点推导原型阈值；整表成本随静态字段大小变化，两轮各 3 个模拟器样本不足以拟合通用百分比或推出真机结论。成本系数仍须显式注入。
+- 归档形态：完成运行保留 `results.json`、README、截图与产物快照；中途 `progress.json`（与 `results.json` 只差 `state` 和末尾 `summary`，本轮各约 17.75 MB）在运行成功时由 runner 删除，失败时保留作排障。两次已完成运行在提交前按同一规则去掉该重复文件，`results.json` 未被改动。
+- 启动修复：工程增加原生首页，进入被测页面与安装夹具都在更新时间外。SDK `launch` 在本机对缺失的 `Tool.getInfo().SDKVersion` 执行版本比较时报 `undefined.split`；runner 仅针对该已观察错误回退到 `cli auto` + `automator.connect`，保留原错误，并把启动方式与端口记进结果的 `launch` 字段（该字段中的端口是本轮之后才补上的，两次运行只记录了启动方式）。端口被旧窗口占用时仍明确失败，不自动关闭其他工程。
+- 早期 AppService 超时与后来的版本比较/端口失败全部保留在 [wechat-density-runs](../../benchmarks/results/wechat-density-runs/)，不改写为成功。原生首页诊断的 [成功证据](../../benchmarks/results/wechat-startup-runs/2026-10-13T16-08-21-134Z-c26c7098/startup.json) 是排障记录，不是密度或冷启动测量；正式测量不依赖被忽略的临时脚本。
 
 ## 5. 初始化、内存、资源释放（Node 部分已完成）
 

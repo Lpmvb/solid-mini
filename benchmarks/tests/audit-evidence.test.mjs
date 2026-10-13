@@ -66,3 +66,27 @@ test('failed runs without a measurement are included and artifact JSON is not a 
   assert.equal(inventory.reports.length, 0);
   assert.deepEqual(inventory.runs, [{ file: `${failure}/run.json`, runId: 'failed', state: 'failed', error: 'fixture crash' }]);
 });
+
+test('batch, resources, size and startup reports are inventoried with their artifacts', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'solid-mini-audit-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const [kind, name] of [['batch-list', 'batch-list.json'], ['resources', 'resources.json'],
+    ['size', 'size.json'], ['wechat-startup', 'startup.json']]) {
+    const directory = `benchmarks/results/${kind}-runs/one`;
+    await mkdir(path.join(root, directory), { recursive: true });
+    await writeFile(path.join(root, directory, 'run.json'), JSON.stringify({ runId: 'one', state: 'complete' }));
+    const artifact = `${directory}/runtime.cjs`;
+    await writeFile(path.join(root, artifact), kind);
+    await writeFile(path.join(root, directory, name), JSON.stringify({
+      purpose: 'fixture inventory', bundleHashes: { [artifact]: sha256(kind) },
+    }));
+  }
+  const inventory = await auditInventory(root);
+  assert.equal(inventory.reports.length, 4);
+  assert.equal(inventory.runs.length, 4);
+  for (const report of inventory.reports) {
+    assert.equal(report.runState, 'complete');
+    assert.equal(report.artifacts.length, 1);
+    assert.equal(report.artifacts[0].state, 'match');
+  }
+});

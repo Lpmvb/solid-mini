@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const primaryReports = new Set(['node.json', 'backpressure.json', 'costs.json', 'density.json',
   'optimization.json', 'projection.json', 'public-list.json', 'scaling.json', 'results.json',
+  'batch-list.json', 'resources.json', 'size.json', 'startup.json',
   'wechat.json', 'wechat-probe.json', 'wechat-attempt.json']);
 
 function category(file) {
