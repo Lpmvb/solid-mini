@@ -29,6 +29,7 @@
 - 声明列表 API 的微信模拟器实测 → [solid-mini/benchmarks/results/wechat-list/README.md](../../benchmarks/results/wechat-list/README.md)
 - 密集更新该发稀疏路径还是整表、交叉点在哪 → [solid-mini/benchmarks/results/density.md](../../benchmarks/results/density.md)；复跑不再覆盖归档，而是每次写入 [benchmarks/results/density-runs/](../../benchmarks/results/density-runs/)
 - 批量入口在行投影前选策略、显式成本系数与能力边界 → [work-plan.md 第 3 项](work-plan.md#3-密集更新批量入口)；行为契约 → [batch-list.test.mjs](../../benchmarks/tests/batch-list.test.mjs)；复跑 → `npm run benchmark:batch`
+- 列模型的元数据/热字段分离、显式策略与未完成测量 → [work-plan.md 第 6 项](work-plan.md#6-通用模式与后续优化进行中)；原型 → [column-list.mjs](../../benchmarks/experimental/column-list.mjs)；行为契约 → [column-list.test.mjs](../../benchmarks/tests/column-list.test.mjs)
 - 初始化耗时、挂载/释放后堆增量与反复挂卸的回收 → [work-plan.md 第 5 项](work-plan.md#5-初始化内存资源释放node-与微信首屏已测)；复跑 → `npm run benchmark:resources`；行为契约 → [tests/resources.test.mjs](../../tests/resources.test.mjs)
 - 微信首屏与应用 JS 启动（冷/暖挂载、真实 WXML 七字段、补丁重放） → [work-plan.md 第 5 项](work-plan.md#5-初始化内存资源释放node-与微信首屏已测)；正式运行 → [2026-10-13T17-42-33-080Z-6f0df034](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-42-33-080Z-6f0df034/README.md)；复跑 → `npm run benchmark:startup:render`；行为契约 → [startup.test.mjs](../../benchmarks/tests/startup.test.mjs)
 - 当前基础、列表与全量 API 的生产体积及范围 → [当前包体积](../../benchmarks/results/size-runs/2026-10-13T16-14-53-465Z-89104213/README.md)；复跑 → `npm run benchmark:size`；行为契约 → [size.test.mjs](../../benchmarks/tests/size.test.mjs)
