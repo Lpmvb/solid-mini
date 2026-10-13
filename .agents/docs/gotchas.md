@@ -22,9 +22,18 @@
 
 **改 `package.json` 会让旧报告哈希对不上。** 报告记录的是测量那一刻的源码哈希；新增一个 npm script 就会让 `package.json` 那一条失配（已经发生过一次）。正确做法是在报告里写明漂移范围，而不是偷偷重算哈希；被测源码与 bundle 没变时，结论仍然成立。
 
+**归档哈希守卫会因为后续运行时变更而必然失败。** `benchmarks/run-projection.mjs` 在测量前断言 `src/runtime.ts`、`src/index.ts` 等文件与 `results/node.json` 记录的哈希一致；`lists` API 落地后这两个文件已变，该守卫现在必然在断言处抛错（2026-10-13 复现：实际 `4aa88f6b…` 对记录 `b93bc878…`）。同一次检查里，`public-list.json` 的 `package.json` 哈希也因只改脚本而漂移（`f728392e` → `d47e79e7`），其余 13 个键不变。
+
+- 处理只有两种：明确重跑该报告并当作新证据，或在报告里写明漂移范围。不要只把哈希改成新值。
+- 仅脚本、注释这类改动（被测源码与 bundle 未变）不动结论；`src/` 变了，旧报告的结论就不再自动继承。
+
 ## 运行时约定
 
 **`update(key, patch)` 不能改 key。** 补丁里出现 key 字段会被同步抛错，提示改用 `replace`；列表的结构变化一律走 `replace` / `append` / `remove`。
+
+**`replace()` 不是“发一张整表”。** key 稳定时 `createList.replace()` 复用已有行 store，只有真正变化的行进入补丁——字节数与逐行 `update()` 完全相同，却要多付“把每行快照重新写回 store”的校验与赋值成本。5000 条改全部：`update` 循环 46.670 ms，`replace` 61.852 ms，两者都发 132641 B 稀疏路径。想发真正的整表补丁，目前只能靠 `bindList` 的行身份变化回退（同一场景 14.137 ms / 538047 B）。证据见 [密集更新交叉点](../../benchmarks/results/density.md)。
+
+- 这个行为由回归测试固定：`tests/list.test.mjs` 的 "same-key replacement reuses subscriptions and new objects stay input-isolated" 断言 `replace()` 之后只发变化的行路径。
 
 **声明名会冲突。** `data`、`lists`、methods 与宿主已有的属性、以及 `setData` / `onLoad` 这类保留名不能重名，运行时在 setup 阶段直接抛错（保留名列表在 `src/runtime.ts`）。重复 key 在 `createList` 中同样直接抛错。
 

@@ -31,3 +31,5 @@ Production Node + actual JSON serialization/parsing + callback mock; no WeChat r
 原始样本、p10/p90、输入哈希见 [public-list.json](public-list.json)。复跑：`npm run benchmark:list`。
 
 归档哈希中被测源码、adapter、输入与 bundle 都与当前一致；唯一例外是 `package.json`：测量后新增了 `benchmark:list:render` 脚本，该文件当前哈希与报告记录不同，不影响任何被测量产物，上表数字仍对应当前测量代码。
+
+> 哈希漂移说明（2026-10-13 追加，非测量结果）：此后只改动了 `package.json` 的 script（`test` 现在同时跑开发与生产两种条件，并新增 `benchmark:density`），`src/`、adapter 与 bundle 均未变；本报告记录的 14 个哈希键中只有 `package.json` 一条失配（`f728392e` → `d47e79e7`），其余 13 条与当前工作树一致，因此上述结论仍然成立。详见 [.agents/docs/gotchas.md](../../.agents/docs/gotchas.md)。
