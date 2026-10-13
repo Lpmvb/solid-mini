@@ -31,5 +31,5 @@
 
 ## 证据
 
-- 运行时 25 项 + 声明列表 20 项回归：`npm test`（开发与生产构建各一遍）。
+- 运行时 25 项 + 声明列表 20 项 = 45 项回归：`npm test`（先构建，再用 `--conditions=development` 与默认条件各跑一遍同一批测试文件）。
 - 公开 API 的补丁形态与耗时：Node 见 [../solid-mini/benchmarks/results/public-list.md](../../benchmarks/results/public-list.md)，微信模拟器见 [wechat-list](../../benchmarks/results/wechat-list/README.md)。

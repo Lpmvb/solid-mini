@@ -20,7 +20,8 @@
 - **精确锁 RC 版本。** `@solidjs/signals@2.0.0-rc.14` 是 Solid 2 的 RC 响应式核心，RC 期间不写范围版本；调研与替代版本见 [../solid-mini/docs/research.md](../../docs/research.md)。
 - **视图继续用原生 WXML/WXSS。** 框架只负责把响应式状态映射进页面/组件 data，不做模板编译，也不接管样式。
 - **esbuild 只服务示例构建。** 它把运行时打成一份 `vendor/solid-mini.js` 供页面与组件共享；它不是库的发布构建，也不提供 watch、分包或业务共享模块提取。详见 [../solid-mini/README.md](../../README.md)。
-- **两套构建都要过测试。** `npm test` 用 `--conditions=development` 跑一遍，同样的测试文件再在生产构建下跑一遍；两种构建下行为必须一致（`package.json` 的 `test` / `check`）。
+- **两套构建都要过测试。** `npm test` 先构建，再用 `--conditions=development` 跑一遍测试，最后不带该条件再跑一遍同一批测试文件；两种构建下行为必须一致。`npm run check` 在此基础上补类型检查、示例构建与无 DOM 冒烟验证。
+  - 证据：[package.json](../../package.json) 的 `test` / `check`；2026-10-13 在 Node 24.21.0 上 `npm run check` 通过：开发与生产两遍各 45 项测试全绿，类型检查、示例构建与冒烟均通过。
 - **Vue Mini 只在基准里当对照。** 它是 `devDependencies` 中的比较对象，不是运行时依赖，也不参与库的发布产物。
 
 ## 尚未引入，且不要顺手引入
