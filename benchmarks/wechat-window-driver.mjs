@@ -2,13 +2,13 @@ import { utf8Bytes } from './shared/text-bytes.mjs';
 
 export const windowRowHeight = 32;
 
-export function installWindowPage(register, arm) {
+export function installWindowPage(register, arm, options = {}) {
   const originalPage = Page;
   Page = definition => {
     const load = definition.onLoad, ready = definition.onReady;
     definition.onLoad = function(...args) {
       this.__renderReady = false;
-      const perf = wx.getPerformance?.();
+      const perf = options.clock === 'Date.now' ? null : wx.getPerformance?.();
       const now = () => perf?.now ? perf.now() : Date.now();
       const trace = this.__window = { now, clock: perf?.now ? 'wx.getPerformance().now' : 'Date.now',
         calls: 0, bytes: 0, pending: 0, peak: 0, lastCallback: 0, patches: [],

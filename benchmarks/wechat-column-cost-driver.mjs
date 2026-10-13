@@ -44,7 +44,7 @@ export function registerNativeCostPage(split) {
 
 // All arms use the same trace/barrier. The inner wrapper remains responsible
 // for JSON witnesses and pending counts; this wrapper splits timing boundaries.
-export function installColumnCostPage(register, arm) {
+export function installColumnCostPage(register, arm, options = {}) {
   const originalPage = Page;
   Page = definition => {
     const load = definition.onLoad, measure = definition.windowMeasure, trace = definition.windowTrace;
@@ -78,5 +78,5 @@ export function installColumnCostPage(register, arm) {
     };
     return originalPage(definition);
   };
-  try { installWindowPage(register, arm); } finally { Page = originalPage; }
+  try { installWindowPage(register, arm, options); } finally { Page = originalPage; }
 }

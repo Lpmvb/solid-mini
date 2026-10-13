@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-13T21-25-07-988Z-af294843",
+  "startedAt": "2026-10-13T21:25:07.990Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: submitDelayMs\n    at checkLayoutSample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-column-layout.mjs:131:5)\n    at accept (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-layout.mjs:52:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-layout.mjs:62:9",
+  "finishedAt": "2026-10-13T21:25:26.231Z"
+}

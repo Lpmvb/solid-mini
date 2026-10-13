@@ -57,6 +57,10 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 ## 运行目录与归档保护
 
+列布局局部化入口 `npm run benchmark:columns:layout` 在 `.generated/wechat-column-layout/<run>/project` 构建七组原生页面，结果保存到 `results/wechat-column-layout-runs/<run>/`，默认端口 9510（`WECHAT_COLUMN_LAYOUT_PORT` 可改）。平铺组比较行内热字段、动态下标与命名模板；标量分列组比较动态下标与命名模板；对象分列组比较遍历元数据/遍历热字段对象（两者都保持 `wx:key=id`）。每个数据形状组内 JSON 补丁逐字节一致，范围/隐藏补丁全组一致。100/1000/5000 行、九步、一轮预热与三轮正式样本；各组另在 100 行验证移动、移动后写入、删除、追加、清空，不混入性能汇总。每步检查独立模型、业务视图、真实 WXML 行与 HIGH/LOW 节点、精确补丁 key、独立重放、callback 与计时分段。原生 `__webviewId__` 从业务重放/保留字节中排除，完整宿主 JSON 字节单独报告。全部显式使用 `Date.now`（毫秒分辨率），避开已观察到相邻读取回退的 SDK performance 时钟；不钳制负值。失败保留原始 pendingSample；命名模板不是自定义组件，不推导组件隔离、设备、自动阈值或公开 API。
+
+[七组正式运行](results/wechat-column-layout-runs/2026-10-13T21-34-27-530Z-1d5c3430/README.md) 通过 567 个正式步骤、791 次核对，76 项输入/27 个产物/7 张截图校验，SDK exception 0。5000 行平铺同一数据和 25 B 补丁，行内字段/动态下标为 79/1934 ms；标量分列同一 24 B 补丁，动态下标/命名模板为 1963/728 ms。表达式组织是本轮隔离出的成本贡献因素，不证明内部算法；命名模板仍慢于平铺，自定义组件与框架集成是下一项实验。四次失败均保留，详见 [工作清单](../.agents/docs/work-plan.md#6-通用模式与后续优化进行中)。
+
 列模板成本排障入口 `npm run benchmark:columns:cost` 在 `.generated/wechat-column-cost/<run>/project` 构建六组封签页面，结果写入 `results/wechat-column-cost-runs/<run>/`，默认端口 9508（`WECHAT_COLUMN_COST_PORT` 可改）。公开逐行与列 sparse 各有原生 `setData` 的同模板、同补丁控制；原生两种布局另有仅删除 HIGH/LOW 条件节点的 plain 组。100/1000/5000 行 × 安装/可见单项/范围/隐藏/隐藏单项/隐藏范围/恢复显示七步，一轮预热、三轮正式样本，组顺序轮转。隐藏时全量数组仍保留但行节点撤下；逐步核对独立业务模型、page.data、每行真实 WXML dataset/32px 高度、分支、callback 栅栏、补丁 key 和 JSON 独立重放；汇总前逐值验证同布局的补丁完全相同，范围补丁在全组完全相同。另报 action 到 setData、setData 同步返回、setData 到 callback，原生分段包含共享见证 wrapper。它用于隔离框架调度与原生模板路径，未分别插桩微信内部 diff 和跨线程传输；不作为设备排名或自动阈值。失败运行保留，成功运行删除重复进度快照，旧测量不改写。
 
 列模型对照入口 `npm run benchmark:columns` 在 `results/column-list-runs/<run>/` 保存五组 × 30 场景 × 15 样本的 Node 更新与安装、实际 bundle 和前后哈希；每样本验证业务视图与实际 JSON 补丁独立重放。`npm run benchmark:resources` 现另加 column-list 模式，在三进程显式 GC 下观察安装、heapUsed 和 30 次挂卸，所有列模型句柄也用 WeakRef 校验回收。列表示改变数据契约，原型没有公开响应式行 store/accessor；不作为等功能冷启动、微信渲染或设备内存排名。连续结构操作与卸载回归在 `tests/column-comparison.test.mjs`，补丁校验器回归在 `tests/column-view.test.mjs`；通过 `benchmark:projection:verify` 两种条件运行。旧运行保持各自输入，源码变化后另建结果。

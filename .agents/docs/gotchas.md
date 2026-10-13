@@ -4,6 +4,8 @@
 
 ## 微信开发者工具自动化
 
+**SDK performance 时钟可能在相邻读取间回退。** 2026-10-14 的[列布局预热尝试](../../benchmarks/results/wechat-column-layout-runs/2026-10-13T21-25-07-988Z-af294843/run.json) 在首个原生安装样本被 `submitDelayMs >= 0` 拒绝。随后对同一在线页面取原始 trace，观察到 `wx.getPerformance().now` 下的提交前延迟为 -0.022216796875 ms，而 callback 分段仍能相加；这不是负的实际提交耗时。失败尝试不补写该诊断值，不改为成功。新的列布局工程显式选择 `Date.now` 并报告毫秒分辨率，仍拒绝负值，不做钳制或放宽时间断言；[回归](../../benchmarks/tests/column-layout.test.mjs) 令 SDK performance 查询直接抛错，验证选定时钟确实绕开它。共享 driver 的既有默认时钟未改，旧测量保持原状。新 runner 还在校验前保留 pendingSample，失败报告包含触发断言的原始 trace/节点快照，避免只有错误名称无法复盘。
+
 **端口在监听 ≠ AppService 可用。** 工具窗口若卡住，`evaluate` / `callWxMethod` / `currentPage` 会全部超时，但端口仍然接受连接，看起来像 SDK 或代码问题。
 
 - 恢复：先 `cli close --project <项目路径>`，再 `cli auto --project <项目路径> --auto-port 9442 --trust-project`，等约 20 秒，然后用 `automator.connect` 连接同一端口。
