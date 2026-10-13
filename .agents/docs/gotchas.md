@@ -19,6 +19,8 @@
 
 **SDK `launch` 的版本比较和可用连接是两回事。** 本机 SDK 0.12.1 从 `Tool.getInfo()` 取 `SDKVersion`，对缺失值调用 `licia/cmpVersion` 的 `.split()` 而抛 TypeError；同工程可经 CLI auto + `automator.connect` 工作。密度 runner 的 [启动 helper](../../benchmarks/shared/wechat-launch.mjs) 只为该已观察错误回退，保留错误与启动方法、探测 AppService 响应后再验证构建标识。端口占用与普通连接失败不会自动关闭其他工程或触发回退；重连路径不启动窗口。原生首页排障与 SDK 回退一起在正式运行验证，但这不是全应用冷启动测量。
 
+**窗口工程的配置是 AppService 启动排障的疑点，原生控制通过仍须逐工程验证。** 窗口验证在 9497/9498/9500 上反复探测超时，而 [9499 原生控制](../../benchmarks/results/wechat-probe-runs/2026-10-13T20-07-10-758Z-01a79d86/wechat-probe.json) 的标识、WXML 与截图通过。独立诊断仅保留原生首页：原配置在 9501 [失败](../../benchmarks/results/wechat-window-startup-probe-runs/2026-10-13T20-11-41-302Z-f11a497b/startup.json)，缩减配置在 9502 [通过](../../benchmarks/results/wechat-window-startup-probe-runs/2026-10-13T20-13-49-654Z-66192114/startup.json)，只将 setting 改为 `{es6:true}`、保留标题和样式在 9503 [通过](../../benchmarks/results/wechat-window-startup-probe-runs/2026-10-13T20-14-59-851Z-23c737a8/startup.json)。移除显式 `minified:false` 后完整四页工程在 9504 完成所有行为采样，随后汇总另因下述字节断言失败；相同配置的 9505 [新运行](../../benchmarks/results/wechat-window-runs/2026-10-13T20-23-47-479Z-6e639c48/run.json) 再次探测超时。因此配置不是已经证明的根因或通用修复，工具启动仍不稳定；诊断不计性能结果。入口见 [run-wechat-window-startup-probe.mjs](../../benchmarks/run-wechat-window-startup-probe.mjs)，每次另开运行；SDK 在返回连接前失败可能遗留不可访问的 socket，失败记录写完后入口退出，避免空等。
+
 **SDK 的嵌套操作参数也必须在页面内归一化。** 列模板的 [首次运行](../../benchmarks/results/wechat-columns-runs/2026-10-13T18-53-35-010Z-9d18615f/results.json) 在 append 的严格 JSON 快照中报 `Data bindings accept only plain objects and arrays`：SDK 传入行的 prototype 不等于页面的 `Object.prototype`，只有顶层字符串/数值参数的更新没有暴露此问题。页面内 `JSON.parse(JSON.stringify(operation))` 后另建 [成功运行](../../benchmarks/results/wechat-columns-runs/2026-10-13T18-58-17-753Z-7335225f/README.md)，不能因此放宽运行时对非普通对象的拒绝。归一化是 harness 成本，应在 mutation 和安装计时之前做；[column-driver.test.mjs](../../benchmarks/tests/column-driver.test.mjs) 用 VM 与宿主的不同 realm 固定此边界。密度 reset 同步调整了计时边界，旧密度安装时间仍包含归一化，历史数值不重写。
 
 **CLI 关闭成功不表示旧端口立即释放，重试必须有自己的端口。** 首屏入口先用同端口重试，[失败运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-22-29-511Z-0429b617/startup.json) 的 data 第一次探测超时后，后两次只报端口占用；之后按轮次、组和尝试分配端口，[四组冒烟运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-29-52-320Z-af0d939f/README.md) 完成了 16 次页面验证，data 第二次、createList 第三次成功。因此“失败后换端口”修复重试控制流，不证明工具首次启动已经稳定，也不能把失败尝试或开窗耗时藏起来。SDK launch 在这次运行的部分重试中能成功，缺失版本的错误并非每次启动必然出现。
@@ -54,6 +56,8 @@
 **后续步骤只读已有的运行。** 真实点击与摘要各自新开运行，用 `openRun()` 按运行 id 或显式路径读取测量运行——它只解析 `run.json`，调用方检查状态与内容，从不修改源运行。这样一次点击链的 `prepare`/`verify` 与它引用的测量都能各自独立复查。
 
 **报告正文里的数字必须由同一次的数据算出。** 第一版 density runner 把 `0.133 ms` / `10.206 ms` / `20–40 倍` 写死在模板字符串里，和它自己输出的 JSON 对不上（实际约 `0.18` / `10.34 ms`，字节比随密度在 `4.1×` 到 `21515×` 之间）。错误只留在归档报告里，不会有人自动发现。现在结论段一律从 `summary` 现算。
+
+**整个原生 page.data 的字节数不是跨页面实例的不变量。** [窗口汇总失败运行](../../benchmarks/results/wechat-window-runs/2026-10-13T20-15-45-533Z-407ccd30/results.json) 完成 612 个正式步骤与 816 次行为核对，SDK exception 为 0，随后在 `retainedViewBytes` 的样本相等断言失败。AppService 检查发现开发者工具注入 `__webviewId__`；编号从一位变成两位，100 行 bindList 常驻 JSON 从 10733 B 变成 10734 B，而补丁仍为 10715 B。修复只将完整宿主 JSON 的汇总改为中位数/min-max，保留每个原始值；模型、补丁字节、节点和绑定数继续严格核对，不能因此放宽正确性门槛。失败运行保持失败，新源码须重建、封签并另跑。
 
 **报告标题与结论不得超出这次运行真正做的范围。** 同一入口可以有不同覆盖面的模式：列模板 runner 的 `--conditions-only` 不产生任何鼠标输入，报告必须写明 `scope: conditions-only` 与 clicks 为 0，不能把“条件分支通过”写成“点击通过”。反过来，历史 [列渲染报告](../../benchmarks/results/wechat-columns-runs/2026-10-13T18-58-17-753Z-7335225f/README.md) 末段曾用“条件”描述当时并没有条件分支的模板，属于同一类越界，生成器已更正、历史报告原样保留。写报告时按 `scope` 与实测断言生成措辞，不用更漂亮的说法覆盖实际覆盖面。
 

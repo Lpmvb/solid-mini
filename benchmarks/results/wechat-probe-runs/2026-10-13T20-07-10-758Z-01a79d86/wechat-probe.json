@@ -1,0 +1,68 @@
+{
+  "runId": "2026-10-13T20-07-10-758Z-01a79d86",
+  "hashes": {
+    "benchmarks/probe-wechat.mjs": "b72c682a30e40193efee2fe066b61199139df7e960d3e3ce5858692b1ecee272",
+    "benchmarks/wechat-appservice.mjs": "c8ac868b8b7736bedab6441af29c1fb686098d0133f4c19c011bf2977c52d7aa",
+    "benchmarks/shared/evidence.mjs": "0b863bf2474d01cfceedd0e9ab55a117c6b8e204d35c164551e793ab2a03bb54",
+    "benchmarks/shared/wechat-evidence.mjs": "3ae2d05dd5a820fdbe32cb8f6e9b0c348513b89c300d2555a4fd815da31026b8",
+    "benchmarks/shared/wechat-launch.mjs": "253d58316675a3b5c6c1be114d018559b55b6eb46ae0e915608a889f40a14515",
+    "benchmarks/wechat/project.config.json": "18e194d3e1db0cab7221280f49af6d90a00c3f3d47f64cf1280ae7b7ae1d3b0e",
+    "package.json": "aacc9ce1203950dc2d58b479705d93f20cc7d81c2cbf58f368cfd5b18eadf81b",
+    "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3"
+  },
+  "projectEvidence": {
+    "project": "/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/wechat-probe/2026-10-13T20-07-10-758Z-01a79d86/project",
+    "buildId": "f13d6a78-5c37-4914-980a-5361744908bb",
+    "buildInputs": {
+      "benchmarks/probe-wechat.mjs": "b72c682a30e40193efee2fe066b61199139df7e960d3e3ce5858692b1ecee272",
+      "benchmarks/wechat-appservice.mjs": "c8ac868b8b7736bedab6441af29c1fb686098d0133f4c19c011bf2977c52d7aa",
+      "benchmarks/shared/evidence.mjs": "0b863bf2474d01cfceedd0e9ab55a117c6b8e204d35c164551e793ab2a03bb54",
+      "benchmarks/shared/wechat-evidence.mjs": "3ae2d05dd5a820fdbe32cb8f6e9b0c348513b89c300d2555a4fd815da31026b8",
+      "benchmarks/shared/wechat-launch.mjs": "253d58316675a3b5c6c1be114d018559b55b6eb46ae0e915608a889f40a14515",
+      "benchmarks/wechat/project.config.json": "18e194d3e1db0cab7221280f49af6d90a00c3f3d47f64cf1280ae7b7ae1d3b0e",
+      "package.json": "aacc9ce1203950dc2d58b479705d93f20cc7d81c2cbf58f368cfd5b18eadf81b",
+      "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3"
+    },
+    "projectHashes": {
+      "miniprogram/app.js": "21228a620169944d914dd2a3a627ff85b1e91b53ed89ebe2c8c55e35b9967b36",
+      "miniprogram/app.json": "674b227c4fb20c9df0690fa7766c2e311c8dd7703100a3c9e055bb0a42f12a6d",
+      "miniprogram/pages/index/index.js": "4aa8565cc2d6f09ae2358b351dd468d06aa5a62d42a6c9180f2bfa30276bc346",
+      "miniprogram/pages/index/index.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "miniprogram/pages/index/index.wxml": "09a923a896bb1da96de5a32a6b66130394212770a9c0012bd64162c79f726357"
+    },
+    "bundleHashes": {
+      "benchmarks/results/wechat-probe-runs/2026-10-13T20-07-10-758Z-01a79d86/artifacts/miniprogram/app.js": "21228a620169944d914dd2a3a627ff85b1e91b53ed89ebe2c8c55e35b9967b36",
+      "benchmarks/results/wechat-probe-runs/2026-10-13T20-07-10-758Z-01a79d86/artifacts/miniprogram/app.json": "674b227c4fb20c9df0690fa7766c2e311c8dd7703100a3c9e055bb0a42f12a6d",
+      "benchmarks/results/wechat-probe-runs/2026-10-13T20-07-10-758Z-01a79d86/artifacts/miniprogram/pages/index/index.js": "4aa8565cc2d6f09ae2358b351dd468d06aa5a62d42a6c9180f2bfa30276bc346",
+      "benchmarks/results/wechat-probe-runs/2026-10-13T20-07-10-758Z-01a79d86/artifacts/miniprogram/pages/index/index.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "benchmarks/results/wechat-probe-runs/2026-10-13T20-07-10-758Z-01a79d86/artifacts/miniprogram/pages/index/index.wxml": "09a923a896bb1da96de5a32a6b66130394212770a9c0012bd64162c79f726357"
+    }
+  },
+  "generatedAt": "2026-10-13T20:07:10.767Z",
+  "control": "Plain native Page with static data and ping; no benchmark driver",
+  "launch": {
+    "method": "cli-auto-connect",
+    "port": 9499,
+    "sdkLaunchError": "Cannot read properties of undefined (reading 'split')"
+  },
+  "state": "passed",
+  "channel": "SDK public MiniProgram.evaluate / App.callFunction",
+  "renderedNode": {
+    "dataset": {
+      "ok": true
+    },
+    "left": 0,
+    "right": 390,
+    "top": 0,
+    "bottom": 22,
+    "width": 390,
+    "height": 22
+  },
+  "screenshot": "wechat-control.png",
+  "screenshots": [
+    {
+      "file": "wechat-control.png",
+      "wechat-control.png": "30c9cc72d41645cc2bbbab187299e88c6ac7c295136262ce532bb4ca73f46316"
+    }
+  ]
+}

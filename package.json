@@ -26,6 +26,7 @@
     "benchmark:columns:render": "node benchmarks/run-wechat-columns.mjs",
     "benchmark:columns:ui": "node benchmarks/run-wechat-column-ui.mjs",
     "benchmark:window": "node benchmarks/run-window-list.mjs",
+    "benchmark:window:render": "node benchmarks/run-wechat-window.mjs",
     "benchmark:resources": "node benchmarks/run-resources.mjs",
     "benchmark:startup:render": "node benchmarks/run-wechat-startup.mjs",
     "benchmark:size": "node benchmarks/run-size.mjs",

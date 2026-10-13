@@ -1,0 +1,1 @@
+<view id="window-startup" data-ok="{{ok}}">Window ready</view>

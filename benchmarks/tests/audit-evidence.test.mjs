@@ -73,6 +73,7 @@ test('list experiments, rendered columns, column UI, resources, size and startup
   for (const [kind, name] of [['batch-list', 'batch-list.json'], ['resources', 'resources.json'],
     ['column-list', 'column-list.json'], ['wechat-columns', 'results.json'],
     ['wechat-column-ui', 'results.json'], ['window-list', 'window-list.json'],
+    ['wechat-window', 'results.json'],
     ['size', 'size.json'], ['wechat-startup', 'startup.json']]) {
     const directory = `benchmarks/results/${kind}-runs/one`;
     await mkdir(path.join(root, directory), { recursive: true });
@@ -84,8 +85,8 @@ test('list experiments, rendered columns, column UI, resources, size and startup
     }));
   }
   const inventory = await auditInventory(root);
-  assert.equal(inventory.reports.length, 8);
-  assert.equal(inventory.runs.length, 8);
+  assert.equal(inventory.reports.length, 9);
+  assert.equal(inventory.runs.length, 9);
   for (const report of inventory.reports) {
     assert.equal(report.runState, 'complete');
     assert.equal(report.artifacts.length, 1);
