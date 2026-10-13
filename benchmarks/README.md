@@ -55,6 +55,7 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 ## 结果与范围
 
+- [独立批量入口 Node 对照](results/batch-list-runs/2026-10-13T15-32-23-872Z-6233b301/README.md)：在行投影与路径构造之前，通过显式写入元数据选择 sparse / whole；仅接收标量展示字段，不导出为公开 API。4 组 × 12 场景 × 15 样本，每次独立重放实际 JSON 补丁。原型 sparse 在本次所有测试点的中位数低于原型 whole，自动切换阈值尚未校准。`npm run benchmark:batch` 写新的 `results/batch-list-runs/<run>/`，保留实际 bundle、测试与源码哈希；21 项行为回归纳入 `benchmark:projection:verify`。
 - [Node 实测表](results/node.md)：每项 15 个样本，3 个独立进程，各预热 3 轮、测量 5 轮；进程及场景顺序轮转，中位数及 p10/p90 全部保留。最终数据严格校验在计时之外。复跑 `npm run benchmark:node` 写入新的 `results/node-runs/<run>/` 与 `results/backpressure-runs/<run>/`，不改写本表。
 - [Node 原始结果](results/node.json)：记录环境、精确版本、源码/锁文件哈希、各次时间、setData 次数及 UTF-8 字节。
 - [优化前后对比](results/optimization.md)：优化前在本机重新运行的 [基线](results/baseline/node.json) 及 [运行时源码](results/baseline/runtime.ts) 已保留。默认 `npm run benchmark:compare` 严格比较这两份历史报告，写入新的 `results/optimization-runs/<run>/`，不验证当前源码与旧报告吻合。比较新报告时显式运行 `node benchmarks/compare-node.mjs <before.json> <after.json>`；环境、依赖、工作负载、adapter、构建与计时规则及调用数/字节都必须可比，不能为通过门槛而放宽检查。`BENCH_RESULTS_DIR` 可指定 Node 报告父目录（相对 `benchmarks/`），其下仍新建运行 id；其他机器需要先建立该机器的基线。
