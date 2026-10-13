@@ -15,6 +15,7 @@ npm run benchmark:projection:verify
 npm run benchmark:projection
 npm run benchmark:list
 npm run benchmark:density
+npm run benchmark:size
 npm run benchmark:render
 npm run benchmark:evidence
 npm run benchmark:audit
@@ -41,7 +42,7 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 ## 运行目录与归档保护
 
-复跑型入口一律写入 `benchmarks/results/<kind>-runs/<run>/`，不再覆盖 `results/` 下的历史报告。已转换的入口：`run-node.mjs`、`run-stress.mjs`、`profile-node.mjs`、`compare-node.mjs`、`compare-scaling.mjs`、`run-projection.mjs`、`run-density.mjs`、`run-list.mjs`、`run-batch-list.mjs`、`run-resources.mjs`、`run-wechat.mjs`、`run-wechat-render.mjs`、`run-wechat-list.mjs`、`run-wechat-density.mjs`、`probe-wechat.mjs`、`wechat-ui-events.mjs`、`summarize-wechat-render.mjs`。
+复跑型入口一律写入 `benchmarks/results/<kind>-runs/<run>/`，不再覆盖 `results/` 下的历史报告。已转换的入口：`run-node.mjs`、`run-stress.mjs`、`profile-node.mjs`、`compare-node.mjs`、`compare-scaling.mjs`、`run-projection.mjs`、`run-density.mjs`、`run-list.mjs`、`run-batch-list.mjs`、`run-resources.mjs`、`run-size.mjs`、`run-wechat.mjs`、`run-wechat-render.mjs`、`run-wechat-list.mjs`、`run-wechat-density.mjs`、`probe-wechat.mjs`、`wechat-ui-events.mjs`、`summarize-wechat-render.mjs`。
 
 - **运行 id 不复用。** `benchmarks/shared/evidence.mjs` 的 `runPaths()` 生成 `<ISO 时间戳>-<8 位随机>`；`reserveRun()` 用不带 `recursive` 的 `mkdir` 建立运行目录，目录已存在就直接抛错。半截的运行目录也是证据，绝不复用。
 - **`run.json` 生命周期。** `reserveRun()` 先写 `{runId, startedAt, state:'running'}`；未捕获异常与正常提前退出会把状态改成 `failed`，附可获取的堆栈与退出码；`completeRun()` 写 `complete`，`failRun()` 写 `failed`。同一个运行不能结束两次。结果与报告文件用 `{flag:'wx'}` 写入，截图只写本次运行目录。强制杀进程或断电可能留下 `running`，这种半截目录仍不复用，也不视为有效测量。
@@ -55,6 +56,7 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 ## 结果与范围
 
+- [当前 API 生产包体积](results/size-runs/2026-10-13T16-14-53-465Z-89104213/README.md)：基础 Solid/Vue Mini gzip 20843/9856 B，Solid 列表入口 21477 B，全量入口 21655/11265 B。五组使用相同构建选项，保留入口、CJS、gzip、metafile 和源码/实际依赖哈希；二次构建一致、解压一致，VM 验证更新与卸载。全量功能集合不同，保留导出的体积也不是业务 tree shaking、上传包、首屏或 TSX 产物。`npm run benchmark:size` 写新的 `results/size-runs/<run>/`。
 - [独立批量入口 Node 对照](results/batch-list-runs/2026-10-13T15-32-23-872Z-6233b301/README.md)：在行投影与路径构造之前，通过显式写入元数据选择 sparse / whole；仅接收标量展示字段，不导出为公开 API。4 组 × 12 场景 × 15 样本，每次独立重放实际 JSON 补丁。原型 sparse 在本次所有测试点的中位数低于原型 whole，自动切换阈值尚未校准。`npm run benchmark:batch` 写新的 `results/batch-list-runs/<run>/`，保留实际 bundle、测试与源码哈希；21 项行为回归纳入 `benchmark:projection:verify`。
 - [初始化与资源释放的 Node 证据](results/resources-runs/2026-10-13T15-47-51-486Z-20343f3e/README.md)：`data`、`createList`、`bindList` 三种绑定在 100/1000/5000 行下的安装耗时、callback 完成时间、初始补丁字节、挂载后与释放后的 V8 堆增量，以及连续 30 次挂卸后的堆与 WeakRef 回收。每格 15 样本、3 个进程、显式 GC。结论：挂卸后堆增量不再随轮次增长，30 次 cleanup 各一次、宿主全部可回收；`createList` 的挂载堆增量明显高于通用 `data`，因为它持有行 store 副本。`npm run benchmark:resources` 写新的 `results/resources-runs/<run>/`。行为侧由 `tests/resources.test.mjs` 固定，两种构建条件各 2 项。
 - [微信密度与字段大小验证入口](run-wechat-density.mjs)（第 4 项）：独立工程 `.generated/wechat-density`，四个页面共用同一份平铺七字段 WXML，无子组件与窗口化。场景为表长 100/1000 × 变化行 1/10%/50%/100% × city 追加 0/128 个汉字，逐样本断言模型、每个 WXML 行的 dataset 与布局、callback 次数与在途数，并独立重放实际 JSON 补丁。`npm run benchmark:density:render` 写 `results/wechat-density-runs/<run>/`。2026-10-13 该工程在本机工具侧不可控：连接成功但所有 AppService 调用超时，只有失败运行与 VM 级 driver 回归，尚无密度样本，见 [性能证据现状](../.agents/docs/evidence-status.md)。
@@ -75,7 +77,7 @@ Node 包含响应式调度、快照、真实 JSON stringify/parse 和模拟 setD
 
 旧三组模拟器入口使用同一页面和组件模板，记录全局 Page/Component 的 setData 完成，原计划 1 轮预热、5 轮采样，Page.* 预检未能通过，没有有效样本。新九组入口使用相同原始模板衍生节点校验 dataset，数值列另外适配 amount property。`callbackMilliseconds` 是业务 mutation 到最后被跟踪原生回调的时间；`barrierMilliseconds` 另包含两轮 timer/nextTick 静默检查。夹具安装和实际节点查询都在计时外，1 次预热、3 次采样、框架顺序轮转。结果不推导真机排名。
 
-本次没有测静态文章启动、TSX 编译产物、初始化内存或真机。代表性 API 包大小仅覆盖 Page、Component、signal/ref、memo/computed、store/reactive、ready 和 cleanup，不是框架全量 API。生产构建均使用相同 esbuild/minify/neutral/ES2020 配置。
+历史三方报告没有测静态文章启动、TSX 编译产物、初始化内存或真机；新增 Node 初始化/内存与当前 API 体积证据见本节的独立运行。旧代表性 API 包大小仅覆盖 Page、Component、signal/ref、memo/computed、store/reactive、ready 和 cleanup，不是框架全量 API。生产构建均使用相同 esbuild/minify/neutral/ES2020 配置。
 
 ## 当前实现的含义
 

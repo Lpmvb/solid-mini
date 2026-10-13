@@ -30,6 +30,7 @@
 - 密集更新该发稀疏路径还是整表、交叉点在哪 → [solid-mini/benchmarks/results/density.md](../../benchmarks/results/density.md)；复跑不再覆盖归档，而是每次写入 [benchmarks/results/density-runs/](../../benchmarks/results/density-runs/)
 - 批量入口在行投影前选策略、显式成本系数与能力边界 → [work-plan.md 第 3 项](work-plan.md#3-密集更新批量入口)；行为契约 → [batch-list.test.mjs](../../benchmarks/tests/batch-list.test.mjs)；复跑 → `npm run benchmark:batch`
 - 初始化耗时、挂载/释放后堆增量与反复挂卸的回收 → [work-plan.md 第 5 项](work-plan.md#5-初始化内存资源释放node-部分已完成)；复跑 → `npm run benchmark:resources`；行为契约 → [tests/resources.test.mjs](../../tests/resources.test.mjs)
+- 当前基础、列表与全量 API 的生产体积及范围 → [当前包体积](../../benchmarks/results/size-runs/2026-10-13T16-14-53-465Z-89104213/README.md)；复跑 → `npm run benchmark:size`；行为契约 → [size.test.mjs](../../benchmarks/tests/size.test.mjs)
 - 微信下表长、密度与字段大小如何选策略（入口就绪、当前受环境阻塞） → [work-plan.md 第 4 项](work-plan.md#4-微信密度验证环境阻塞)；入口 → [benchmarks/run-wechat-density.mjs](../../benchmarks/run-wechat-density.mjs)
 - 实验型 harness 每次出新的证据目录、不回归档：运行目录与 `run.json` 生命周期 → [benchmarks/shared/evidence.mjs](../../benchmarks/shared/evidence.mjs)（`runPaths` / `reserveRun` / `openRun` / `hashFiles` / `hashDrift`）；对照可比性门槛 → [benchmarks/shared/comparison.mjs](../../benchmarks/shared/comparison.mjs)；微信工程封签与产物快照 → [benchmarks/shared/wechat-evidence.mjs](../../benchmarks/shared/wechat-evidence.mjs)
 - 归档保护的回归验证（`npm run benchmark:evidence`）→ [benchmarks/tests/evidence.test.mjs](../../benchmarks/tests/evidence.test.mjs)

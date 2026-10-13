@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "node_modules/@vue/shared/dist/shared.esm-bundler.js": {
+      "bytes": 24562,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@vue/reactivity/dist/reactivity.esm-bundler.js": {
+      "bytes": 54863,
+      "imports": [
+        {
+          "path": "node_modules/@vue/shared/dist/shared.esm-bundler.js",
+          "kind": "import-statement",
+          "original": "@vue/shared"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@vue-mini/core/dist/vue-mini.esm-bundler.js": {
+      "bytes": 38320,
+      "imports": [
+        {
+          "path": "node_modules/@vue/reactivity/dist/reactivity.esm-bundler.js",
+          "kind": "import-statement",
+          "original": "@vue/reactivity"
+        },
+        {
+          "path": "node_modules/@vue/reactivity/dist/reactivity.esm-bundler.js",
+          "kind": "import-statement",
+          "original": "@vue/reactivity"
+        }
+      ],
+      "format": "esm"
+    },
+    "<stdin>": {
+      "bytes": 31,
+      "imports": [
+        {
+          "path": "node_modules/@vue-mini/core/dist/vue-mini.esm-bundler.js",
+          "kind": "import-statement",
+          "original": "@vue-mini/core"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "stdin.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "<stdin>",
+      "inputs": {
+        "<stdin>": {
+          "bytesInOutput": 1233
+        },
+        "node_modules/@vue/shared/dist/shared.esm-bundler.js": {
+          "bytesInOutput": 1226
+        },
+        "node_modules/@vue/reactivity/dist/reactivity.esm-bundler.js": {
+          "bytesInOutput": 17841
+        },
+        "node_modules/@vue-mini/core/dist/vue-mini.esm-bundler.js": {
+          "bytesInOutput": 12119
+        }
+      },
+      "bytes": 33932
+    }
+  }
+}
