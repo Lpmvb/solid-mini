@@ -1,9 +1,10 @@
-// Density crossover for the public list API: per-row update() loop vs whole-table replace().
-// New harness with its own .generated/density and results/density.* ; archived reports untouched.
+// Density crossover for the public list API: three arms — per-row update() loop (A),
+// createList.replace() (B, degrades to the same sparse patch as A), and bindList whole-table
+// fallback (C). Every run writes a fresh benchmarks/results/density-runs/<id>/ ; archived
+// reports under benchmarks/results/ are never rewritten.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import os from 'node:os';
@@ -11,15 +12,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { coupons } from './shared/workloads.mjs';
+import { hashDrift, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const generated = path.join(root, 'benchmarks/.generated/density');
+const run = runPaths(root, 'density', process.argv[2] === '--worker' ? process.argv[4] : undefined);
+const generated = run.generated;
 const frameworks = ['solid-list-loop', 'solid-list-replace', 'solid-list-whole'];
 const sourceFiles = ['src/runtime.ts', 'src/index.ts', 'src/list.ts', 'src/bridge.ts', 'src/json.ts',
-  'package.json', 'package-lock.json', 'benchmarks/run-density.mjs', 'benchmarks/shared/workloads.mjs',
+  'package.json', 'package-lock.json', 'benchmarks/run-density.mjs', 'benchmarks/shared/evidence.mjs',
+  'benchmarks/shared/workloads.mjs',
   ...frameworks.map(name => `benchmarks/adapters/${name}.mjs`)];
-const hashes = async files => Object.fromEntries(await Promise.all(files.map(async name =>
-  [name, createHash('sha256').update(await readFile(path.join(root, name))).digest('hex')])));
 const sizes = [100, 1000, 5000];
 const densities = [
   { id: 'd1', label: '1 行', count: () => 1 },
@@ -103,21 +105,31 @@ async function worker(framework) {
 if (process.argv[2] === '--worker') {
   console.log(JSON.stringify(await worker(process.argv[3])));
 } else {
-  const sourceHashes = await hashes(sourceFiles);
-  await mkdir(generated, { recursive: true });
+  const sourceHashes = await hashFiles(root, sourceFiles);
+  // Archived reports still hold numbers this run quotes as context; record how far their
+  // recorded inputs have drifted instead of asserting them equal or rewriting them.
+  const baselines = [];
+  for (const file of ['benchmarks/results/node.json', 'benchmarks/results/public-list.json', 'benchmarks/results/projection.json']) {
+    const [sha256] = Object.values(await hashFiles(root, [file]));
+    const previous = JSON.parse(await readFile(path.join(root, file)));
+    baselines.push({ file, sha256, generatedAt: previous.generatedAt,
+      drift: hashDrift(previous.hashes, await hashFiles(root, Object.keys(previous.hashes))) });
+  }
+  console.log(`Archived baselines: ${baselines.map(baseline => `${baseline.file}=${baseline.drift.length} drift`).join(', ')}`);
+  await reserveRun(run);
   for (const framework of frameworks) await build({
     bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
     define: { 'process.env.NODE_ENV': '"production"' }, format: 'cjs',
     banner: { js: 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };' },
     entryPoints: [path.join(root, `benchmarks/adapters/${framework}.mjs`)], outfile: path.join(generated, `${framework}.cjs`),
   });
-  const bundles = frameworks.map(name => `benchmarks/.generated/density/${name}.cjs`);
-  const bundleHashes = await hashes(bundles);
+  const bundles = frameworks.map(name => path.relative(root, path.join(generated, `${name}.cjs`)));
+  const bundleHashes = await hashFiles(root, bundles);
   const workers = [];
   for (let processRun = 0; processRun < 3; processRun++) {
     for (const framework of processRun % 2 ? [...frameworks].reverse() : frameworks) {
       console.log(`Density: process ${processRun + 1}/3, ${framework}`);
-      const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--worker', framework], {
+      const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--worker', framework, run.id], {
         cwd: root, env: { ...process.env, NODE_ENV: 'production' }, encoding: 'utf8', timeout: 300000,
       });
       if (child.status !== 0) throw new Error(child.stderr || child.error?.message || child.stdout);
@@ -148,9 +160,11 @@ if (process.argv[2] === '--worker') {
       loopToReplaceMs: loop.medianMs / replace.medianMs, wholeToLoopMs: whole.medianMs / loop.medianMs,
       faster: whole.medianMs < loop.medianMs ? 'whole' : 'loop' };
   });
-  assert.deepEqual(await hashes(sourceFiles), sourceHashes, 'sources changed during measurement');
-  assert.deepEqual(await hashes(bundles), bundleHashes, 'bundles changed during measurement');
+  assert.deepEqual(await hashFiles(root, sourceFiles), sourceHashes, 'sources changed during measurement');
+  assert.deepEqual(await hashFiles(root, bundles), bundleHashes, 'bundles changed during measurement');
+  await verifyHashes(root, Object.fromEntries(baselines.map(baseline => [baseline.file, baseline.sha256])));
   const result = { schemaVersion: 1, generatedAt: new Date().toISOString(),
+    runId: run.id, baselines,
     layer: 'Production Node + actual JSON serialization/parsing + callback mock; no WeChat renderer',
     scope: 'Public list API only: createList.update() loop, createList.replace(), and bindList whole-table fallback; no experimental runtime',
     environment: { node: process.version, cpu: os.cpus()[0].model, platform: process.platform, arch: process.arch, os: os.release() },
@@ -164,7 +178,6 @@ if (process.argv[2] === '--worker') {
       density: 'Uniform prefix of rows changes only amount; both arms must leave identical host and view state',
       provenance: 'Source and bundle hashes captured before build and re-checked after measurement', noOutlierRemoval: true },
     hashes: sourceHashes, bundleHashes, summary, workers };
-  await writeFile(path.join(root, 'benchmarks/results/density.json'), JSON.stringify(result, null, 2));
   const cell = arm => `${arm.medianMs.toFixed(3)} / ${arm.bytes} / ${arm.calls}`;
   const rows = summary.map(row => `| ${row.label} | ${cell(row.arms['solid-list-loop'])} | ${cell(row.arms['solid-list-replace'])} | ${cell(row.arms['solid-list-whole'])} | ${row.wholeToLoopMs.toFixed(2)}× |`);
   const setups = row => ['solid-list-loop', 'solid-list-replace', 'solid-list-whole']
@@ -173,11 +186,15 @@ if (process.argv[2] === '--worker') {
   // Exactly the ~10% density cases; the 1-row case has its own bullet below.
   const sparseRatios = summary.filter(row => row.count / row.n > 0.05 && row.count / row.n <= 0.2).map(ratioFor).sort((a, b) => a - b);
   const denseRatios = summary.filter(row => row.count / row.n >= 0.5).map(ratioFor);
+  const armOf = (id, framework) => summary.find(row => row.id === id).arms[framework];
+  const byteRatioOf = row => row.arms['solid-list-whole'].bytes / row.arms['solid-list-loop'].bytes;
+  const byteRatioLow = summary.reduce((low, row) => byteRatioOf(row) < byteRatioOf(low) ? row : low);
+  const byteRatioHigh = summary.reduce((high, row) => byteRatioOf(row) > byteRatioOf(high) ? row : high);
   const text = `# 列表密集更新的策略交叉点
 
-生成于 ${result.generatedAt}。环境 ${result.environment.cpu} / ${process.version}。
+生成于 ${result.generatedAt}，run ${result.runId}。环境 ${result.environment.cpu} / ${process.version}。
 
-${result.scope}。${result.layer}。每格 15 样本（3 个独立进程 × 5 次采样，各预热 3 轮，顺序轮转），每格：中位数 ms / UTF-8 字节 / setData 次数。每个样本都校验 host 最终状态与“仅重放实际补丁”的独立 view，源码与实际 bundle 哈希在测量前后一致。归档的 projection / public-list / node 报告未被覆盖。
+${result.scope}。${result.layer}。每格 15 样本（3 个独立进程 × 5 次采样，各预热 3 轮，顺序轮转），每格：中位数 ms / UTF-8 字节 / setData 次数。每个样本都校验 host 最终状态与“仅重放实际补丁”的独立 view，源码与实际 bundle 哈希在测量前后一致。每次复跑写入新的 \`results/density-runs/<run>\`，归档的 density / projection / public-list / node 报告不会被覆盖。
 
 改动是统一修改前 k 行的 amount，三个策略得到完全相同的最终状态与视图契约，只有“算什么、发什么”不同：
 
@@ -198,16 +215,17 @@ ${summary.map(row => `| ${row.label} | ${setups(row)} |`).join('\n')}
 结论：
 
 - **交叉点存在，落在约 10% 与 50% 密度之间。** 三档长度在 10% 密度时都是 A 更快（C/A ${sparseRatios[0].toFixed(2)}–${sparseRatios.at(-1).toFixed(2)}×，>1 表示 C 更慢）；到 50% 及以上 C 反超（C/A ${denseRatios.map(value => value.toFixed(2)).join('、')}×）。
-- **密度越高 C 越有利**：1000 条改全部时 C 只要 ${summary.find(row => row.id === 'n1000-d100').arms['solid-list-whole'].medianMs.toFixed(3)} ms 对 A 的 ${summary.find(row => row.id === 'n1000-d100').arms['solid-list-loop'].medianMs.toFixed(3)} ms；5000 条改全部为 ${summary.find(row => row.id === 'n5000-d100').arms['solid-list-whole'].medianMs.toFixed(3)} 对 ${summary.find(row => row.id === 'n5000-d100').arms['solid-list-loop'].medianMs.toFixed(3)} ms。
-- **稀疏场景 A 有量级优势**：5000 条改 1 行 0.133 ms 对 C 的 10.206 ms（C/A 0.01×），因为 C 每次都要序列化整张表。
-- **C 的字节代价是 20–40 倍**：C 恒定发整表（100 条 10600 B、1000 条 106806 B、5000 条 538047 B），A 只发变化路径（同样场景 25 B）。Node 里的 CPU 优势不等于微信端到端优势，整表补丁在真实 WXML 上的代价未测。
-- **B 是纯亏损路径**：字节与调用次数和 A 完全相同，却额外重写每一行的快照（5000 条改全部 ${summary.find(row => row.id === 'n5000-d100').arms['solid-list-replace'].medianMs.toFixed(3)} ms 对 A 的 ${summary.find(row => row.id === 'n5000-d100').arms['solid-list-loop'].medianMs.toFixed(3)} ms）。
-- **公开 API 没有“密集时发整表”的入口**：createList 的 key 稳定路径永远发稀疏补丁；想发整表只能靠 bindList 的行身份变化回退，那条路径同时把安装成本降到 A 的约一半（5000 条改 1 行的安装：${summary.find(row => row.id === 'n5000-d1').arms['solid-list-whole'].setupMedianMs.toFixed(3)} 对 ${summary.find(row => row.id === 'n5000-d1').arms['solid-list-loop'].setupMedianMs.toFixed(3)} ms）。
+- **密度越高 C 越有利**：1000 条改全部时 C 只要 ${armOf('n1000-d100', 'solid-list-whole').medianMs.toFixed(3)} ms 对 A 的 ${armOf('n1000-d100', 'solid-list-loop').medianMs.toFixed(3)} ms；5000 条改全部为 ${armOf('n5000-d100', 'solid-list-whole').medianMs.toFixed(3)} 对 ${armOf('n5000-d100', 'solid-list-loop').medianMs.toFixed(3)} ms。
+- **稀疏场景 A 有量级优势**：5000 条改 1 行 ${armOf('n5000-d1', 'solid-list-loop').medianMs.toFixed(3)} ms 对 C 的 ${armOf('n5000-d1', 'solid-list-whole').medianMs.toFixed(3)} ms（C/A ${summary.find(row => row.id === 'n5000-d1').wholeToLoopMs.toFixed(2)}×），因为 C 每次都要序列化整张表。
+- **C 的字节代价只看密度，不看改了多少行**：C 恒定发整表（100/1000/5000 条改 1 行分别为 ${armOf('n100-d1', 'solid-list-whole').bytes} / ${armOf('n1000-d1', 'solid-list-whole').bytes} / ${armOf('n5000-d1', 'solid-list-whole').bytes} B），A 只发变化路径（同样场景 100/1000/5000 条都是 ${armOf('n100-d1', 'solid-list-loop').bytes} / ${armOf('n1000-d1', 'solid-list-loop').bytes} / ${armOf('n5000-d1', 'solid-list-loop').bytes} B）。本实验里 C/A 字节比从 ${byteRatioOf(byteRatioLow).toFixed(1)}×（${byteRatioLow.label}）到 ${byteRatioOf(byteRatioHigh).toFixed(1)}×（${byteRatioHigh.label}）。Node 里的 CPU 优势不等于微信端到端优势，整表补丁在真实 WXML 上的代价未测。
+- **B 是纯亏损路径**：字节与调用次数和 A 完全相同，却额外重写每一行的快照（5000 条改全部 ${armOf('n5000-d100', 'solid-list-replace').medianMs.toFixed(3)} ms 对 A 的 ${armOf('n5000-d100', 'solid-list-loop').medianMs.toFixed(3)} ms）。
+- **公开 API 没有“密集时发整表”的入口**：createList 的 key 稳定路径永远发稀疏补丁；想发整表只能靠 bindList 的行身份变化回退，那条路径同时把安装成本降到 A 的约一半（5000 条改 1 行的安装：${armOf('n5000-d1', 'solid-list-whole').setupMedianMs.toFixed(3)} 对 ${armOf('n5000-d1', 'solid-list-loop').setupMedianMs.toFixed(3)} ms）。
 - 这是本机 Node 逻辑层、单一 schema（7 个标量字段）、统一前缀密度的观测值；交叉点是观测区间，不是可跨 schema 复用的固定阈值。
-- 归档参照（未重测）：同场景 \`solid\` 整页数据绑定在 1000 条改全部为 6.423 ms / 106806 B、Native 整表 0.752 ms / 106806 B，见 [公开列表 API 的 Node 对比](public-list.md) 与 [显式字段投影实验](projection.md)。数值列实验（1000 条改全部 0.080 ms / 2769 B）改变视图契约，不能与这里的行对象契约直接比较。
+- 归档参照（未重测，其记录的输入哈希与当前源码的漂移见 JSON 的 \`baselines\`）：同场景 \`solid\` 整页数据绑定在 1000 条改全部为 6.423 ms / 106806 B、Native 整表 0.752 ms / 106806 B，见 [公开列表 API 的 Node 对比](../../public-list.md) 与 [显式字段投影实验](../../projection.md)。数值列实验（1000 条改全部 0.080 ms / 2769 B）改变视图契约，不能与这里的行对象契约直接比较。
 
 原始样本、p10/p90 与输入哈希见 [density.json](density.json)。复跑：\`npm run benchmark:density\`。
 `;
-  await writeFile(path.join(root, 'benchmarks/results/density.md'), text);
-  console.log('Saved benchmarks/results/density.json and density.md');
+  await writeFile(path.join(run.results, 'density.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
+  await writeFile(path.join(run.results, 'README.md'), text, { flag: 'wx' });
+  console.log(`Saved ${path.relative(root, run.results)}/density.json and README.md`);
 }

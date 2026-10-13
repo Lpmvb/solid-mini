@@ -14,6 +14,7 @@ npm run benchmark:scaling
 npm run benchmark:projection:verify
 npm run benchmark:projection
 npm run benchmark:list
+npm run benchmark:density
 npm run benchmark:render
 ```
 
@@ -43,8 +44,9 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_RENDER_PORT=9461 npm run benchmark:r
 - [背压验证](results/backpressure.json)：100 条券上连续 20 次单项修改，分别排空响应式队列但扣住原生回调，最后释放并验证最终状态。只比较调用数、数据量及在途数，人为回调延迟不作速度排名。
 - [成本分段诊断](results/costs.md)：独立的控制组/插桩组，定位 `deep`、严格快照、相等性 JSON 与模拟传输成本。每模式 3 个进程 × 5 次采样，源码未修改；不替代排名。下一轮实施建议见 [性能模型](../docs/performance-model.md)。
 - [扩展三方对比](results/scaling.md)：单项修改扩展到 100/1000/5000 条，同一 Node 计时口径比较 Native、Vue Mini、Solid Mini，并单列预先知道位置的 Native 路径补丁。每项 15 个样本，420 个采样通过最终状态和独立 view 补丁重放校验；原始样本、分位数和哈希见 [scaling.json](results/scaling.json)。该脚本只构建独立的 Node 产物，不写微信项目配置或覆盖原有排名。
-- [行投影与数值列实验](results/projection.md)：九组对比，885 个 Node 采样；固定列表的行投影使用相同的七字段校验，比较整页 store 与独立行 store，并增加 Solid/Native 数值列和 Native 路径合并基线。构建前后源码与产物哈希核验；每样本校验最终 host 和实际补丁独立重放。数值列改变视图数据契约，后续已补齐微信模板；实验不支持结构更新、不导出为公开运行时。`benchmark:projection:verify` 现在共 10 项开发/生产回归，新增页面重开和旧回调隔离检查。本轮两个 adapter 生命周期源码哈希不同于旧 Node 归档，保留旧数据，不覆盖为新哈希结果。职责边界见 [性能边界与框架设计](../docs/performance-frontier.md)。
-- [公开列表 API 对比](results/public-list.md)：与三方对比相同的场景、采样和哈希口径，单独测量公开的 `createList` / `bindList`（声明 key 与展示字段，框架维护行订阅与字段路径补丁），并保留 Native 路径合并参照。100/1000/5000 条改单项的中位数为 0.049/0.095/0.149 ms、每次 24–25 B；1000 条改全部、追加、删除、清空仍整表回退，初始化订阅成本单列。全部为 Node 逻辑层与模拟 callback，未覆盖微信渲染、真机和内存。`npm run benchmark:list` 复跑。
+- [行投影与数值列实验](results/projection.md)：九组对比，885 个 Node 采样；固定列表的行投影使用相同的七字段校验，比较整页 store 与独立行 store，并增加 Solid/Native 数值列和 Native 路径合并基线。构建前后源码与产物哈希核验；每样本校验最终 host 和实际补丁独立重放。数值列改变视图数据契约，后续已补齐微信模板；实验不支持结构更新、不导出为公开运行时。`benchmark:projection:verify` 现在共 10 项开发/生产回归，新增页面重开和旧回调隔离检查。本轮两个 adapter 生命周期源码哈希不同于旧 Node 归档，保留旧数据，不覆盖为新哈希结果。复跑不再改写本报告：`npm run benchmark:projection` 只断言“本次测量期间输入与产物未变”，把 `results/node.json`、`results/projection.json` 的当前哈希与逐键漂移记进 `baselines`，结果写入新的 `results/projection-runs/<run>/`。职责边界见 [性能边界与框架设计](../docs/performance-frontier.md)。
+- [列表密集更新交叉点](results/density.md)：公开列表 API 三种提交策略（逐行 `createList.update()`、`createList.replace()`、`bindList` 整表回退）在 100/1000/5000 条 × 1/10%/50%/100% 密度下的中位数、字节与 `setData` 次数，每格 15 样本、3 个独立进程，逐样本重放实际补丁校验独立视图。结论：交叉点落在约 10% 与 50% 之间；`replace()` 在稳定 key 下与逐行更新发出同一稀疏补丁、只多付成本；只有 `bindList` 行身份变化会发整表补丁，字节代价随表长线性增长。该报告结论段曾手写数值，已附勘误；复跑 `npm run benchmark:density` 写入新的 `results/density-runs/<run>/`，不覆盖归档。未测微信渲染与真机。
+- [公开列表 API 对比](results/public-list.md)：与三方对比相同的场景、采样和哈希口径，单独测量公开的 `createList` / `bindList`（声明 key 与展示字段，框架维护行订阅与字段路径补丁），并保留 Native 路径合并参照。100/1000/5000 条改单项的中位数为 0.049/0.095/0.149 ms、每次 24–25 B；1000 条改全部、追加、删除、清空仍整表回退，初始化订阅成本单列。全部为 Node 逻辑层与模拟 callback，未覆盖微信渲染、真机和内存。复跑 `npm run benchmark:list` 写入新的 `results/public-list-runs/<run>/`，不改写本报告（含下面的哈希漂移说明）。
 - [声明列表微信模拟器验证](results/wechat-list/README.md)：独立工程 `.generated/wechat-list`，只含 `native` 全量对照与 `solid-list` 两页，不改动归档的九组渲染证据。逐步对照业务模型并查询真实 WXML 节点（七字段、金额、选中、数量、分支、正宽高），另在 AppService 内逐字记录每次页面级 `setData` 的 key。1000 行改单项 17 (17–18) ms / 24 B 对 native 80 (67–132) ms / 106772 B；1000 行改全部 99 (85–108) ms / 25639 B 对 native 84 (67–88) ms。每格 3 个样本、单一模拟器，未测真机。`npm run benchmark:list:render` 复跑。
 - [微信实际渲染](results/wechat-render/README.md)：九组、264 次模型/真实节点检查、75 次更新（每场景预热 1 次、采样 3 次，顺序轮转）、37 张自动截图和 10 次真实点击。金额、七字段、选中、数量、分支、布局正尺寸和原生 callback 分别校验；首轮与稳定工程复跑原始数据分别保留，控制台另行审计。数值列使用对应 amount property 模板，固定列表实验不当作完整框架排名。
 - 微信运行成功后生成 `results/wechat.json` 及每框架原始样本；失败保存 `results/wechat-attempt.json`。失败文件不能作为性能结果。

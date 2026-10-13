@@ -25,7 +25,8 @@
 - 基准怎么跑、结果都意味着什么 → [solid-mini/benchmarks/README.md](../../benchmarks/README.md)
 - 公开声明列表 API 的 Node 对比 → [solid-mini/benchmarks/results/public-list.md](../../benchmarks/results/public-list.md)
 - 声明列表 API 的微信模拟器实测 → [solid-mini/benchmarks/results/wechat-list/README.md](../../benchmarks/results/wechat-list/README.md)
-- 密集更新该发稀疏路径还是整表、交叉点在哪 → [solid-mini/benchmarks/results/density.md](../../benchmarks/results/density.md)
+- 密集更新该发稀疏路径还是整表、交叉点在哪 → [solid-mini/benchmarks/results/density.md](../../benchmarks/results/density.md)；复跑不再覆盖归档，而是每次写入 [benchmarks/results/density-runs/](../../benchmarks/results/density-runs/)
+- 实验型 harness 每次出新的证据目录、不回归档 → [benchmarks/shared/evidence.mjs](../../benchmarks/shared/evidence.mjs)（`runPaths` / `reserveRun` / `hashFiles` / `hashDrift`）
 - 归档的九组微信渲染证据（旧运行时 + 实验 adapter，**不要覆盖**）→ [solid-mini/benchmarks/results/wechat-render/README.md](../../benchmarks/results/wechat-render/README.md)
 
 ## 已经付过学费的坑

@@ -1,8 +1,9 @@
 // Public API measurements, independent of archived fixed-list experiments.
+// Every run writes a fresh benchmarks/results/public-list-runs/<id>/ ; the archived
+// benchmarks/results/public-list.md is never rewritten.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import os from 'node:os';
@@ -10,15 +11,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { initialState, mutate } from './shared/workloads.mjs';
+import { hashFiles, reserveRun, runPaths } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const generated = path.join(root, 'benchmarks/.generated/public-list');
+const run = runPaths(root, 'public-list', process.argv[2] === '--worker' ? process.argv[4] : undefined);
+const generated = run.generated;
 const frameworks = ['native', 'vue', 'solid', 'solid-list', 'native-path-batched'];
 const sourceFiles = ['src/runtime.ts', 'src/index.ts', 'src/list.ts', 'src/bridge.ts', 'src/json.ts',
-  'package.json', 'package-lock.json', 'benchmarks/run-list.mjs', 'benchmarks/shared/workloads.mjs',
+  'package.json', 'package-lock.json', 'benchmarks/run-list.mjs', 'benchmarks/shared/evidence.mjs',
+  'benchmarks/shared/workloads.mjs',
   ...frameworks.map(name => `benchmarks/adapters/${name}.mjs`)];
-const hashes = async files => Object.fromEntries(await Promise.all(files.map(async name =>
-  [name, createHash('sha256').update(await readFile(path.join(root, name))).digest('hex')])));
 const cases = [
   ...[100, 1000, 5000].map(n => ({ id: `one${n}`, n, operations: [{ type: 'one' }], path: true })),
   { id: 'all1000', n: 1000, operations: [{ type: 'all' }] },
@@ -105,22 +107,22 @@ async function worker(framework) {
 if (process.argv[2] === '--worker') {
   console.log(JSON.stringify(await worker(process.argv[3])));
 } else {
-  const sourceHashes = await hashes(sourceFiles);
-  await mkdir(generated, { recursive: true });
+  const sourceHashes = await hashFiles(root, sourceFiles);
+  await reserveRun(run);
   for (const framework of frameworks) await build({
     bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
     define: { 'process.env.NODE_ENV': '"production"' }, format: 'cjs',
     banner: { js: 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };' },
     entryPoints: [path.join(root, `benchmarks/adapters/${framework}.mjs`)], outfile: path.join(generated, `${framework}.cjs`),
   });
-  const bundles = frameworks.map(name => `benchmarks/.generated/public-list/${name}.cjs`);
-  const bundleHashes = await hashes(bundles);
+  const bundles = frameworks.map(name => path.relative(root, path.join(generated, `${name}.cjs`)));
+  const bundleHashes = await hashFiles(root, bundles);
   const workers = [];
   for (let processRun = 0; processRun < 3; processRun++) {
     const offset = processRun * 2 % frameworks.length;
     for (const framework of [...frameworks.slice(offset), ...frameworks.slice(0, offset)]) {
       console.log(`Public list: process ${processRun + 1}/3, ${framework}`);
-      const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--worker', framework], {
+      const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--worker', framework, run.id], {
         cwd: root, env: { ...process.env, NODE_ENV: 'production' }, encoding: 'utf8', timeout: 120000,
       });
       if (child.status !== 0) throw new Error(child.stderr || child.error?.message || child.stdout);
@@ -141,19 +143,19 @@ if (process.argv[2] === '--worker') {
           calls: unique(samples.map(s => s.calls)), bytes: unique(samples.map(s => s.bytes)), peak: unique(samples.map(s => s.peak)) }];
       })),
   }));
-  assert.deepEqual(await hashes(sourceFiles), sourceHashes, 'sources changed during measurement');
-  assert.deepEqual(await hashes(bundles), bundleHashes, 'bundles changed during measurement');
-  const result = { generatedAt: new Date().toISOString(), environment: { node: process.version, platform: process.platform, arch: process.arch,
+  assert.deepEqual(await hashFiles(root, sourceFiles), sourceHashes, 'sources changed during measurement');
+  assert.deepEqual(await hashFiles(root, bundles), bundleHashes, 'bundles changed during measurement');
+  const result = { generatedAt: new Date().toISOString(), runId: run.id, environment: { node: process.version, platform: process.platform, arch: process.arch,
     cpu: os.cpus()[0].model }, scope: 'Production Node + actual JSON serialization/parsing + callback mock; no WeChat renderer',
     hashes: sourceHashes, bundleHashes, summary, workers };
-  await writeFile(path.join(root, 'benchmarks/results/public-list.json'), JSON.stringify(result, null, 2));
   const rows = summary.map(row => `| ${row.id} | ${frameworks.map(framework => {
     const value = row.frameworks[framework];
     return value ? `${value.medianMs.toFixed(3)} / ${value.bytes} / ${value.calls}` : '—';
   }).join(' | ')} |`);
   const setups = summary.filter(row => ['one1000', 'one5000'].includes(row.id)).map(row =>
     `| ${row.id} | ${frameworks.map(framework => row.frameworks[framework]?.setupMedianMs.toFixed(3) ?? '—').join(' | ')} |`);
-  const text = `# 公开列表 API 的 Node 对比\n\n生成于 ${result.generatedAt}。环境 ${result.environment.cpu} / ${process.version}。\n\n${result.scope}。每格 15 样本，3 独立进程，每进程预热 3 次、采样 5 次；顺序轮转。每次验证 host 和独立补丁重放 view，源码与实际 bundle 哈希在测量前后相同。旧实验归档未覆盖。\n\n每格：中位数 ms / UTF-8 字节 / setData 次数。暂扣回调场景验证背压和工作量，不用于速度排名。\n\n| 场景 | ${frameworks.join(' | ')} |\n| --- | ${frameworks.map(() => '---:').join(' | ')} |\n${rows.join('\n')}\n\n初始化列表与安装订阅的中位数 ms（已包含 JSON mock 和调度栅栏，不是冷启动）：\n\n| 场景 | ${frameworks.join(' | ')} |\n| --- | ${frameworks.map(() => '---:').join(' | ')} |\n${setups.join('\n')}\n\n公开模式保留原行对象视图契约；单行更新由 createList 独立行状态和列表字段补丁处理，追加、删除、清空先整表回退。密集更新仍遍历所有行并计算字段，尚未实现紧凑列或跳过逐行计算的批量入口。Native 路径合并参照只测支持的稀疏操作。亚毫秒差异不能推出所有环境排名；未测真机、内存和完整首屏。\n\n原始样本、p10/p90、输入哈希见 [public-list.json](public-list.json)。复跑：\`npm run benchmark:list\`。\n`;
-  await writeFile(path.join(root, 'benchmarks/results/public-list.md'), text);
-  console.log('Saved benchmarks/results/public-list.json and public-list.md');
+  const text = `# 公开列表 API 的 Node 对比\n\n生成于 ${result.generatedAt}，run ${result.runId}。环境 ${result.environment.cpu} / ${process.version}。\n\n${result.scope}。每格 15 样本，3 独立进程，每进程预热 3 次、采样 5 次；顺序轮转。每次验证 host 和独立补丁重放 view，源码与实际 bundle 哈希在测量前后相同。每次复跑写入新的 \`results/public-list-runs/<run>\`；归档的 public-list / projection / density / node 报告与旧实验归档都不会被覆盖。\n\n每格：中位数 ms / UTF-8 字节 / setData 次数。暂扣回调场景验证背压和工作量，不用于速度排名。\n\n| 场景 | ${frameworks.join(' | ')} |\n| --- | ${frameworks.map(() => '---:').join(' | ')} |\n${rows.join('\n')}\n\n初始化列表与安装订阅的中位数 ms（已包含 JSON mock 和调度栅栏，不是冷启动）：\n\n| 场景 | ${frameworks.join(' | ')} |\n| --- | ${frameworks.map(() => '---:').join(' | ')} |\n${setups.join('\n')}\n\n公开模式保留原行对象视图契约；单行更新由 createList 独立行状态和列表字段补丁处理，追加、删除、清空先整表回退。密集更新仍遍历所有行并计算字段，尚未实现紧凑列或跳过逐行计算的批量入口。Native 路径合并参照只测支持的稀疏操作。亚毫秒差异不能推出所有环境排名；未测真机、内存和完整首屏。\n\n原始样本、p10/p90、输入哈希见 [public-list.json](public-list.json)。复跑：\`npm run benchmark:list\`。\n`;
+  await writeFile(path.join(run.results, 'public-list.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
+  await writeFile(path.join(run.results, 'README.md'), text, { flag: 'wx' });
+  console.log(`Saved ${path.relative(root, run.results)}/public-list.json and README.md`);
 }

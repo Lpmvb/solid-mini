@@ -54,3 +54,5 @@ Public list API only: createList.update() loop, createList.replace(), and bindLi
 - 归档参照（未重测）：同场景 `solid` 整页数据绑定在 1000 条改全部为 6.423 ms / 106806 B、Native 整表 0.752 ms / 106806 B，见 [公开列表 API 的 Node 对比](public-list.md) 与 [显式字段投影实验](projection.md)。数值列实验（1000 条改全部 0.080 ms / 2769 B）改变视图契约，不能与这里的行对象契约直接比较。
 
 原始样本、p10/p90 与输入哈希见 [density.json](density.json)。复跑：`npm run benchmark:density`。
+
+> 勘误（2026-10-13 追加，非新测量）：上面结论段的两个要点是当时手写在模板里的，与本文件表格及 `density.json` 实测值不符，按同一份数据改正如下——「稀疏场景 A 有量级优势」应为 5000 条改 1 行 A `0.183 ms` 对 C `10.337 ms`（C/A `56.56×`，不是 `0.133`／`10.206`／`0.01×`）；「C 的字节代价」不是 20–40 倍，C 改 1 行时按表长为 `10600`／`106772`／`537882` B，A 为 `25`／`24`／`25` B，本轮 C/A 字节比从 `4.1×`（5000 条改全部）到 `21515×`（5000 条改 1 行）。表格与 JSON 未改动。runner 已改为全部数字现算，新结果写入 `results/density-runs/<run>/`。详见 [.agents/docs/gotchas.md](../../.agents/docs/gotchas.md)。
