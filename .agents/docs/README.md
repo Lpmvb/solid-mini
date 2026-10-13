@@ -19,14 +19,16 @@
 
 ## 性能与基准
 
+- 还有哪些活、按什么顺序推进、每项的验收 → [work-plan.md](work-plan.md)
 - 与 Vue Mini / 原生三方对比的结论 → [solid-mini/docs/benchmark.md](../../docs/benchmark.md)
 - 必要工作量推导出的成本模型与下一步顺序 → [solid-mini/docs/performance-model.md](../../docs/performance-model.md)
 - 哪些优化由框架承担、哪些需要业务声明 → [solid-mini/docs/performance-frontier.md](../../docs/performance-frontier.md)
-- 基准怎么跑、结果都意味着什么 → [solid-mini/benchmarks/README.md](../../benchmarks/README.md)
+- 基准怎么跑、运行目录与归档保护怎么运作、结果都意味着什么 → [solid-mini/benchmarks/README.md](../../benchmarks/README.md)
 - 公开声明列表 API 的 Node 对比 → [solid-mini/benchmarks/results/public-list.md](../../benchmarks/results/public-list.md)
 - 声明列表 API 的微信模拟器实测 → [solid-mini/benchmarks/results/wechat-list/README.md](../../benchmarks/results/wechat-list/README.md)
 - 密集更新该发稀疏路径还是整表、交叉点在哪 → [solid-mini/benchmarks/results/density.md](../../benchmarks/results/density.md)；复跑不再覆盖归档，而是每次写入 [benchmarks/results/density-runs/](../../benchmarks/results/density-runs/)
-- 实验型 harness 每次出新的证据目录、不回归档 → [benchmarks/shared/evidence.mjs](../../benchmarks/shared/evidence.mjs)（`runPaths` / `reserveRun` / `hashFiles` / `hashDrift`）
+- 实验型 harness 每次出新的证据目录、不回归档：运行目录与 `run.json` 生命周期 → [benchmarks/shared/evidence.mjs](../../benchmarks/shared/evidence.mjs)（`runPaths` / `reserveRun` / `openRun` / `hashFiles` / `hashDrift`）；对照可比性门槛 → [benchmarks/shared/comparison.mjs](../../benchmarks/shared/comparison.mjs)；微信工程封签与产物快照 → [benchmarks/shared/wechat-evidence.mjs](../../benchmarks/shared/wechat-evidence.mjs)
+- 归档保护的回归验证（`npm run benchmark:evidence`）→ [benchmarks/tests/evidence.test.mjs](../../benchmarks/tests/evidence.test.mjs)
 - 归档的九组微信渲染证据（旧运行时 + 实验 adapter，**不要覆盖**）→ [solid-mini/benchmarks/results/wechat-render/README.md](../../benchmarks/results/wechat-render/README.md)
 
 ## 已经付过学费的坑

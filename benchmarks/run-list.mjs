@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { initialState, mutate } from './shared/workloads.mjs';
-import { hashFiles, reserveRun, runPaths } from './shared/evidence.mjs';
+import { completeRun, hashFiles, reserveRun, runPaths } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = runPaths(root, 'public-list', process.argv[2] === '--worker' ? process.argv[4] : undefined);
@@ -157,5 +157,6 @@ if (process.argv[2] === '--worker') {
   const text = `# 公开列表 API 的 Node 对比\n\n生成于 ${result.generatedAt}，run ${result.runId}。环境 ${result.environment.cpu} / ${process.version}。\n\n${result.scope}。每格 15 样本，3 独立进程，每进程预热 3 次、采样 5 次；顺序轮转。每次验证 host 和独立补丁重放 view，源码与实际 bundle 哈希在测量前后相同。每次复跑写入新的 \`results/public-list-runs/<run>\`；归档的 public-list / projection / density / node 报告与旧实验归档都不会被覆盖。\n\n每格：中位数 ms / UTF-8 字节 / setData 次数。暂扣回调场景验证背压和工作量，不用于速度排名。\n\n| 场景 | ${frameworks.join(' | ')} |\n| --- | ${frameworks.map(() => '---:').join(' | ')} |\n${rows.join('\n')}\n\n初始化列表与安装订阅的中位数 ms（已包含 JSON mock 和调度栅栏，不是冷启动）：\n\n| 场景 | ${frameworks.join(' | ')} |\n| --- | ${frameworks.map(() => '---:').join(' | ')} |\n${setups.join('\n')}\n\n公开模式保留原行对象视图契约；单行更新由 createList 独立行状态和列表字段补丁处理，追加、删除、清空先整表回退。密集更新仍遍历所有行并计算字段，尚未实现紧凑列或跳过逐行计算的批量入口。Native 路径合并参照只测支持的稀疏操作。亚毫秒差异不能推出所有环境排名；未测真机、内存和完整首屏。\n\n原始样本、p10/p90、输入哈希见 [public-list.json](public-list.json)。复跑：\`npm run benchmark:list\`。\n`;
   await writeFile(path.join(run.results, 'public-list.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   await writeFile(path.join(run.results, 'README.md'), text, { flag: 'wx' });
+  completeRun(run);
   console.log(`Saved ${path.relative(root, run.results)}/public-list.json and README.md`);
 }

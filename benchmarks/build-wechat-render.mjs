@@ -2,20 +2,24 @@ import { build } from 'esbuild';
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hashFiles } from './shared/evidence.mjs';
+import { sealWeChatProject, wechatBuildInputs } from './shared/wechat-evidence.mjs';
 const bench = fileURLToPath(new URL('./', import.meta.url));
 export const renderFrameworks = ['native','vue','solid','solid-projection','solid-partitioned','solid-columns','native-columns','native-path','native-path-batched'];
 export const renderProject = path.join(bench, '.generated/wechat-render');
-export async function buildRenderProject() {
-  const output = path.join(renderProject, 'miniprogram');
+export async function buildRenderProject(project = renderProject) {
+  const root = path.dirname(bench.slice(0, -1));
+  const inputs = await hashFiles(root, await wechatBuildInputs(root));
+  const output = path.join(project, 'miniprogram');
   const config = JSON.parse(await readFile(path.join(bench, 'wechat/project.config.json')));
   await mkdir(output, { recursive: true });
-  await writeFile(path.join(renderProject, 'project.config.json'), JSON.stringify({
+  await writeFile(path.join(project, 'project.config.json'), JSON.stringify({
     projectname: 'solid-mini-render-validation', appid: config.appid, libVersion: '3.16.2',
     compileType: 'miniprogram', miniprogramRoot: 'miniprogram/', setting: { es6: true, minified: false },
   }, null, 2));
   // DevTools can resolve the automation mainframe before the shared setting is
   // loaded. Keep the local override explicit, as in the working benchmark app.
-  const privatePath = path.join(renderProject, 'project.private.config.json');
+  const privatePath = path.join(project, 'project.private.config.json');
   const privateConfig = await readFile(privatePath, 'utf8').then(JSON.parse).catch(error => {
     if (error.code !== 'ENOENT') throw error;
     return {};
@@ -57,5 +61,6 @@ export async function buildRenderProject() {
     await copyFile(path.join(bench, 'templates/page.wxss'), path.join(pageDir, 'index.wxss'));
     await copyFile(path.join(bench, 'templates/coupon.wxss'), path.join(componentDir, 'index.wxss'));
   }
+  await sealWeChatProject(root, project, inputs);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) { await buildRenderProject(); console.log('Nine production WeChat renderer pages built.'); }

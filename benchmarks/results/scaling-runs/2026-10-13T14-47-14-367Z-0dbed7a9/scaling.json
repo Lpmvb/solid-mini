@@ -1,0 +1,7280 @@
+{
+  "runId": "2026-10-13T14-47-14-367Z-0dbed7a9",
+  "baselines": [
+    {
+      "file": "benchmarks/results/node.json",
+      "sha256": "14b9f796999c6b80d067ceb4c70d269d7a3ba9a359138f71c1570dc0cbef9e82",
+      "generatedAt": "2026-10-13T02:34:37.688Z",
+      "drift": [
+        {
+          "file": "src/runtime.ts",
+          "before": "b93bc878c96177c73604781ec503bda561b268b04da802dc7e55fc36ae5106b2",
+          "after": "4aa88f6b4dc8f334bb758ee338d9dd8f6639d703ff36fe88b90a67a9c7add3af"
+        },
+        {
+          "file": "src/index.ts",
+          "before": "55eebe41de5e44ab4d63bfe59f299c4448da4f90f63b2352a48c964a641df821",
+          "after": "3fbe141efa6134c06b0cf0dc6fea96aa3ab681e8c9b815d800d5742d284f71e3"
+        },
+        {
+          "file": "benchmarks/build.mjs",
+          "before": "c02278740a574942f5b00fde5fe3f2ced24d8050ebe1ce86ddfe88e2c9d2f046",
+          "after": "f9251523392a8e71830e638c649046f8f42f2f314474922432bd9d092fcbb53c"
+        },
+        {
+          "file": "benchmarks/run-node.mjs",
+          "before": "67bb4bc2d0eb49dfef294e6420ee941a4c6353361f17d358bf4fcf2e0bc77ca8",
+          "after": "561196ab0f7b7ebfc5e20b74ceb36965554ecf5cf50260e3b77cb1e832157187"
+        },
+        {
+          "file": "benchmarks/node-worker.mjs",
+          "before": "96fa4399002bf0b8add0326cb94503ceef4aa2e489d71860661cd751350fd006",
+          "after": "98fe530ae43e9c58b4054edd23069d28f6d1136745d524fa08a2a50d0643cc69"
+        }
+      ]
+    }
+  ],
+  "bundleHashes": {
+    "benchmarks/.generated/scaling/2026-10-13T14-47-14-367Z-0dbed7a9/native.cjs": "d4add49b12c550d3543e6bf05f7e1e7400660b1dcd376d2e25056a8b70ce20f2",
+    "benchmarks/.generated/scaling/2026-10-13T14-47-14-367Z-0dbed7a9/vue.cjs": "f7aadfe1f543e1d3ef6ee2a13fd55d22ef02169c86d925992467dd46a0171d24",
+    "benchmarks/.generated/scaling/2026-10-13T14-47-14-367Z-0dbed7a9/solid.cjs": "39fcd7709a6e86769f25ab64bd3631fb655fb55fe11eff122b498e3516ff92ce",
+    "benchmarks/.generated/scaling/2026-10-13T14-47-14-367Z-0dbed7a9/native-path.cjs": "b420c244ef1d8373e63ee11c52a8ab7b8747dec6590deba01a8dabf9c8173799"
+  },
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-13T14:47:34.511Z",
+  "layer": "Node logic + standardized JSON mock; no WeChat renderer",
+  "environment": {
+    "node": "v24.21.0",
+    "cpu": "Apple M2",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "os": "27.0.0"
+  },
+  "versions": {
+    "signals": "2.0.0-rc.14",
+    "vueMini": "1.2.16",
+    "vueReactivity": "3.5.43"
+  },
+  "methodology": {
+    "independentProcessesPerFramework": 3,
+    "warmupRoundsPerProcess": 3,
+    "samplesPerProcess": 5,
+    "processOrder": [
+      [
+        "native",
+        "vue",
+        "solid",
+        "native-path"
+      ],
+      [
+        "vue",
+        "native-path",
+        "solid",
+        "native"
+      ],
+      [
+        "solid",
+        "native",
+        "native-path",
+        "vue"
+      ]
+    ],
+    "completion": "Common setImmediate barrier after each operation; setup/reset and host/view deepEqual outside timing",
+    "payload": "Actual UTF-8 setData JSON bytes; stringify/parse and patch application inside timing",
+    "finalView": "Replay only captured setData JSON into an independent initial view outside timing",
+    "nativePath": "Explicit listData[0].amount patch, only one-item cases; no generic diff or framework features",
+    "heldCallbacks": "Counts, bytes, peak and correctness only; elapsed samples recorded for diagnostics, excluded from speed ranking",
+    "noOutlierRemoval": true,
+    "inheritsArchivedRanking": false
+  },
+  "hashes": {
+    "src/runtime.ts": "4aa88f6b4dc8f334bb758ee338d9dd8f6639d703ff36fe88b90a67a9c7add3af",
+    "src/index.ts": "3fbe141efa6134c06b0cf0dc6fea96aa3ab681e8c9b815d800d5742d284f71e3",
+    "src/bridge.ts": "4f0eef81d847af1043b6b0f2e9a953aa2b3e4e98449ee7400e702ef56caf0bec",
+    "src/json.ts": "0968e59260c47b27068ad169fadf18696f44c30ed380a6eccb5d9b5a29e4ae15",
+    "src/list.ts": "7eea714da0a139e3438dccbfd999954dec3737c518a676d347ac74da53891981",
+    "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3",
+    "package.json": "997991aa52ccea7302f19ae9c6157956b2329fbd8419363a28788f368b0bd064",
+    "benchmarks/compare-scaling.mjs": "69fb8ec7fa0ceaf5c096fbd5f8b8ebe50341e0cdfb5eb090d5bf1a7e5e1a8445",
+    "benchmarks/shared/evidence.mjs": "d07754af365b837457f33dcde6433ec9a54b9513897cfee45f2a095f309fbf6b",
+    "benchmarks/shared/workloads.mjs": "2f63233081aee1b5045944b2573ac9f36a246414f97de733fa237b600062746f",
+    "benchmarks/adapters/native.mjs": "8c8c4dbd565aab61f522067ddbb2928c8d18fd7be62508bccce6501f0cab55cc",
+    "benchmarks/adapters/vue.mjs": "1a9126a73d23260410fb09e6dc7463c7537ae02fd81d56d13dbd2cca067094b3",
+    "benchmarks/adapters/solid.mjs": "8799702abf26394e441cdb821cf7adf3a6f503f67617b165b83391dfbe75b1d8",
+    "benchmarks/adapters/native-path.mjs": "f8aba572642749e872f4abbf45d98b8eddb450a3f737a50d7cc27814012f76ac"
+  },
+  "summary": [
+    {
+      "id": "one100",
+      "label": "100 条改单项",
+      "heldCallbacks": false,
+      "frameworks": {
+        "native": {
+          "n": 15,
+          "medianMs": 0.0891669999999749,
+          "p10Ms": 0.08416599999998198,
+          "p90Ms": 0.14679200000000492,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "vue": {
+          "n": 15,
+          "medianMs": 0.6322909999998956,
+          "p10Ms": 0.5820420000000013,
+          "p90Ms": 0.7043329999996786,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "solid": {
+          "n": 15,
+          "medianMs": 0.3043330000000424,
+          "p10Ms": 0.293250000000171,
+          "p90Ms": 0.3509999999999991,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "native-path": {
+          "n": 15,
+          "medianMs": 0.01887499999997999,
+          "p10Ms": 0.016666999999984,
+          "p90Ms": 0.022540999999989708,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      },
+      "vueToSolidMs": 2.0776287816300156,
+      "solidToNativeMs": 3.4130676147019416
+    },
+    {
+      "id": "one1000",
+      "label": "1000 条改单项",
+      "heldCallbacks": false,
+      "frameworks": {
+        "native": {
+          "n": 15,
+          "medianMs": 0.6777500000000032,
+          "p10Ms": 0.6582080000000019,
+          "p90Ms": 1.1265419999999722,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "vue": {
+          "n": 15,
+          "medianMs": 6.726083000000017,
+          "p10Ms": 6.087416999999732,
+          "p90Ms": 7.030749999999898,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "solid": {
+          "n": 15,
+          "medianMs": 2.776583999999957,
+          "p10Ms": 2.655124999999998,
+          "p90Ms": 4.376082999999994,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "native-path": {
+          "n": 15,
+          "medianMs": 0.01954200000000128,
+          "p10Ms": 0.018041999999979907,
+          "p90Ms": 0.02429100000000517,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      },
+      "vueToSolidMs": 2.4224309439225036,
+      "solidToNativeMs": 4.09676724455912
+    },
+    {
+      "id": "one5000",
+      "label": "5000 条改单项",
+      "heldCallbacks": false,
+      "frameworks": {
+        "native": {
+          "n": 15,
+          "medianMs": 3.3107499999999845,
+          "p10Ms": 3.211749999999938,
+          "p90Ms": 3.5007080000000315,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "vue": {
+          "n": 15,
+          "medianMs": 41.275916999999936,
+          "p10Ms": 37.56812500000024,
+          "p90Ms": 49.278542000000016,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "solid": {
+          "n": 15,
+          "medianMs": 15.53666700000008,
+          "p10Ms": 14.901875000000018,
+          "p90Ms": 17.48787500000003,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "native-path": {
+          "n": 15,
+          "medianMs": 0.034834000000003584,
+          "p10Ms": 0.02895899999998619,
+          "p90Ms": 0.044375000000002274,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      },
+      "vueToSolidMs": 2.656677716012046,
+      "solidToNativeMs": 4.692793777844945
+    },
+    {
+      "id": "all1000",
+      "label": "1000 条改全部",
+      "heldCallbacks": false,
+      "frameworks": {
+        "native": {
+          "n": 15,
+          "medianMs": 0.6975419999999986,
+          "p10Ms": 0.6731669999999781,
+          "p90Ms": 0.8129579999999805,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "vue": {
+          "n": 15,
+          "medianMs": 7.726083000000017,
+          "p10Ms": 6.956916000000092,
+          "p90Ms": 13.925833999999895,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "solid": {
+          "n": 15,
+          "medianMs": 5.263333000000102,
+          "p10Ms": 4.770958999999948,
+          "p90Ms": 7.529874999999947,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      },
+      "vueToSolidMs": 1.4679069327363226,
+      "solidToNativeMs": 7.545542777352638
+    },
+    {
+      "id": "delete1000",
+      "label": "1000 条删第一项",
+      "heldCallbacks": false,
+      "frameworks": {
+        "native": {
+          "n": 15,
+          "medianMs": 0.6874169999999822,
+          "p10Ms": 0.6548750000000609,
+          "p90Ms": 0.835125000000005,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "vue": {
+          "n": 15,
+          "medianMs": 7.951458000000002,
+          "p10Ms": 7.088457999999946,
+          "p90Ms": 15.763707999999951,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "solid": {
+          "n": 15,
+          "medianMs": 3.5930419999999685,
+          "p10Ms": 3.325375000000122,
+          "p90Ms": 6.427500000000009,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      },
+      "vueToSolidMs": 2.2130156007082777,
+      "solidToNativeMs": 5.2268739353261
+    },
+    {
+      "id": "append100x10-bg1000",
+      "label": "新增 100 × 10；后台 1000",
+      "heldCallbacks": false,
+      "frameworks": {
+        "native": {
+          "n": 15,
+          "medianMs": 4.5459580000000415,
+          "p10Ms": 4.246958999999947,
+          "p90Ms": 4.906292000000008,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "vue": {
+          "n": 15,
+          "medianMs": 42.88624999999979,
+          "p10Ms": 37.06554199999982,
+          "p90Ms": 58.58145800000011,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "solid": {
+          "n": 15,
+          "medianMs": 19.546749999999975,
+          "p10Ms": 17.879708000000164,
+          "p90Ms": 25.614874999999984,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      },
+      "vueToSolidMs": 2.194034813971624,
+      "solidToNativeMs": 4.299808753182453
+    },
+    {
+      "id": "tab5000",
+      "label": "两份 5000 条，仅改标记",
+      "heldCallbacks": false,
+      "frameworks": {
+        "native": {
+          "n": 15,
+          "medianMs": 0.054916999999989,
+          "p10Ms": 0.03641600000003109,
+          "p90Ms": 0.18887500000005275,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "vue": {
+          "n": 15,
+          "medianMs": 0.08158299999968222,
+          "p10Ms": 0.0627079999999296,
+          "p90Ms": 5.938958000000184,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "solid": {
+          "n": 15,
+          "medianMs": 0.10149999999998727,
+          "p10Ms": 0.08145799999999781,
+          "p90Ms": 0.2799999999999727,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      },
+      "vueToSolidMs": 0.8037733990117483,
+      "solidToNativeMs": 1.8482437132401186
+    },
+    {
+      "id": "held20-one1000",
+      "label": "1000 条改单项 × 20，暂扣回调",
+      "heldCallbacks": true,
+      "frameworks": {
+        "native": {
+          "n": 15,
+          "medianMs": 14.045500000000004,
+          "p10Ms": 13.451959000000102,
+          "p90Ms": 17.112082999999984,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "vue": {
+          "n": 15,
+          "medianMs": 144.49533299999985,
+          "p10Ms": 130.88675000000012,
+          "p90Ms": 185.81808300000012,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "solid": {
+          "n": 15,
+          "medianMs": 36.70024999999987,
+          "p10Ms": 34.28141700000003,
+          "p90Ms": 52.01420799999994,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        "native-path": {
+          "n": 15,
+          "medianMs": 0.6620420000000138,
+          "p10Ms": 0.5952079999999995,
+          "p90Ms": 0.7536659999999813,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      }
+    }
+  ],
+  "workers": [
+    {
+      "processRun": 0,
+      "framework": "native",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 0.7484170000000177,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 0.7892080000000306,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.876874999999984,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.06574999999997999,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 13.889542000000006,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.08699999999998909,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 0.6777500000000032,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 3.3934169999999995,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 0.835125000000005,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 5.095416999999998,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.09041700000000219,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 16.590666999999996,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.09637499999996635,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 0.7358750000000214,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 3.4474579999999833,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 0.7372080000000096,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.6787499999999795,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.042250000000080945,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 16.038874999999962,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.11341600000002927,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 1.1265419999999722,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 3.5007080000000315,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 0.7397090000000617,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 0.7259999999999991,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.18887500000005275,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 14.44566599999996,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.09104200000001583,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 1.4761660000000347,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 3.3816249999999854,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 0.7131669999999986,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 0.7352499999999509,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.5459580000000415,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 16.25345799999991,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.0891669999999749,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 0.7905840000000808,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 4.24416599999995,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 0.8129579999999805,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 0.6989170000000513,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.4132920000000695,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.05499999999994998,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "framework": "vue",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 43.93395899999996,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 9.97137500000008,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 47.54104099999995,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.07895799999982955,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 151.72829100000013,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.7217089999999189,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 6.83849999999984,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 39.6996250000002,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 7.650083999999879,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 42.114292000000205,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 5.938958000000184,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 175.09366599999976,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.7043329999996786,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 6.7618750000001455,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 41.040707999999995,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 7.573707999999897,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 49.76783400000022,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.08158299999968222,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 131.30745799999977,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.6216670000003433,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 9.379832999999962,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 41.59233399999994,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 7.726083000000017,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 8.245374999999967,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.06804199999987759,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 137.36812499999996,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.6364580000004025,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 6.728165999999874,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 49.278542000000016,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 8.102249999999913,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 8.540707999999995,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 74.58995800000002,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 145.89187500000025,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.6490420000000086,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 6.70541699999967,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 40.89087500000005,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 7.634583999999904,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 16.437958999999864,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 42.4305830000003,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 5.613499999999476,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "framework": "solid",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 6.1496669999999085,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 3.604583000000048,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 18.125666000000024,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.09366699999998218,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 52.01420799999994,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.3359580000000051,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 2.9059579999999414,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 15.094249999999988,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 3.6039160000000265,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 20.590832999999975,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.0994589999999107,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 45.94612499999994,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.30337499999996,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 2.7848330000001624,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 16.621208999999908,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 5.263333000000102,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 28.397042000000056,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.10308299999996962,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 35.630792000000156,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.3086249999998927,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 2.8064999999999145,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 15.707167000000027,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 6.494542000000138,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 6.427500000000009,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.5040830000000369,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 48.03695800000014,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.3043330000000424,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 2.776583999999957,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 17.48787500000003,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 10.151334000000134,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 3.611207999999806,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 20.04337499999997,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 34.30295899999987,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.3011250000001837,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 2.727290999999923,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 15.749583999999913,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 5.012625000000071,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 3.618791000000101,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 19.985750000000053,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.2799999999999727,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "framework": "native-path",
+      "results": [
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 0.5952079999999995,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.016999999999995907,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 0.018125000000011937,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 0.03583399999999415,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.01995900000000006,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 0.0241670000000056,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 0.028917000000006965,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 0.5824580000000026,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 0.019167000000010148,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 0.03941599999998857,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 0.6270409999999913,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.022540999999989708,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 0.03004100000001131,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 0.6620420000000138,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.016916000000009035,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 0.018041999999979907,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 0.7461250000000064,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.01633300000000304,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 0.018332999999984168,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 0.03066599999999653,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "framework": "vue",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 13.766209000000117,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 15.763707999999951,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 42.88624999999979,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.07858299999998053,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 141.50479099999984,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.6622499999998581,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 6.726083000000017,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 42.899167000000034,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 7.831832999999733,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 52.36524999999983,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.11241700000027777,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 153.2415000000001,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.6322909999998956,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 7.030749999999898,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 40.78587499999958,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 7.775875000000269,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 51.050666999999976,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.05841599999985192,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 241.73237500000005,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.6387500000000728,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 6.670458999999937,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 39.257750000000215,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 8.082875000000058,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 7.951458000000002,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.4885410000001684,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 148.64754100000027,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.6266250000003311,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 6.631417000000056,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 44.60599999999977,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 7.596665999999914,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 8.046041999999943,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 58.58145800000011,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 144.49533299999985,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.6862089999999625,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 6.927750000000287,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 51.84304199999997,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 7.847375000000284,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 7.828457999999955,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 54.84312499999987,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.06537500000013097,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "framework": "native-path",
+      "results": [
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 0.6780839999999984,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.01991600000000915,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 0.01958299999999724,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 0.056541000000009944,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.01983300000000554,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 0.020792000000000144,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 0.04012500000001751,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 0.5996250000000032,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 0.028457999999972117,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 0.044375000000002274,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 0.7926250000000152,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.01904100000001563,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 0.03537499999998772,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 0.6501250000000027,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.017333000000007814,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 0.018167000000005373,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 0.7536659999999813,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.02004200000001788,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 0.01954200000000128,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 0.0297079999999994,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "framework": "solid",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 5.314166,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 3.7561249999999973,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 18.225459,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.08145799999999781,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 45.66899999999998,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.3509999999999991,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 4.376082999999994,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 14.915666999999985,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 3.5550839999999653,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 18.09754200000009,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.09187499999995907,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 61.60012500000005,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.3102089999999862,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 2.742292000000134,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 18.489417000000003,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 5.0726660000000265,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 20.053333000000066,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.0887079999999969,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 35.10699999999997,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.30662500000016735,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 2.828375000000051,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 16.263374999999996,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 4.970375000000104,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 3.5299999999999727,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.10149999999998727,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 39.31016700000009,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.3139579999999569,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 4.410917000000154,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 15.844917000000123,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 7.529874999999947,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 7.839541999999938,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 23.047667000000047,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 36.70024999999987,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.4887499999999818,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 3.442833000000064,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 14.901875000000018,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 5.111832999999933,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 3.4794999999999163,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 17.879708000000164,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.12595799999985502,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "framework": "native",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 0.6731669999999781,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 0.6862499999999727,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.572375000000022,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.07079199999998309,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 13.634333000000026,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.08887500000003001,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 0.6755410000000097,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 3.2616669999999885,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 0.6846249999999827,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.734625000000051,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.04770899999999756,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 13.635458000000028,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.08599999999995589,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 0.6623749999999973,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 3.1729589999999916,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 0.688083000000006,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.65929200000005,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 2.4526669999999626,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 17.112082999999984,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.08754199999998491,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 0.6657920000000104,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 3.2123750000000655,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 0.6883340000000544,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 0.6795000000000755,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.049291999999923064,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 13.841999999999985,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.09037499999999454,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 0.6778339999999616,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 3.3107499999999845,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 0.6879169999999704,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 0.6548750000000609,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.307708999999932,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 13.646458000000052,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.08508400000005167,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 0.6592919999999367,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 3.302249999999958,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 0.7472910000000184,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 0.6874169999999822,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.906292000000008,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.035750000000007276,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "framework": "solid",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 5.649041000000011,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 3.5930419999999685,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 17.509250000000065,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.08720800000003237,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 50.263874999999985,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.30358300000000327,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 2.7479589999999234,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 15.151749999999993,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 3.3796250000000327,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 19.546749999999975,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.08000000000004093,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 34.28141700000003,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.2971659999999474,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 2.655124999999998,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 14.529874999999947,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 4.936749999999961,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 25.614874999999984,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.11849999999981264,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 34.53895800000009,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.293250000000171,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 2.6581659999999374,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 14.948917000000165,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 5.34958400000005,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 3.4083750000002055,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.10154199999988123,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 34.409582999999884,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.29445799999984956,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 2.673915999999963,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 15.53666700000008,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 4.770958999999948,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 3.315334000000121,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 19.141624999999976,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 33.57858299999998,
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.2923749999999927,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 2.65366599999993,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 15.065958000000137,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 4.729291999999987,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 3.325375000000122,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 19.221083000000135,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.12016699999981029,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "framework": "native",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 1.4732909999999606,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 0.7007909999999811,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.362083999999982,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.05579199999999673,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 14.045500000000004,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.14679200000000492,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 0.8050000000000068,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 3.2357920000000036,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 0.6784589999999753,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.254542000000015,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.048874999999952706,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 16.829834000000005,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.08416599999998198,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 0.6582080000000019,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 3.232334000000037,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 0.6812919999999849,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.285041999999976,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.054916999999989,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 17.655583000000036,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.20666599999998425,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 0.7386250000000132,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 3.32487500000002,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 0.6644170000000713,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 0.6467499999999973,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.043416999999976724,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 13.451959000000102,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.093291000000022,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 0.6679999999998927,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 3.3900409999999965,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 0.6975419999999986,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 1.3102089999999862,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.246958999999947,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 13.294750000000022,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.08145799999999781,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 0.6571250000000646,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 3.211749999999938,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 0.6887910000000375,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 0.6563330000000178,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 4.231958000000077,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.03641600000003109,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "framework": "native-path",
+      "results": [
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 0.6692080000000118,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.01762499999999534,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 0.01854099999999903,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 0.03587500000000432,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.02529200000000742,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 0.02429100000000517,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 0.034834000000003584,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 0.6635830000000027,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 0.019624999999990678,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 0.02895899999998619,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 0.628042000000022,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.018167000000005373,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 0.03204199999998991,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 0.6125000000000114,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.01887499999997999,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 0.021208000000001448,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 0.6917499999999848,
+          "calls": 20,
+          "bytes": 499,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 499,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.016666999999984,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 0.01737500000001546,
+          "calls": 1,
+          "bytes": 24,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 24,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 0.032958000000007814,
+          "calls": 1,
+          "bytes": 25,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 25,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "framework": "vue",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 13.925833999999895,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "delete1000",
+          "elapsedMs": 8.795292000000018,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 36.75345799999991,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.08454200000005585,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 131.46900000000005,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.5774160000000848,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 6.063167000000021,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 41.275916999999936,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "delete1000",
+          "elapsedMs": 7.088457999999946,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 38.66691700000001,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 6.508249999999862,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 134.438541,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.6106250000002547,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 6.912166999999954,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 43.54487500000005,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 7.045416999999816,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 37.06554199999982,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.0627079999999296,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 185.81808300000012,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.5826250000000073,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 6.087416999999732,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 36.5191249999998,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 6.956916000000092,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 2,
+          "id": "delete1000",
+          "elapsedMs": 7.643292000000201,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.0702499999997599,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 125.97787500000004,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.5820420000000013,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 6.1128749999998035,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 42.322000000000116,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 7.543874999999844,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "delete1000",
+          "elapsedMs": 7.482833000000028,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 38.564584000000195,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 130.88675000000012,
+          "calls": 20,
+          "bytes": 2135459,
+          "peak": 20,
+          "beforeRelease": {
+            "calls": 20,
+            "bytes": 2135459,
+            "pending": 20,
+            "peak": 20
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.5881669999998849,
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 6.127792000000227,
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 37.56812500000024,
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 6.934083999999984,
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "delete1000",
+          "elapsedMs": 7.065000000000055,
+          "calls": 1,
+          "bytes": 106669,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106669,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "elapsedMs": 42.023749999999836,
+          "calls": 10,
+          "bytes": 586722,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 10,
+            "bytes": 586722,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.11758299999974042,
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0,
+            "peak": 1
+          },
+          "finalHostVerified": true,
+          "finalViewVerified": true
+        }
+      ]
+    }
+  ]
+}

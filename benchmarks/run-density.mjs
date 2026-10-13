@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { coupons } from './shared/workloads.mjs';
-import { hashDrift, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
+import { completeRun, hashDrift, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = runPaths(root, 'density', process.argv[2] === '--worker' ? process.argv[4] : undefined);
@@ -227,5 +227,6 @@ ${summary.map(row => `| ${row.label} | ${setups(row)} |`).join('\n')}
 `;
   await writeFile(path.join(run.results, 'density.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   await writeFile(path.join(run.results, 'README.md'), text, { flag: 'wx' });
+  completeRun(run);
   console.log(`Saved ${path.relative(root, run.results)}/density.json and README.md`);
 }

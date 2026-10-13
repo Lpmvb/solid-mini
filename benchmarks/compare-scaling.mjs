@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,10 +8,15 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { initialState, mutate } from './shared/workloads.mjs';
+import { archivedBaselines, completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const bench = path.join(root, 'benchmarks');
-const generated = path.join(bench, '.generated/scaling');
+const run = runPaths(root, 'scaling', process.argv[2] === '--worker' ? process.argv[4] : undefined);
+const generated = run.generated;
+const sourceFiles = ['src/runtime.ts', 'src/index.ts', 'src/bridge.ts', 'src/json.ts', 'src/list.ts',
+  'package-lock.json', 'package.json', 'benchmarks/compare-scaling.mjs', 'benchmarks/shared/evidence.mjs',
+  'benchmarks/shared/workloads.mjs', ...['native', 'vue', 'solid', 'native-path'].map(f => `benchmarks/adapters/${f}.mjs`)];
 const frameworks = ['native', 'vue', 'solid', 'native-path'];
 const cases = [
   ...[100, 1000, 5000].map(n => ({ id: `one${n}`, label: `${n} 条改单项`, n, background: 0, operations: [{ type: 'one' }], path: true })),
@@ -103,23 +107,27 @@ async function worker(framework) {
 if (process.argv[2] === '--worker') {
   console.log(JSON.stringify(await worker(process.argv[3])));
 } else {
-  await mkdir(generated, { recursive: true });
+  const hashes = await hashFiles(root, sourceFiles);
+  const baselines = await archivedBaselines(root, ['benchmarks/results/node.json']);
+  await reserveRun(run);
   const banner = 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };';
   for (const framework of frameworks) {
     await build({ bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
       define: { 'process.env.NODE_ENV': '"production"' }, format: 'cjs', banner: { js: banner },
       entryPoints: [path.join(bench, `adapters/${framework}.mjs`)], outfile: path.join(generated, `${framework}.cjs`) });
   }
+  const bundleFiles = frameworks.map(f => path.relative(root, path.join(generated, `${f}.cjs`)));
+  const bundleHashes = await hashFiles(root, bundleFiles);
   const processOrder = [frameworks, ['vue', 'native-path', 'solid', 'native'], ['solid', 'native', 'native-path', 'vue']];
   const workers = [];
-  for (let run = 0; run < processOrder.length; run++) {
-    for (const framework of processOrder[run]) {
-      console.log(`Scaling benchmark: process ${run + 1}/3, ${framework}`);
-      const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--worker', framework], {
+  for (let processIndex = 0; processIndex < processOrder.length; processIndex++) {
+    for (const framework of processOrder[processIndex]) {
+      console.log(`Scaling benchmark: process ${processIndex + 1}/3, ${framework}`);
+      const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--worker', framework, run.id], {
         cwd: root, env: { ...process.env, NODE_ENV: 'production' }, encoding: 'utf8', timeout: 180000,
       });
       if (child.status !== 0) throw new Error(child.stderr || child.error?.message || child.stdout);
-      workers.push({ processRun: run, ...JSON.parse(child.stdout) });
+      workers.push({ processRun: processIndex, ...JSON.parse(child.stdout) });
     }
   }
   const quantile = (values, p) => [...values].sort((a, b) => a - b)[Math.round((values.length - 1) * p)];
@@ -150,17 +158,11 @@ if (process.argv[2] === '--worker') {
     }
     return result;
   });
-  const sourceFiles = ['src/runtime.ts', 'src/index.ts', 'package-lock.json', 'benchmarks/compare-scaling.mjs',
-    'benchmarks/shared/workloads.mjs', ...frameworks.map(f => `benchmarks/adapters/${f}.mjs`)];
-  const hash = data => createHash('sha256').update(data).digest('hex');
-  const hashes = Object.fromEntries(await Promise.all(sourceFiles.map(async f => [f, hash(await readFile(path.join(root, f)))])));
-  const previous = JSON.parse(await readFile(path.join(bench, 'results/node.json')));
-  for (const file of ['src/runtime.ts', 'src/index.ts', 'package-lock.json', 'benchmarks/shared/workloads.mjs',
-    'benchmarks/adapters/native.mjs', 'benchmarks/adapters/vue.mjs', 'benchmarks/adapters/solid.mjs']) {
-    assert.equal(hashes[file], previous.hashes[file], `Runtime/dependencies/adapters unchanged: ${file}`);
-  }
+  await verifyHashes(root, hashes);
+  await verifyHashes(root, bundleHashes);
+  await verifyHashes(root, Object.fromEntries(baselines.map(b => [b.file, b.sha256])));
   const version = async name => JSON.parse(await readFile(path.join(root, 'node_modules', name, 'package.json'))).version;
-  const result = { schemaVersion: 1, generatedAt: new Date().toISOString(), layer: 'Node logic + standardized JSON mock; no WeChat renderer',
+  const result = { runId: run.id, baselines, bundleHashes, schemaVersion: 1, generatedAt: new Date().toISOString(), layer: 'Node logic + standardized JSON mock; no WeChat renderer',
     environment: { node: process.version, cpu: os.cpus()[0].model, platform: process.platform, architecture: process.arch, os: os.release() },
     versions: { signals: await version('@solidjs/signals'), vueMini: await version('@vue-mini/core'), vueReactivity: await version('@vue/reactivity') },
     methodology: { independentProcessesPerFramework: 3, warmupRoundsPerProcess: 3, samplesPerProcess: 5,
@@ -169,7 +171,7 @@ if (process.argv[2] === '--worker') {
       finalView: 'Replay only captured setData JSON into an independent initial view outside timing',
       nativePath: 'Explicit listData[0].amount patch, only one-item cases; no generic diff or framework features',
       heldCallbacks: 'Counts, bytes, peak and correctness only; elapsed samples recorded for diagnostics, excluded from speed ranking',
-      noOutlierRemoval: true, originalRankingPreserved: true }, hashes, summary, workers };
+      noOutlierRemoval: true, inheritsArchivedRanking: false }, hashes, summary, workers };
   let report = '# Solid Mini / Vue Mini / Native 扩展对比\n\n生产构建，每格为 15 个样本的中位数 ms，来自 3 个独立进程，各预热 3 轮、采样 5 轮；进程和场景顺序轮转，全部样本保留。Node 逻辑层与 JSON 模拟桥接，不包含微信跨线程或 WXML 渲染。新增 10 步为累计时间。\n\n';
   report += '| 场景 | 原生全字段 | Vue Mini | Solid Mini | 原生单字段路径 | Vue / Solid 耗时 | Solid / 原生全字段耗时 |\n|---|---:|---:|---:|---:|---:|---:|\n';
   for (const row of summary.filter(r => !r.heldCallbacks)) {
@@ -186,11 +188,11 @@ if (process.argv[2] === '--worker') {
     report += `| ${framework} | ${f.calls} | ${f.bytes} | ${f.peak} | 通过 / 通过 |\n`;
   }
   const count = workers.reduce((n, w) => n + w.results.length, 0);
-  report += `\n所有 ${count} 个采样的最终 host 状态及仅重放 setData 的独立 view 状态校验通过，防止原生直接改 this.data 掩盖补丁错误。运行时、锁文件与三方 adapter 的源码哈希和原有排名一致；原有 node.json/costs.json 未覆盖。\n\n`;
+  report += `\n所有 ${count} 个采样的最终 host 状态及仅重放 setData 的独立 view 状态校验通过，防止原生直接改 this.data 掩盖补丁错误。本次输入与产物前后哈希一致；归档的漂移记录在 JSON 的 baselines 中，本次复测不继承旧排名。原有 node.json/costs.json 未覆盖。\n\n`;
   report += `环境：${result.environment.cpu} / ${process.version} / ${process.platform}-${process.arch}。版本：Solid core ${result.versions.signals}；Vue Mini ${result.versions.vueMini} / Vue reactivity ${result.versions.vueReactivity}。\n\n`;
   report += '亚毫秒的差距易受调度、GC、栅栏开销影响，不能作普遍排名。p10/p90、原始样本和源码哈希见 [scaling.json](scaling.json)。复跑：`npm run benchmark:scaling`。\n';
-  await mkdir(path.join(bench, 'results'), { recursive: true });
-  await writeFile(path.join(bench, 'results/scaling.json'), JSON.stringify(result, null, 2) + '\n');
-  await writeFile(path.join(bench, 'results/scaling.md'), report);
-  console.log(report);
+  await writeFile(path.join(run.results, 'scaling.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
+  await writeFile(path.join(run.results, 'README.md'), report, { flag: 'wx' });
+  completeRun(run);
+  console.log(`Saved ${path.relative(root, run.results)}/README.md`);
 }

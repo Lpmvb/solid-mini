@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { initialState, mutate, scenarios, coupons } from './shared/workloads.mjs';
 const framework = process.argv[2];
 const require = createRequire(import.meta.url);
-const adapter = require(`./.generated/node/${framework}.cjs`);
+const adapter = require(process.env.BENCH_GENERATED_NODE
+  ? path.join(process.env.BENCH_GENERATED_NODE, `${framework}.cjs`)
+  : `./.generated/node/${framework}.cjs`);
 let pageDefinition; let componentDefinition;
 globalThis.Page = definition => { pageDefinition = definition; };
 globalThis.Component = definition => { componentDefinition = definition; };

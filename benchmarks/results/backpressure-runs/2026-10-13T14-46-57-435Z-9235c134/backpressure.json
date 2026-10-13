@@ -1,0 +1,80 @@
+{
+  "runId": "2026-10-13T14-46-57-435Z-9235c134",
+  "generatedAt": "2026-10-13T14:46:57.642Z",
+  "hashes": {
+    "src/runtime.ts": "4aa88f6b4dc8f334bb758ee338d9dd8f6639d703ff36fe88b90a67a9c7add3af",
+    "src/index.ts": "3fbe141efa6134c06b0cf0dc6fea96aa3ab681e8c9b815d800d5742d284f71e3",
+    "src/list.ts": "7eea714da0a139e3438dccbfd999954dec3737c518a676d347ac74da53891981",
+    "src/bridge.ts": "4f0eef81d847af1043b6b0f2e9a953aa2b3e4e98449ee7400e702ef56caf0bec",
+    "src/json.ts": "0968e59260c47b27068ad169fadf18696f44c30ed380a6eccb5d9b5a29e4ae15",
+    "package.json": "997991aa52ccea7302f19ae9c6157956b2329fbd8419363a28788f368b0bd064",
+    "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3",
+    "benchmarks/build.mjs": "f9251523392a8e71830e638c649046f8f42f2f314474922432bd9d092fcbb53c",
+    "benchmarks/run-stress.mjs": "f17c6a1b568c1fd94079d7766b485976c1135ff358165c54304ee2c3de868b52",
+    "benchmarks/node-worker.mjs": "98fe530ae43e9c58b4054edd23069d28f6d1136745d524fa08a2a50d0643cc69",
+    "benchmarks/shared/workloads.mjs": "2f63233081aee1b5045944b2573ac9f36a246414f97de733fa237b600062746f",
+    "benchmarks/shared/evidence.mjs": "d07754af365b837457f33dcde6433ec9a54b9513897cfee45f2a095f309fbf6b",
+    "benchmarks/adapters/native.mjs": "8c8c4dbd565aab61f522067ddbb2928c8d18fd7be62508bccce6501f0cab55cc",
+    "benchmarks/adapters/vue.mjs": "1a9126a73d23260410fb09e6dc7463c7537ae02fd81d56d13dbd2cca067094b3",
+    "benchmarks/adapters/solid.mjs": "8799702abf26394e441cdb821cf7adf3a6f503f67617b165b83391dfbe75b1d8"
+  },
+  "bundleHashes": {
+    "benchmarks/.generated/backpressure/2026-10-13T14-46-57-435Z-9235c134/node/native.cjs": "d4add49b12c550d3543e6bf05f7e1e7400660b1dcd376d2e25056a8b70ce20f2",
+    "benchmarks/.generated/backpressure/2026-10-13T14-46-57-435Z-9235c134/node/vue.cjs": "f7aadfe1f543e1d3ef6ee2a13fd55d22ef02169c86d925992467dd46a0171d24",
+    "benchmarks/.generated/backpressure/2026-10-13T14-46-57-435Z-9235c134/node/solid.cjs": "39fcd7709a6e86769f25ab64bd3631fb655fb55fe11eff122b498e3516ff92ce"
+  },
+  "methodology": "20 updates in separate scheduling turns; callbacks deliberately held, then fully released. Counts only; no artificial latency speed ranking.",
+  "results": [
+    {
+      "framework": "native",
+      "operations": 20,
+      "beforeRelease": {
+        "calls": 20,
+        "bytes": 212000,
+        "pending": 20,
+        "peak": 20
+      },
+      "final": {
+        "calls": 20,
+        "bytes": 212000,
+        "pending": 0,
+        "peak": 20
+      },
+      "finalDataVerified": true
+    },
+    {
+      "framework": "vue",
+      "operations": 20,
+      "beforeRelease": {
+        "calls": 20,
+        "bytes": 212000,
+        "pending": 20,
+        "peak": 20
+      },
+      "final": {
+        "calls": 20,
+        "bytes": 212000,
+        "pending": 0,
+        "peak": 20
+      },
+      "finalDataVerified": true
+    },
+    {
+      "framework": "solid",
+      "operations": 20,
+      "beforeRelease": {
+        "calls": 1,
+        "bytes": 10600,
+        "pending": 1,
+        "peak": 1
+      },
+      "final": {
+        "calls": 2,
+        "bytes": 21200,
+        "pending": 0,
+        "peak": 1
+      },
+      "finalDataVerified": true
+    }
+  ]
+}

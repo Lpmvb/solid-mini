@@ -20,17 +20,15 @@
 
 **归档证据只增不改。** `benchmarks/results/` 下已有的 `wechat-render*`、`node*`、`scaling`、`projection` 都绑定各自的源码哈希，不能覆盖或重新标记。新的 harness 另建 `.generated/<name>` 与 `results/<name>/`；例如声明列表的模拟器验证就独立在 [wechat-list](../../benchmarks/results/wechat-list/README.md)。
 
-**复跑型 harness 写 `<kind>-runs/<run>/`，不写回归档。** `benchmarks/shared/evidence.mjs` 的 `runPaths()` 给每次运行分配时间戳 + 随机后缀的 id，`reserveRun()` 直接 `mkdir` 而不带 `recursive`，已存在的运行目录会让它抛错——故意如此，运行目录即使是半截的也算证据，绝不复用。`run-projection.mjs` / `run-density.mjs` 现在都按这个约定把 `README.md` + 结果 JSON 写进 `results/<kind>-runs/<id>/`，而不是覆盖 `results/projection.md` / `results/density.*`；`writeFile` 一律带 `{ flag: 'wx' }`。
+**复跑型 harness 写 `<kind>-runs/<run>/`，不写回归档。** `benchmarks/shared/evidence.mjs` 的 `runPaths()` 给每次运行分配时间戳 + 随机后缀的 id，`reserveRun()` 直接 `mkdir` 而不带 `recursive`，已存在的运行目录会让它抛错——故意如此，运行目录即使是半截的也算证据，绝不复用。所有复跑入口（node、backpressure、costs、optimization、scaling、projection、density、public-list、wechat、wechat-render、wechat-list、wechat-probe、wechat-ui、wechat-render-summary）都已按这个约定写入 `results/<kind>-runs/<id>/`，结果与报告文件带 `{ flag: 'wx' }`，截图只写本次运行目录。旧入口把结果写在 `results/wechat-probe.json`、`results/wechat-attempt.json`、`results/wechat-render/results.json`（连同同名截图）的做法已废止，那些文件只作为历史留在原地。
+
+**失败和半截运行也要留下记录。** `reserveRun()` 先写 `run.json`（`state: 'running'`），未捕获异常与提前退出把它改成 `failed` 并附堆栈与退出码，`completeRun()` / `failRun()` 收尾，同一个运行不能结束两次。没有这一层时，一次崩溃只会留下一个没有结果的目录，看起来像“没跑过”。四类微信入口在没有工具环境时也必须留下 `failed` 运行而不是静默改写归档，这一点由 `benchmarks/tests/evidence.test.mjs` 的协议夹具固定。
+
+**连上的窗口不等于跑的是这份产物。** 微信工具会复用已打开的项目，`WECHAT_CONNECT=1` 重连时本地路径看着对、`miniprogram/app.js` 其实可能是上一轮构建的。现在构建时往 `app.js` 写一个随机 `__benchmarkBuild` 标识并把输入/产物哈希记进工程根目录的 `benchmark-build.json`，连接后断言在跑的 AppService 携带同一标识；产物快照复制进运行目录，构建目录被清掉也能回查。`WECHAT_SKIP_BUILD=1` 必须显式给出 `WECHAT_PROJECT_PATH`，不允许“跳过构建但随手用默认目录”。
+
+**后续步骤只读已有的运行。** 真实点击与摘要各自新开运行，用 `openRun()` 按运行 id 或显式路径读取测量运行——它只解析 `run.json`，调用方检查状态与内容，从不修改源运行。这样一次点击链的 `prepare`/`verify` 与它引用的测量都能各自独立复查。
 
 **报告正文里的数字必须由同一次的数据算出。** 第一版 density runner 把 `0.133 ms` / `10.206 ms` / `20–40 倍` 写死在模板字符串里，和它自己输出的 JSON 对不上（实际约 `0.18` / `10.34 ms`，字节比随密度在 `4.1×` 到 `21515×` 之间）。错误只留在归档报告里，不会有人自动发现。现在结论段一律从 `summary` 现算。
-
-**复跑入口的收尾还没做完（Open，2026-10-13）。** 已改成写 `results/<kind>-runs/<run>/` 的是 `run-projection.mjs`、`run-density.mjs`、`run-list.mjs`（后两个还各自记录 `baselines` 漂移）。仍会直接覆盖归档结果的：
-
-- `compare-scaling.mjs` → 覆盖 `results/scaling.*`，并在测量前对 `results/node.json` 断言运行时哈希——和 projection 原来那个坑同源，现在同样会因为 `src/runtime.ts` 已变而必然抛错；`npm run benchmark:scaling` 目前跑不出一份结果。
-- `compare-node.mjs` → 覆盖 `results/optimization.*`，并把 `results/node.json` 记录的哈希与当前工作树逐条比对。它的语义是“刚跑完 `benchmark:node` 才有意义”，不是复跑型 harness。
-- `profile-node.mjs` → `results/costs.*`；`probe-wechat.mjs` → `results/wechat-probe.json`（保留 `.previous`）。
-
-“复跑该与冻结的基线对比，还是该把漂移记下来继续出结果”是方向性判断，需要人定，所以本轮只记录、不改。
 
 **改 `package.json` 会让旧报告哈希对不上。** 报告记录的是测量那一刻的源码哈希；新增一个 npm script 就会让 `package.json` 那一条失配（`public-list.json` 与 `projection.json` 都各中过一次，`package.json` 已从 `f728392e…` 走到 `3163c854…`）。正确做法是在报告里写明漂移范围，而不是偷偷重算哈希；被测源码与 bundle 没变时，结论仍然成立。
 
@@ -38,7 +36,7 @@
 
 - 处理只有两种：明确重跑该报告并当作新证据，或在报告里写明漂移范围。不要只把哈希改成新值。
 - 仅脚本、注释这类改动（被测源码与 bundle 未变）不动结论；`src/` 变了，旧报告的结论就不再自动继承。
-- 漂移方向不统一，要逐报告看：`node.json` / `projection.json` 是 `src/runtime.ts`（`b93bc878…` → `4aa88f6b…`）与 `src/index.ts`（`55eebe41…` → `3fbe141e…`）变了；`public-list.json` 反而是被测源码与 bundle 都在当前，只有 `package.json` 一条失配。
+- 漂移方向不统一，要逐报告看：`node.json` / `projection.json` 的 `src/runtime.ts`（`b93bc878…` → `4aa88f6b…`）与 `src/index.ts`（`55eebe41…` → `3fbe141e…`）已变，另有 harness 漂移；`public-list.json` 已记录的被测源码仍匹配，漂移的是 `package.json` 与 `benchmarks/run-list.mjs`。不要把“已记录的源码匹配”扩写成“整份证据已经是当前复测”。
 
 ## 运行时约定
 

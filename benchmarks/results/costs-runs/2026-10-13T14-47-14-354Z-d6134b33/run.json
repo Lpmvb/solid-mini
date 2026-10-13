@@ -1,0 +1,8 @@
+{
+  "runId": "2026-10-13T14-47-14-354Z-d6134b33",
+  "startedAt": "2026-10-13T14:47:14.367Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Runtime changed; update diagnostic injection explicitly\n\n1 !== 2\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/profile-node.mjs:115:10",
+  "exitCode": 1,
+  "finishedAt": "2026-10-13T14:47:14.368Z"
+}

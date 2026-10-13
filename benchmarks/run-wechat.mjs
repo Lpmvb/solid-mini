@@ -1,10 +1,19 @@
 import automator from 'miniprogram-automator';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { buildLegacyProject } from './build.mjs';
+import { completeRun, failRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
+import { prepareWeChatProject, verifyWeChatBuild } from './shared/wechat-evidence.mjs';
 const bench = fileURLToPath(new URL('./', import.meta.url));
-const output = path.join(bench, 'results');
-await mkdir(output, { recursive: true });
+const root = path.dirname(bench.slice(0, -1));
+const run = runPaths(root, 'wechat');
+await reserveRun(run);
+const output = run.results;
+const hashes = await hashFiles(root, ['benchmarks/run-wechat.mjs', 'benchmarks/shared/wechat-evidence.mjs',
+  'benchmarks/shared/evidence.mjs', 'package.json', 'package-lock.json']);
+const projectEvidence = await prepareWeChatProject(root, run, buildLegacyProject);
+console.log(`WeChat project: ${projectEvidence.project}\nRun: ${path.relative(root, output)}`);
 const cliPath = '/Applications/wechatwebdevtools.app/Contents/MacOS/cli';
 async function bounded(promise, label, ms = 60000) {
   let timer;
@@ -15,10 +24,11 @@ async function bounded(promise, label, ms = 60000) {
 let mini;
 try {
   mini = process.env.WECHAT_CONNECT === '1'
-    ? await automator.connect({ wsEndpoint: `ws://127.0.0.1:${Number(process.env.WECHAT_PORT ?? 9421)}` })
-    : await automator.launch({ cliPath, projectPath: path.join(bench,process.env.WECHAT_PROJECT ?? 'wechat'),
-      trustProject: true, port: Number(process.env.WECHAT_PORT ?? 9421), timeout: 60000 });
+    ? await bounded(automator.connect({ wsEndpoint: `ws://127.0.0.1:${Number(process.env.WECHAT_PORT ?? 9421)}` }), 'Connect to DevTools', 20000)
+    : await bounded(automator.launch({ cliPath, projectPath: projectEvidence.project,
+      trustProject: true, port: Number(process.env.WECHAT_PORT ?? 9421), timeout: 45000 }), 'Launch DevTools', 55000);
   if (!mini) throw new Error('DevTools launch returned no connection');
+  await verifyWeChatBuild(mini, projectEvidence.buildId, bounded);
   const results = [];
   for (const framework of ['native','vue','solid']) {
     console.log(`WeChat simulator: ${framework}`);
@@ -41,14 +51,20 @@ try {
       if (Date.now() - start > 15 * 60 * 1000) throw new Error(`Suite timeout: ${framework}`);
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
-    await writeFile(path.join(output, `wechat-${framework}.json`), JSON.stringify(results.at(-1), null, 2)+'\n');
+    await writeFile(path.join(output, `wechat-${framework}.json`), JSON.stringify(results.at(-1), null, 2)+'\n', { flag: 'wx' });
   }
-  await writeFile(path.join(output, 'wechat.json'), JSON.stringify({ generatedAt: new Date().toISOString(),
-    layer: 'WeChat DevTools simulator; not physical device', results }, null, 2)+'\n');
-  console.log('WeChat simulator results saved.');
+  await verifyHashes(root, hashes);
+  await verifyHashes(root, projectEvidence.buildInputs);
+  await verifyHashes(root, projectEvidence.bundleHashes);
+  await verifyHashes(projectEvidence.project, projectEvidence.projectHashes);
+  await writeFile(path.join(output, 'wechat.json'), JSON.stringify({ runId: run.id, hashes, projectEvidence,
+    generatedAt: new Date().toISOString(), layer: 'WeChat DevTools simulator; not physical device', results }, null, 2)+'\n', { flag: 'wx' });
+  completeRun(run);
+  console.log(`WeChat simulator results saved: ${path.relative(root, output)}/wechat.json`);
 } catch (error) {
   await writeFile(path.join(output, 'wechat-attempt.json'), JSON.stringify({ generatedAt: new Date().toISOString(),
     state: 'failed', error: error.stack ?? String(error), cliPath,
-    project: process.env.WECHAT_PROJECT ?? 'wechat' }, null, 2)+'\n');
+    runId: run.id, hashes, projectEvidence }, null, 2)+'\n', { flag: 'wx' });
+  failRun(run,error);
   throw error;
 } finally { mini?.disconnect(); }

@@ -1,17 +1,22 @@
 import automator from 'miniprogram-automator';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { buildRenderProject, renderFrameworks, renderProject } from './build-wechat-render.mjs';
+import { buildRenderProject, renderFrameworks } from './build-wechat-render.mjs';
 import { bounded, navigate, current, call } from './wechat-appservice.mjs';
 import { initialState, mutate } from './shared/workloads.mjs';
+import { completeRun, failRun, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
+import { prepareWeChatProject, verifyWeChatBuild } from './shared/wechat-evidence.mjs';
 const bench = fileURLToPath(new URL('./', import.meta.url));
 const root = path.dirname(bench.slice(0,-1));
-const output = path.join(bench, 'results/wechat-render');
+const run = runPaths(root, 'wechat-render');
+await reserveRun(run);
+const output = run.results;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const sourceFiles = ['src/runtime.ts','src/index.ts','package-lock.json',
+const sourceFiles = ['src/runtime.ts','src/index.ts','src/list.ts','src/bridge.ts','src/json.ts','package.json','package-lock.json',
+  'benchmarks/shared/evidence.mjs','benchmarks/shared/wechat-evidence.mjs',
   'benchmarks/wechat-appservice.mjs','benchmarks/wechat-render-driver.mjs','benchmarks/build-wechat-render.mjs',
   'benchmarks/run-wechat-render.mjs','benchmarks/shared/workloads.mjs',
   ...renderFrameworks.map(f => `benchmarks/adapters/${f}.mjs`),
@@ -19,15 +24,12 @@ const sourceFiles = ['src/runtime.ts','src/index.ts','package-lock.json',
   'benchmarks/experimental/record-projection.mjs',
   ...['page','coupon'].flatMap(name => ['wxml','wxss'].map(suffix => `benchmarks/templates/${name}.${suffix}`))];
 const hashFiles = async files => Object.fromEntries(await Promise.all(files.map(async name => [name,hash(await readFile(path.join(root,name)))])));
-await mkdir(output, {recursive:true});
 const hashes = await hashFiles(sourceFiles);
-// An already-open project must finish recompiling before reconnecting.
-if (process.env.WECHAT_SKIP_BUILD !== '1') await buildRenderProject();
-const bundleFiles = renderFrameworks.flatMap(f => ['pages','components'].flatMap(kind => ['js','json','wxml','wxss'].map(suffix =>
-  `benchmarks/.generated/wechat-render/miniprogram/${kind}/${kind==='pages'?f:`${f}-coupon`}/index.${suffix}`)));
-const bundleHashes = await hashFiles(bundleFiles);
+const projectEvidence = await prepareWeChatProject(root, run, buildRenderProject);
+const { project, bundleHashes } = projectEvidence;
+console.log(`WeChat project: ${project}\nRun: ${path.relative(root, output)}`);
 let mini;
-const result = { generatedAt: new Date().toISOString(), state: 'running', layer: 'WeChat DevTools real WXML renderer; simulator, not physical device',
+const result = { runId: run.id, projectEvidence, generatedAt: new Date().toISOString(), state: 'running', layer: 'WeChat DevTools real WXML renderer; simulator, not physical device',
   methodology: { channel:'SDK MiniProgram.evaluate / App.callFunction, no Page.* RPC',
     renderer:'Native selector queries inside actual components: all seven fields, amount node, selected state, count, branch, positive layout; screenshots checked separately',
     timing:'Start before business mutation to last tracked native callback; two quiet timer/nextTick turns recorded separately; JSON byte accounting is instrumentation shared by all pages',
@@ -64,12 +66,17 @@ async function screenshot(framework,step) {
   await bounded(mini.screenshot({path:path.join(output,name)}),'simulator screenshot');
   result.screenshots.push({framework,step,file:name,sha256:hash(await readFile(path.join(output,name)))});
 }
-async function save() { await writeFile(path.join(output,'results.json'),JSON.stringify(result,null,2)+'\n'); }
+async function save() {
+  await writeFile(path.join(output, result.state === 'running' ? 'progress.json' : 'results.json'),
+    JSON.stringify(result,null,2)+'\n', result.state === 'running' ? {} : { flag: 'wx' });
+}
 try {
   mini = process.env.WECHAT_CONNECT==='1'
     ? await bounded(automator.connect({wsEndpoint:`ws://127.0.0.1:${Number(process.env.WECHAT_RENDER_PORT??9441)}`}), 'Connect to DevTools')
-    : await bounded(automator.launch({cliPath:'/Applications/wechatwebdevtools.app/Contents/MacOS/cli',projectPath:renderProject,
-      trustProject:true,port:Number(process.env.WECHAT_RENDER_PORT??9441),timeout:60000}), 'Launch DevTools', 70000);
+    : await bounded(automator.launch({cliPath:'/Applications/wechatwebdevtools.app/Contents/MacOS/cli',projectPath:project,
+      trustProject:true,port:Number(process.env.WECHAT_RENDER_PORT??9441),timeout:45000}), 'Launch DevTools', 55000);
+  if (!mini) throw new Error('DevTools launch returned no connection');
+  await verifyWeChatBuild(mini, projectEvidence.buildId, bounded);
   mini.on('exception',event=>result.exceptions.push(event));
   result.environment=await bounded(mini.systemInfo(),'WeChat system info');
   for(const framework of renderFrameworks) {
@@ -122,9 +129,11 @@ try {
   assert.equal(result.measurements.length,75);
   assert.equal(result.exceptions.length,0,'No AppService exception');
   assert.deepEqual(await hashFiles(sourceFiles),hashes,'Sources unchanged since before compilation');
-  assert.deepEqual(await hashFiles(bundleFiles),bundleHashes,'Measured artifacts unchanged');
+  await verifyHashes(root,bundleHashes);
+  await verifyHashes(root,projectEvidence.buildInputs);
+  await verifyHashes(project,projectEvidence.projectHashes);
   result.state='passed'; result.completedAt=new Date().toISOString();
-  await save(); console.log('WeChat renderer validation passed; 75 measured updates plus correctness cases.');
+  await save(); completeRun(run); console.log(`WeChat renderer validation passed; saved ${path.relative(root,output)}/results.json`);
 } catch(error) {
-  result.state='failed';result.error=error.stack??String(error);await save();throw error;
+  result.state='failed';result.error=error.stack??String(error);await save();failRun(run,error);throw error;
 } finally { mini?.disconnect(); }

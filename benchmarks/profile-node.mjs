@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,11 +9,16 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { initialState, mutate } from './shared/workloads.mjs';
+import { completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 // Diagnostic only: build instrumented copies, never edit runtime or ranking data.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const bench = path.join(root, 'benchmarks');
-const generated = path.join(bench, '.generated/profile');
+const run = runPaths(root, 'costs', process.argv[2] === '--worker' ? process.argv[4] : undefined);
+const generated = run.generated;
+const sourceFiles = ['src/runtime.ts', 'src/index.ts', 'src/list.ts', 'src/bridge.ts', 'src/json.ts',
+  'package-lock.json', 'package.json', 'benchmarks/profile-node.mjs', 'benchmarks/shared/evidence.mjs',
+  'benchmarks/shared/workloads.mjs', 'benchmarks/adapters/solid.mjs'];
 const cases = [
   ...[100, 1000, 5000].map(n => ({ id: `one${n}`, label: `${n} 条改单项`, n, background: 0, operations: [{ type: 'one' }] })),
   { id: 'all1000', label: '1000 条改全部', n: 1000, background: 0, operations: [{ type: 'all' }] },
@@ -44,13 +49,14 @@ async function worker(mode) {
   async function runCase(scenario) {
     adapter.registerPage();
     const callbacks = [];
-    let calls = 0; let bytes = 0; let pending = 0; let peak = 0;
+    let calls = 0; let bytes = 0; let pending = 0; let peak = 0; let patches = [];
     const host = { ...definition, data: structuredClone(definition.data ?? {}),
       setData(patch, callback) {
         const encodeAndApply = () => {
           const json = JSON.stringify(patch);
           bytes += Buffer.byteLength(json, 'utf8');
           Object.assign(this.data, JSON.parse(json));
+          patches.push(json);
         };
         if (measured) step('hostJSON', encodeAndApply); else encodeAndApply();
         calls++; pending++; peak = Math.max(peak, pending);
@@ -64,7 +70,8 @@ async function worker(mode) {
     }
     host.onLoad?.({}); await settle(); await release();
     host.resetBenchmark(initialState(scenario.n, scenario.background)); await settle(); await release();
-    calls = bytes = pending = peak = 0; meter = emptyMeter();
+    const view = structuredClone(host.data);
+    calls = bytes = pending = peak = 0; meter = emptyMeter(); patches = [];
     const start = performance.now();
     for (const operation of scenario.operations) {
       applying = true;
@@ -81,10 +88,13 @@ async function worker(mode) {
     const expected = initialState(scenario.n, scenario.background);
     for (const operation of scenario.operations) mutate(expected, operation);
     assert.deepEqual(host.data, expected, `${mode}/${scenario.id}`);
+    for (const patch of patches) Object.assign(view, JSON.parse(patch));
+    assert.deepEqual(view, expected, `${mode}/${scenario.id} independent view replay`);
     assert.equal(meter.bindingReadsDuringMutation, 0, 'Phase timings would overlap mutation');
     // The next fixture is mounted before resetting the shared meter. Freeze
     // this sample now so out-of-timing setup cannot alter recorded phases.
-    const result = { id: scenario.id, elapsedMs, phases: structuredClone(meter), calls, bytes, peak, beforeRelease, finalDataVerified: true };
+    const result = { id: scenario.id, elapsedMs, phases: structuredClone(meter), calls, bytes, peak, beforeRelease,
+      finalDataVerified: true, finalViewVerified: true };
     host.onUnload?.(); await settle();
     return result;
   }
@@ -102,18 +112,19 @@ async function worker(mode) {
 if (process.argv[2] === '--worker') {
   console.log(JSON.stringify(await worker(process.argv[3])));
 } else {
+  const hashes = await hashFiles(root, sourceFiles);
+  await reserveRun(run);
   const runtimeFile = path.join(root, 'src/runtime.ts');
   const source = await readFile(runtimeFile, 'utf8');
-  const original = 'const data = snapshot(deep(read()));\n  return { data, encoded: JSON.stringify(data) };';
+  const original = 'const data = snapshot(deep(read()));\n  return valueSnapshot(data);';
   assert.equal(source.split(original).length, 2, 'Runtime changed; update diagnostic injection explicitly');
   const injected = `const phase = (globalThis as any).__solidMiniPhase;
   const raw = phase('dependencySnapshot', () => deep(read()));
   const data = phase('validationClone', () => snapshot(raw));
-  return { data, encoded: phase('equalityJSON', () => JSON.stringify(data)) };`;
+  return phase('equalityJSON', () => valueSnapshot(data));`;
   const config = { bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
     define: { 'process.env.NODE_ENV': '"production"' }, format: 'cjs',
     entryPoints: [path.join(bench, 'adapters/solid.mjs')] };
-  await mkdir(generated, { recursive: true });
   await build({ ...config, outfile: path.join(generated, 'control.cjs') });
   await build({ ...config, outfile: path.join(generated, 'instrumented.cjs'), plugins: [{
     name: 'diagnostic-phases', setup(api) {
@@ -122,15 +133,17 @@ if (process.argv[2] === '--worker') {
       }));
     },
   }] });
+  const bundleFiles = ['control', 'instrumented'].map(f => path.relative(root, path.join(generated, `${f}.cjs`)));
+  const bundleHashes = await hashFiles(root, bundleFiles);
   const workers = [];
-  for (let run = 0; run < 3; run++) {
-    for (const mode of run % 2 ? ['instrumented', 'control'] : ['control', 'instrumented']) {
-      console.log(`Cost diagnostic: process ${run + 1}/3, ${mode}`);
-      const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--worker', mode], {
+  for (let processIndex = 0; processIndex < 3; processIndex++) {
+    for (const mode of processIndex % 2 ? ['instrumented', 'control'] : ['control', 'instrumented']) {
+      console.log(`Cost diagnostic: process ${processIndex + 1}/3, ${mode}`);
+      const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--worker', mode, run.id], {
         cwd: root, env: { ...process.env, NODE_ENV: 'production' }, encoding: 'utf8', timeout: 180000,
       });
       if (child.status !== 0) throw new Error(child.stderr || child.error?.message || child.stdout);
-      workers.push({ processRun: run, ...JSON.parse(child.stdout) });
+      workers.push({ processRun: processIndex, ...JSON.parse(child.stdout) });
     }
   }
   const quantile = (values, p) => [...values].sort((a, b) => a - b)[Math.round((values.length - 1) * p)];
@@ -139,6 +152,8 @@ if (process.argv[2] === '--worker') {
     const rows = workers.flatMap(w => w.results.filter(r => r.id === scenario.id).map(r => ({ mode: w.mode, ...r })));
     const instrumented = rows.filter(r => r.mode === 'instrumented');
     const control = rows.filter(r => r.mode === 'control');
+    assert.equal(instrumented.length, 15);
+    assert.equal(control.length, 15);
     return { id: scenario.id, label: scenario.label, n: 15,
       control: { medianMs: quantile(control.map(r => r.elapsedMs), .5), p10Ms: quantile(control.map(r => r.elapsedMs), .1), p90Ms: quantile(control.map(r => r.elapsedMs), .9) },
       instrumented: { medianMs: quantile(instrumented.map(r => r.elapsedMs), .5),
@@ -147,20 +162,21 @@ if (process.argv[2] === '--worker') {
         bindingReadsDuringMutation: unique(instrumented.map(r => r.phases.bindingReadsDuringMutation), 'overlap') },
       calls: unique(rows.map(r => r.calls), `${scenario.id}/calls`), bytes: unique(rows.map(r => r.bytes), `${scenario.id}/bytes`),
       peak: unique(rows.map(r => r.peak), `${scenario.id}/peak`), finalDataVerified: rows.every(r => r.finalDataVerified),
+      finalViewVerified: rows.every(r => r.finalViewVerified),
     };
   });
   const hash = value => createHash('sha256').update(value).digest('hex');
   assert.equal(hash(await readFile(runtimeFile)), hash(source), 'Diagnostic must not change runtime');
-  const filenames = ['src/runtime.ts', 'src/index.ts', 'package-lock.json', 'benchmarks/profile-node.mjs',
-    'benchmarks/shared/workloads.mjs', 'benchmarks/adapters/solid.mjs'];
-  const hashes = Object.fromEntries(await Promise.all(filenames.map(async file => [file, hash(await readFile(path.join(root, file)))])));
-  const result = { schemaVersion: 1, generatedAt: new Date().toISOString(), purpose: 'Cost diagnostic, not framework ranking or WeChat rendering',
+  await verifyHashes(root, hashes);
+  await verifyHashes(root, bundleHashes);
+  const result = { runId: run.id, bundleHashes, schemaVersion: 1, generatedAt: new Date().toISOString(), purpose: 'Cost diagnostic, not framework ranking or WeChat rendering',
     environment: { node: process.version, cpu: os.cpus()[0].model, platform: process.platform, architecture: process.arch },
     methodology: { processesPerMode: 3, warmupsPerProcess: 3, samplesPerProcess: 5, instrumentation: 'Three timers inside a diagnostic copy of readValue; timed mutations and native mock JSON; source unchanged',
       dependencySnapshot: 'Accessor + public deep(): deep witness tracking and Solid snapshot, not dependency tracking alone',
       validationClone: 'Strict recursive JSON validation, normalization and clone', equalityJSON: 'JSON.stringify fingerprint',
       hostJSON: 'Mock JSON.stringify, UTF-8 byte measurement, JSON.parse and Object.assign',
       timing: 'Mutate + common setImmediate; held case includes releasing callbacks; setup/reset/final assert outside timing',
+      finalView: 'Replay only actual setData JSON into an independent initial view outside timing',
       limitations: 'Independent phase medians do not add to total median. Residual includes scheduler, bridge, timers and barriers; not GC-isolated. Control bundle has no phase timers. No outlier removal.' },
     hashes, summary, workers };
   let report = '# 更新成本分段诊断\n\n这是生产构建的 Node 成本定位，不是微信渲染数据，也不替代框架排名。每行每模式 3 个进程 × 5 次采样，预热 3 轮；全部保留。控制组没有分段计时，诊断组对运行时副本插桩，源码未修改。\n\n';
@@ -173,8 +189,8 @@ if (process.argv[2] === '--worker') {
   const held = summary.find(r => r.id.startsWith('held'));
   report += `暂扣回调时，${held.instrumented.counts.dependencySnapshot} 次 deep、${held.instrumented.counts.validationClone} 次校验/复制、${held.instrumented.counts.equalityJSON} 次相等性 JSON，最终 ${held.calls} 次 mock JSON / setData，最多 ${held.peak} 个在途。所有 ${workers.reduce((n, w) => n + w.results.length, 0)} 个采样均在计时后验证最终数据。\n\n`;
   report += `环境：${result.environment.cpu}，${process.version}，${process.platform}/${process.arch}。原始样本与源码哈希见 [costs.json](costs.json)。复跑：\`npm run benchmark:profile\`。\n`;
-  await mkdir(path.join(bench, 'results'), { recursive: true });
-  await writeFile(path.join(bench, 'results/costs.json'), JSON.stringify(result, null, 2) + '\n');
-  await writeFile(path.join(bench, 'results/costs.md'), report);
-  console.log(report);
+  await writeFile(path.join(run.results, 'costs.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
+  await writeFile(path.join(run.results, 'README.md'), report, { flag: 'wx' });
+  completeRun(run);
+  console.log(`Saved ${path.relative(root, run.results)}/README.md`);
 }

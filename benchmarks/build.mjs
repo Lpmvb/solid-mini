@@ -2,14 +2,17 @@ import { build } from 'esbuild';
 import { mkdir, writeFile, copyFile, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hashFiles } from './shared/evidence.mjs';
+import { sealWeChatProject, wechatBuildInputs } from './shared/wechat-evidence.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const bench = path.join(root, 'benchmarks');
 const banner = 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };';
 const production = { bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
   define: { 'process.env.NODE_ENV': '"production"' }, banner: { js: banner }, format: 'cjs' };
+export async function buildNodeBundles(generated = path.join(bench, '.generated')) {
 for (const framework of ['solid', 'vue', 'native']) {
   await build({ ...production, entryPoints: [path.join(bench, 'adapters', `${framework}.mjs`)],
-    outfile: path.join(bench, '.generated/node', `${framework}.cjs`) });
+    outfile: path.join(generated, 'node', `${framework}.cjs`) });
 }
 const footprints = {
   solid: `export {definePage,defineComponent,createSignal,createMemo,createStore,onReady,onCleanup} from './src/index.ts';`,
@@ -17,10 +20,13 @@ const footprints = {
 };
 for (const [framework, contents] of Object.entries(footprints)) {
   await build({ ...production, stdin: { contents, resolveDir: root, loader: 'js' },
-    outfile: path.join(bench, '.generated/size', `${framework}.cjs`) });
+    outfile: path.join(generated, 'size', `${framework}.cjs`) });
 }
+}
+
+export async function buildLegacyProject(project = path.join(bench, process.env.WECHAT_PROJECT ?? 'wechat')) {
 // Build a single project with identical templates for each implementation.
-const project = path.join(bench, process.env.WECHAT_PROJECT ?? 'wechat');
+const inputs = await hashFiles(root, await wechatBuildInputs(root));
 const output = path.join(project, 'miniprogram');
 await mkdir(output, { recursive: true });
 await copyFile(path.join(bench, 'NOTICE.md'), path.join(output, 'THIRD_PARTY_NOTICE.md'));
@@ -29,7 +35,9 @@ try { previousConfig = JSON.parse(await readFile(path.join(project, 'project.con
 catch (error) { if (error.code !== 'ENOENT') throw error; }
 await writeFile(path.join(project, 'project.config.json'), JSON.stringify({
   description: 'Vue Mini / Solid Mini 同场景 benchmark', projectname: 'solid-mini-benchmark',
-  appid: process.env.WECHAT_APPID ?? previousConfig.appid ?? 'touristappid', compileType: 'miniprogram', miniprogramRoot: 'miniprogram/',
+  appid: process.env.WECHAT_APPID ?? previousConfig.appid ??
+    JSON.parse(await readFile(path.join(bench, 'wechat/project.config.json'))).appid,
+  compileType: 'miniprogram', miniprogramRoot: 'miniprogram/',
   libVersion: process.env.WECHAT_LIB_VERSION ?? previousConfig.libVersion ?? '3.16.2',
   setting: { es6: true, minified: false, urlCheck: false },
 }, null, 2));
@@ -52,4 +60,11 @@ for (const framework of ['solid', 'vue', 'native']) {
     await copyFile(path.join(bench, 'templates', `coupon.${suffix}`), path.join(componentDir, `index.${suffix}`));
   }
 }
-console.log('Production benchmark bundles and WeChat project built.');
+await sealWeChatProject(root, project, inputs);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await buildNodeBundles();
+  await buildLegacyProject();
+  console.log('Production benchmark bundles and WeChat project built.');
+}

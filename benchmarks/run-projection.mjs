@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { initialState, mutate } from './shared/workloads.mjs';
-import { hashDrift, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
+import { completeRun, hashDrift, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const bench = path.join(root, 'benchmarks');
@@ -263,5 +263,6 @@ if (process.argv[2] === '--worker') {
   report += '同轮突发以响应式稳定后的最终状态为完成标准，Native 逐次提交的版本保留更多中间状态；加入 Native 路径 + 合并组明确这一策略差异。亚毫秒差距受调度、GC、栅栏开销影响，不能作普遍排名。p10/p90、原始样本和源码哈希见 [projection.json](projection.json)。复跑：`npm run benchmark:projection`。\n';
   await writeFile(path.join(run.results, 'projection.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   await writeFile(path.join(run.results, 'README.md'), report, { flag: 'wx' });
+  completeRun(run);
   console.log(`Saved ${path.relative(root, run.results)}/README.md and projection.json`);
 }

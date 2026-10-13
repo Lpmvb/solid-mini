@@ -5,19 +5,23 @@ import { build } from 'esbuild';
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hashFiles } from './shared/evidence.mjs';
+import { sealWeChatProject, wechatBuildInputs } from './shared/wechat-evidence.mjs';
 const bench = fileURLToPath(new URL('./', import.meta.url));
 export const listFrameworks = ['native', 'solid-list'];
 export const listProject = path.join(bench, '.generated/wechat-list');
 
-export async function buildListProject() {
-  const output = path.join(listProject, 'miniprogram');
+export async function buildListProject(project = listProject) {
+  const root = path.dirname(bench.slice(0, -1));
+  const inputs = await hashFiles(root, await wechatBuildInputs(root));
+  const output = path.join(project, 'miniprogram');
   const config = JSON.parse(await readFile(path.join(bench, 'wechat/project.config.json')));
   await mkdir(output, { recursive: true });
-  await writeFile(path.join(listProject, 'project.config.json'), JSON.stringify({
+  await writeFile(path.join(project, 'project.config.json'), JSON.stringify({
     projectname: 'solid-mini-list-validation', appid: config.appid, libVersion: '3.16.2',
     compileType: 'miniprogram', miniprogramRoot: 'miniprogram/', setting: { es6: true, minified: false },
   }, null, 2));
-  const privatePath = path.join(listProject, 'project.private.config.json');
+  const privatePath = path.join(project, 'project.private.config.json');
   const privateConfig = await readFile(privatePath, 'utf8').then(JSON.parse).catch(error => {
     if (error.code !== 'ENOENT') throw error;
     return {};
@@ -55,5 +59,6 @@ export async function buildListProject() {
     await copyFile(path.join(bench, 'templates/page.wxss'), path.join(pageDir, 'index.wxss'));
     await copyFile(path.join(bench, 'templates/coupon.wxss'), path.join(componentDir, 'index.wxss'));
   }
+  await sealWeChatProject(root, project, inputs);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) { await buildListProject(); console.log('List validation WeChat pages built.'); }
