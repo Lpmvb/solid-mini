@@ -53,13 +53,13 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 复跑型入口一律写入 `benchmarks/results/<kind>-runs/<run>/`，不再覆盖 `results/` 下的历史报告。已转换的入口：`run-node.mjs`、`run-stress.mjs`、`profile-node.mjs`、`compare-node.mjs`、`compare-scaling.mjs`、`run-projection.mjs`、`run-density.mjs`、`run-list.mjs`、`run-batch-list.mjs`、`run-resources.mjs`、`run-size.mjs`、`run-wechat.mjs`、`run-wechat-render.mjs`、`run-wechat-list.mjs`、`run-wechat-density.mjs`、`run-wechat-startup.mjs`、`probe-wechat.mjs`、`wechat-ui-events.mjs`、`summarize-wechat-render.mjs`。
 
 - **运行 id 不复用。** `benchmarks/shared/evidence.mjs` 的 `runPaths()` 生成 `<ISO 时间戳>-<8 位随机>`；`reserveRun()` 用不带 `recursive` 的 `mkdir` 建立运行目录，目录已存在就直接抛错。半截的运行目录也是证据，绝不复用。
-- **`run.json` 生命周期。** `reserveRun()` 先写 `{runId, startedAt, state:'running'}`；未捕获异常与正常提前退出会把状态改成 `failed`，附可获取的堆栈与退出码；`completeRun()` 写 `complete`，`failRun()` 写 `failed`。同一个运行不能结束两次。结果与报告文件用 `{flag:'wx'}` 写入，截图只写本次运行目录。强制杀进程或断电可能留下 `running`，这种半截目录仍不复用，也不视为有效测量。
+- **`run.json` 生命周期。** `reserveRun()` 先写 `{runId, startedAt, state:'running'}`；未捕获异常与正常提前退出会把状态改成 `failed`，附可获取的堆栈与退出码；`SIGINT` / `SIGTERM` / `SIGHUP` 中断时记录 `failed`、信号、原因和结束时间，并保留原信号终止行为；`completeRun()` 写 `complete`，`failRun()` 写 `failed`，收尾时释放信号监听。同一个运行不能结束两次。结果与报告文件用 `{flag:'wx'}` 写入，截图只写本次运行目录。`SIGKILL` 或断电无法执行收尾代码，仍可能留下 `running`，这种半截目录不复用，也不视为有效测量；旧半截运行不回填状态。
 - **输入与产物前后验证。** 每个入口在测量前后各算一次 `hashFiles()` / `verifyHashes()`，覆盖被测源码、adapter、构建脚本、锁文件与实际 bundle。测量期间任何一项变化都会抛错。
 - **严格的对照门槛。** `benchmarks/shared/comparison.mjs` 的 `validateComparison()` 要求两份报告环境、版本、测量方法、哈希覆盖面与场景集合一致，`src/runtime.ts` 必须真的不同，其余文件必须完全相同；`compare-node.mjs` 用它比较历史归档时会在报告里写明这是历史测量，不是当前工作树的验证。
 - **旧报告只记账，不改写。** 与旧归档的哈希漂移逐键记进本次运行的 `baselines`（`archivedBaselines()` / `hashDrift()`），报告正文只列漂移文件名；旧数值与旧哈希保持原样。
 - **微信工程封签。** `benchmarks/shared/wechat-evidence.mjs` 先校验构建输入哈希，再往 `miniprogram/app.js` 写一个随机的 `__benchmarkBuild` 标识，并把输入与产物哈希记进工程根目录的 `benchmark-build.json`。连接后 `verifyWeChatBuild()` 断言在跑的 AppService 携带同一个标识；产物快照复制进本次运行目录，构建目录被清掉也不影响后续校验。
 - **后续步骤另开运行。** `openRun()` 只按运行 id 或显式路径读取已有运行，从不创建或修改；真实点击与汇总各自新开 `wechat-ui` / `wechat-render-summary` 运行，并记录它们引用的测量运行 id。
-- **入口回归。** `npm run benchmark:evidence` 跑 `benchmarks/tests/evidence.test.mjs`：运行 id 不可复用、崩溃/半截/完成三种元数据、严格比较的拒绝面、产物快照独立性与错误构建拒绝、五个微信入口失败时不碰归档、重复成功运行彼此隔离（包含密度矩阵）、成功的密度运行只留 `results.json` 不留中途快照、汇总记录源码漂移并拒绝被改动的快照、UI prepare/verify 链。该测试用 `benchmarks/tests/fixtures/automator.mjs` 这个协议夹具驱动控制流，夹具数据永不归档。
+- **入口回归。** `npm run benchmark:evidence` 跑 `benchmarks/tests/evidence.test.mjs`：运行 id 不可复用、崩溃/半截/完成三种元数据、三个真实进程信号的失败记录（同进程两个未完成运行均收尾，已完成运行保持字节不变）、严格比较的拒绝面、产物快照独立性与错误构建拒绝、五个微信入口失败时不碰归档、重复成功运行彼此隔离（包含密度矩阵）、成功的密度运行只留 `results.json` 不留中途快照、汇总记录源码漂移并拒绝被改动的快照、UI prepare/verify 链。微信控制流测试用 `benchmarks/tests/fixtures/automator.mjs` 这个协议夹具驱动，夹具数据永不归档。
 - **现状核对。** `npm run benchmark:audit` 只读历史报告与各次复跑，保存 `results/evidence-audit-runs/<run>/`：列出输入覆盖、逐键漂移、产物/截图可用性、比较引用及未完成运行。没有哈希的旧文件保留“未知”，不把哈希核对当性能复测。结论与覆盖面见 [性能证据现状](../.agents/docs/evidence-status.md)。
 
 ## 结果与范围

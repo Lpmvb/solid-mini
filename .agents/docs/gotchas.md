@@ -37,7 +37,7 @@
 
 **复跑型 harness 写 `<kind>-runs/<run>/`，不写回归档。** `benchmarks/shared/evidence.mjs` 的 `runPaths()` 给每次运行分配时间戳 + 随机后缀的 id，`reserveRun()` 直接 `mkdir` 而不带 `recursive`，已存在的运行目录会让它抛错——故意如此，运行目录即使是半截的也算证据，绝不复用。所有复跑入口（node、backpressure、costs、optimization、scaling、projection、density、public-list、wechat、wechat-render、wechat-list、wechat-probe、wechat-ui、wechat-render-summary）都已按这个约定写入 `results/<kind>-runs/<id>/`，结果与报告文件带 `{ flag: 'wx' }`，截图只写本次运行目录。旧入口把结果写在 `results/wechat-probe.json`、`results/wechat-attempt.json`、`results/wechat-render/results.json`（连同同名截图）的做法已废止，那些文件只作为历史留在原地。
 
-**失败和半截运行也要留下记录。** `reserveRun()` 先写 `run.json`（`state: 'running'`），未捕获异常与提前退出把它改成 `failed` 并附堆栈与退出码，`completeRun()` / `failRun()` 收尾，同一个运行不能结束两次。没有这一层时，一次崩溃只会留下一个没有结果的目录，看起来像“没跑过”。四类微信入口在没有工具环境时也必须留下 `failed` 运行而不是静默改写归档，这一点由 `benchmarks/tests/evidence.test.mjs` 的协议夹具固定。
+**失败和半截运行也要留下记录。** `reserveRun()` 先写 `run.json`（`state: 'running'`），未捕获异常与提前退出把它改成 `failed` 并附堆栈与退出码，`completeRun()` / `failRun()` 收尾，同一个运行不能结束两次。2026-10-14 修补已付过代价的中断缺口：`SIGINT` / `SIGTERM` / `SIGHUP` 不会触发原有 `exit` 收尾，现在直接记录失败、信号、原因和结束时间，再按原信号终止；已完成运行释放监听。`SIGKILL` 与断电仍不能收尾，历史半截目录保留原状。证据是 [evidence.test.mjs](../../benchmarks/tests/evidence.test.mjs) 的真实子进程测试，三个信号分别验证同进程两个未完成运行都收尾、已完成运行字节不变。四类微信入口在没有工具环境时也必须留下 `failed` 运行而不是静默改写归档，这一点由同文件的协议夹具固定。
 
 **连上的窗口不等于跑的是这份产物。** 微信工具会复用已打开的项目，`WECHAT_CONNECT=1` 重连时本地路径看着对、`miniprogram/app.js` 其实可能是上一轮构建的。现在构建时往 `app.js` 写一个随机 `__benchmarkBuild` 标识并把输入/产物哈希记进工程根目录的 `benchmark-build.json`，连接后断言在跑的 AppService 携带同一标识；产物快照复制进运行目录，构建目录被清掉也能回查。`WECHAT_SKIP_BUILD=1` 必须显式给出 `WECHAT_PROJECT_PATH`，不允许“跳过构建但随手用默认目录”。
 

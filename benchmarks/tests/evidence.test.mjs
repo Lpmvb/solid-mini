@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { cp, mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -60,9 +60,12 @@ const successful = result => assert.equal(result.status, 0, result.stderr || res
 test('reserved run ids cannot be reused and completion is read without modifying evidence', async t => {
   const directory = await temporary(t);
   const run = runPaths(directory, 'fixture', 'one');
+  const listenersBefore = ['SIGINT', 'SIGTERM', 'SIGHUP'].map(signal => process.listenerCount(signal));
   await reserveRun(run);
   await writeFile(path.join(run.results, 'evidence.txt'), 'original');
   completeRun(run);
+  assert.deepEqual(['SIGINT', 'SIGTERM', 'SIGHUP'].map(signal => process.listenerCount(signal)), listenersBefore,
+    'A finished run must release its interrupt handlers');
   assert.throws(() => completeRun(run), /finished run cannot be finished again/);
   const before = await hashFiles(directory, ['benchmarks/results/fixture-runs/one/run.json',
     'benchmarks/results/fixture-runs/one/evidence.txt']);
@@ -85,6 +88,45 @@ test('uncaught and normal unfinished exits leave failed metadata; completed runs
     const record = await json(path.join(directory, 'benchmarks/results/fixture-runs', id, 'run.json'));
     assert.equal(record.state, id === 'finished' ? 'complete' : 'failed');
     if (id === 'crash') assert.match(record.error, /fixture crash/);
+  }
+});
+
+test('interrupted processes record each supported signal and completed runs stay complete', { timeout: 10000 }, async t => {
+  const directory = await temporary(t);
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    const id = signal.toLowerCase();
+    const child = spawn(process.execPath, ['--input-type=module', '-e', `
+      import {reserveRun, runPaths, completeRun} from ${JSON.stringify(new URL('../shared/evidence.mjs', import.meta.url).href)};
+      const finished = runPaths(${JSON.stringify(directory)}, 'fixture', '${id}-complete');
+      await reserveRun(finished);
+      completeRun(finished);
+      await reserveRun(runPaths(${JSON.stringify(directory)}, 'fixture', '${id}'));
+      await reserveRun(runPaths(${JSON.stringify(directory)}, 'fixture', '${id}-second'));
+      console.log('reserved');
+      setInterval(() => {}, 1000);
+    `], { stdio: ['ignore', 'pipe', 'inherit'] });
+    t.after(() => child.kill('SIGKILL'));
+    const reserved = new Promise((resolve, reject) => {
+      child.on('error', reject);
+      child.on('exit', (code, endedSignal) => reject(new Error(`Child exited early: ${code ?? endedSignal}`)));
+      child.stdout.on('data', chunk => { if (chunk.includes('reserved')) resolve(); });
+    });
+    await reserved;
+    const completedFile = path.join(directory, 'benchmarks/results/fixture-runs', `${id}-complete`, 'run.json');
+    const completedBytes = await readFile(completedFile, 'utf8');
+    const exited = new Promise(resolve => child.on('exit', (code, endedSignal) => resolve({ code, signal: endedSignal })));
+    child.kill(signal);
+    const ended = await exited;
+    assert.equal(ended.signal, signal, 'Signal metadata must not change how the process dies');
+    for (const runId of [id, `${id}-second`]) {
+      const record = await json(path.join(directory, 'benchmarks/results/fixture-runs', runId, 'run.json'));
+      assert.equal(record.state, 'failed');
+      assert.equal(record.signal, signal);
+      assert.equal(record.error, `Terminated by ${signal}`);
+      assert.ok(record.finishedAt);
+      assert.equal(record.exitCode, undefined);
+    }
+    assert.equal(await readFile(completedFile, 'utf8'), completedBytes);
   }
 });
 

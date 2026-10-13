@@ -42,6 +42,26 @@ export async function reserveRun(run) {
     metadata.finishedAt = new Date().toISOString();
     save();
   };
+  // These interrupt signals bypass the exit listener. Save the reason before
+  // restoring the signal's termination behavior.
+  const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+  const interrupted = signal => {
+    if (metadata.state !== 'running') return;
+    metadata.state = 'failed';
+    metadata.signal = signal;
+    metadata.error = `Terminated by ${signal}`;
+    metadata.finishedAt = new Date().toISOString();
+    save();
+    release();
+    process.kill(process.pid, signal);
+  };
+  const handlers = new Map(signals.map(signal => [signal, () => interrupted(signal)]));
+  const release = () => {
+    process.removeListener('uncaughtExceptionMonitor', failed);
+    process.removeListener('exit', exited);
+    for (const [signal, handler] of handlers) process.removeListener(signal, handler);
+  };
+  for (const [signal, handler] of handlers) process.on(signal, handler);
   process.on('uncaughtExceptionMonitor', failed);
   process.once('exit', exited);
   run.finish = (state, details = {}) => {
@@ -49,8 +69,7 @@ export async function reserveRun(run) {
     assert.equal(metadata.state, 'running', 'A finished run cannot be finished again');
     Object.assign(metadata, details, { state, finishedAt: new Date().toISOString() });
     save();
-    process.removeListener('uncaughtExceptionMonitor', failed);
-    process.removeListener('exit', exited);
+    release();
   };
 }
 
