@@ -172,7 +172,8 @@ test('all WeChat measurement entries save failed runs without changing archived 
   await writeFile(path.join(directory, sentinel), '{"archived":true}');
   const before = await hashFiles(directory, [sentinel]);
   for (const [script, kind] of [['run-wechat-render.mjs', 'wechat-render'], ['run-wechat-list.mjs', 'wechat-list'],
-    ['run-wechat-density.mjs', 'wechat-density'], ['run-wechat-startup.mjs', 'wechat-startup'],
+    ['run-wechat-density.mjs', 'wechat-density'], ['run-wechat-columns.mjs', 'wechat-columns'],
+    ['run-wechat-startup.mjs', 'wechat-startup'],
     ['probe-wechat.mjs', 'wechat-probe'], ['run-wechat.mjs', 'wechat']]) {
     const child = command(directory, script);
     assert.equal(child.status, 1, child.stderr);

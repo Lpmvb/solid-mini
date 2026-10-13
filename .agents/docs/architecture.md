@@ -24,7 +24,7 @@
 - **结构改动故意整表回退。** 追加、删除、清空、以及 `bindList` 遇到重复 key 或非路径字段名时，都发整表或全列表，而不是尝试尾部索引补丁；尾部补丁尚未实现，这是有意的正确性优先取舍。
 - **一次只飞一个请求。** 桥不排队、不轮询：失败的帧留在 channel 上，只有下一次更新到来才会重试，避免在原生命中失败时自旋。
 - **实验不能变成事实上的公开 API。** 行投影之外的紧凑数值列、批量列、TSX 仍留在 `benchmarks/`；公开面只有 `createList` / `bindList` / `lists` 与既有 `data`。
-- **列模型先验证自己的数据契约。** [column-list.mjs](../../benchmarks/experimental/column-list.mjs) 将元数据行与热字段列分开，自己维护 key 与索引一致性；结构变化重发完整视图，提交与确认复用私有 bridge。原型已有行为、Node 更新与 GC 后堆证据，对应 WXML 与真机尚未验收；不具备公开行 store/accessor 的全部能力，进度见 [work-plan.md 第 6 项](work-plan.md#6-通用模式与后续优化进行中)。
+- **列模型先验证自己的数据契约。** [column-list.mjs](../../benchmarks/experimental/column-list.mjs) 将元数据行与热字段列分开，自己维护 key 与索引一致性；结构变化重发完整视图，提交与确认复用私有 bridge。原型已有行为、Node 更新、GC 后堆与模拟器 WXML/callback 证据，条件、真实点击与真机尚未验收；模拟器 1000 行整列更新字节减少但 callback 慢于公开逐行。不具备公开行 store/accessor 的全部能力，进度见 [work-plan.md 第 6 项](work-plan.md#6-通用模式与后续优化进行中)。
 
 ## 生命周期
 

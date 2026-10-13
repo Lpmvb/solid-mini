@@ -19,6 +19,8 @@
 
 **SDK `launch` 的版本比较和可用连接是两回事。** 本机 SDK 0.12.1 从 `Tool.getInfo()` 取 `SDKVersion`，对缺失值调用 `licia/cmpVersion` 的 `.split()` 而抛 TypeError；同工程可经 CLI auto + `automator.connect` 工作。密度 runner 的 [启动 helper](../../benchmarks/shared/wechat-launch.mjs) 只为该已观察错误回退，保留错误与启动方法、探测 AppService 响应后再验证构建标识。端口占用与普通连接失败不会自动关闭其他工程或触发回退；重连路径不启动窗口。原生首页排障与 SDK 回退一起在正式运行验证，但这不是全应用冷启动测量。
 
+**SDK 的嵌套操作参数也必须在页面内归一化。** 列模板的 [首次运行](../../benchmarks/results/wechat-columns-runs/2026-10-13T18-53-35-010Z-9d18615f/results.json) 在 append 的严格 JSON 快照中报 `Data bindings accept only plain objects and arrays`：SDK 传入行的 prototype 不等于页面的 `Object.prototype`，只有顶层字符串/数值参数的更新没有暴露此问题。页面内 `JSON.parse(JSON.stringify(operation))` 后另建 [成功运行](../../benchmarks/results/wechat-columns-runs/2026-10-13T18-58-17-753Z-7335225f/README.md)，不能因此放宽运行时对非普通对象的拒绝。归一化是 harness 成本，应在 mutation 和安装计时之前做；[column-driver.test.mjs](../../benchmarks/tests/column-driver.test.mjs) 用 VM 与宿主的不同 realm 固定此边界。密度 reset 同步调整了计时边界，旧密度安装时间仍包含归一化，历史数值不重写。
+
 **CLI 关闭成功不表示旧端口立即释放，重试必须有自己的端口。** 首屏入口先用同端口重试，[失败运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-22-29-511Z-0429b617/startup.json) 的 data 第一次探测超时后，后两次只报端口占用；之后按轮次、组和尝试分配端口，[四组冒烟运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-29-52-320Z-af0d939f/README.md) 完成了 16 次页面验证，data 第二次、createList 第三次成功。因此“失败后换端口”修复重试控制流，不证明工具首次启动已经稳定，也不能把失败尝试或开窗耗时藏起来。SDK launch 在这次运行的部分重试中能成功，缺失版本的错误并非每次启动必然出现。
 
 **首屏验证必须同时等 onReady 与首次提交 callback。** 框架的首次响应式提交可能晚于 onReady；单独等 ready 会把空视图当首屏。反之，仅 callback 完成也不能代替生命周期就绪。[首屏 driver](../../benchmarks/wechat-startup-driver.mjs) 等两道条件后才查询真实 WXML，[测试](../../benchmarks/tests/startup.test.mjs) 对四组分别覆盖两种到达顺序和重复 callback。查询结果的终点包含查询成本，因此与 onReady 和 callback 分开报告，不称为精确首帧。
