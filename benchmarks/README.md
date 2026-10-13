@@ -20,6 +20,7 @@ npm run benchmark:batch
 npm run benchmark:columns
 npm run benchmark:columns:render
 npm run benchmark:columns:ui
+npm run benchmark:columns:cost
 npm run benchmark:resources
 npm run benchmark:density:render
 npm run benchmark:startup:render
@@ -56,9 +57,11 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 ## 运行目录与归档保护
 
+列模板成本排障入口 `npm run benchmark:columns:cost` 在 `.generated/wechat-column-cost/<run>/project` 构建六组封签页面，结果写入 `results/wechat-column-cost-runs/<run>/`，默认端口 9508（`WECHAT_COLUMN_COST_PORT` 可改）。公开逐行与列 sparse 各有原生 `setData` 的同模板、同补丁控制；原生两种布局另有仅删除 HIGH/LOW 条件节点的 plain 组。100/1000/5000 行 × 安装/可见单项/范围/隐藏/隐藏单项/隐藏范围/恢复显示七步，一轮预热、三轮正式样本，组顺序轮转。隐藏时全量数组仍保留但行节点撤下；逐步核对独立业务模型、page.data、每行真实 WXML dataset/32px 高度、分支、callback 栅栏、补丁 key 和 JSON 独立重放；汇总前逐值验证同布局的补丁完全相同，范围补丁在全组完全相同。另报 action 到 setData、setData 同步返回、setData 到 callback，原生分段包含共享见证 wrapper。它用于隔离框架调度与原生模板路径，未分别插桩微信内部 diff 和跨线程传输；不作为设备排名或自动阈值。失败运行保留，成功运行删除重复进度快照，旧测量不改写。
+
 列模型对照入口 `npm run benchmark:columns` 在 `results/column-list-runs/<run>/` 保存五组 × 30 场景 × 15 样本的 Node 更新与安装、实际 bundle 和前后哈希；每样本验证业务视图与实际 JSON 补丁独立重放。`npm run benchmark:resources` 现另加 column-list 模式，在三进程显式 GC 下观察安装、heapUsed 和 30 次挂卸，所有列模型句柄也用 WeakRef 校验回收。列表示改变数据契约，原型没有公开响应式行 store/accessor；不作为等功能冷启动、微信渲染或设备内存排名。连续结构操作与卸载回归在 `tests/column-comparison.test.mjs`，补丁校验器回归在 `tests/column-view.test.mjs`；通过 `benchmark:projection:verify` 两种条件运行。旧运行保持各自输入，源码变化后另建结果。
 
-列模型微信入口 `npm run benchmark:columns:render` 在 `.generated/wechat-columns/<run>/project` 构建独立工程，保存到 `results/wechat-columns-runs/<run>/`，默认自动化端口 9444（`WECHAT_COLUMNS_PORT` 可改）。公开逐行/列 sparse/columns/whole 四组、100/1000 行、20 场景、一轮预热和三轮正式样本；逐样本校验初始/最终业务模型、每行 WXML dataset/布局、callback、补丁形状与独立重放，保留封签产物及截图。页面 reset 安装和更新计时都排除 SDK 参数的跨 realm JSON 还原，安装指已加载页面内重置，不是完整应用冷启动。模板用 `listDataAmount[rowIndex]` 读列；本入口的模板没有条件或点击绑定，条件与事件另由 `benchmark:columns:ui` 验收。首次成功运行 [2026-10-13T18-58-17-753Z-7335225f](results/wechat-columns-runs/2026-10-13T18-58-17-753Z-7335225f/README.md) 的 1000 行整列更新比公开逐行少发字节，却有更高 callback 中位数，不能按 Node 排名宣称渲染收益。报告末段“条件”一词已在生成器更正，历史报告不改。重连须给 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<封签工程>`；输入漂移必须新建工程，成功清理进度快照，失败保留。
+列模型微信入口 `npm run benchmark:columns:render` 在 `.generated/wechat-columns/<run>/project` 构建独立工程，保存到 `results/wechat-columns-runs/<run>/`，默认自动化端口 9444（`WECHAT_COLUMNS_PORT` 可改）。公开逐行/列 sparse/columns/whole 四组、100/1000 行、20 场景、一轮预热和三轮正式样本；逐样本校验初始/最终业务模型、每行 WXML dataset/布局、callback、补丁形状与独立重放，保留封签产物及截图。页面 reset 安装和更新计时都排除 SDK 参数的跨 realm JSON 还原，安装指已加载页面内重置，不是完整应用冷启动。模板用 `listDataAmount[rowIndex]` 读列；本入口的模板没有条件或点击绑定，条件与事件另由 `benchmark:columns:ui` 验收。首次成功运行 [2026-10-13T18-58-17-753Z-7335225f](results/wechat-columns-runs/2026-10-13T18-58-17-753Z-7335225f/README.md) 的 1000 行整列更新比公开逐行少发字节，却有更高 callback 中位数，不能按 Node 排名宣称渲染收益；该慢耗时的来源已由 `benchmark:columns:cost` 定位到模板侧，见下条。报告末段“条件”一词已在生成器更正，历史报告不改。重连须给 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<封签工程>`；输入漂移必须新建工程，成功清理进度快照，失败保留。
 
 窗口 Node 入口 `npm run benchmark:window` 保存到 `results/window-list-runs/<run>/`：四组（公开逐行/公开整表/列 sparse/30 行窗口）× 100/1000/5000 行 × 15 步 × 15 样本，每组三个独立进程，三轮预热。包含安装、窗口内外更新、相邻/跳末尾/十次同步切窗、隐藏/恢复、结构变化与按 key 写入；计时包含重建订阅，另报同步与 callback 时长，不提交时 callback 为 `null`。逐步核对独立模型、mock host 与实际 JSON 补丁重放，并测首屏 JSON 行数/常驻字节、显式 GC 后堆、30 次挂卸和宿主/控制句柄 WeakRef。[首轮成功运行](results/window-list-runs/2026-10-13T19-45-51-776Z-3408fa72/README.md) 的 2700 个正式步骤通过：5000 行窗口首屏 30 行/3267 B、安装 2.799 ms、挂载 heapUsed +1892648 B。窗口组仍保存全部业务数据；JSON 行数不是 WXML 节点，事件 key 写入不是点击，Node 堆不是设备内存。微信窗口化另项验收，入口见下段。
 
