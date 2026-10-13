@@ -15,6 +15,9 @@ npm run benchmark:projection:verify
 npm run benchmark:projection
 npm run benchmark:list
 npm run benchmark:density
+npm run benchmark:batch
+npm run benchmark:columns
+npm run benchmark:resources
 npm run benchmark:density:render
 npm run benchmark:startup:render
 npm run benchmark:size
@@ -49,6 +52,8 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 该入口拒绝 `WECHAT_CONNECT=1` / `WECHAT_SKIP_BUILD=1`。`WECHAT_STARTUP_PORT` 为端口范围起点（默认 9500），每次尝试使用独立端口，默认三轮保留 36 个端口；`WECHAT_STARTUP_ROUNDS` 为 1-20（默认 3）。单个样本最多三次尝试，只重试失败、不重跑慢但有效的样本；失败原因、端口、关闭结果和有效实例身份保留。只关闭本次工程；CLI 关闭返回成功不表示旧端口立即释放。使用持续运行的终端会话，避免会话退出时中断测量（一次性 shell 里后台启动的运行会随会话被杀，只留下 `running` 的半截目录）。结果写入 `results/wechat-startup-runs/<run>/`，成功后去掉重复的 progress.json，失败或中断则保留。已完成的正式运行里 12 个冷样本用了 16 次尝试：9 个样本由 SDK `launch` 打开、3 个走 CLI `auto` + `automator.connect` 回退，说明缺失 `SDKVersion` 的版本比较失败并非每次必然出现。四张冷启动截图取自同一 1000 行夹具与同一模板，因此互为字节相同文件，不能当作四次不同渲染的证据。
 
 ## 运行目录与归档保护
+
+列模型对照入口 `npm run benchmark:columns` 在 `results/column-list-runs/<run>/` 保存五组 × 30 场景 × 15 样本的 Node 更新与安装、实际 bundle 和前后哈希；每样本验证业务视图与实际 JSON 补丁独立重放。`npm run benchmark:resources` 现另加 column-list 模式，在三进程显式 GC 下观察安装、heapUsed 和 30 次挂卸，所有列模型句柄也用 WeakRef 校验回收。列表示改变数据契约，原型没有公开响应式行 store/accessor；不作为等功能冷启动、微信渲染或设备内存排名。连续结构操作与卸载回归在 `tests/column-comparison.test.mjs`，补丁校验器回归在 `tests/column-view.test.mjs`；通过 `benchmark:projection:verify` 两种条件运行。旧运行保持各自输入，源码变化后另建结果。
 
 复跑型入口一律写入 `benchmarks/results/<kind>-runs/<run>/`，不再覆盖 `results/` 下的历史报告。已转换的入口：`run-node.mjs`、`run-stress.mjs`、`profile-node.mjs`、`compare-node.mjs`、`compare-scaling.mjs`、`run-projection.mjs`、`run-density.mjs`、`run-list.mjs`、`run-batch-list.mjs`、`run-resources.mjs`、`run-size.mjs`、`run-wechat.mjs`、`run-wechat-render.mjs`、`run-wechat-list.mjs`、`run-wechat-density.mjs`、`run-wechat-startup.mjs`、`probe-wechat.mjs`、`wechat-ui-events.mjs`、`summarize-wechat-render.mjs`。
 

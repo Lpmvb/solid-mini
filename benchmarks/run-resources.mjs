@@ -9,23 +9,28 @@ import path from 'node:path';
 import os from 'node:os';
 import { build } from 'esbuild';
 import { coupons } from './shared/workloads.mjs';
+import { canonicalColumnView } from './shared/column-view.mjs';
 import { completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const workerMode = process.argv[2] === '--worker';
 const run = runPaths(root, 'resources', workerMode ? process.argv[4] : undefined);
-const modes = ['data', 'create-list', 'bind-list'];
+const modes = ['data', 'create-list', 'bind-list', 'column-list'];
 const sizes = [100, 1000, 5000];
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const bundle = path.join(run.generated, 'runtime.cjs');
 const hashesOf = ['src/index.ts', 'src/runtime.ts', 'src/list.ts', 'src/bridge.ts', 'src/json.ts',
   'package.json', 'package-lock.json', 'benchmarks/run-resources.mjs',
+  'benchmarks/experimental/column-list.mjs', 'benchmarks/shared/text-bytes.mjs',
+  'benchmarks/shared/column-view.mjs', 'benchmarks/tests/column-list.test.mjs',
+  'benchmarks/tests/column-view.test.mjs', 'tests/resources.test.mjs',
   'benchmarks/shared/workloads.mjs', 'benchmarks/shared/evidence.mjs'];
 
 async function worker(mode) {
   assert.equal(typeof global.gc, 'function', 'Launch the worker with --expose-gc');
   const api = createRequire(import.meta.url)(bundle);
   let definition, setups = 0, cleanups = 0;
+  const columnStates = new WeakMap();
   globalThis.Page = page => { definition = page; };
   async function gc() {
     // Turn boundaries let unreachable callbacks, disposed roots and WeakRefs clear.
@@ -34,6 +39,24 @@ async function worker(mode) {
     return process.memoryUsage().heapUsed;
   }
   function register(n) {
+    if (mode === 'column-list') {
+      Page({
+        onLoad() {
+          setups++;
+          api.createRoot(dispose => {
+            api.onCleanup(() => { cleanups++; });
+            const list = api.createColumnList(this, { rows: coupons(n), key: 'id',
+              metadata: ['type', 'city', 'limit', 'valid', 'date'], columns: ['amount'] });
+            columnStates.set(this, { dispose, list });
+          });
+        },
+        onUnload() {
+          columnStates.get(this)?.dispose();
+          columnStates.delete(this);
+        },
+      });
+      return;
+    }
     api.definePage(() => {
       setups++;
       api.onCleanup(() => { cleanups++; });
@@ -62,7 +85,7 @@ async function worker(mode) {
     const completedMs = callbackAt - start;
     assert.equal(calls, 1);
     assert(callbackAt > 0);
-    assert.deepEqual(host.data.listData, coupons(n));
+    assert.deepEqual(canonicalColumnView(host.data, mode === 'column-list'), coupons(n));
     return { host, synchronousMs, completedMs, bytes };
   }
   const results = [];
@@ -82,12 +105,14 @@ async function worker(mode) {
     definition.onUnload.call(live.host); live = null;
     const releasedHeap = await gc();
     const references = [];
+    const modelReferences = [];
     const heapAfterCycles = [];
     const setupBeforeCycles = setups, cleanupBeforeCycles = cleanups;
     for (let block = 0; block < 3; block++) {
       for (let i = 0; i < 10; i++) {
         let frame = await mount(n);
         references.push(new WeakRef(frame.host));
+        if (mode === 'column-list') modelReferences.push(new WeakRef(columnStates.get(frame.host).list));
         definition.onUnload.call(frame.host);
         // Repeated unload must not run cleanup twice.
         definition.onUnload.call(frame.host);
@@ -100,10 +125,12 @@ async function worker(mode) {
     assert.equal(setups - setupBeforeCycles, 30);
     assert.equal(cleanups - cleanupBeforeCycles, 30);
     assert.equal(collectedHosts, 30, 'Unmounted hosts must be collectable in this explicit GC harness');
+    const collectedModels = mode === 'column-list' ? modelReferences.filter(ref => ref.deref() === undefined).length : null;
+    if (mode === 'column-list') assert.equal(collectedModels, 30, 'Disposed column models must be collectable');
     results.push({ n, samples, heap: { baseline: before, mounted: mountedHeap, released: releasedHeap,
       mountedDelta: mountedHeap - before, releasedDelta: releasedHeap - before,
       after10: heapAfterCycles[0], after20: heapAfterCycles[1], after30: heapAfterCycles[2] },
-      cycles: 30, cleanups: 30, collectedHosts });
+      cycles: 30, cleanups: 30, collectedHosts, collectedModels });
   }
   return { mode, results };
 }
@@ -115,7 +142,10 @@ if (workerMode) {
   const hashes = await hashFiles(root, hashesOf);
   await build({ bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
     define: { 'process.env.NODE_ENV': '"production"' }, format: 'cjs',
-    entryPoints: [path.join(root, 'src/index.ts')], outfile: bundle });
+    stdin: { resolveDir: root, contents: `
+      export * from './src/index.ts';
+      export { createColumnList } from './benchmarks/experimental/column-list.mjs';
+    ` }, outfile: bundle });
   const generatedHashes = await hashFiles(root, [path.relative(root, bundle)]);
   const workers = [];
   for (let processRun = 0; processRun < 3; processRun++) {
@@ -136,6 +166,7 @@ if (workerMode) {
     const group = workers.filter(w => w.mode === mode).flatMap(w => w.results.filter(r => r.n === n));
     const samples = group.flatMap(g => g.samples);
     assert.equal(samples.length, 15);
+    assert.equal(new Set(samples.map(s => s.bytes)).size, 1, 'Initial payload bytes must agree across all samples');
     return { n, mode, synchronousMs: median(samples.map(s => s.synchronousMs)),
       completedMs: median(samples.map(s => s.completedMs)), bytes: samples[0].bytes,
       mountedHeapDelta: median(group.map(g => g.heap.mountedDelta)),
@@ -144,15 +175,19 @@ if (workerMode) {
       after20Delta: median(group.map(g => g.heap.after20 - g.heap.baseline)),
       after30Delta: median(group.map(g => g.heap.after30 - g.heap.baseline)),
       cycles: group.reduce((sum, g) => sum + g.cycles, 0),
-      collectedHosts: group.reduce((sum, g) => sum + g.collectedHosts, 0) };
+      collectedHosts: group.reduce((sum, g) => sum + g.collectedHosts, 0),
+      collectedModels: mode === 'column-list' ? group.reduce((sum, g) => sum + g.collectedModels, 0) : null };
   }));
   const result = { runId: run.id, generatedAt: new Date().toISOString(), hashes, bundleHashes,
+    generatedBundleHashes: generatedHashes,
     environment: { node: process.version, cpu: os.cpus()[0].model, platform: process.platform, arch: process.arch },
     layer: 'Production Node; JSON clone/callback mock, explicit V8 GC, no WXML or application startup',
     methodology: { samplesPerCell: 15, independentProcesses: 3, warmupsPerProcess: 3,
       initialization: 'onLoad includes deterministic fixture creation, binding installation, JSON transport and callback. sync return and callback completion measured separately.',
       heap: 'Three GC/turn pairs per observation; heapUsed includes model, bridge, subscriptions and mock host JSON data. Report raw signed deltas; no guessed memory budget.',
       cycles: '30 mounts/unmounts per process per size, cleanup exactly once, WeakRefs observe host collection',
+      modelDifferences: 'Column prototype owns split metadata/amount and explicit writes; public createList owns reactive row stores. One production bundle shares signals across all arms.',
+      columnCollection: 'WeakRefs observe 30 disposed column model handles as well as 30 hosts per process/size',
       limits: 'Heap is V8 retained heap, not device RSS or graphics memory. Finite runs cannot prove absence of every leak.',
       noOutlierRemoval: true }, workers, summary };
   await writeFile(path.join(run.results, 'resources.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
@@ -168,6 +203,8 @@ heapUsed 在三次 GC/事件轮次后观察，包括业务模型、元数据、�
 ${rows.join('\n')}
 
 原始样本、每进程 heap 和源码/实际产物哈希见 [resources.json](resources.json)。此证据覆盖 Node V8 与有限轮次，不证明设备 RSS、渲染内存或所有泄漏都不存在。真实 WXML 首屏和真机另项验收。行为测试还需验证保留 setter、旧方法和晚到回调不会恢复已卸载订阅。复跑：node benchmarks/run-resources.mjs。
+
+column-list 是 benchmarks 内的显式写入原型，元数据行与金额列分开；它没有公开 createList 的响应式行 store/accessor，以上安装和堆差异不能当作等功能排名。列模型通过 owner cleanup 释放，除了宿主，所有 270 个模型句柄 WeakRef 也已回收。
 `, { flag: 'wx' });
   completeRun(run);
   console.log(`Saved ${path.relative(root, run.results)}`);
