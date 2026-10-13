@@ -35,9 +35,9 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 独立原型 [batch-list.mjs](../../benchmarks/experimental/batch-list.mjs) 通过显式批量写入获取变化行/字段元数据，在行投影和路径构造前决定 sparse / whole。稀疏只访问变化键；整表不先构造子路径。成本系数只接受显式注入，未注入时保持 sparse；没有采用任意密度百分比。
 
 - 原型实现：`f9b5f38`；测试扩充、适配器与基准收尾：`dd10624`。
-- 验证：`node --conditions=development --test benchmarks/tests/batch-list.test.mjs` 与默认条件各 21/21；`npm run check` 的公开回归两种条件各 45/45，类型和示例验证通过；`npm run benchmark:projection:verify` 两种条件各 43/43。
+- 验证：`node --conditions=development --test benchmarks/tests/batch-list.test.mjs` 与默认条件各 21/21；`npm run check` 两种条件各 49/49，类型与示例验证通过；`npm run benchmark:projection:verify` 两种条件各 48/48。
 - 基准：`npm run benchmark:batch`；[当前源码与测试哈希对应的运行](../../benchmarks/results/batch-list-runs/2026-10-13T15-55-42-562Z-84940274/README.md)，4 组 × 12 场景 × 15 样本 = 720 次 host 和 JSON 补丁独立重放验证；保留实际 bundle、原始样本、p10/p90 和输入哈希。更早三次运行各自保留输入：第一轮早于确认编码免复制优化，第二轮尚未把测试文件纳入 runner 哈希，第三轮早于通用绑定的编码改动。
-- 5000 行改单项：原型 sparse 0.062 ms / 25 B；5000 行改全部：公开逐行 49.260 ms / 132641 B、公开整表 17.085 ms / 538047 B、原型 sparse 9.778 ms / 132641 B、原型 whole 14.530 ms / 538047 B。本次 Node 的全部场景中，原型 sparse 中位数低于原型 whole；不能用公开逐行与公开整表的交叉点校准另一种入口。
+- 5000 行改单项（[运行 2026-10-13T15-55-42-562Z-84940274](../../benchmarks/results/batch-list-runs/2026-10-13T15-55-42-562Z-84940274/README.md)）：原型 sparse 0.073 ms / 25 B；5000 行改全部：公开逐行 48.366 ms / 132641 B、公开整表 18.104 ms / 538047 B、原型 sparse 10.350 ms / 132641 B、原型 whole 13.725 ms / 538047 B。本次 Node 的 12 个场景中，原型 sparse 中位数全部低于原型 whole；不能用公开逐行与公开整表的交叉点校准另一种入口。
 - 限制：原型只接收标量展示字段和显式写入口，不具备公开行 store/accessor 与任意嵌套 JSON 的全部能力。初始化也没有行订阅，所以不是等功能冷启动排名。自动阈值、真实 WXML 成本与字段大小变化留给第 4 项；列契约和公开化留给第 6 项。
 
 ## 4. 微信密度验证（环境阻塞）
@@ -64,4 +64,4 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
   - 未量化：这只减少被覆盖的编码，不消除整表快照；第 3 项的公开逐行路径（`createList`）走 `list.ts`，不受此改动影响，故未重测其耗时。大对象长链路的收益需要单独测量，尚未做。
 - **未做：** 列投影与元数据/热字段分离、可见窗口与延迟绑定、当前包体积，以及 TSX 生成同一套声明。第 5 项测得的 `createList` 挂载堆增量与第 3 项的字节比是这些工作的门槛依据；真机与微信端到端成本仍缺。
 
-本轮的来源核对快照：[2026-10-13T15-57-01-733Z-4edd13c6](../../benchmarks/results/evidence-audit-runs/2026-10-13T15-57-01-733Z-4edd13c6/README.md)，HEAD `601ac8b`，覆盖含第 3/4/5 项新运行在内的 29 份报告。核对时记录文档改动尚未提交，快照内容不受影响。
+本轮的来源核对快照：[2026-10-13T16-00-53-028Z-7455a9b6](../../benchmarks/results/evidence-audit-runs/2026-10-13T16-00-53-028Z-7455a9b6/README.md)，HEAD `eb79ce1`，覆盖含第 3/4/5 项新运行在内的 29 份报告；刷新第 3 项数字与“内存未测”表述时另开，先前 [15-57-01](../../benchmarks/results/evidence-audit-runs/2026-10-13T15-57-01-733Z-4edd13c6/README.md) 快照保留。核对时记录文档改动尚未提交，快照内容不受影响。
