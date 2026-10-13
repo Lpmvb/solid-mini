@@ -7,10 +7,11 @@ import { sealWeChatProject, wechatBuildInputs } from './shared/wechat-evidence.m
 import { columnArms } from './shared/column-cases.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export async function buildColumnProject(project) {
+export async function buildColumnProject(project, { ui = false } = {}) {
   const inputs = await hashFiles(root, [...await wechatBuildInputs(root),
     'benchmarks/build-wechat-columns.mjs', 'benchmarks/wechat-column-driver.mjs',
-    'benchmarks/run-wechat-columns.mjs']);
+    'benchmarks/run-wechat-columns.mjs',
+    ...(ui ? ['benchmarks/wechat-column-ui-driver.mjs', 'benchmarks/run-wechat-column-ui.mjs'] : [])]);
   const output = path.join(project, 'miniprogram');
   const config = JSON.parse(await readFile(path.join(root, 'benchmarks/wechat/project.config.json')));
   await mkdir(output, { recursive: true });
@@ -37,9 +38,12 @@ export async function buildColumnProject(project) {
     await build({ bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
       define: { 'process.env.NODE_ENV': '"production"' }, format: 'cjs',
       banner: { js: 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };' },
-      stdin: { contents: `import {registerPage} from './adapters/column-comparison.mjs'; import {installColumnPage} from './wechat-column-driver.mjs'; installColumnPage(registerPage,${JSON.stringify(arm)});`,
+      stdin: { contents: ui
+        ? `import {registerPage} from './adapters/column-comparison.mjs'; import {installColumnUiPage} from './wechat-column-ui-driver.mjs'; installColumnUiPage(registerPage,${JSON.stringify(arm)});`
+        : `import {registerPage} from './adapters/column-comparison.mjs'; import {installColumnPage} from './wechat-column-driver.mjs'; installColumnPage(registerPage,${JSON.stringify(arm)});`,
         resolveDir: path.join(root, 'benchmarks'), loader: 'js' }, outfile: path.join(dir, 'index.js') });
-    await writeFile(path.join(dir, 'index.wxml'), await readFile(path.join(root, 'benchmarks/templates', arm.template)));
+    await writeFile(path.join(dir, 'index.wxml'), await readFile(path.join(root, 'benchmarks/templates',
+      ui ? arm.template.replace('.wxml', '-ui.wxml') : arm.template)));
     await writeFile(path.join(dir, 'index.json'), '{}');
   }
   await sealWeChatProject(root, project, inputs);

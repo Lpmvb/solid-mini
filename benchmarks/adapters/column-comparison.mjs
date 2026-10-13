@@ -50,6 +50,12 @@ export function registerPage(arm) {
           default: throw new Error(`Unknown operation ${operation.type}`);
         }
       },
+      tapBenchmark(key) {
+        const state = models.get(this);
+        if (!state?.list || !state.keys.includes(key)) return false;
+        state.list.update(key, row => ({ amount: row.amount >= 20 ? 19 : 20 }));
+        return true;
+      },
       projectionStats() { return models.get(this)?.list.stats(); },
       onUnload() {
         models.get(this)?.list?.dispose();
@@ -65,6 +71,16 @@ export function registerPage(arm) {
     return {
       lists: { listData: list ?? bindList(read, schema) },
       methods: {
+        tapBenchmark(key) {
+          if (!keys.includes(key)) return false;
+          if (list) list.update(key, row => ({ amount: row.amount >= 20 ? 19 : 20 }));
+          else {
+            current = current.map(row => row.id === key
+              ? { ...row, amount: row.amount >= 20 ? 19 : 20 } : row);
+            setRows(current);
+          }
+          return true;
+        },
         resetBenchmark(rows) {
           keys = rows.map(row => row.id);
           if (list) list.replace(rows);
