@@ -1,0 +1,363 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { bindList, createList, createStore, createSignal, definePage, defineComponent, flush } from '../dist/index.js';
+
+let definition;
+globalThis.Page = value => { definition = value; };
+globalThis.Component = value => { definition = value; };
+const options = { key: 'id', fields: ['amount', 'label'] };
+const fixture = () => [{ id: 1, amount: 10, label: 'A' }, { id: 2, amount: 20, label: 'B' }];
+const clone = value => JSON.parse(JSON.stringify(value));
+
+// Interpret only the supported path grammar. Reject parent/child collisions and
+// unresolved indices so wrong-position writes cannot quietly pass a data check.
+function apply(data, patch) {
+  for (const [path, value] of Object.entries(patch)) {
+    const match = /^([\w$]+)\[(\d+)\]\.([\w$]+)$/.exec(path);
+    if (!match) { data[path] = clone(value); continue; }
+    const [, name, index, field] = match;
+    assert.ok(!Object.hasOwn(patch, name), 'parent and child in the same frame');
+    assert.ok(data[name]?.[index], `missing row ${path}`);
+    data[name][index][field] = clone(value);
+  }
+}
+function host(delayed = false) {
+  const patches = [], callbacks = [], view = {};
+  let pending = 0, peak = 0;
+  const instance = { data: {}, setData(patch, done) {
+    const copy = clone(patch);
+    patches.push(copy);
+    apply(this.data, copy);
+    pending++; peak = Math.max(peak, pending);
+    const finish = () => { apply(view, copy); pending--; done?.(); };
+    if (delayed) callbacks.push(finish); else finish();
+  } };
+  return { instance, patches, callbacks, view, peak: () => peak,
+    release() { while (callbacks.length) { callbacks.shift()(); flush(); } } };
+}
+function page(setup, delayed = false) {
+  const errors = [];
+  definePage(setup, { onError: error => errors.push(error) });
+  const native = definition, mock = host(delayed);
+  native.onLoad.call(mock.instance, {});
+  return { ...mock, errors, native, unload() { native.onUnload.call(mock.instance); } };
+}
+
+test('declared lists and data share initial commit and sparse batched updates', () => {
+  let list, setTitle;
+  const p = page(() => {
+    list = createList(fixture(), options);
+    const [title, write] = createSignal('before'); setTitle = write;
+    return { lists: { items: list }, data: { title } };
+  });
+  flush();
+  assert.deepEqual(p.patches, [{ title: 'before', items: fixture() }]);
+  list.update(2, row => ({ amount: row.amount + 1 }));
+  list.update(2, row => ({ amount: row.amount + 1 }));
+  setTitle('after'); flush();
+  assert.deepEqual(p.patches[1], { 'items[1].amount': 22, title: 'after' });
+  assert.equal(list.rows()[1].amount, 22);
+  assert.equal(p.peak(), 1); assert.deepEqual(p.errors, []);
+  p.unload();
+});
+
+test('new row subscriptions settle before a structural frame and scalar are submitted together', () => {
+  let list, setFlag;
+  const p = page(() => {
+    list = createList(fixture(), options);
+    const [flag, set] = createSignal(false); setFlag = set;
+    return { lists: { items: list }, data: { flag } };
+  });
+  flush();
+  list.append({ id: 3, amount: 30, label: 'C' });
+  list.update(3, { amount: 31 }); setFlag(true); flush();
+  assert.equal(p.patches.length, 2);
+  assert.deepEqual(p.patches[1], { flag: true, items: [...fixture(), { id: 3, amount: 31, label: 'C' }] });
+  p.unload();
+});
+
+test('one row update reads only its declared fields, with no full source rescan', () => {
+  let write, sourceReads = 0;
+  const reads = Array(1000).fill(0);
+  const p = page(() => {
+    const stores = reads.map((_, id) => {
+      const [value, setValue] = createSignal(id);
+      return { row: { id, get amount() { reads[id]++; return value(); }, hidden: () => {} }, setValue };
+    });
+    write = stores[500].setValue;
+    const rows = stores.map(item => item.row);
+    return { lists: { items: bindList(() => { sourceReads++; return rows; }, { key: 'id', fields: ['amount'] }) } };
+  });
+  flush(); assert.equal(sourceReads, 1); assert.ok(reads.every(value => value === 1));
+  write(9); flush();
+  assert.equal(sourceReads, 1); assert.equal(reads[500], 2);
+  assert.equal(reads.reduce((a, b) => a + b, 0), 1001);
+  assert.deepEqual(p.patches[1], { 'items[500].amount': 9 });
+  p.unload(); write(10); flush(); assert.equal(reads[500], 2);
+});
+
+test('nested declared fields track deeply and sent snapshots remain immutable', () => {
+  let write;
+  const p = page(() => {
+    const [state, set] = createStore({ rows: [{ id: 1, info: { tags: ['A'] }, private: 1 }] }); write = set;
+    return { lists: { items: bindList(() => state.rows, { key: 'id', fields: ['info'] }) } };
+  });
+  flush();
+  write(draft => { draft.rows[0].private++; }); flush(); assert.equal(p.patches.length, 1);
+  write(draft => { draft.rows[0].info.tags.push('B'); }); flush();
+  assert.deepEqual(p.patches[1], { 'items[0].info': { tags: ['A', 'B'] } });
+  assert.deepEqual(p.patches[0].items[0], { id: 1, info: { tags: ['A'] } });
+  p.unload();
+});
+
+test('initial in-flight list retains changes and reversions until acknowledgment', () => {
+  let list;
+  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+  flush();
+  list.update(1, { amount: 11 }); flush();
+  list.update(1, { amount: 10 }); list.update(2, { amount: 22 }); flush();
+  assert.equal(p.patches.length, 1);
+  p.callbacks.shift()();
+  assert.deepEqual(p.patches[1], { 'items[1].amount': 22 });
+  list.update(2, { amount: 23 }); flush(); list.update(2, { amount: 22 }); flush();
+  p.release(); assert.equal(p.patches.length, 2); assert.equal(p.peak(), 1);
+  assert.deepEqual(p.view.items, clone(list.rows())); p.unload();
+});
+
+test('append, delete, truncate and reorder supersede pending child paths', () => {
+  let list;
+  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+  flush();
+  list.update(1, { amount: 11 }); flush();
+  list.append({ id: 3, amount: 30, label: 'C' }); list.update(3, { amount: 31 }); flush();
+  list.remove(1); list.update(2, { amount: 22 }); flush();
+  p.callbacks.shift()();
+  assert.deepEqual(p.patches[1], { items: [{ id: 2, amount: 22, label: 'B' }, { id: 3, amount: 31, label: 'C' }] });
+  list.replace([{ id: 3, amount: 33, label: 'C' }, { id: 2, amount: 24, label: 'B' }]); flush();
+  list.update(3, { amount: 34 }); flush();
+  p.callbacks.shift()();
+  assert.deepEqual(p.patches[2], { items: [{ id: 3, amount: 34, label: 'C' }, { id: 2, amount: 24, label: 'B' }] });
+  list.remove(2); list.update(3, { amount: 35 }); flush(); p.release();
+  assert.deepEqual(p.view.items, [{ id: 3, amount: 35, label: 'C' }]);
+  list.update(3, { amount: 36 }); flush(); p.release();
+  assert.deepEqual(p.patches.at(-1), { 'items[0].amount': 36 });
+  list.replace([]); flush(); p.release(); assert.deepEqual(p.view.items, []);
+  assert.equal(p.peak(), 1); assert.deepEqual(p.errors, []); p.unload();
+});
+
+test('a child request in flight cannot acknowledge a later structural revision', () => {
+  let list;
+  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+  flush(); p.release();
+  list.update(1, { amount: 11 }); flush();
+  const oldDone = p.callbacks.shift();
+  list.replace([fixture()[1], { ...fixture()[0], amount: 12 }]); flush();
+  oldDone();
+  assert.deepEqual(p.patches.at(-1), { items: [fixture()[1], { ...fixture()[0], amount: 12 }] });
+  list.update(1, { amount: 13 }); flush();
+  // Invoke the native callback itself twice, without reapplying the mock view.
+  p.release();
+  assert.deepEqual(p.patches.at(-1), { 'items[1].amount': 13 });
+  assert.deepEqual(p.view.items, clone(list.rows())); p.unload();
+});
+
+test('same-key replacement reuses subscriptions and new objects stay input-isolated', () => {
+  let list;
+  const input = fixture();
+  const p = page(() => ({ lists: { items: list = createList(input, options) } }));
+  flush();
+  const row = list.rows()[0];
+  input[0].amount = 999;
+  list.replace(fixture().map(value => ({ ...value, amount: value.amount + 1 }))); flush();
+  assert.equal(list.rows()[0], row);
+  assert.deepEqual(p.patches[1], { 'items[0].amount': 11, 'items[1].amount': 21 });
+  list.update(1, { label: 'C' }); flush();
+  assert.equal(list.rows()[0].amount, 11); p.unload();
+});
+
+test('external same-key row replacement subscribes the new row and disposes the old one', () => {
+  let replace, oldWrite, newWrite;
+  const p = page(() => {
+    const [oldRow, writeOld] = createStore(fixture()[0]); oldWrite = writeOld;
+    const [newRow, writeNew] = createStore({ ...fixture()[0], amount: 100 }); newWrite = writeNew;
+    const [rows, setRows] = createSignal([oldRow]);
+    replace = () => setRows([newRow]);
+    return { lists: { items: bindList(rows, options) } };
+  });
+  flush();
+  replace(); flush();
+  const count = p.patches.length;
+  oldWrite(draft => { draft.amount = 999; }); flush();
+  assert.equal(p.patches.length, count);
+  newWrite(draft => { draft.amount = 101; }); flush();
+  assert.deepEqual(p.patches.at(-1), { 'items[0].amount': 101 });
+  p.unload();
+});
+
+test('failed native write repairs latest full state and ignores failed callbacks', () => {
+  let list, setFlag;
+  const p = page(() => {
+    list = createList(fixture(), options);
+    const [flag, set] = createSignal(false); setFlag = set;
+    return { lists: { items: list }, data: { flag } };
+  }, true);
+  flush(); p.release();
+  const original = p.instance.setData;
+  let failedDone;
+  p.instance.setData = (patch, done) => {
+    apply(p.instance.data, patch); apply(p.view, patch);
+    failedDone = done; throw new Error('native partially applied');
+  };
+  list.update(1, { amount: 99 }); flush();
+  assert.equal(p.errors.length, 1);
+  p.instance.setData = original;
+  list.update(1, { amount: 10 }); setFlag(true); flush();
+  list.update(2, { amount: 21 }); flush();
+  assert.deepEqual(p.patches.at(-1), { items: fixture(), flag: true });
+  failedDone(); assert.equal(p.patches.length, 2);
+  p.release(); assert.equal(p.patches.length, 3);
+  assert.deepEqual(p.patches.at(-1), { 'items[1].amount': 21 });
+  assert.deepEqual(p.view.items, clone(list.rows()));
+  assert.equal(p.peak(), 1); p.unload();
+});
+
+test('failed initial list retries on an unrelated scalar change', () => {
+  let set;
+  const p = page(() => {
+    const [flag, write] = createSignal(false); set = write;
+    return { lists: { items: createList(fixture(), options) }, data: { flag } };
+  });
+  const original = p.instance.setData;
+  p.instance.setData = () => { throw Error('offline'); };
+  flush(); assert.equal(p.errors.length, 1);
+  p.instance.setData = original; set(true); flush();
+  assert.deepEqual(p.patches, [{ flag: true, items: fixture() }]); p.unload();
+});
+
+test('duplicate keys in external lists use full-list fallback and recover sparse mode', () => {
+  let write;
+  const p = page(() => {
+    const [rows, set] = createStore([{ id: 1, amount: 10 }, { id: 1, amount: 20 }]); write = set;
+    return { lists: { items: bindList(() => rows, { key: 'id', fields: ['amount'] }) } };
+  });
+  flush(); write(draft => { draft[1].amount = 21; }); flush();
+  assert.deepEqual(p.patches[1], { items: [{ id: 1, amount: 10 }, { id: 1, amount: 21 }] });
+  write(draft => { draft[1].id = 2; }); flush();
+  write(draft => { draft[1].amount = 22; }); flush();
+  assert.deepEqual(p.patches.at(-1), { 'items[1].amount': 22 });
+  assert.deepEqual(p.errors, []); p.unload();
+});
+
+test('non-path field names remain literal fields through full-list fallback', () => {
+  let write;
+  const p = page(() => {
+    const [rows, set] = createStore([{ id: 1, 'a.b': 2 }]); write = set;
+    return { lists: { items: bindList(() => rows, { key: 'id', fields: ['a.b'] }) } };
+  });
+  flush(); write(draft => { draft[0]['a.b'] = 3; }); flush();
+  assert.deepEqual(p.patches[1], { items: [{ id: 1, 'a.b': 3 }] }); p.unload();
+});
+
+test('helper rejects ambiguous keys and invalid patches without corrupting pending state', () => {
+  assert.throws(() => createList([{ id: 1 }, { id: 1 }], { key: 'id', fields: [] }), /Duplicate/);
+  let list;
+  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }));
+  flush();
+  list.update(1, { amount: 11 });
+  assert.throws(() => list.update(1, { id: 7, amount: 99 }), /cannot change/);
+  assert.throws(() => list.replace([{ id: 1, amount: 77 }, { id: 1, amount: 88 }]), /Duplicate/);
+  assert.throws(() => list.append({ id: 3, amount: 30 }, { id: 2, amount: 99 }), /Duplicate/);
+  assert.throws(() => list.update(1, { amount: NaN }), /JSON/);
+  assert.equal(list.update(77, { amount: 1 }), false);
+  flush(); assert.deepEqual(p.view.items, [{ ...fixture()[0], amount: 11 }, fixture()[1]]);
+  list.append({ id: 3, amount: 30, label: 'C' }); list.update(3, { amount: 31 }); list.remove(2); flush();
+  assert.deepEqual(p.view.items, [{ ...fixture()[0], amount: 11 }, { id: 3, amount: 31, label: 'C' }]);
+  p.unload();
+});
+
+test('invalid row stalls a structural frame, while independent bindings update and recovery works', () => {
+  let write, setFlag;
+  const p = page(() => {
+    const [rows, set] = createStore([{ id: 1, amount: Infinity }]); write = set;
+    const [flag, setValue] = createSignal(false); setFlag = setValue;
+    return { lists: { items: bindList(() => rows, { key: 'id', fields: ['amount'] }) }, data: { flag } };
+  });
+  flush(); assert.equal(p.errors.length, 1); assert.deepEqual(p.patches, [{ flag: false }]);
+  write(draft => { draft[0].amount = 1; }); flush();
+  assert.deepEqual(p.view.items, [{ id: 1, amount: 1 }]);
+  write(draft => { draft.push({ id: 2, amount: NaN }); }); setFlag(true); flush();
+  assert.deepEqual(p.patches.at(-1), { flag: true });
+  write(draft => { draft.splice(1, 1); draft[0].amount = 2; }); flush();
+  assert.deepEqual(p.view.items, [{ id: 1, amount: 2 }]); p.unload();
+});
+
+test('configuration rejects collisions, unsafe fields and forged declarations', () => {
+  for (const setup of [
+    () => ({ lists: { items: {} } }),
+    () => ({ lists: { 'items[0]': createList([], options) } }),
+    () => ({ lists: { items: createList([], options) }, data: { items: () => [] } }),
+    () => ({ lists: { items: createList([], options) }, methods: { items() {} } }),
+    () => ({ lists: { items: bindList(() => [], { key: 'id', fields: ['__proto__'] }) } }),
+  ]) assert.throws(() => page(setup), TypeError);
+  assert.throws(() => createList(Array(2), options), /rows must be objects/);
+});
+
+test('unmount cancels row subscriptions and old callbacks across reopen of same host', () => {
+  let list;
+  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+  flush(); const previous = list; const oldDone = p.callbacks.shift();
+  previous.update(1, { amount: 11 }); flush(); p.unload();
+  p.native.onLoad.call(p.instance, {}); flush();
+  list.update(2, { amount: 21 }); flush(); oldDone();
+  assert.equal(p.patches.length, 2);
+  previous.update(1, { amount: 99 }); flush();
+  p.release(); assert.deepEqual(p.view.items, [fixture()[0], { ...fixture()[1], amount: 21 }]);
+  p.unload();
+});
+
+test('unmount before initial flush emits nothing', () => {
+  const p = page(() => ({ lists: { items: createList(fixture(), options) } }));
+  p.unload(); flush(); assert.deepEqual(p.patches, []);
+});
+
+test('component property lists follow replacement and stop on detached', () => {
+  defineComponent({ properties: { source: Array }, setup(props) {
+    return { lists: { items: bindList(() => props.source, options) } };
+  } });
+  const native = definition, p = host();
+  p.instance.properties = { source: fixture() };
+  native.lifetimes.attached.call(p.instance); flush();
+  p.instance.properties.source = [fixture()[1]];
+  native.observers['**'].call(p.instance); flush();
+  assert.deepEqual(p.view.items, [fixture()[1]]);
+  native.lifetimes.detached.call(p.instance);
+  p.instance.properties.source = []; native.observers['**'].call(p.instance); flush();
+  assert.equal(p.patches.length, 2);
+});
+
+test('deterministic mixed updates replay correctly through delayed acknowledgments', () => {
+  for (const seed of [1, 17, 12345]) {
+    let list, randomState = seed, nextId = 3, expected = fixture();
+    const random = max => { randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0; return randomState % max; };
+    const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+    flush();
+    for (let step = 0; step < 160; step++) {
+      const operation = random(5);
+      if (operation < 2 && expected.length) {
+        const item = expected[random(expected.length)]; item.amount = random(100);
+        list.update(item.id, { amount: item.amount });
+      } else if (operation === 2) {
+        const item = { id: nextId++, amount: random(100), label: 'new' };
+        expected.push(item); list.append(item);
+      } else if (operation === 3 && expected.length) {
+        const [item] = expected.splice(random(expected.length), 1); list.remove(item.id);
+      } else { expected.reverse(); list.replace(expected); }
+      if (random(3)) flush();
+      if (random(4) === 0 && p.callbacks.length) p.callbacks.shift()();
+    }
+    flush(); p.release();
+    assert.deepEqual(p.view.items, expected, `seed ${seed}`);
+    assert.deepEqual(p.instance.data.items, expected);
+    assert.equal(p.peak(), 1); assert.deepEqual(p.errors, []); p.unload();
+  }
+});

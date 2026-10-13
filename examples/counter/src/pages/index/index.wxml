@@ -1,0 +1,19 @@
+<view class="card">
+  <view class="title">Solid 2 + 原生 WXML</view>
+  <view>计数：{{count}} · 两倍：{{double}}</view>
+  <button bindtap="increment" type="primary">加 1</button>
+  <button bindtap="reset">重置</button>
+  <view class="muted">页面显示次数：{{visits}}</view>
+</view>
+<view class="card">
+  <view class="title">响应式组件 properties</view>
+  <stepper step="{{step}}" />
+  <button bindtap="changeStep">切换步长（当前 {{step}}）</button>
+</view>
+<view class="card">
+  <view class="title">声明列表 + 自动字段补丁</view>
+  <view wx:for="{{items}}" wx:key="id" class="todo" data-id="{{item.id}}" bindtap="toggleTodo">
+    {{item.done ? '✓' : '○'}} {{item.text}}
+  </view>
+  <button bindtap="addTodo">添加任务</button>
+</view>

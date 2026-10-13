@@ -1,0 +1,35 @@
+# 结构
+
+草稿：AI 从仓库现有证据整理，未经人工确认。
+
+## 一句话
+
+把 Solid 的响应式图映射到微信的 `setData`：框架拥有“变更怎么送到原生层”，业务只声明数据形状并在需要时调用列表 API。
+
+## 单元与边界
+
+| 文件 | 负责 | 不负责 |
+| --- | --- | --- |
+| [src/runtime.ts](../../src/runtime.ts) | `definePage` / `defineComponent`、`data` 与 `lists` 声明、方法安装、生命周期与 owner 作用域、保留名与冲突校验 | 具体的补丁形状、JSON 编码细节 |
+| [src/json.ts](../../src/json.ts) | 快照、严格 JSON / 普通对象校验、路径与不安全键判定 | 何时提交、提交几次 |
+| [src/bridge.ts](../../src/bridge.ts) | 每个宿主一个桥：同一时刻只有一个在途原生请求，一个 settle 边界，各 channel 独立确认 | 每个绑定内部的状态与依赖 |
+| [src/list.ts](../../src/list.ts) | 声明列表：按 key 的行 store、稀疏字段路径补丁、结构改动整表回退、行订阅随宿主销毁 | 业务的行索引、setter、effect 映射、待处理状态 |
+| [src/index.ts](../../src/index.ts) | 公开导出与类型导出 | — |
+
+## 关键判断，以及为什么在那里
+
+- **业务只声明，不搬运状态。** 业务给出 `key` 与展示 `fields`，其余（行订阅、字段路径、确认缓存、批处理、结构回退、失败恢复、清理）都在 `list.ts`。这是“框架处理、业务声明”这条线的落点：见 [../solid-mini/docs/performance-frontier.md](../../docs/performance-frontier.md) 的职责表。
+- **确认必须绑定到真正发出去的那个值。** 桥在提交时记录每 channel 的帧，只有对应的原生 callback 才能确认它；迟到或重复的回调不能确认更新的请求。这条规则由测试固定，见 [tests/runtime.test.mjs](../../tests/runtime.test.mjs)。
+- **结构改动故意整表回退。** 追加、删除、清空、以及 `bindList` 遇到重复 key 或非路径字段名时，都发整表或全列表，而不是尝试尾部索引补丁；尾部补丁尚未实现，这是有意的正确性优先取舍。
+- **一次只飞一个请求。** 桥不排队、不轮询：失败的帧留在 channel 上，只有下一次更新到来才会重试，避免在原生命中失败时自旋。
+- **实验不能变成事实上的公开 API。** 行投影之外的紧凑数值列、批量列、TSX 仍留在 `benchmarks/`；公开面只有 `createList` / `bindList` / `lists` 与既有 `data`。
+
+## 生命周期
+
+- 页面/组件 setup 在一个 owner 作用域内运行；`onCleanup` 与列表行订阅都挂在这个 owner 上，宿主卸载即取消。
+- 同 key 的外部行对象被替换时，旧行订阅销毁、新行订阅建立——即使这会产生一次短暂的重新订阅与回退。
+
+## 证据
+
+- 运行时 25 项 + 声明列表 20 项回归：`npm test`（开发与生产构建各一遍）。
+- 公开 API 的补丁形态与耗时：Node 见 [../solid-mini/benchmarks/results/public-list.md](../../benchmarks/results/public-list.md)，微信模拟器见 [wechat-list](../../benchmarks/results/wechat-list/README.md)。

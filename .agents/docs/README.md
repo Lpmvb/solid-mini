@@ -1,0 +1,32 @@
+# 记录地图
+
+本项目位于 `~/ai-code/solid-mini/`，是可独立打开的代码项目（原先从 `~/Documents/Codex/2026-06-16/raft-daemon-pm2-log/` 迁移而来）。记录与代码同根，链接路径都相对本目录。
+
+**未标记的记录草稿都是 AI 累积，未经人工确认，可以自由质疑。** 人工确认后在对应位置加 `[VOUCHED @handle YYYY-MM-DD]`。
+
+## 意图与范围
+
+- 这个项目想成为什么、当前边界、以及明确没做的事 → [solid-mini/README.md](../../README.md)（首段：Solid 2 响应式 + 原生 WXML/WXSS，无 DOM renderer、无 TSX 编译器、未发布）；所以没有单独的 `intent.md`。
+- 为什么选这个 Solid 版本、上游源码调研 → [solid-mini/docs/research.md](../../docs/research.md)
+- 技术选型与不可引入的东西 → [technology-stack.md](technology-stack.md)
+
+## 代码结构
+
+- 运行时单元与边界（bridge、list、json、runtime 各自负责什么）→ [architecture.md](architecture.md)
+- 公开 API 用法（`definePage` / `defineComponent` / 声明列表 / hooks） → [solid-mini/README.md](../../README.md)
+- 运行时实现 → [src/runtime.ts](../../src/runtime.ts)、[src/bridge.ts](../../src/bridge.ts)、[src/list.ts](../../src/list.ts)、[src/json.ts](../../src/json.ts)
+- 回归测试 → [tests/runtime.test.mjs](../../tests/runtime.test.mjs)、[tests/list.test.mjs](../../tests/list.test.mjs)
+
+## 性能与基准
+
+- 与 Vue Mini / 原生三方对比的结论 → [solid-mini/docs/benchmark.md](../../docs/benchmark.md)
+- 必要工作量推导出的成本模型与下一步顺序 → [solid-mini/docs/performance-model.md](../../docs/performance-model.md)
+- 哪些优化由框架承担、哪些需要业务声明 → [solid-mini/docs/performance-frontier.md](../../docs/performance-frontier.md)
+- 基准怎么跑、结果都意味着什么 → [solid-mini/benchmarks/README.md](../../benchmarks/README.md)
+- 公开声明列表 API 的 Node 对比 → [solid-mini/benchmarks/results/public-list.md](../../benchmarks/results/public-list.md)
+- 声明列表 API 的微信模拟器实测 → [solid-mini/benchmarks/results/wechat-list/README.md](../../benchmarks/results/wechat-list/README.md)
+- 归档的九组微信渲染证据（旧运行时 + 实验 adapter，**不要覆盖**）→ [solid-mini/benchmarks/results/wechat-render/README.md](../../benchmarks/results/wechat-render/README.md)
+
+## 已经付过学费的坑
+
+- 微信开发者工具自动化、补丁见证、归档与哈希 → [gotchas.md](gotchas.md)

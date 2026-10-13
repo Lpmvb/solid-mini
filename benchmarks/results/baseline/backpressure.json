@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-10-13T02:14:58.316Z",
+  "methodology": "20 updates in separate scheduling turns; callbacks deliberately held, then fully released. Counts only; no artificial latency speed ranking.",
+  "results": [
+    {
+      "framework": "native",
+      "operations": 20,
+      "beforeRelease": {
+        "calls": 20,
+        "bytes": 212000,
+        "pending": 20,
+        "peak": 20
+      },
+      "final": {
+        "calls": 20,
+        "bytes": 212000,
+        "pending": 0,
+        "peak": 20
+      },
+      "finalDataVerified": true
+    },
+    {
+      "framework": "vue",
+      "operations": 20,
+      "beforeRelease": {
+        "calls": 20,
+        "bytes": 212000,
+        "pending": 20,
+        "peak": 20
+      },
+      "final": {
+        "calls": 20,
+        "bytes": 212000,
+        "pending": 0,
+        "peak": 20
+      },
+      "finalDataVerified": true
+    },
+    {
+      "framework": "solid",
+      "operations": 20,
+      "beforeRelease": {
+        "calls": 1,
+        "bytes": 10600,
+        "pending": 1,
+        "peak": 1
+      },
+      "final": {
+        "calls": 2,
+        "bytes": 21200,
+        "pending": 0,
+        "peak": 1
+      },
+      "finalDataVerified": true
+    }
+  ]
+}

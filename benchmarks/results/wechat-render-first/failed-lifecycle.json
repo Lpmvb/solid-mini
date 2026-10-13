@@ -1,0 +1,1278 @@
+{
+  "generatedAt": "2026-10-13T05:31:45.911Z",
+  "state": "failed",
+  "layer": "WeChat DevTools real WXML renderer; simulator, not physical device",
+  "methodology": {
+    "channel": "SDK MiniProgram.evaluate / App.callFunction, no Page.* RPC",
+    "renderer": "Native selector queries inside actual components: all seven fields, amount node, selected state, count, branch, positive layout; screenshots checked separately",
+    "timing": "Start before business mutation to last tracked native callback; two quiet timer/nextTick turns recorded separately; JSON byte accounting is instrumentation shared by all pages",
+    "reset": "Fixture installation and rendered-state checks outside timed update",
+    "experimentalScope": "Fixed-size row projection and columns only; columns use separate amount property and adapted WXML; original production runtime unchanged",
+    "performance": "One warmup, three samples per scenario/framework; framework order rotated each round; no outlier removal"
+  },
+  "hashes": {
+    "src/runtime.ts": "b93bc878c96177c73604781ec503bda561b268b04da802dc7e55fc36ae5106b2",
+    "src/index.ts": "55eebe41de5e44ab4d63bfe59f299c4448da4f90f63b2352a48c964a641df821",
+    "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3",
+    "benchmarks/wechat-appservice.mjs": "e30b0ab6df1de638442940f3a0c7b1881528b4938c38a238fff9e8d9a8124fcc",
+    "benchmarks/wechat-render-driver.mjs": "e5fa35d791161d1a59846df2993d900668f7aea98885d792bee551065b31851e",
+    "benchmarks/build-wechat-render.mjs": "323496e3117bd79d0d107cd2b1ddd8f8a1fe991a621f0c165561a803d12039b1",
+    "benchmarks/run-wechat-render.mjs": "a2b1debe082138e7a23af3496f7479798887ded11a4fa91c5e16adb00cbc6cdf",
+    "benchmarks/shared/workloads.mjs": "2f63233081aee1b5045944b2573ac9f36a246414f97de733fa237b600062746f",
+    "benchmarks/adapters/native.mjs": "8c8c4dbd565aab61f522067ddbb2928c8d18fd7be62508bccce6501f0cab55cc",
+    "benchmarks/adapters/vue.mjs": "1a9126a73d23260410fb09e6dc7463c7537ae02fd81d56d13dbd2cca067094b3",
+    "benchmarks/adapters/solid.mjs": "8799702abf26394e441cdb821cf7adf3a6f503f67617b165b83391dfbe75b1d8",
+    "benchmarks/adapters/solid-projection.mjs": "34a32ba39e6537d647c5493d3dc9d7e7229b3b2026fc7668c8198f3fd179b677",
+    "benchmarks/adapters/solid-partitioned.mjs": "fad7186a9de43c5eb87bd74aad0c4b5755ba934d5c49d57bfd3e97fa5b35929c",
+    "benchmarks/adapters/solid-columns.mjs": "5187163ce7ad71dcb75530723b67c604ec200538eedbf0083ee38f035ceda9b6",
+    "benchmarks/adapters/native-columns.mjs": "9a983a4b086641013e6a0542c8c5c29fd2d767c2e53dd33614e32483bf9d413f",
+    "benchmarks/adapters/native-path.mjs": "f8aba572642749e872f4abbf45d98b8eddb450a3f737a50d7cc27814012f76ac",
+    "benchmarks/adapters/native-path-batched.mjs": "50382c0ec3b20d97a0f2f7e8b8f98ecae841d61e02e7a6746c3a3c65b700ba2a",
+    "benchmarks/adapters/solid-columns-component.mjs": "97335b9f9f3af772e31fa5f89ceaeddcfce9cf5477a95a78e13111d9429a6682",
+    "benchmarks/adapters/native-columns-component.mjs": "3da62454274ad7718b7c55b7af9f4361486174ac806e66d3dffea889ab385aef",
+    "benchmarks/experimental/record-projection.mjs": "1dbc4b96411251a8276e567d6c5ef255cdaf5cb6399a828ae15efae4ec072b48",
+    "benchmarks/templates/page.wxml": "a9804466ea3af736f414f74d2dbc33e209995c3b6afb97376e2f62cb1c7d50d4",
+    "benchmarks/templates/page.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/templates/coupon.wxml": "acd40b84123c7bf9cefd21ae6e0fd2a2c9820c40cddcf9f3be7b31e77cfb5278",
+    "benchmarks/templates/coupon.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6"
+  },
+  "bundleHashes": {
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native/index.js": "c6d67840c7d510c8b13dfc8629cb0ada99a4063639f43aaeea78bec0300e1458",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native/index.json": "7e21255f07e67be9833b24480b235513c26a9f6943101cddedbe7913a88322f9",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native/index.wxml": "ef7d7004c4956e21fb260e005517e5b73b22015798183ea462ba7032315f7d47",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-coupon/index.js": "1ce832db39466080d5adab63cab15aff195b70e2b5c58d9ef0c95b5f48c7b190",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-coupon/index.wxml": "be231fb4fcd9a495abd77ad6ce441c15dc3d5993356b469fc4e6cc3a90b0768e",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/vue/index.js": "c6e39e70e36d4cf1114e9ef7e0d207e6d4f976b305cf14051ac824c6f0c6d996",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/vue/index.json": "58ff9f5517fec63a5de93c9e5d08dc5a754a2761552346524907a67f7ceb4e56",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/vue/index.wxml": "ef7d7004c4956e21fb260e005517e5b73b22015798183ea462ba7032315f7d47",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/vue/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/vue-coupon/index.js": "caa5ba74b862850414941b07d669a5f014c372c21982297f5d3bbe300a2c6b04",
+    "benchmarks/.generated/wechat-render/miniprogram/components/vue-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/vue-coupon/index.wxml": "be231fb4fcd9a495abd77ad6ce441c15dc3d5993356b469fc4e6cc3a90b0768e",
+    "benchmarks/.generated/wechat-render/miniprogram/components/vue-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid/index.js": "16e6c259415e8651a9be79808a86f12f4be7df393669d917ae3211fe0f19991a",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid/index.json": "b1cd9616a5288ed63af2084cfbdfdfc3cb0af349eab453a1b1a3b515dba4dfb0",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid/index.wxml": "ef7d7004c4956e21fb260e005517e5b73b22015798183ea462ba7032315f7d47",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-coupon/index.js": "4af27195312e4d8d0b5759bca492fb8254710d02ef736fb430ee8dd9f8354e61",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-coupon/index.wxml": "be231fb4fcd9a495abd77ad6ce441c15dc3d5993356b469fc4e6cc3a90b0768e",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-projection/index.js": "8e545969b22acf04eac545e0d9cbb56ec001686acce9a9c24d4a487ccda3cc5d",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-projection/index.json": "ee9942cb037237a66a31706bc3a67eded3864d785fc943b8a29b2ddec337cfbd",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-projection/index.wxml": "ef7d7004c4956e21fb260e005517e5b73b22015798183ea462ba7032315f7d47",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-projection/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-projection-coupon/index.js": "4af27195312e4d8d0b5759bca492fb8254710d02ef736fb430ee8dd9f8354e61",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-projection-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-projection-coupon/index.wxml": "be231fb4fcd9a495abd77ad6ce441c15dc3d5993356b469fc4e6cc3a90b0768e",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-projection-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-partitioned/index.js": "3f2aa557ce2a321b958148921db7393242aab1c3c361b676160f57823528f90f",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-partitioned/index.json": "22a5b6605ff53a83d5a9939352631e97dd199299d3a853fbb3609413af14e8ca",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-partitioned/index.wxml": "ef7d7004c4956e21fb260e005517e5b73b22015798183ea462ba7032315f7d47",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-partitioned/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-partitioned-coupon/index.js": "4af27195312e4d8d0b5759bca492fb8254710d02ef736fb430ee8dd9f8354e61",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-partitioned-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-partitioned-coupon/index.wxml": "be231fb4fcd9a495abd77ad6ce441c15dc3d5993356b469fc4e6cc3a90b0768e",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-partitioned-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-columns/index.js": "3cf1602af6f63774442ec5567523e1200d83577b0e16a9f05ebe4d4003a04605",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-columns/index.json": "5e255db7cde7b369fc65ebb14015ff25d32405be58731c06b7ea33bf285661ea",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-columns/index.wxml": "53bd2369f9c97fca6c8f8ef0061fe5a5643a548a262e0716310e739fd05f79d6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/solid-columns/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-columns-coupon/index.js": "250ac14d4139b3596eee6dba98ac335ee208b637b0058a5a87fc397fc2806c37",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-columns-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-columns-coupon/index.wxml": "590362be98d4f99c1817d3ee581773e8406bf2fc128af09c88fbbbb502b95b24",
+    "benchmarks/.generated/wechat-render/miniprogram/components/solid-columns-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-columns/index.js": "7e3037f64092c8a86985969ca408b11d245f7988cfe56e8b6b001af49e625089",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-columns/index.json": "3c87ed3c3ec2e792504b0ecb0eba0f20416b8df76cf136920d410d2c2c199782",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-columns/index.wxml": "53bd2369f9c97fca6c8f8ef0061fe5a5643a548a262e0716310e739fd05f79d6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-columns/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-columns-coupon/index.js": "508c942ee9a4d4fd112615ae4c96eed9783ae46f08df0483f419ba3a5d36ecda",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-columns-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-columns-coupon/index.wxml": "590362be98d4f99c1817d3ee581773e8406bf2fc128af09c88fbbbb502b95b24",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-columns-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-path/index.js": "c1e94cc29cae4f7ec0a15fca7cc6dc64ef64322473a4756218b952677cdf16da",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-path/index.json": "67287d6871888b93f92c91c7a369f38dd4052e0590fd45f99e97e5fb2f9ad185",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-path/index.wxml": "ef7d7004c4956e21fb260e005517e5b73b22015798183ea462ba7032315f7d47",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-path/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-path-coupon/index.js": "1ce832db39466080d5adab63cab15aff195b70e2b5c58d9ef0c95b5f48c7b190",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-path-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-path-coupon/index.wxml": "be231fb4fcd9a495abd77ad6ce441c15dc3d5993356b469fc4e6cc3a90b0768e",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-path-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-path-batched/index.js": "a5a94b5cf4f81bdf3ce433ca924c22abdb5495f87880d589a877ffd02cabf1e8",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-path-batched/index.json": "8920f6c1c3f7a8c1526e69502a98bf5d9decf19f6f84cf22f1316bdd5a744ab6",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-path-batched/index.wxml": "ef7d7004c4956e21fb260e005517e5b73b22015798183ea462ba7032315f7d47",
+    "benchmarks/.generated/wechat-render/miniprogram/pages/native-path-batched/index.wxss": "a6d96600f5fa539ff1e62e4c736ed20be8ddad0a7529d2597e89b2817e992560",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-path-batched-coupon/index.js": "1ce832db39466080d5adab63cab15aff195b70e2b5c58d9ef0c95b5f48c7b190",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-path-batched-coupon/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-path-batched-coupon/index.wxml": "be231fb4fcd9a495abd77ad6ce441c15dc3d5993356b469fc4e6cc3a90b0768e",
+    "benchmarks/.generated/wechat-render/miniprogram/components/native-path-batched-coupon/index.wxss": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6"
+  },
+  "correctness": [
+    {
+      "framework": "native",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "all",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "background",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "invalid-click",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "foreground-remount",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "append",
+      "rows": 15,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "delete",
+      "rows": 14,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "clear",
+      "rows": 0,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "all",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "background",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "invalid-click",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "foreground-remount",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "append",
+      "rows": 15,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "delete",
+      "rows": 14,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "clear",
+      "rows": 0,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "all",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "background",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "invalid-click",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "foreground-remount",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "append",
+      "rows": 15,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "delete",
+      "rows": 14,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "clear",
+      "rows": 0,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "all",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "background",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "invalid-click",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "foreground-remount",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "all",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "background",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "invalid-click",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "foreground-remount",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-columns",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-columns",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-columns",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-columns",
+      "step": "all",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-columns",
+      "step": "background",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-columns",
+      "step": "invalid-click",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-columns",
+      "step": "foreground-remount",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-columns",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-columns",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-columns",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-columns",
+      "step": "all",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-columns",
+      "step": "background",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-columns",
+      "step": "invalid-click",
+      "rows": 7,
+      "branch": "background",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-columns",
+      "step": "foreground-remount",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-path",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-path",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-path",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-path-batched",
+      "step": "initial",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-path-batched",
+      "step": "one",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native-path-batched",
+      "step": "component-selected",
+      "rows": 12,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "setup/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "final/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "setup/-1/one1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "final/-1/one1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "setup/-1/all1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "native",
+      "step": "final/-1/all1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "setup/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "final/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "setup/-1/one1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "final/-1/one1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "setup/-1/all1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "vue",
+      "step": "final/-1/all1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "setup/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "final/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "setup/-1/one1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "final/-1/one1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "setup/-1/all1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid",
+      "step": "final/-1/all1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "setup/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "final/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "setup/-1/one1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "final/-1/one1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "setup/-1/all1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-projection",
+      "step": "final/-1/all1000",
+      "rows": 1000,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "setup/-1/one100",
+      "rows": 100,
+      "branch": "foreground",
+      "modelVerified": true,
+      "renderedFieldsVerified": true,
+      "layoutVerified": true,
+      "callbacksCompleted": true
+    }
+  ],
+  "measurements": [],
+  "screenshots": [
+    {
+      "framework": "native",
+      "step": "initial",
+      "file": "native-initial.png",
+      "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+    },
+    {
+      "framework": "native",
+      "step": "one",
+      "file": "native-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "native",
+      "step": "selected",
+      "file": "native-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    },
+    {
+      "framework": "native",
+      "step": "background",
+      "file": "native-background.png",
+      "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+    },
+    {
+      "framework": "native",
+      "step": "empty",
+      "file": "native-empty.png",
+      "sha256": "c3c7ddea68554c8c43658367eaa19b58619da515e28e20d919ef740ceadd71a9"
+    },
+    {
+      "framework": "vue",
+      "step": "initial",
+      "file": "vue-initial.png",
+      "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+    },
+    {
+      "framework": "vue",
+      "step": "one",
+      "file": "vue-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "vue",
+      "step": "selected",
+      "file": "vue-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    },
+    {
+      "framework": "vue",
+      "step": "background",
+      "file": "vue-background.png",
+      "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+    },
+    {
+      "framework": "vue",
+      "step": "empty",
+      "file": "vue-empty.png",
+      "sha256": "c3c7ddea68554c8c43658367eaa19b58619da515e28e20d919ef740ceadd71a9"
+    },
+    {
+      "framework": "solid",
+      "step": "initial",
+      "file": "solid-initial.png",
+      "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+    },
+    {
+      "framework": "solid",
+      "step": "one",
+      "file": "solid-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "solid",
+      "step": "selected",
+      "file": "solid-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    },
+    {
+      "framework": "solid",
+      "step": "background",
+      "file": "solid-background.png",
+      "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+    },
+    {
+      "framework": "solid",
+      "step": "empty",
+      "file": "solid-empty.png",
+      "sha256": "c3c7ddea68554c8c43658367eaa19b58619da515e28e20d919ef740ceadd71a9"
+    },
+    {
+      "framework": "solid-projection",
+      "step": "initial",
+      "file": "solid-projection-initial.png",
+      "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+    },
+    {
+      "framework": "solid-projection",
+      "step": "one",
+      "file": "solid-projection-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "solid-projection",
+      "step": "selected",
+      "file": "solid-projection-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    },
+    {
+      "framework": "solid-projection",
+      "step": "background",
+      "file": "solid-projection-background.png",
+      "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "initial",
+      "file": "solid-partitioned-initial.png",
+      "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "one",
+      "file": "solid-partitioned-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "selected",
+      "file": "solid-partitioned-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    },
+    {
+      "framework": "solid-partitioned",
+      "step": "background",
+      "file": "solid-partitioned-background.png",
+      "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+    },
+    {
+      "framework": "solid-columns",
+      "step": "initial",
+      "file": "solid-columns-initial.png",
+      "sha256": "64d94475d83ff879d5d559e3ddb8065de072d957d671d25b4de5a7f765afc9b5"
+    },
+    {
+      "framework": "solid-columns",
+      "step": "one",
+      "file": "solid-columns-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "solid-columns",
+      "step": "selected",
+      "file": "solid-columns-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    },
+    {
+      "framework": "solid-columns",
+      "step": "background",
+      "file": "solid-columns-background.png",
+      "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+    },
+    {
+      "framework": "native-columns",
+      "step": "initial",
+      "file": "native-columns-initial.png",
+      "sha256": "be658c8c89aefe0f2a74dc70ef8ade6afc1ce2e09a2739c2aa16aa806eabc60f"
+    },
+    {
+      "framework": "native-columns",
+      "step": "one",
+      "file": "native-columns-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "native-columns",
+      "step": "selected",
+      "file": "native-columns-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    },
+    {
+      "framework": "native-columns",
+      "step": "background",
+      "file": "native-columns-background.png",
+      "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+    },
+    {
+      "framework": "native-path",
+      "step": "initial",
+      "file": "native-path-initial.png",
+      "sha256": "1e3ef5009e68dce22695cb48b165fd24a7690604e290d3c79402ad540cd00b3e"
+    },
+    {
+      "framework": "native-path",
+      "step": "one",
+      "file": "native-path-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "native-path",
+      "step": "selected",
+      "file": "native-path-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    },
+    {
+      "framework": "native-path-batched",
+      "step": "initial",
+      "file": "native-path-batched-initial.png",
+      "sha256": "d57bec5a911f5972433c0f1af325f400b6aba339d3f6ebcdbcf52e5866e33629"
+    },
+    {
+      "framework": "native-path-batched",
+      "step": "one",
+      "file": "native-path-batched-one.png",
+      "sha256": "639dc5fce10a7ad767c10d0a666898957aa96456d44e082ec3873bc17aebf003"
+    },
+    {
+      "framework": "native-path-batched",
+      "step": "selected",
+      "file": "native-path-batched-selected.png",
+      "sha256": "38b9ef61ae1a1596cca9b213a773d21caa61e1c1c8d5b8b4af14684db90715b2"
+    }
+  ],
+  "exceptions": [],
+  "environment": {
+    "brand": "devtools",
+    "model": "iPhone 12/13 (Pro)",
+    "system": "iOS 10.0.1",
+    "platform": "devtools",
+    "benchmarkLevel": -1,
+    "pixelRatio": 3,
+    "screenWidth": 390,
+    "screenHeight": 844,
+    "windowWidth": 390,
+    "windowHeight": 753,
+    "statusBarHeight": 47,
+    "safeArea": {
+      "top": 47,
+      "left": 0,
+      "right": 390,
+      "bottom": 810,
+      "width": 390,
+      "height": 763
+    },
+    "language": "zh_CN",
+    "version": "8.0.5",
+    "fontSizeSetting": 16,
+    "SDKVersion": "3.16.2",
+    "host": {
+      "env": "WeChat"
+    },
+    "enableDebug": false,
+    "mode": "default",
+    "deviceOrientation": "portrait",
+    "bluetoothEnabled": true,
+    "locationEnabled": true,
+    "wifiEnabled": true,
+    "albumAuthorized": true,
+    "cameraAuthorized": true,
+    "locationAuthorized": true,
+    "microphoneAuthorized": true,
+    "notificationAuthorized": true,
+    "notificationAlertAuthorized": true,
+    "notificationBadgeAuthorized": true,
+    "notificationSoundAuthorized": true,
+    "phoneCalendarAuthorized": true,
+    "bluetoothAuthorized": true,
+    "locationReducedAccuracy": true,
+    "devicePixelRatio": 3
+  },
+  "error": "AssertionError [ERR_ASSERTION]: AppService final model\n+ actual - expected\n\n  {\n    listData2: [],\n    listData: [\n      {\n+       amount: 9,\n-       amount: 10,\n        city: '北京',\n        date: '2020-8-2',\n        id: 1,\n        limit: '晚高峰',\n        type: '快车',\n\n    at check (file:///Users/lpmvb/Documents/Codex/2026-06-16/raft-daemon-pm2-log/solid-mini/benchmarks/run-wechat-render.mjs:39:10)\n    at verify (file:///Users/lpmvb/Documents/Codex/2026-06-16/raft-daemon-pm2-log/solid-mini/benchmarks/run-wechat-render.mjs:55:53)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/Documents/Codex/2026-06-16/raft-daemon-pm2-log/solid-mini/benchmarks/run-wechat-render.mjs:115:9"
+}

@@ -1,0 +1,56 @@
+{
+  "name": "solid-mini",
+  "version": "0.1.0",
+  "description": "Solid 2 reactive runtime for WeChat Mini Programs",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --conditions=development --test tests/*.test.mjs",
+    "build:example": "npm run build && tsc -p tsconfig.example.json && node scripts/build-example.mjs",
+    "check": "npm test && tsc -p tsconfig.types.json && npm run build:example && node scripts/smoke-example.mjs",
+    "benchmark:build": "node benchmarks/build.mjs",
+    "benchmark:verify": "npm run benchmark:build && node benchmarks/verify.mjs",
+    "benchmark:probe": "node benchmarks/probe-wechat.mjs",
+    "benchmark:node": "npm run benchmark:build && node benchmarks/run-node.mjs && node benchmarks/run-stress.mjs",
+    "benchmark:compare": "node benchmarks/compare-node.mjs",
+    "benchmark:profile": "node benchmarks/profile-node.mjs",
+    "benchmark:scaling": "node benchmarks/compare-scaling.mjs",
+    "benchmark:projection": "node benchmarks/run-projection.mjs",
+    "benchmark:projection:verify": "node --conditions=development --test benchmarks/tests/*.test.mjs && node --test benchmarks/tests/*.test.mjs",
+    "benchmark:list": "node benchmarks/run-list.mjs",
+    "benchmark:list:render": "node benchmarks/run-wechat-list.mjs",
+    "benchmark:render": "node benchmarks/run-wechat-render.mjs",
+    "benchmark:render:build": "node benchmarks/build-wechat-render.mjs",
+    "benchmark:render:summary": "node benchmarks/summarize-wechat-render.mjs",
+    "benchmark:wechat": "npm run benchmark:build && node benchmarks/run-wechat.mjs"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@solidjs/signals": "2.0.0-rc.14"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@vue-mini/core": "1.2.16",
+    "esbuild": "0.28.2",
+    "miniprogram-automator": "0.12.1",
+    "typescript": "7.0.2"
+  },
+  "private": true,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

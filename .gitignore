@@ -1,0 +1,8 @@
+node_modules/
+dist/
+examples/counter/miniprogram/
+*.log
+benchmarks/.generated/
+benchmarks/wechat/miniprogram/
+benchmarks/wechat/project.private.config.json
+benchmarks/wechat-test/

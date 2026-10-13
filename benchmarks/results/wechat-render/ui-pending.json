@@ -1,0 +1,415 @@
+{
+  "framework": "solid-columns",
+  "mode": "background",
+  "before": {
+    "model": {
+      "listData": [
+        {
+          "id": 1,
+          "type": "快车",
+          "city": "广州",
+          "limit": "早高峰",
+          "valid": true,
+          "date": "2020-6-21",
+          "amount": 14
+        },
+        {
+          "id": 2,
+          "type": "拼车",
+          "city": "深圳",
+          "limit": "晚高峰",
+          "valid": true,
+          "date": "2020-0-7",
+          "amount": 21
+        },
+        {
+          "id": 3,
+          "type": "豪华车",
+          "city": "广州",
+          "limit": "平峰",
+          "valid": true,
+          "date": "2020-6-6",
+          "amount": 5
+        },
+        {
+          "id": 4,
+          "type": "快车",
+          "city": "南京",
+          "limit": "平峰",
+          "valid": true,
+          "date": "2020-12-30",
+          "amount": 25
+        },
+        {
+          "id": 5,
+          "type": "快车",
+          "city": "成都",
+          "limit": "早高峰",
+          "valid": true,
+          "date": "2020-4-0",
+          "amount": 28
+        },
+        {
+          "id": 6,
+          "type": "拼车",
+          "city": "深圳",
+          "limit": "早高峰",
+          "valid": true,
+          "date": "2020-10-22",
+          "amount": 7
+        },
+        {
+          "id": 7,
+          "type": "豪华车",
+          "city": "广州",
+          "limit": "早高峰",
+          "valid": true,
+          "date": "2020-6-5",
+          "amount": 1
+        },
+        {
+          "id": 8,
+          "type": "拼车",
+          "city": "上海",
+          "limit": "晚高峰",
+          "valid": true,
+          "date": "2020-10-26",
+          "amount": 4
+        },
+        {
+          "id": 9,
+          "type": "快车",
+          "city": "南京",
+          "limit": "晚高峰",
+          "valid": true,
+          "date": "2020-4-10",
+          "amount": 25
+        },
+        {
+          "id": 10,
+          "type": "快车",
+          "city": "昆明",
+          "limit": "晚高峰",
+          "valid": true,
+          "date": "2020-7-2",
+          "amount": 17
+        },
+        {
+          "id": 11,
+          "type": "豪华车",
+          "city": "北京",
+          "limit": "晚高峰",
+          "valid": true,
+          "date": "2020-4-30",
+          "amount": 10
+        },
+        {
+          "id": 12,
+          "type": "专车",
+          "city": "广州",
+          "limit": "晚高峰",
+          "valid": true,
+          "date": "2020-10-9",
+          "amount": 5
+        }
+      ],
+      "listData2": [
+        {
+          "id": 100001,
+          "type": "出租车",
+          "city": "北京",
+          "limit": "早高峰",
+          "valid": false,
+          "date": "2020-2-27",
+          "amount": 5
+        },
+        {
+          "id": 100002,
+          "type": "拼车",
+          "city": "昆明",
+          "limit": "早高峰",
+          "valid": false,
+          "date": "2020-0-29",
+          "amount": 5
+        },
+        {
+          "id": 100003,
+          "type": "专车",
+          "city": "成都",
+          "limit": "平峰",
+          "valid": false,
+          "date": "2020-1-30",
+          "amount": 3
+        },
+        {
+          "id": 100004,
+          "type": "豪华车",
+          "city": "深圳",
+          "limit": "平峰",
+          "valid": false,
+          "date": "2020-6-24",
+          "amount": 8
+        },
+        {
+          "id": 100005,
+          "type": "豪华车",
+          "city": "上海",
+          "limit": "平峰",
+          "valid": false,
+          "date": "2020-2-22",
+          "amount": 26
+        },
+        {
+          "id": 100006,
+          "type": "出租车",
+          "city": "西安",
+          "limit": "早高峰",
+          "valid": false,
+          "date": "2020-6-5",
+          "amount": 4
+        },
+        {
+          "id": 100007,
+          "type": "出租车",
+          "city": "深圳",
+          "limit": "早高峰",
+          "valid": false,
+          "date": "2020-4-13",
+          "amount": 9
+        }
+      ],
+      "show2": true
+    },
+    "summary": {
+      "dataset": {
+        "branch": "background",
+        "count": 7
+      },
+      "left": 16,
+      "right": 374,
+      "top": 49,
+      "bottom": 71,
+      "width": 358,
+      "height": 22
+    },
+    "cards": [
+      {
+        "card": {
+          "dataset": {
+            "city": "北京",
+            "date": "2020-2-27",
+            "id": 100001,
+            "limit": "早高峰",
+            "selected": false,
+            "type": "出租车",
+            "valid": false
+          },
+          "left": 28,
+          "right": 362,
+          "top": 113,
+          "bottom": 373,
+          "width": 334,
+          "height": 260
+        },
+        "number": {
+          "dataset": {
+            "amount": 5
+          },
+          "left": 287.59375,
+          "right": 338,
+          "top": 117,
+          "bottom": 235,
+          "width": 50.40625,
+          "height": 118
+        }
+      },
+      {
+        "card": {
+          "dataset": {
+            "city": "昆明",
+            "date": "2020-0-29",
+            "id": 100002,
+            "limit": "早高峰",
+            "selected": false,
+            "type": "拼车",
+            "valid": false
+          },
+          "left": 28,
+          "right": 362,
+          "top": 393,
+          "bottom": 653,
+          "width": 334,
+          "height": 260
+        },
+        "number": {
+          "dataset": {
+            "amount": 5
+          },
+          "left": 287.59375,
+          "right": 338,
+          "top": 397,
+          "bottom": 515,
+          "width": 50.40625,
+          "height": 118
+        }
+      },
+      {
+        "card": {
+          "dataset": {
+            "city": "成都",
+            "date": "2020-1-30",
+            "id": 100003,
+            "limit": "平峰",
+            "selected": false,
+            "type": "专车",
+            "valid": false
+          },
+          "left": 28,
+          "right": 362,
+          "top": 673,
+          "bottom": 933,
+          "width": 334,
+          "height": 260
+        },
+        "number": {
+          "dataset": {
+            "amount": 3
+          },
+          "left": 287.59375,
+          "right": 338,
+          "top": 677,
+          "bottom": 795,
+          "width": 50.40625,
+          "height": 118
+        }
+      },
+      {
+        "card": {
+          "dataset": {
+            "city": "深圳",
+            "date": "2020-6-24",
+            "id": 100004,
+            "limit": "平峰",
+            "selected": false,
+            "type": "豪华车",
+            "valid": false
+          },
+          "left": 28,
+          "right": 362,
+          "top": 953,
+          "bottom": 1213,
+          "width": 334,
+          "height": 260
+        },
+        "number": {
+          "dataset": {
+            "amount": 8
+          },
+          "left": 287.59375,
+          "right": 338,
+          "top": 957,
+          "bottom": 1075,
+          "width": 50.40625,
+          "height": 118
+        }
+      },
+      {
+        "card": {
+          "dataset": {
+            "city": "上海",
+            "date": "2020-2-22",
+            "id": 100005,
+            "limit": "平峰",
+            "selected": false,
+            "type": "豪华车",
+            "valid": false
+          },
+          "left": 28,
+          "right": 362,
+          "top": 1233,
+          "bottom": 1493,
+          "width": 334,
+          "height": 260
+        },
+        "number": {
+          "dataset": {
+            "amount": 26
+          },
+          "left": 237.1875,
+          "right": 338,
+          "top": 1237,
+          "bottom": 1355,
+          "width": 100.8125,
+          "height": 118
+        }
+      },
+      {
+        "card": {
+          "dataset": {
+            "city": "西安",
+            "date": "2020-6-5",
+            "id": 100006,
+            "limit": "早高峰",
+            "selected": false,
+            "type": "出租车",
+            "valid": false
+          },
+          "left": 28,
+          "right": 362,
+          "top": 1513,
+          "bottom": 1773,
+          "width": 334,
+          "height": 260
+        },
+        "number": {
+          "dataset": {
+            "amount": 4
+          },
+          "left": 287.59375,
+          "right": 338,
+          "top": 1517,
+          "bottom": 1635,
+          "width": 50.40625,
+          "height": 118
+        }
+      },
+      {
+        "card": {
+          "dataset": {
+            "city": "深圳",
+            "date": "2020-4-13",
+            "id": 100007,
+            "limit": "早高峰",
+            "selected": false,
+            "type": "出租车",
+            "valid": false
+          },
+          "left": 28,
+          "right": 362,
+          "top": 1793,
+          "bottom": 2053,
+          "width": 334,
+          "height": 260
+        },
+        "number": {
+          "dataset": {
+            "amount": 9
+          },
+          "left": 287.59375,
+          "right": 338,
+          "top": 1797,
+          "bottom": 1915,
+          "width": 50.40625,
+          "height": 118
+        }
+      }
+    ],
+    "stats": {
+      "calls": 8,
+      "bytes": 140,
+      "pending": 0,
+      "peak": 8,
+      "lastCallback": 1791870916794
+    }
+  }
+}

@@ -1,0 +1,7120 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-13T02:29:15.571Z",
+  "layer": "Node logic + standardized mock serialization + callback microtasks",
+  "environment": {
+    "node": "v24.21.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "cpu": "Apple M2",
+    "cpus": 8,
+    "os": "27.0.0"
+  },
+  "versions": {
+    "solidMini": "0.1.0",
+    "signals": "2.0.0-rc.14",
+    "vueMini": "1.2.16",
+    "vueReactivity": "3.5.43"
+  },
+  "methodology": {
+    "isolatedProcessesPerFramework": 3,
+    "warmupRoundsPerProcess": 3,
+    "samplesPerProcess": 5,
+    "totalSamplesPerCase": 15,
+    "completion": "Common setImmediate barrier after reactive and mock callback microtasks; final data deepEqual outside timing",
+    "payload": "UTF-8 bytes of actual setData JSON; mock stringify/parse is inside timing",
+    "processOrder": [
+      [
+        "native",
+        "solid",
+        "vue"
+      ],
+      [
+        "vue",
+        "native",
+        "solid"
+      ],
+      [
+        "solid",
+        "vue",
+        "native"
+      ]
+    ],
+    "noOutlierRemoval": true,
+    "nativeBaseline": "full changed top-level list, matching upstream"
+  },
+  "hashes": {
+    "src/runtime.ts": "6733cd729d1ed5af9628acabd476425d25e1ca95063fe9fbe1c9f401ad48cf30",
+    "src/index.ts": "55eebe41de5e44ab4d63bfe59f299c4448da4f90f63b2352a48c964a641df821",
+    "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3",
+    "benchmarks/build.mjs": "c02278740a574942f5b00fde5fe3f2ced24d8050ebe1ce86ddfe88e2c9d2f046",
+    "benchmarks/run-node.mjs": "67bb4bc2d0eb49dfef294e6420ee941a4c6353361f17d358bf4fcf2e0bc77ca8",
+    "benchmarks/shared/workloads.mjs": "2f63233081aee1b5045944b2573ac9f36a246414f97de733fa237b600062746f",
+    "benchmarks/node-worker.mjs": "96fa4399002bf0b8add0326cb94503ceef4aa2e489d71860661cd751350fd006",
+    "benchmarks/adapters/solid.mjs": "8799702abf26394e441cdb821cf7adf3a6f503f67617b165b83391dfbe75b1d8",
+    "benchmarks/adapters/vue.mjs": "1a9126a73d23260410fb09e6dc7463c7537ae02fd81d56d13dbd2cca067094b3",
+    "benchmarks/adapters/native.mjs": "8c8c4dbd565aab61f522067ddbb2928c8d18fd7be62508bccce6501f0cab55cc"
+  },
+  "sizes": {
+    "solid": {
+      "rawBytes": 51171,
+      "gzipBytes": 18888
+    },
+    "vue": {
+      "rawBytes": 28997,
+      "gzipBytes": 9856
+    }
+  },
+  "summary": [
+    {
+      "id": "append100x10",
+      "label": "新增 100 × 10 → 1000",
+      "frameworks": {
+        "native": {
+          "medianMs": 4.046582999999998,
+          "p10Ms": 3.7630829999999946,
+          "p90Ms": 4.491332999999997,
+          "n": 15,
+          "calls": 10,
+          "bytes": 586722
+        },
+        "vue": {
+          "medianMs": 44.58445799999981,
+          "p10Ms": 41.25529199999983,
+          "p90Ms": 52.465999999999894,
+          "n": 15,
+          "calls": 10,
+          "bytes": 586722
+        },
+        "solid": {
+          "medianMs": 40.08512500000052,
+          "p10Ms": 37.3481670000001,
+          "p90Ms": 49.453125,
+          "n": 15,
+          "calls": 10,
+          "bytes": 586722
+        }
+      },
+      "solidToVue": 0.8990829270594852
+    },
+    {
+      "id": "append100x10-bg1000",
+      "label": "新增 100 × 10；后台 1000",
+      "frameworks": {
+        "native": {
+          "medianMs": 4.040708000000052,
+          "p10Ms": 3.798416999999972,
+          "p90Ms": 4.795374999999979,
+          "n": 15,
+          "calls": 10,
+          "bytes": 586722
+        },
+        "vue": {
+          "medianMs": 40.261957999999595,
+          "p10Ms": 37.43550000000005,
+          "p90Ms": 55.283416000000216,
+          "n": 15,
+          "calls": 10,
+          "bytes": 586722
+        },
+        "solid": {
+          "medianMs": 104.78620800000044,
+          "p10Ms": 96.30425000000014,
+          "p90Ms": 115.33024999999998,
+          "n": 15,
+          "calls": 10,
+          "bytes": 586722
+        }
+      },
+      "solidToVue": 2.6026108317931658
+    },
+    {
+      "id": "one1000-bg0",
+      "label": "改单项 1000；后台 0",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.6726250000000391,
+          "p10Ms": 0.6533749999999827,
+          "p90Ms": 0.7961669999999685,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106772
+        },
+        "vue": {
+          "medianMs": 6.74454199999991,
+          "p10Ms": 6.125374999999622,
+          "p90Ms": 8.392792000000554,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106772
+        },
+        "solid": {
+          "medianMs": 6.0584579999995185,
+          "p10Ms": 5.785541000001103,
+          "p90Ms": 7.201915999999983,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106772
+        }
+      },
+      "solidToVue": 0.898275672388073
+    },
+    {
+      "id": "all1000-bg0",
+      "label": "改全部 1000；后台 0",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.6913339999999835,
+          "p10Ms": 0.6607500000000073,
+          "p90Ms": 0.8280000000000314,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106806
+        },
+        "vue": {
+          "medianMs": 7.627375000000029,
+          "p10Ms": 7.054458999999952,
+          "p90Ms": 11.758542000000489,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106806
+        },
+        "solid": {
+          "medianMs": 9.522832999999991,
+          "p10Ms": 8.442790999999488,
+          "p90Ms": 15.674958999999944,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106806
+        }
+      },
+      "solidToVue": 1.248507251839585
+    },
+    {
+      "id": "delete1000-bg0",
+      "label": "删一项 1000；后台 0",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.6635840000000144,
+          "p10Ms": 0.648290999999972,
+          "p90Ms": 0.7263750000000186,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106669
+        },
+        "vue": {
+          "medianMs": 7.720542000000023,
+          "p10Ms": 7.266208000000006,
+          "p90Ms": 9.106166000000485,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106669
+        },
+        "solid": {
+          "medianMs": 7.614749999999731,
+          "p10Ms": 7.136457999999038,
+          "p90Ms": 9.694667000000209,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106669
+        }
+      },
+      "solidToVue": 0.9862973350834318
+    },
+    {
+      "id": "clear1000-bg0",
+      "label": "清空 1000；后台 0",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.019457999999985987,
+          "p10Ms": 0.01733400000000529,
+          "p90Ms": 0.03779200000002447,
+          "n": 15,
+          "calls": 1,
+          "bytes": 15
+        },
+        "vue": {
+          "medianMs": 0.6583749999999782,
+          "p10Ms": 0.6125419999998485,
+          "p90Ms": 0.9966660000000047,
+          "n": 15,
+          "calls": 1,
+          "bytes": 15
+        },
+        "solid": {
+          "medianMs": 0.6033749999996871,
+          "p10Ms": 0.45974999999998545,
+          "p90Ms": 0.7754159999999501,
+          "n": 15,
+          "calls": 1,
+          "bytes": 15
+        }
+      },
+      "solidToVue": 0.9164609834816133
+    },
+    {
+      "id": "one1000-bg1000",
+      "label": "改单项 1000；后台 1000",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.69825000000003,
+          "p10Ms": 0.6541249999999081,
+          "p90Ms": 0.9916669999999499,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106772
+        },
+        "vue": {
+          "medianMs": 7.587040999999772,
+          "p10Ms": 6.2612920000001395,
+          "p90Ms": 9.267625000000407,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106772
+        },
+        "solid": {
+          "medianMs": 11.197415999999976,
+          "p10Ms": 10.413540999999896,
+          "p90Ms": 12.383041999999932,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106772
+        }
+      },
+      "solidToVue": 1.4758607472926946
+    },
+    {
+      "id": "all1000-bg1000",
+      "label": "改全部 1000；后台 1000",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.7134580000000597,
+          "p10Ms": 0.6687499999999886,
+          "p90Ms": 0.8081250000000182,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106806
+        },
+        "vue": {
+          "medianMs": 8.176167000000078,
+          "p10Ms": 7.20120900000029,
+          "p90Ms": 11.545500000000175,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106806
+        },
+        "solid": {
+          "medianMs": 15.243625000000065,
+          "p10Ms": 14.048291999999947,
+          "p90Ms": 21.406958999999915,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106806
+        }
+      },
+      "solidToVue": 1.8643974615489043
+    },
+    {
+      "id": "delete1000-bg1000",
+      "label": "删一项 1000；后台 1000",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.6944169999999872,
+          "p10Ms": 0.6684999999999945,
+          "p90Ms": 1.0622500000000628,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106669
+        },
+        "vue": {
+          "medianMs": 8.340166999999383,
+          "p10Ms": 7.278959000000214,
+          "p90Ms": 11.747208000000683,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106669
+        },
+        "solid": {
+          "medianMs": 13.216999999999643,
+          "p10Ms": 12.346915999999965,
+          "p90Ms": 18.200207999999293,
+          "n": 15,
+          "calls": 1,
+          "bytes": 106669
+        }
+      },
+      "solidToVue": 1.5847404494419142
+    },
+    {
+      "id": "clear1000-bg1000",
+      "label": "清空 1000；后台 1000",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.020875000000046384,
+          "p10Ms": 0.018875000000036835,
+          "p90Ms": 0.046666999999956715,
+          "n": 15,
+          "calls": 1,
+          "bytes": 15
+        },
+        "vue": {
+          "medianMs": 0.7101250000000618,
+          "p10Ms": 0.6493749999999636,
+          "p90Ms": 1.1675410000002557,
+          "n": 15,
+          "calls": 1,
+          "bytes": 15
+        },
+        "solid": {
+          "medianMs": 6.946458999999777,
+          "p10Ms": 6.1284999999998035,
+          "p90Ms": 8.449249999999665,
+          "n": 15,
+          "calls": 1,
+          "bytes": 15
+        }
+      },
+      "solidToVue": 9.782022883294028
+    },
+    {
+      "id": "append1000x5",
+      "label": "新增 1000 × 5 → 5000",
+      "frameworks": {
+        "native": {
+          "medianMs": 10.651791000000003,
+          "p10Ms": 10.25712500000003,
+          "p90Ms": 11.371167000000014,
+          "n": 15,
+          "calls": 5,
+          "bytes": 1611753
+        },
+        "vue": {
+          "medianMs": 126.22649999999976,
+          "p10Ms": 119.993833,
+          "p90Ms": 133.88258300000007,
+          "n": 15,
+          "calls": 5,
+          "bytes": 1611753
+        },
+        "solid": {
+          "medianMs": 126.52512500000012,
+          "p10Ms": 116.39270799999986,
+          "p90Ms": 130.04629099999966,
+          "n": 15,
+          "calls": 5,
+          "bytes": 1611753
+        }
+      },
+      "solidToVue": 1.0023657868989504
+    },
+    {
+      "id": "append1000x5-bg5000",
+      "label": "新增 1000 × 5；后台 5000",
+      "frameworks": {
+        "native": {
+          "medianMs": 10.85125000000005,
+          "p10Ms": 10.417334000000096,
+          "p90Ms": 15.02212499999996,
+          "n": 15,
+          "calls": 5,
+          "bytes": 1611753
+        },
+        "vue": {
+          "medianMs": 132.93458399999963,
+          "p10Ms": 127.48454199999924,
+          "p90Ms": 209.87287499999957,
+          "n": 15,
+          "calls": 5,
+          "bytes": 1611753
+        },
+        "solid": {
+          "medianMs": 316.1714999999999,
+          "p10Ms": 291.3836249999995,
+          "p90Ms": 332.13479199999983,
+          "n": 15,
+          "calls": 5,
+          "bytes": 1611753
+        }
+      },
+      "solidToVue": 2.378399138030182
+    },
+    {
+      "id": "tab1000",
+      "label": "切换列表 1000 / 1000",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.02708300000000463,
+          "p10Ms": 0.022666999999955806,
+          "p90Ms": 0.03325000000000955,
+          "n": 15,
+          "calls": 1,
+          "bytes": 14
+        },
+        "vue": {
+          "medianMs": 0.0538749999996071,
+          "p10Ms": 0.044667000000117696,
+          "p90Ms": 0.06062500000007276,
+          "n": 15,
+          "calls": 1,
+          "bytes": 14
+        },
+        "solid": {
+          "medianMs": 9.460624999999709,
+          "p10Ms": 9.050750000000335,
+          "p90Ms": 11.78912500000024,
+          "n": 15,
+          "calls": 1,
+          "bytes": 14
+        }
+      },
+      "solidToVue": 175.60324826113603
+    },
+    {
+      "id": "tab5000",
+      "label": "切换列表 5000 / 5000",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.03270799999995688,
+          "p10Ms": 0.028124999999931788,
+          "p90Ms": 0.03491700000000719,
+          "n": 15,
+          "calls": 1,
+          "bytes": 14
+        },
+        "vue": {
+          "medianMs": 0.0860419999999067,
+          "p10Ms": 0.06108299999959854,
+          "p90Ms": 8.035750000000007,
+          "n": 15,
+          "calls": 1,
+          "bytes": 14
+        },
+        "solid": {
+          "medianMs": 64.80279100000007,
+          "p10Ms": 57.08308300000044,
+          "p90Ms": 90.40062499999931,
+          "n": 15,
+          "calls": 1,
+          "bytes": 14
+        }
+      },
+      "solidToVue": 753.1530066719781
+    },
+    {
+      "id": "noop",
+      "label": "无变化：调度与 mock 基线",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.01579199999997627,
+          "p10Ms": 0.014667000000031294,
+          "p90Ms": 0.030333000000041466,
+          "n": 15,
+          "calls": 0,
+          "bytes": 0
+        },
+        "vue": {
+          "medianMs": 0.01741700000002311,
+          "p10Ms": 0.01641699999981938,
+          "p90Ms": 0.021709000000100787,
+          "n": 15,
+          "calls": 0,
+          "bytes": 0
+        },
+        "solid": {
+          "medianMs": 0.017708999999740627,
+          "p10Ms": 0.0154579999998532,
+          "p90Ms": 0.029416999999739346,
+          "n": 15,
+          "calls": 0,
+          "bytes": 0
+        }
+      },
+      "solidToVue": 1.0167652293573595
+    },
+    {
+      "id": "component-toggle",
+      "label": "单组件选中（Node 无兄弟组件）",
+      "frameworks": {
+        "native": {
+          "medianMs": 0.01916700000003857,
+          "p10Ms": 0.016208000000005995,
+          "p90Ms": 0.023458000000005086,
+          "n": 15,
+          "calls": 1,
+          "bytes": 17
+        },
+        "vue": {
+          "medianMs": 0.0284999999998945,
+          "p10Ms": 0.022832999999991443,
+          "p90Ms": 0.033333000000311586,
+          "n": 15,
+          "calls": 1,
+          "bytes": 17
+        },
+        "solid": {
+          "medianMs": 0.03133299999990413,
+          "p10Ms": 0.024624999998195563,
+          "p90Ms": 0.03895899999952235,
+          "n": 15,
+          "calls": 1,
+          "bytes": 17
+        }
+      },
+      "solidToVue": 1.0994035087726357
+    }
+  ],
+  "workers": [
+    {
+      "processRun": 0,
+      "framework": "native",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 3.0383340000000203,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.7263750000000186,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.020125000000007276,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 2.5841669999999795,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.7218750000000114,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6944169999999872,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.037166000000013355,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 10.595041999999978,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 10.661457999999982,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 0.02375000000000682,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 0.03491700000000719,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.016291000000023814,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 3.8923340000000053,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 4.040708000000052,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 1.097750000000019,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.022041999999999007,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6699169999999981,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.018833000000029188,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.6827499999999986,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.6932920000000422,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6709999999999923,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.018875000000036835,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 10.691958,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 12.701208000000008,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 0.02445799999998144,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 0.03149999999999409,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.015541999999982181,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 4.324374999999975,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 4.7177090000000135,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 0.7961669999999685,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 0.8280000000000314,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.01983300000000554,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.02104199999996581,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.7294160000000147,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 1.1966669999999908,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6967500000000086,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.020040999999991982,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 10.25712500000003,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 14.62908299999998,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 0.030666999999994005,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 0.033291000000076565,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.013916999999992186,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 3.9483340000000453,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 4.118417000000022,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6820829999999205,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 0.6913339999999835,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6828330000000733,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.017875000000003638,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.6780840000000126,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.7282500000000027,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.782833000000096,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.020875000000046384,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 10.651791000000003,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 10.417334000000096,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 0.02495899999996709,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 0.028083999999921616,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.030333000000041466,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 4.177665999999931,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 3.804666999999995,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6664999999999281,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 0.6725419999999076,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6635840000000144,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.016999999999939064,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.016208000000005995,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.8081250000000182,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6722919999999704,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.019374999999968168,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 10.525375000000054,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 10.561791999999969,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 0.022666999999955806,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 0.028124999999931788,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.015874999999937245,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 4.2399580000000014,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 3.858791999999994,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6648340000000417,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 0.7517500000000155,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6610419999999522,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.01833400000009533,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.6984999999999673,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.019583000000011452,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "framework": "solid",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 9.522832999999991,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 9.694667000000209,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.5982500000000073,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 10.630916999999954,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 14.048291999999947,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 12.346915999999965,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 6.1284999999998035,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 123.44637499999999,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 297.73324999999977,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 12.6228329999999,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 57.897583000000395,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.01795799999990777,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 49.56166699999994,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 97.91979199999969,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 5.921374999999898,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.036875000000691216,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.237167000000227,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6403749999999491,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 10.838125000000218,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 15.097458000000188,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 12.84520799999973,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 6.197041999999783,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 129.0437090000005,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 309.6904999999997,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 9.370499999999993,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 64.80279100000007,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.01866599999993923,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 37.740208000000166,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 112.99058400000013,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 7.449292000000241,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 11.275625000000218,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.03349999999954889,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6615840000004027,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 10.777874999999767,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 14.395417000000634,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 12.268000000000029,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 6.333999999999833,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 125.12037500000042,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 306.6870829999998,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 9.460624999999709,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 90.40062499999931,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.049667000000226835,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 37.95983299999989,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 107.51525000000038,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 6.0584579999995185,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 10.831874999999854,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.0885410000000775,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.03133299999990413,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 10.775125000000116,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 18.290667000000212,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 12.912209000000075,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 6.440458000000035,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 127.66962500000045,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 302.5227910000003,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 9.38904199999979,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 58.6996250000002,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.015416000000186614,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 37.93720800000028,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 102.73412499999995,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 6.580583999999362,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 17.17383300000074,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.614749999999731,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6033749999996871,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.026124999999410647,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 16.42925000000014,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 13.167292000000089,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 7.423249999999825,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 119.60291700000016,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 291.3836249999995,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 9.405457999999271,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 80.76366700000017,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.015542000000095868,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 35.77287499999966,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 93.89279200000055,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 5.823750000001382,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 9.277583999999479,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.57916699999987,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.5512920000001031,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 11.949333000000479,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.028708000001643086,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "framework": "vue",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 10.759792000000289,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 8.729208000000199,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 1.3430829999997513,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 6.8954170000001795,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 7.344125000000076,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 7.277541000000383,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 1.1675410000002557,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 128.36295800000016,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 209.87287499999957,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 0.06062500000007276,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 0.06262500000002547,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.01883399999996982,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 45.44395799999984,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 55.283416000000216,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 6.671540999999706,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.0284999999998945,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 8.047416999999768,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.7147500000000946,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 6.782583000000159,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 7.597457999999733,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 7.48154199999999,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.6578330000002097,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 126.00441699999965,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 133.887334,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 0.04841699999997218,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 0.07979199999999764,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.017291999999997643,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 52.465999999999894,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 37.319375000000036,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 6.353291999999783,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 7.042707999999948,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.02891700000009223,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.627458999999817,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 8.513667000000169,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 7.3533330000000205,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 13.755625000000236,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.7117499999999382,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 117.4130839999998,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 183.37816699999985,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 0.05729199999996126,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 0.08299999999962893,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.019208000000617176,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 46.35820799999965,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 47.12524999999914,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 6.327374999999847,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 7.054458999999952,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 9.106166000000485,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.02974999999969441,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 6.244999999999891,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 7.058667000000241,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 8.340166999999383,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.686624999999367,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 125.58474999999999,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 127.48454199999924,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 0.044667000000117696,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 0.0860419999999067,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.01712500000030559,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 43.80058399999962,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 84.08091699999932,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 6.125374999999622,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 13.376875000000837,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.162665999999263,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6354169999995065,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.026000000000749424,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 9.428499999999985,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 7.596833000000515,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 1.4375840000002427,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 126.22649999999976,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 127.59554199999911,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 0.05887499999971624,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 0.048166999999921245,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.01633399999991525,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 74.65470899999946,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 39.916291999999885,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 6.8015000000004875,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 8.391125000000102,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.266208000000006,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6488749999998618,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 6.2612920000001395,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.028374999999869033,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "framework": "vue",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 7.627375000000029,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.661415999999917,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6376669999999649,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 6.438916000000063,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 8.176167000000078,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 7.429459000000406,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.8165839999996933,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 128.4672499999997,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 135.6776249999998,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 0.04716699999971752,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 7.114207999999962,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.01749999999992724,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 44.50179200000002,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 38.68870900000002,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 7.262791000000107,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.028999999999996362,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.762040999999954,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6583749999999782,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 10.055582999999842,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 11.545500000000175,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 10.328292000000147,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.7101250000000618,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 134.96566600000006,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 128.46362499999987,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 0.0496250000001055,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 0.3934589999998934,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.021709000000100787,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 43.11866700000019,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 40.261957999999595,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 7.043875000000298,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 7.843915999999808,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.030499999999847205,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.7877920000000813,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 6.960125000000062,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 16.422833000000082,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 7.971125000000029,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.9237090000001444,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 121.6340839999998,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 130.25404100000014,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 0.0538749999996071,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 8.59558399999969,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.016624999999294232,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 48.50087499999972,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 53.78129100000024,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 8.131917000000612,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 9.972375000000284,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 9.399625000000015,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.0253339999999298,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 9.173334000000068,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 10.281584000000294,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 11.747208000000683,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.9852919999993901,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 132.61304200000086,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 130.9174579999999,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 0.060292000000117696,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 0.07495900000049005,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.016749999999774445,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 41.25529199999983,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 47.14220899999964,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 6.503416999999899,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 7.0659590000004755,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.720542000000023,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6292080000002898,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.0226249999996071,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 9.614249999999629,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 7.982417000000169,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.7820419999998194,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 130.38833299999988,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 133.64879099999962,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 0.06025000000045111,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 0.06108299999959854,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.016791999999441032,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 42.11766599999919,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 41.29475000000002,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 12.112916000000041,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 7.1267500000003565,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.515957999999955,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6125419999998485,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 9.267625000000407,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.029042000000117696,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "framework": "native",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 0.7187079999999924,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.7337079999999787,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.02708300000000463,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.9916669999999499,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.7044160000000375,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6954579999999737,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.0407090000000494,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 11.019166999999982,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 10.829083000000026,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 0.038875000000018645,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 0.033625000000029104,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.015750000000025466,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 3.7630829999999946,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 4.26400000000001,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6523339999999962,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.018000000000029104,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6602090000000089,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.01916700000003857,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.6882920000000468,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.708958999999993,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6559579999999983,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.030833000000029642,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 10.330250000000035,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 12.718999999999994,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 0.02229099999999562,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 0.028333000000031916,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.01579199999997627,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 4.046582999999998,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 3.9965419999999767,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6638750000000186,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 0.7472500000000082,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.01916700000003857,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.02112499999998363,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.7205840000000308,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.7451669999999808,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 1.5095000000000027,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.01895799999999781,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 10.526250000000005,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 11.019999999999982,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 0.02420900000004167,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 0.030750000000011823,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.015041999999994005,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 3.807957999999985,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 4.2610839999999826,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6648329999999305,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 0.6782920000000559,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6703750000000355,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.020166000000017448,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.661707999999976,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.7263340000000653,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 1.0622500000000628,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.019042000000013104,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 10.40483299999994,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 10.21300000000008,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 0.02766600000006747,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 0.029166999999915788,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.02816599999994196,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 4.165083999999979,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 3.798416999999972,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 0.668042000000014,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 0.6596670000000131,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6521249999999554,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.017708000000084212,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.015709000000015294,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.6585000000000036,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6684999999999945,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.018749999999954525,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 10.074375000000032,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 15.02212499999996,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 0.026833000000010543,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 0.03049999999996089,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.015083000000004176,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 3.905750000000012,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 3.8897499999999354,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 0.690332999999896,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 0.6698330000000396,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6632920000000695,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.019457999999985987,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.6541249999999081,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.021583000000077845,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "framework": "solid",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 10.034417000000303,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 8.353875000000244,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.7754159999999501,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 12.383041999999932,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 22.574499999999716,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 13.216999999999643,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 5.939374999999927,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 130.04629099999966,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 316.1714999999999,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 10.46916599999986,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 71.92633300000034,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.016999999999825377,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 41.140833000000384,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 110.23995800000012,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 6.965040999999474,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.03895899999952235,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 8.369290999999976,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6192500000006476,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 12.308708000000479,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 17.487458999999944,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 13.970542000000023,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 7.8637079999998605,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 126.78308399999969,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 325.46591699999954,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 9.878832999999759,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 87.70141700000022,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.017708999999740627,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 40.08512500000052,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 111.9691670000002,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 7.201915999999983,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 9.981166999999914,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.10008399999969697,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.4890419999992446,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 11.7534169999999,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 14.935249999999542,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 13.943874999999935,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 7.191209000000526,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 133.54799999999977,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 335.8361249999998,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 10.330791999999747,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 74.06595900000048,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.026124999999410647,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 40.756916000000274,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 115.33024999999998,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 6.297875000000204,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 11.825666000000638,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 8.256124999999884,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.03212500000063301,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 11.61870799999997,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 14.60491699999966,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 18.200207999999293,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 6.946458999999777,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 122.20295799999985,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 327.62075000000004,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 11.78912500000024,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 63.85333300000002,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.029416999999739346,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 45.42383299999983,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 104.66812500000015,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 6.2876249999999345,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 15.674958999999944,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.723750000000109,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.47166699999979755,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.024834000000737433,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 21.406958999999915,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 16.73895799999991,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 8.449249999999665,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 127.69462500000009,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 332.13479199999983,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 9.935417000000598,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 120.07308399999965,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.0154579999998532,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 41.881124999999884,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 109.83291599999939,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 7.094792000001689,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 9.383958000000348,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 8.132125000000087,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.45870900000045367,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 12.61158400000022,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.024624999998195563,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "framework": "solid",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 8.764250000000175,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.177375000000211,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.5052499999997053,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 11.257207999999991,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 13.501416999999947,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 18.43795900000032,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 6.643292000000201,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 116.39270799999986,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 283.7300829999999,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 9.555000000000291,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 57.71445900000026,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.01879200000075798,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 37.56074999999964,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 100.98462500000005,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 5.828457999999955,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.03841600000032486,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.501874999999927,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.7889580000000933,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 11.197415999999976,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 20.60045799999989,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 12.869709000000512,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 7.814958999999362,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 113.70350000000053,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 293.8127080000004,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 9.170082999999977,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 81.82958299999973,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.01791600000069593,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 49.453125,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 96.30425000000014,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 5.767624999999498,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 9.1102920000003,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.03241600000001199,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6169579999996131,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 10.648459000000003,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 15.243625000000065,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 12.957540999999765,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 7.529665999999452,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 128.16966700000012,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 318.66054200000053,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 8.8774999999996,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 57.08308300000044,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.01679100000001199,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 37.98212499999954,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 124.8524580000003,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 6.025416000000405,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 8.519917000000532,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 10.98304200000075,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.02904099999977916,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 10.375290999999379,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 16.193459000000075,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 14.068749999999454,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 6.900416999999834,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 126.52512500000012,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 319.1019589999996,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 9.282584000000497,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 60.402375000000575,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.0154579999998532,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 37.3481670000001,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 102.89179200000035,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 5.798792000000503,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 8.442790999999488,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.2025409999996555,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.45974999999998545,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.024333000000297034,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 14.664832999999817,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 13.314749999999549,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 10.68237499999941,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 121.34987499999988,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 322.5936670000001,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 9.050750000000335,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 57.03395900000032,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.0159590000002936,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 41.917333000000326,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 104.78620800000044,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 5.785541000001103,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 8.392209000001458,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.136457999999038,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6407089999993332,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 10.413540999999896,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.02645900000061374,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "framework": "vue",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 8.88183300000037,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 8.220832999999857,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6657499999996617,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 9.162209000000075,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 7.20120900000029,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 10.42987499999981,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.6786250000000109,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 133.88258300000007,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 129.45541700000012,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 0.04987500000015643,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 0.07558399999970788,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.01741700000002311,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 44.58445799999981,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 38.07049999999981,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 6.74454199999991,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.023999999999887223,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.7665420000003,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.6753750000002583,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 8.758417000000009,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 7.712582999999995,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 10.532916999999998,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.6592909999999392,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 119.993833,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 211.2584999999999,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 0.060750000000098225,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 8.035750000000007,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.018625000000156433,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 48.323125000000346,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 37.43550000000005,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 6.098250000000007,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 7.483541999999943,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.033333000000311586,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.5757089999997334,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 9.141791000000012,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 11.35004200000003,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 10.587666999999783,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.6493749999999636,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 120.01624999999967,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 121.95004199999948,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 0.05099999999947613,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 0.09058299999924202,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.01641699999981938,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 43.68854199999987,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 45.83691700000054,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 7.230125000000044,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 7.32024999999976,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.3466249999992215,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.0270410000002812,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 7.587040999999772,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 7.345874999999978,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 8.485625000000255,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.6850420000000668,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 124.0117909999999,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 132.93458399999963,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 0.05500000000029104,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 0.11945800000012241,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.056542000000263215,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 38.72612500000014,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 38.92420800000036,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 8.392792000000554,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 11.758542000000489,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.330082999999831,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.7719590000006065,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.07841699999971752,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 8.231499999999869,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 7.278959000000214,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.4114999999992506,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 127.26104099999975,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 135.09445799999958,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 0.0380829999994603,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 6.969333000000006,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.017832999999882304,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 51.55962499999987,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 38.40095900000051,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 6.29883399999926,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 7.111041999999543,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 7.374249999999847,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.9966660000000047,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 7.443583000000217,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.022832999999991443,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "framework": "native",
+      "warmups": 3,
+      "samples": 5,
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000-bg0",
+          "milliseconds": 0.6691250000000082,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.647707999999966,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.017583999999999378,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.9597499999999854,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.6687499999999886,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6848339999999666,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.04162500000001046,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5",
+          "milliseconds": 10.871375,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 10.85125000000005,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab1000",
+          "milliseconds": 0.027625000000000455,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "milliseconds": 0.03379200000000537,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "noop",
+          "milliseconds": 0.01587500000005093,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 0,
+          "id": "append100x10",
+          "milliseconds": 4.491332999999997,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "append100x10-bg1000",
+          "milliseconds": 6.146958999999981,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6931250000000091,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 0,
+          "id": "component-toggle",
+          "milliseconds": 0.023458000000005086,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6727090000000544,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.10608300000001236,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.69825000000003,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.7072919999999954,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.7153750000000514,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.046666999999956715,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5",
+          "milliseconds": 11.239708000000007,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 19.674083999999993,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab1000",
+          "milliseconds": 0.03325000000000955,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "milliseconds": 0.034667000000013104,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "noop",
+          "milliseconds": 0.015540999999984706,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 1,
+          "id": "append100x10",
+          "milliseconds": 5.168125000000032,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "append100x10-bg1000",
+          "milliseconds": 4.017665999999963,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "one1000-bg0",
+          "milliseconds": 0.7181249999999864,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "all1000-bg0",
+          "milliseconds": 0.7142090000000394,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 1,
+          "id": "component-toggle",
+          "milliseconds": 0.018624999999985903,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.03779200000002447,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.686999999999955,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.6982499999999732,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.692875000000015,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.020499999999969987,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5",
+          "milliseconds": 11.615333000000021,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 11.260874999999999,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab1000",
+          "milliseconds": 0.02708300000000463,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "milliseconds": 0.03458299999999781,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "noop",
+          "milliseconds": 0.01666600000004337,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 2,
+          "id": "append100x10",
+          "milliseconds": 3.8232080000000224,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "append100x10-bg1000",
+          "milliseconds": 4.795374999999979,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6981250000000045,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "all1000-bg0",
+          "milliseconds": 0.7269589999999653,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.7020840000000135,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 2,
+          "id": "component-toggle",
+          "milliseconds": 0.017208000000096035,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.7247080000000778,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.7624170000000277,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.8705420000000004,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.02320800000006784,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5",
+          "milliseconds": 10.903875000000085,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 10.627707999999984,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab1000",
+          "milliseconds": 0.027291999999988548,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "milliseconds": 0.051582999999936874,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "noop",
+          "milliseconds": 0.112041999999974,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 3,
+          "id": "append100x10",
+          "milliseconds": 4.1934159999999565,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "append100x10-bg1000",
+          "milliseconds": 3.7264579999999796,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6726250000000391,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "all1000-bg0",
+          "milliseconds": 0.6663330000000087,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.648290999999972,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.019957999999974163,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 3,
+          "id": "component-toggle",
+          "milliseconds": 0.024541999999996733,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg1000",
+          "milliseconds": 0.7134580000000597,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg1000",
+          "milliseconds": 0.6789169999999558,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg1000",
+          "milliseconds": 0.7416670000000067,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5",
+          "milliseconds": 11.371167000000014,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append1000x5-bg5000",
+          "milliseconds": 10.534207999999921,
+          "calls": 5,
+          "bytes": 1611753,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab1000",
+          "milliseconds": 0.033167000000048574,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "milliseconds": 0.03270799999995688,
+          "calls": 1,
+          "bytes": 14,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "noop",
+          "milliseconds": 0.014667000000031294,
+          "calls": 0,
+          "bytes": 0,
+          "pending": 0,
+          "peak": 0
+        },
+        {
+          "round": 4,
+          "id": "append100x10",
+          "milliseconds": 3.747208999999998,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "append100x10-bg1000",
+          "milliseconds": 4.094041999999945,
+          "calls": 10,
+          "bytes": 586722,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg0",
+          "milliseconds": 0.6533749999999827,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "all1000-bg0",
+          "milliseconds": 0.6607500000000073,
+          "calls": 1,
+          "bytes": 106806,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "delete1000-bg0",
+          "milliseconds": 0.6519589999999198,
+          "calls": 1,
+          "bytes": 106669,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "clear1000-bg0",
+          "milliseconds": 0.01733400000000529,
+          "calls": 1,
+          "bytes": 15,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "one1000-bg1000",
+          "milliseconds": 0.6483329999999796,
+          "calls": 1,
+          "bytes": 106772,
+          "pending": 0,
+          "peak": 1
+        },
+        {
+          "round": 4,
+          "id": "component-toggle",
+          "milliseconds": 0.017541999999934887,
+          "calls": 1,
+          "bytes": 17,
+          "pending": 0,
+          "peak": 1
+        }
+      ]
+    }
+  ]
+}

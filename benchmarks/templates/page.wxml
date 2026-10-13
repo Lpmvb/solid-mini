@@ -1,0 +1,9 @@
+<view class="title">优惠券双列表 benchmark</view>
+<view wx:if="{{!show2}}" class="couponList">
+  <view>可用券（{{listData.length}}）</view>
+  <coupon-card class="coupon" wx:for="{{listData}}" wx:key="id" info="{{item}}" />
+</view>
+<view wx:else class="couponList">
+  <view>不可用券（{{listData2.length}}）</view>
+  <coupon-card class="coupon" wx:for="{{listData2}}" wx:key="id" info="{{item}}" />
+</view>

@@ -1,0 +1,5843 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-13T02:45:40.171Z",
+  "purpose": "Cost diagnostic, not framework ranking or WeChat rendering",
+  "environment": {
+    "node": "v24.21.0",
+    "cpu": "Apple M2",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "methodology": {
+    "processesPerMode": 3,
+    "warmupsPerProcess": 3,
+    "samplesPerProcess": 5,
+    "instrumentation": "Three timers inside a diagnostic copy of readValue; timed mutations and native mock JSON; source unchanged",
+    "dependencySnapshot": "Accessor + public deep(): deep witness tracking and Solid snapshot, not dependency tracking alone",
+    "validationClone": "Strict recursive JSON validation, normalization and clone",
+    "equalityJSON": "JSON.stringify fingerprint",
+    "hostJSON": "Mock JSON.stringify, UTF-8 byte measurement, JSON.parse and Object.assign",
+    "timing": "Mutate + common setImmediate; held case includes releasing callbacks; setup/reset/final assert outside timing",
+    "limitations": "Independent phase medians do not add to total median. Residual includes scheduler, bridge, timers and barriers; not GC-isolated. Control bundle has no phase timers. No outlier removal."
+  },
+  "hashes": {
+    "src/runtime.ts": "b93bc878c96177c73604781ec503bda561b268b04da802dc7e55fc36ae5106b2",
+    "src/index.ts": "55eebe41de5e44ab4d63bfe59f299c4448da4f90f63b2352a48c964a641df821",
+    "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3",
+    "benchmarks/profile-node.mjs": "16578707b0f2e91e31eaf91ffeb566af92b0a9975ee3630bf2ecba476ff803ad",
+    "benchmarks/shared/workloads.mjs": "2f63233081aee1b5045944b2573ac9f36a246414f97de733fa237b600062746f",
+    "benchmarks/adapters/solid.mjs": "8799702abf26394e441cdb821cf7adf3a6f503f67617b165b83391dfbe75b1d8"
+  },
+  "summary": [
+    {
+      "id": "one100",
+      "label": "100 条改单项",
+      "n": 15,
+      "control": {
+        "medianMs": 0.30299999999999727,
+        "p10Ms": 0.276958000000036,
+        "p90Ms": 0.3636670000000777
+      },
+      "instrumented": {
+        "medianMs": 0.30512499999997544,
+        "phaseMedianMs": {
+          "dependencySnapshot": 0.09862500000008367,
+          "validationClone": 0.022832999999991443,
+          "equalityJSON": 0.02804199999991397,
+          "mutation": 0.00791700000002038,
+          "hostJSON": 0.0652500000001055
+        },
+        "counts": {
+          "dependencySnapshot": 1,
+          "validationClone": 1,
+          "equalityJSON": 1,
+          "mutation": 1,
+          "hostJSON": 1
+        },
+        "bindingReadsDuringMutation": 0
+      },
+      "calls": 1,
+      "bytes": 10600,
+      "peak": 1,
+      "finalDataVerified": true
+    },
+    {
+      "id": "one1000",
+      "label": "1000 条改单项",
+      "n": 15,
+      "control": {
+        "medianMs": 2.7222090000000208,
+        "p10Ms": 2.452833000000055,
+        "p90Ms": 3.9315419999998085
+      },
+      "instrumented": {
+        "medianMs": 2.6875420000000076,
+        "phaseMedianMs": {
+          "dependencySnapshot": 0.9898749999999836,
+          "validationClone": 0.22287500000004457,
+          "equalityJSON": 0.2972909999999729,
+          "mutation": 0.01229200000000219,
+          "hostJSON": 0.64650000000006
+        },
+        "counts": {
+          "dependencySnapshot": 1,
+          "validationClone": 1,
+          "equalityJSON": 1,
+          "mutation": 1,
+          "hostJSON": 1
+        },
+        "bindingReadsDuringMutation": 0
+      },
+      "calls": 1,
+      "bytes": 106772,
+      "peak": 1,
+      "finalDataVerified": true
+    },
+    {
+      "id": "one5000",
+      "label": "5000 条改单项",
+      "n": 15,
+      "control": {
+        "medianMs": 15.89833299999998,
+        "p10Ms": 13.835207999999966,
+        "p90Ms": 18.86591700000008
+      },
+      "instrumented": {
+        "medianMs": 16.54337499999997,
+        "phaseMedianMs": {
+          "dependencySnapshot": 6.118166999999971,
+          "validationClone": 1.2161250000000337,
+          "equalityJSON": 1.4673749999999472,
+          "mutation": 0.02262499999994816,
+          "hostJSON": 3.2074159999999665
+        },
+        "counts": {
+          "dependencySnapshot": 1,
+          "validationClone": 1,
+          "equalityJSON": 1,
+          "mutation": 1,
+          "hostJSON": 1
+        },
+        "bindingReadsDuringMutation": 0
+      },
+      "calls": 1,
+      "bytes": 537882,
+      "peak": 1,
+      "finalDataVerified": true
+    },
+    {
+      "id": "all1000",
+      "label": "1000 条改全部",
+      "n": 15,
+      "control": {
+        "medianMs": 5.05991599999993,
+        "p10Ms": 4.43587500000001,
+        "p90Ms": 6.429958000000056
+      },
+      "instrumented": {
+        "medianMs": 5.090709000000061,
+        "phaseMedianMs": {
+          "dependencySnapshot": 1.2930000000000064,
+          "validationClone": 0.28879200000005767,
+          "equalityJSON": 0.30216699999994034,
+          "mutation": 1.7757919999999103,
+          "hostJSON": 0.6622079999999642
+        },
+        "counts": {
+          "dependencySnapshot": 1,
+          "validationClone": 1,
+          "equalityJSON": 1,
+          "mutation": 1,
+          "hostJSON": 1
+        },
+        "bindingReadsDuringMutation": 0
+      },
+      "calls": 1,
+      "bytes": 106806,
+      "peak": 1,
+      "finalDataVerified": true
+    },
+    {
+      "id": "tab5000",
+      "label": "两份 5000 条，仅改标记",
+      "n": 15,
+      "control": {
+        "medianMs": 0.08195799999998599,
+        "p10Ms": 0.06808300000000145,
+        "p90Ms": 0.10641599999996743
+      },
+      "instrumented": {
+        "medianMs": 0.09329200000001947,
+        "phaseMedianMs": {
+          "dependencySnapshot": 0.0017500000000154614,
+          "validationClone": 0.0003749999998490239,
+          "equalityJSON": 0.0017909999999119464,
+          "mutation": 0.022291999999993095,
+          "hostJSON": 0.011500000000069122
+        },
+        "counts": {
+          "dependencySnapshot": 1,
+          "validationClone": 1,
+          "equalityJSON": 1,
+          "mutation": 1,
+          "hostJSON": 1
+        },
+        "bindingReadsDuringMutation": 0
+      },
+      "calls": 1,
+      "bytes": 14,
+      "peak": 1,
+      "finalDataVerified": true
+    },
+    {
+      "id": "held20-one1000",
+      "label": "1000 条改单项 × 20，暂扣回调",
+      "n": 15,
+      "control": {
+        "medianMs": 34.715832999999975,
+        "p10Ms": 32.087042000000054,
+        "p90Ms": 36.854666999999836
+      },
+      "instrumented": {
+        "medianMs": 35.35958400000004,
+        "phaseMedianMs": {
+          "dependencySnapshot": 19.875252000000387,
+          "validationClone": 4.655917000000045,
+          "equalityJSON": 6.126750999999899,
+          "mutation": 0.20345899999983885,
+          "hostJSON": 1.3144999999999527
+        },
+        "counts": {
+          "dependencySnapshot": 20,
+          "validationClone": 20,
+          "equalityJSON": 20,
+          "mutation": 20,
+          "hostJSON": 2
+        },
+        "bindingReadsDuringMutation": 0
+      },
+      "calls": 2,
+      "bytes": 213545,
+      "peak": 1,
+      "finalDataVerified": true
+    }
+  ],
+  "workers": [
+    {
+      "processRun": 0,
+      "mode": "control",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 4.346250000000055,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.07658399999996846,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 32.087042000000054,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.2772499999999809,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 2.444582999999966,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 13.835207999999966,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.07695799999999053,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 32.447832999999946,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.276958000000036,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 2.7222090000000208,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 14.456458999999995,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 5.845040999999924,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 31.338167,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.26854100000002745,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 2.452833000000055,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 13.031833000000006,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 4.43587500000001,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.10641599999996743,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.31929200000001856,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 2.937583000000018,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 15.030417000000057,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 5.204250000000002,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.06283399999995254,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 36.308042,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 3.599207999999976,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 18.86591700000008,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 9.795292000000018,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.0989999999999327,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 36.854666999999836,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.30741599999987557,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "mode": "instrumented",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 5.177082999999982,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.3301250000000095,
+              "validationClone": 0.3190000000000168,
+              "equalityJSON": 0.29554200000001174,
+              "mutation": 1.7865419999999972,
+              "hostJSON": 0.7775000000000318
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.07862499999998818,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0017090000000052896,
+              "validationClone": 0.0003329999999550637,
+              "equalityJSON": 0.0015409999999747015,
+              "mutation": 0.021666999999979453,
+              "hostJSON": 0.010125000000016371
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 35.35958400000004,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 19.875252000000387,
+              "validationClone": 4.559708000000114,
+              "equalityJSON": 6.2154590000001235,
+              "mutation": 0.19412399999987429,
+              "hostJSON": 1.3144999999999527
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.30512499999997544,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.10191699999995762,
+              "validationClone": 0.02354200000002038,
+              "equalityJSON": 0.02804199999991397,
+              "mutation": 0.008832999999981439,
+              "hostJSON": 0.06462499999997817
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 2.7013750000000982,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9960419999999885,
+              "validationClone": 0.22241599999995287,
+              "equalityJSON": 0.3375410000001011,
+              "mutation": 0.010915999999951964,
+              "hostJSON": 0.6403339999999389
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 14.988291000000004,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 6.743708999999967,
+              "validationClone": 1.1389169999999922,
+              "equalityJSON": 1.416249999999991,
+              "mutation": 0.022165999999970154,
+              "hostJSON": 3.202374999999961
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.09858299999996234,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0015000000000782165,
+              "validationClone": 0.0003330000000687505,
+              "equalityJSON": 0.0016249999999899956,
+              "mutation": 0.020332999999936874,
+              "hostJSON": 0.010541999999986729
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 45.08720799999992,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 28.245664999999917,
+              "validationClone": 5.288916000000199,
+              "equalityJSON": 6.466791999999941,
+              "mutation": 0.22016499999995176,
+              "hostJSON": 1.3327089999999089
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.3067079999999578,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.1024169999999458,
+              "validationClone": 0.023042000000032203,
+              "equalityJSON": 0.02808299999992414,
+              "mutation": 0.008874999999989086,
+              "hostJSON": 0.06537500000001728
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 2.6798749999999245,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.0096660000000384,
+              "validationClone": 0.2240830000000642,
+              "equalityJSON": 0.2923750000001064,
+              "mutation": 0.010666999999898508,
+              "hostJSON": 0.64224999999999
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 17.381375000000048,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 6.260999999999967,
+              "validationClone": 1.2257080000000542,
+              "equalityJSON": 1.414083000000005,
+              "mutation": 0.01954200000000128,
+              "hostJSON": 3.181959000000006
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 7.018292000000088,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 2.1994580000000497,
+              "validationClone": 0.430582999999956,
+              "equalityJSON": 0.30195800000001327,
+              "mutation": 2.4631669999999986,
+              "hostJSON": 0.7605419999999867
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 34.68758300000002,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 20.44195700000023,
+              "validationClone": 4.6874590000001035,
+              "equalityJSON": 6.141747999999893,
+              "mutation": 0.22537500000021282,
+              "hostJSON": 1.3330009999998538
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.29966699999999946,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.10012499999993452,
+              "validationClone": 0.02295800000001691,
+              "equalityJSON": 0.027999999999906322,
+              "mutation": 0.008292000000096778,
+              "hostJSON": 0.06470799999999599
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 2.79262499999993,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9627919999999222,
+              "validationClone": 0.22287500000004457,
+              "equalityJSON": 0.28862500000002456,
+              "mutation": 0.011833000000024185,
+              "hostJSON": 0.8074579999999969
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 14.731208000000038,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 6.2863329999999,
+              "validationClone": 1.1391669999999294,
+              "equalityJSON": 1.439875000000029,
+              "mutation": 0.019374999999968168,
+              "hostJSON": 3.33462499999996
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 8.132749999999987,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.2739159999999856,
+              "validationClone": 0.33779200000003584,
+              "equalityJSON": 0.5783750000000509,
+              "mutation": 1.7789579999999887,
+              "hostJSON": 0.8412499999999454
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.07141699999999673,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0015830000000960354,
+              "validationClone": 0.00041699999997035775,
+              "equalityJSON": 0.0014579999999568827,
+              "mutation": 0.01795799999990777,
+              "hostJSON": 0.010167000000024018
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.32170800000005784,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.1007080000000542,
+              "validationClone": 0.024334000000067135,
+              "equalityJSON": 0.028833000000076936,
+              "mutation": 0.013125000000059117,
+              "hostJSON": 0.06883400000003803
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 2.6709170000000313,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9985830000000533,
+              "validationClone": 0.22737500000005184,
+              "equalityJSON": 0.29300000000000637,
+              "mutation": 0.01274999999998272,
+              "hostJSON": 0.641791000000012
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 14.53633400000001,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 5.833333000000039,
+              "validationClone": 1.2708330000000387,
+              "equalityJSON": 1.623124999999959,
+              "mutation": 0.02420900000004167,
+              "hostJSON": 3.2433340000000044
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 5.28104200000007,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.5876670000000104,
+              "validationClone": 0.2970829999999296,
+              "equalityJSON": 0.3095409999999674,
+              "mutation": 1.7603750000000673,
+              "hostJSON": 0.651834000000008
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.06854099999998198,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0016249999999899956,
+              "validationClone": 0.00020899999992707308,
+              "equalityJSON": 0.001082999999994172,
+              "mutation": 0.017875000000003638,
+              "hostJSON": 0.010125000000016371
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 37.53583299999991,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 20.717625000000226,
+              "validationClone": 4.655917000000045,
+              "equalityJSON": 6.24192000000005,
+              "mutation": 0.25908599999968374,
+              "hostJSON": 1.3370839999998907
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 3.3468749999999545,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.4353750000000218,
+              "validationClone": 0.2719999999999345,
+              "equalityJSON": 0.3742500000000746,
+              "mutation": 0.0137080000001788,
+              "hostJSON": 0.7027499999999236
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 25.455875000000106,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 11.413833000000068,
+              "validationClone": 3.099583000000166,
+              "equalityJSON": 1.9395419999998467,
+              "mutation": 0.091083000000026,
+              "hostJSON": 3.47458400000005
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 5.200457999999799,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.4681250000001,
+              "validationClone": 0.296875,
+              "equalityJSON": 0.31220799999982773,
+              "mutation": 1.7633749999999964,
+              "hostJSON": 0.6684589999999844
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.09329200000001947,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0020410000001902517,
+              "validationClone": 0.0002919999999448919,
+              "equalityJSON": 0.002375000000029104,
+              "mutation": 0.02408300000001873,
+              "hostJSON": 0.012875000000121872
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 35.53274999999985,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 20.333626000000322,
+              "validationClone": 4.698128000000679,
+              "equalityJSON": 6.074001999999609,
+              "mutation": 0.19300199999997858,
+              "hostJSON": 1.3208749999998872
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.29662500000017644,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09912499999995816,
+              "validationClone": 0.022834000000102606,
+              "equalityJSON": 0.02779200000009041,
+              "mutation": 0.007041999999955806,
+              "hostJSON": 0.06483299999990777
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "mode": "instrumented",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 5.200500000000034,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.2922080000000165,
+              "validationClone": 0.2740000000000009,
+              "equalityJSON": 0.31254200000000765,
+              "mutation": 1.9248339999999757,
+              "hostJSON": 0.6593340000000012
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.06700000000000728,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0013330000000451037,
+              "validationClone": 0.00024999999993724487,
+              "equalityJSON": 0.0010839999999916472,
+              "mutation": 0.019583000000011452,
+              "hostJSON": 0.007457999999928688
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 34.51254099999994,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 19.325082000000407,
+              "validationClone": 4.445458999999801,
+              "equalityJSON": 5.867208000000005,
+              "mutation": 0.18716699999993125,
+              "hostJSON": 1.299415999999951
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.30216699999994034,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09820799999999963,
+              "validationClone": 0.022083000000066022,
+              "equalityJSON": 0.027750000000082764,
+              "mutation": 0.00791700000002038,
+              "hostJSON": 0.06570800000008603
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 2.6409999999999627,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9814589999999725,
+              "validationClone": 0.22249999999996817,
+              "equalityJSON": 0.29037499999992633,
+              "mutation": 0.008708999999953448,
+              "hostJSON": 0.6439170000001013
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 14.574583999999959,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 6.115084000000024,
+              "validationClone": 1.0994170000000167,
+              "equalityJSON": 1.6152499999999463,
+              "mutation": 0.03141600000003564,
+              "hostJSON": 3.1528749999999945
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.22049999999990177,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0030420000000503933,
+              "validationClone": 0.0006250000000136424,
+              "equalityJSON": 0.002167000000099506,
+              "mutation": 0.03820899999993799,
+              "hostJSON": 0.03558299999997416
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 34.69687499999998,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 19.670084999999858,
+              "validationClone": 4.506376999999816,
+              "equalityJSON": 6.126750999999899,
+              "mutation": 0.20345899999983885,
+              "hostJSON": 1.3462910000000647
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.2896659999998974,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09391699999991943,
+              "validationClone": 0.022124999999959982,
+              "equalityJSON": 0.027832999999986896,
+              "mutation": 0.00641700000005585,
+              "hostJSON": 0.06404199999997218
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 3.0827500000000327,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9524160000000848,
+              "validationClone": 0.22058300000003328,
+              "equalityJSON": 0.2921249999999418,
+              "mutation": 0.008084000000053493,
+              "hostJSON": 1.1077080000000024
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 16.54337499999997,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 6.309624999999983,
+              "validationClone": 1.1948750000000246,
+              "equalityJSON": 1.4278339999999616,
+              "mutation": 0.020083999999997104,
+              "hostJSON": 3.157624999999939
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 4.903042000000028,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.231290999999942,
+              "validationClone": 0.2553329999999505,
+              "equalityJSON": 0.29862500000001546,
+              "mutation": 1.7884579999999914,
+              "hostJSON": 0.6582919999999604
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 50.894499999999994,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 20.441248999999857,
+              "validationClone": 4.995583000000124,
+              "equalityJSON": 6.151584000000071,
+              "mutation": 0.30787500000008095,
+              "hostJSON": 1.3075420000000122
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.3185000000000855,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.10045900000000074,
+              "validationClone": 0.023375000000100954,
+              "equalityJSON": 0.028125000000045475,
+              "mutation": 0.0072090000001026056,
+              "hostJSON": 0.0644999999999527
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 2.6875420000000076,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9895000000000209,
+              "validationClone": 0.22216600000001563,
+              "equalityJSON": 0.297916999999984,
+              "mutation": 0.020207999999911408,
+              "hostJSON": 0.64650000000006
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 24.306790999999976,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 5.709124999999972,
+              "validationClone": 1.1542500000000473,
+              "equalityJSON": 6.060374999999908,
+              "mutation": 0.024625000000014552,
+              "hostJSON": 3.5917919999999413
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 5.063041999999996,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.487875000000031,
+              "validationClone": 0.30404199999998127,
+              "equalityJSON": 0.2927909999999656,
+              "mutation": 1.6450829999999996,
+              "hostJSON": 0.6549999999999727
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.1027920000000222,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0019589999999425345,
+              "validationClone": 0.0005409999999983484,
+              "equalityJSON": 0.002207999999995991,
+              "mutation": 0.024290999999948326,
+              "hostJSON": 0.01779199999998582
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.307042000000024,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09495900000001711,
+              "validationClone": 0.022749999999973625,
+              "equalityJSON": 0.028500000000008185,
+              "mutation": 0.012124999999969077,
+              "hostJSON": 0.06716600000004291
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 2.6653330000000324,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.0109999999999673,
+              "validationClone": 0.22050000000001546,
+              "equalityJSON": 0.29320899999993344,
+              "mutation": 0.01274999999998272,
+              "hostJSON": 0.6369169999999258
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 18.153332999999975,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 5.912708000000066,
+              "validationClone": 1.3814169999999422,
+              "equalityJSON": 1.4635419999999613,
+              "mutation": 0.01941599999997834,
+              "hostJSON": 3.2568339999999125
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 5.260250000000042,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.2930000000000064,
+              "validationClone": 0.27787500000010823,
+              "equalityJSON": 0.30825000000004366,
+              "mutation": 1.9995420000000195,
+              "hostJSON": 0.6949580000000424
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.10124999999993634,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0019170000000485743,
+              "validationClone": 0.0005419999999958236,
+              "equalityJSON": 0.0024159999999255888,
+              "mutation": 0.026041999999961263,
+              "hostJSON": 0.013000000000033651
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 34.440124999999966,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 19.01245999999969,
+              "validationClone": 4.504748000000063,
+              "equalityJSON": 5.894584000000236,
+              "mutation": 0.16645799999969313,
+              "hostJSON": 1.2939580000000888
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 2.8644590000000107,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.1280829999999469,
+              "validationClone": 0.2310420000000022,
+              "equalityJSON": 0.29874999999992724,
+              "mutation": 0.016541999999958534,
+              "hostJSON": 0.662290999999982
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 16.88845900000001,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 6.238000000000056,
+              "validationClone": 1.1328750000000127,
+              "equalityJSON": 1.6443749999998545,
+              "mutation": 0.03079200000001947,
+              "hostJSON": 3.17245899999989
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 4.943625000000111,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.1457499999999072,
+              "validationClone": 0.28879200000005767,
+              "equalityJSON": 0.4185410000000047,
+              "mutation": 1.5769169999998667,
+              "hostJSON": 0.7285840000001826
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.09891700000002857,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0018329999998059066,
+              "validationClone": 0.0005000000001018634,
+              "equalityJSON": 0.0019999999999527063,
+              "mutation": 0.022791000000097483,
+              "hostJSON": 0.011500000000069122
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 34.331083000000035,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 19.374415,
+              "validationClone": 4.469544000000042,
+              "equalityJSON": 6.097914999999375,
+              "mutation": 0.20062499999994543,
+              "hostJSON": 1.304000999999971
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.2946669999998903,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09775000000013279,
+              "validationClone": 0.022458999999798834,
+              "equalityJSON": 0.027874999999994543,
+              "mutation": 0.007041999999955806,
+              "hostJSON": 0.0652500000001055
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "mode": "control",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 4.830250000000035,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.07199999999988904,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 35.576832999999965,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.3153340000000071,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 2.6509170000000495,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 15.89833299999998,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.1059579999999869,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 34.715832999999975,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.30299999999999727,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 2.669125000000008,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 16.61633400000005,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 6.429958000000056,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 33.88387499999999,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.3019170000000031,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 2.8783750000000055,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 15.547292000000084,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 5.724166999999966,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.09204099999999471,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.33312499999999545,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 2.7660419999999704,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 15.341042000000016,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 5.051500000000033,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.07499999999993179,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 38.850667000000044,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 3.9315419999998085,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 16.203457999999955,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 5.05991599999993,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.11333300000001145,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 35.05049999999983,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.3093749999998181,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "mode": "control",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 5.32020799999998,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.06808300000000145,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 34.96029199999998,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.30045800000004874,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 2.7821660000000747,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 15.881833000000029,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.08195799999998599,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 34.08933300000001,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.3018329999999878,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 2.645375000000058,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 16.466540999999893,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 5.607832999999914,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 36.65587500000004,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 0.30187499999999545,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 2.5907080000000633,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 25.528542000000016,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 4.669207999999912,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.0847079999999778,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.3636670000000777,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 2.6068749999999454,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 17.370667000000026,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 4.655417000000057,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.07383299999992232,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 34.43629199999998,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 5.150459000000069,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 16.372542000000067,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 4.5420829999998205,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.08224999999993088,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 34.21195899999998,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.3765000000000782,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "counts": {
+              "dependencySnapshot": 0,
+              "validationClone": 0,
+              "equalityJSON": 0,
+              "mutation": 0,
+              "hostJSON": 0
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "mode": "instrumented",
+      "results": [
+        {
+          "round": 0,
+          "id": "all1000",
+          "elapsedMs": 4.7504579999999805,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.1539580000001024,
+              "validationClone": 0.2545000000000073,
+              "equalityJSON": 0.2902090000000044,
+              "mutation": 1.7142920000000004,
+              "hostJSON": 0.6707079999999905
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "tab5000",
+          "elapsedMs": 0.08150000000000546,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0013330000000451037,
+              "validationClone": 0.00029200000005857873,
+              "equalityJSON": 0.0016249999999899956,
+              "mutation": 0.02183300000001509,
+              "hostJSON": 0.008791999999971267
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "held20-one1000",
+          "elapsedMs": 34.37312499999996,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 19.195833999999763,
+              "validationClone": 4.471374999999853,
+              "equalityJSON": 5.978040999999962,
+              "mutation": 0.2020839999998998,
+              "hostJSON": 1.3019999999999072
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one100",
+          "elapsedMs": 0.2906669999999849,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09133399999996072,
+              "validationClone": 0.02279199999998127,
+              "equalityJSON": 0.02804100000003018,
+              "mutation": 0.0060000000000854925,
+              "hostJSON": 0.0648750000000291
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one1000",
+          "elapsedMs": 2.6739169999999604,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9928750000000264,
+              "validationClone": 0.2205420000000231,
+              "equalityJSON": 0.2972909999999729,
+              "mutation": 0.01629200000002129,
+              "hostJSON": 0.6347500000000537
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 0,
+          "id": "one5000",
+          "elapsedMs": 15.555375000000026,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 6.584707999999978,
+              "validationClone": 1.2778749999999945,
+              "equalityJSON": 1.4925000000000637,
+              "mutation": 0.029917000000068583,
+              "hostJSON": 3.573291999999924
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "tab5000",
+          "elapsedMs": 0.0945409999999356,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0017500000000154614,
+              "validationClone": 0.0003329999999550637,
+              "equalityJSON": 0.0019579999999450592,
+              "mutation": 0.022291999999993095,
+              "hostJSON": 0.012165999999979249
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "held20-one1000",
+          "elapsedMs": 35.85629200000005,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 19.75916499999971,
+              "validationClone": 4.6577079999997295,
+              "equalityJSON": 6.339958000000138,
+              "mutation": 0.2680409999998119,
+              "hostJSON": 1.3605000000000018
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one100",
+          "elapsedMs": 0.308208000000036,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09862500000008367,
+              "validationClone": 0.022832999999991443,
+              "equalityJSON": 0.029541999999992186,
+              "mutation": 0.0074169999999185166,
+              "hostJSON": 0.06841599999995651
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one1000",
+          "elapsedMs": 2.8210000000000264,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9898749999999836,
+              "validationClone": 0.23025000000006912,
+              "equalityJSON": 0.35245900000006714,
+              "mutation": 0.00987499999996544,
+              "hostJSON": 0.6817500000000791
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "one5000",
+          "elapsedMs": 17.165750000000003,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 6.118166999999971,
+              "validationClone": 1.2161250000000337,
+              "equalityJSON": 1.4673749999999472,
+              "mutation": 0.02279200000009496,
+              "hostJSON": 3.4761660000000347
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 1,
+          "id": "all1000",
+          "elapsedMs": 4.933417000000077,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.2195420000000468,
+              "validationClone": 0.25324999999998,
+              "equalityJSON": 0.295833000000016,
+              "mutation": 1.8407080000000633,
+              "hostJSON": 0.6547080000000278
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "held20-one1000",
+          "elapsedMs": 52.959625000000074,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 20.462542999999982,
+              "validationClone": 4.787332999999649,
+              "equalityJSON": 6.026501000000167,
+              "mutation": 0.27979299999947216,
+              "hostJSON": 1.3507909999999583
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one100",
+          "elapsedMs": 1.5760840000000371,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.10158400000000256,
+              "validationClone": 0.024583000000006905,
+              "equalityJSON": 0.028791999999953077,
+              "mutation": 0.010499999999979082,
+              "hostJSON": 0.15399999999999636
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one1000",
+          "elapsedMs": 5.000166000000036,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9397500000000036,
+              "validationClone": 0.234375,
+              "equalityJSON": 0.30129200000010314,
+              "mutation": 0.019000000000005457,
+              "hostJSON": 2.175958000000037
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "one5000",
+          "elapsedMs": 16.22595899999999,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 5.577583000000004,
+              "validationClone": 1.2667500000000018,
+              "equalityJSON": 1.5635410000001002,
+              "mutation": 0.02262499999994816,
+              "hostJSON": 3.2074159999999665
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "all1000",
+          "elapsedMs": 5.090709000000061,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.4397920000000113,
+              "validationClone": 0.3022919999999658,
+              "equalityJSON": 0.30216699999994034,
+              "mutation": 1.6743750000000546,
+              "hostJSON": 0.6622079999999642
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 2,
+          "id": "tab5000",
+          "elapsedMs": 0.10058300000002873,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0019590000000562213,
+              "validationClone": 0.00045799999998052954,
+              "equalityJSON": 0.002083000000084212,
+              "mutation": 0.024583000000006905,
+              "hostJSON": 0.016833000000019638
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one100",
+          "elapsedMs": 0.31112499999994725,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09804099999996652,
+              "validationClone": 0.022375000000010914,
+              "equalityJSON": 0.02895899999998619,
+              "mutation": 0.012582999999949607,
+              "hostJSON": 0.06575000000009368
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one1000",
+          "elapsedMs": 2.5994170000000167,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9355420000000549,
+              "validationClone": 0.21945800000003146,
+              "equalityJSON": 0.29004200000008495,
+              "mutation": 0.01229200000000219,
+              "hostJSON": 0.6402910000000475
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "one5000",
+          "elapsedMs": 16.9882080000001,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 5.811042000000043,
+              "validationClone": 1.1716250000000628,
+              "equalityJSON": 1.4554170000000113,
+              "mutation": 0.01829099999997652,
+              "hostJSON": 3.1677909999999656
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "all1000",
+          "elapsedMs": 4.849833999999987,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.2237910000000056,
+              "validationClone": 0.25308399999994435,
+              "equalityJSON": 0.3032910000000584,
+              "mutation": 1.77212499999996,
+              "hostJSON": 0.645458000000076
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "tab5000",
+          "elapsedMs": 0.08629199999995762,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0016669999999976426,
+              "validationClone": 0.0005830000000059954,
+              "equalityJSON": 0.0017909999999119464,
+              "mutation": 0.023000000000024556,
+              "hostJSON": 0.012083999999958905
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 3,
+          "id": "held20-one1000",
+          "elapsedMs": 46.29841699999986,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 27.393458000000123,
+              "validationClone": 5.407374999999888,
+              "equalityJSON": 7.603124000000321,
+              "mutation": 0.4991240000001653,
+              "hostJSON": 1.309125000000222
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one1000",
+          "elapsedMs": 2.68491599999993,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.9802919999999631,
+              "validationClone": 0.22929199999998673,
+              "equalityJSON": 0.3003329999999096,
+              "mutation": 0.009542000000010376,
+              "hostJSON": 0.661916999999903
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106772,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one5000",
+          "elapsedMs": 16.104125000000067,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 5.705249999999978,
+              "validationClone": 1.262499999999818,
+              "equalityJSON": 1.4607499999999618,
+              "mutation": 0.021457999999938693,
+              "hostJSON": 3.1724999999999
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 537882,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 537882,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "all1000",
+          "elapsedMs": 5.000541000000112,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 1.3588750000001255,
+              "validationClone": 0.2577919999998812,
+              "equalityJSON": 0.29916700000012497,
+              "mutation": 1.7757919999999103,
+              "hostJSON": 0.6559170000000449
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 106806,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106806,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "tab5000",
+          "elapsedMs": 0.08633400000007896,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.0017500000001291482,
+              "validationClone": 0.0003749999998490239,
+              "equalityJSON": 0.0016660000001138542,
+              "mutation": 0.021583999999847947,
+              "hostJSON": 0.011207999999896856
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 14,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 14,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "held20-one1000",
+          "elapsedMs": 34.176124999999956,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 19.305291000000807,
+              "validationClone": 4.533333999999741,
+              "equalityJSON": 5.982874999999922,
+              "mutation": 0.18612800000005336,
+              "hostJSON": 1.3029589999998734
+            },
+            "counts": {
+              "dependencySnapshot": 20,
+              "validationClone": 20,
+              "equalityJSON": 20,
+              "mutation": 20,
+              "hostJSON": 2
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 2,
+          "bytes": 213545,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 106772,
+            "pending": 1
+          },
+          "finalDataVerified": true
+        },
+        {
+          "round": 4,
+          "id": "one100",
+          "elapsedMs": 0.2811669999998685,
+          "phases": {
+            "times": {
+              "dependencySnapshot": 0.09054100000003018,
+              "validationClone": 0.021958999999924345,
+              "equalityJSON": 0.027874999999994543,
+              "mutation": 0.005625000000009095,
+              "hostJSON": 0.06391699999994671
+            },
+            "counts": {
+              "dependencySnapshot": 1,
+              "validationClone": 1,
+              "equalityJSON": 1,
+              "mutation": 1,
+              "hostJSON": 1
+            },
+            "bindingReadsDuringMutation": 0
+          },
+          "calls": 1,
+          "bytes": 10600,
+          "peak": 1,
+          "beforeRelease": {
+            "calls": 1,
+            "bytes": 10600,
+            "pending": 0
+          },
+          "finalDataVerified": true
+        }
+      ]
+    }
+  ]
+}

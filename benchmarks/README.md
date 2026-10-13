@@ -1,0 +1,60 @@
+# Solid Mini / Vue Mini benchmark
+
+复用 Vue Mini 官方链接 benchmark 的优惠券字段、双列表结构和操作，使用固定数据及相同 WXML/WXSS 对比 **Native 全列表基线、Vue Mini 1.2.16、Solid Mini 0.1.0 + Solid 2 core RC.14**。来源与原始计时边界见 [upstream.md](upstream.md)，第三方材料许可见 [NOTICE.md](NOTICE.md)。
+
+## 运行
+
+```sh
+npm ci
+npm run benchmark:verify
+npm run benchmark:node
+npm run benchmark:compare
+npm run benchmark:profile
+npm run benchmark:scaling
+npm run benchmark:projection:verify
+npm run benchmark:projection
+npm run benchmark:list
+npm run benchmark:render
+```
+
+当前实际渲染入口是 `benchmark:render`：构建独立的 `.generated/wechat-render` 九组生产页面，默认 macOS 开发者工具 CLI / 端口 9441，可设置 `WECHAT_RENDER_PORT`。需先登录；AppID 从 `wechat/project.config.json` 复用，本地已通过工具“导入项目 → 测试号”获得测试号，无需 AppSecret。shared/private config 都固定基础库 3.16.2。详细结果见 [渲染报告](results/wechat-render/README.md) 和 [模拟器记录](results/wechat-status.md)。
+
+SDK 0.12.1 的 Page.* RPC 在本机工具版本超时，旧 `benchmark:wechat` 入口保留作历史尝试。新 runner 使用公开 MiniProgram.evaluate/App.callFunction 和实际原生 SelectorQuery；没有用 Node mock 代替微信视图。已有编译完成的自动化窗口可只读重连：
+
+```sh
+WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_RENDER_PORT=9461 npm run benchmark:render
+```
+
+修改源码后先 `npm run benchmark:render:build`，等工具完整编译后再连接；不要在采样过程中重写 bundle。启动后第一轮导航可能与工具启动/编译重叠，实际控制台需另行审计，SDK exception 为空并不能排除渲染层错误。每次复跑会覆盖 `results/wechat-render/results.json` 和同名自动截图；需要对比时先归档该目录。首轮已保存在 `results/wechat-render-first/`。
+
+真实点击单独验证：`WECHAT_RENDER_PORT=9461 node benchmarks/wechat-ui-events.mjs prepare solid`，实际点模拟器第一张券，再执行同端口 `verify true`；再次点击后 `verify false`。失效券使用 `prepare solid background` 和 `verify false`。这个辅助脚本不会调用 toggleSelect 或合成事件。完成约定的 10 个点击检查后运行 `npm run benchmark:render:summary`，核对源码/产物/截图哈希并生成报告。报告不混合 Node 与微信数据，也不代表真机。
+
+已有自动化会话可用 `WECHAT_CONNECT=1 node benchmarks/run-wechat.mjs` 连接默认端口；`WECHAT_PORT` 可指定其他端口。脚本只运行本地模拟器。
+
+`WECHAT_LIB_VERSION` 可指定项目基础库版本（默认 3.16.2）；如工具生成 `project.private.config.json`，其版本可能覆盖公共配置。`WECHAT_PROJECT=wechat-test` 可用独立目录排除旧游客项目缓存，但 build 和 run 时需一致设置。实际微信测量会保存基础库环境；连接成功还必须通过页面数据及状态方法的预检。
+
+`npm run benchmark:probe` 可运行没有框架及计时代理的最小原生控制项目，以区分自动化环境与 benchmark 代码的问题，结果保存为 `results/wechat-probe.json`。已启动该控制项目时，`WECHAT_CONNECT=1 npm run benchmark:probe` 仅重连 9440，不重新写文件。
+
+## 结果与范围
+
+- [Node 实测表](results/node.md)：每项 15 个样本，3 个独立进程，各预热 3 轮、测量 5 轮；进程及场景顺序轮转，中位数及 p10/p90 全部保留。最终数据严格校验在计时之外。
+- [Node 原始结果](results/node.json)：记录环境、精确版本、源码/锁文件哈希、各次时间、setData 次数及 UTF-8 字节。
+- [优化前后对比](results/optimization.md)：优化前在本机重新运行的 [基线](results/baseline/node.json) 及 [运行时源码](results/baseline/runtime.ts) 已保留。比较脚本检查环境、依赖、工作负载、adapter、构建与计时规则一致，当前源码哈希吻合，调用数和字节不变。`BENCH_RESULTS_DIR` 可指定 Node 报告目录（相对 `benchmarks/`）；其他机器不能直接与此归档做严格前后对照，需要先建立该机器的优化前基线。
+- [背压验证](results/backpressure.json)：100 条券上连续 20 次单项修改，分别排空响应式队列但扣住原生回调，最后释放并验证最终状态。只比较调用数、数据量及在途数，人为回调延迟不作速度排名。
+- [成本分段诊断](results/costs.md)：独立的控制组/插桩组，定位 `deep`、严格快照、相等性 JSON 与模拟传输成本。每模式 3 个进程 × 5 次采样，源码未修改；不替代排名。下一轮实施建议见 [性能模型](../docs/performance-model.md)。
+- [扩展三方对比](results/scaling.md)：单项修改扩展到 100/1000/5000 条，同一 Node 计时口径比较 Native、Vue Mini、Solid Mini，并单列预先知道位置的 Native 路径补丁。每项 15 个样本，420 个采样通过最终状态和独立 view 补丁重放校验；原始样本、分位数和哈希见 [scaling.json](results/scaling.json)。该脚本只构建独立的 Node 产物，不写微信项目配置或覆盖原有排名。
+- [行投影与数值列实验](results/projection.md)：九组对比，885 个 Node 采样；固定列表的行投影使用相同的七字段校验，比较整页 store 与独立行 store，并增加 Solid/Native 数值列和 Native 路径合并基线。构建前后源码与产物哈希核验；每样本校验最终 host 和实际补丁独立重放。数值列改变视图数据契约，后续已补齐微信模板；实验不支持结构更新、不导出为公开运行时。`benchmark:projection:verify` 现在共 10 项开发/生产回归，新增页面重开和旧回调隔离检查。本轮两个 adapter 生命周期源码哈希不同于旧 Node 归档，保留旧数据，不覆盖为新哈希结果。职责边界见 [性能边界与框架设计](../docs/performance-frontier.md)。
+- [公开列表 API 对比](results/public-list.md)：与三方对比相同的场景、采样和哈希口径，单独测量公开的 `createList` / `bindList`（声明 key 与展示字段，框架维护行订阅与字段路径补丁），并保留 Native 路径合并参照。100/1000/5000 条改单项的中位数为 0.049/0.095/0.149 ms、每次 24–25 B；1000 条改全部、追加、删除、清空仍整表回退，初始化订阅成本单列。全部为 Node 逻辑层与模拟 callback，未覆盖微信渲染、真机和内存。`npm run benchmark:list` 复跑。
+- [声明列表微信模拟器验证](results/wechat-list/README.md)：独立工程 `.generated/wechat-list`，只含 `native` 全量对照与 `solid-list` 两页，不改动归档的九组渲染证据。逐步对照业务模型并查询真实 WXML 节点（七字段、金额、选中、数量、分支、正宽高），另在 AppService 内逐字记录每次页面级 `setData` 的 key。1000 行改单项 17 (17–18) ms / 24 B 对 native 80 (67–132) ms / 106772 B；1000 行改全部 99 (85–108) ms / 25639 B 对 native 84 (67–88) ms。每格 3 个样本、单一模拟器，未测真机。`npm run benchmark:list:render` 复跑。
+- [微信实际渲染](results/wechat-render/README.md)：九组、264 次模型/真实节点检查、75 次更新（每场景预热 1 次、采样 3 次，顺序轮转）、37 张自动截图和 10 次真实点击。金额、七字段、选中、数量、分支、布局正尺寸和原生 callback 分别校验；首轮与稳定工程复跑原始数据分别保留，控制台另行审计。数值列使用对应 amount property 模板，固定列表实验不当作完整框架排名。
+- 微信运行成功后生成 `results/wechat.json` 及每框架原始样本；失败保存 `results/wechat-attempt.json`。失败文件不能作为性能结果。
+
+Node 包含响应式调度、快照、真实 JSON stringify/parse 和模拟 setData 回调，不包含跨线程通信及 WXML 渲染。`tab` 仅测逻辑标记更新，组件局部选中只创建一个组件；无变化行包含通用 setImmediate 栅栏开销。Native 按上游发整个变化列表；路径补丁是另一基线，不混用。新增操作的固定数据生成和 concat 在计时内，初始 fixture、reset、校验在计时外。
+
+旧三组模拟器入口使用同一页面和组件模板，记录全局 Page/Component 的 setData 完成，原计划 1 轮预热、5 轮采样，Page.* 预检未能通过，没有有效样本。新九组入口使用相同原始模板衍生节点校验 dataset，数值列另外适配 amount property。`callbackMilliseconds` 是业务 mutation 到最后被跟踪原生回调的时间；`barrierMilliseconds` 另包含两轮 timer/nextTick 静默检查。夹具安装和实际节点查询都在计时外，1 次预热、3 次采样、框架顺序轮转。结果不推导真机排名。
+
+本次没有测静态文章启动、TSX 编译产物、初始化内存或真机。代表性 API 包大小仅覆盖 Page、Component、signal/ref、memo/computed、store/reactive、ready 和 cleanup，不是框架全量 API。生产构建均使用相同 esbuild/minify/neutral/ES2020 配置。
+
+## 当前实现的含义
+
+Solid Mini 已改成每 binding 独立 effect，store 使用公开的 `deep()` 收集记录级依赖，统一桥接队列在 `onSettled` 合并提交；只改 `show2` 不再重读两份列表。JSON 数据检查、顶层 diff、单个在途请求和最终状态约定保留。当前 12 个列表操作的 Node 中位数都低于 Vue Mini，标记切换仍略慢；不能将本机逻辑层结果推广为所有应用或微信渲染排名。完整解释见 [docs/benchmark.md](../docs/benchmark.md)。

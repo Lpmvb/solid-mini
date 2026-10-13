@@ -1,0 +1,122 @@
+[
+  {
+    "framework": "native",
+    "mode": "foreground",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:53:00.554Z",
+    "selectedBefore": false,
+    "selectedAfter": true,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "native-ui-foreground-true.png",
+    "sha256": "028ccd90bdf42b8dea016d58d6d4989de38dfbcd8233dc3b3c2859cbb2b5a3ec"
+  },
+  {
+    "framework": "native",
+    "mode": "foreground",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:53:20.064Z",
+    "selectedBefore": true,
+    "selectedAfter": false,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "native-ui-foreground-false.png",
+    "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+  },
+  {
+    "framework": "vue",
+    "mode": "foreground",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:53:46.388Z",
+    "selectedBefore": false,
+    "selectedAfter": true,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "vue-ui-foreground-true.png",
+    "sha256": "028ccd90bdf42b8dea016d58d6d4989de38dfbcd8233dc3b3c2859cbb2b5a3ec"
+  },
+  {
+    "framework": "vue",
+    "mode": "foreground",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:53:57.010Z",
+    "selectedBefore": true,
+    "selectedAfter": false,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "vue-ui-foreground-false.png",
+    "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+  },
+  {
+    "framework": "solid",
+    "mode": "foreground",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:54:12.386Z",
+    "selectedBefore": false,
+    "selectedAfter": true,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "solid-ui-foreground-true.png",
+    "sha256": "028ccd90bdf42b8dea016d58d6d4989de38dfbcd8233dc3b3c2859cbb2b5a3ec"
+  },
+  {
+    "framework": "solid",
+    "mode": "foreground",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:54:23.150Z",
+    "selectedBefore": true,
+    "selectedAfter": false,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "solid-ui-foreground-false.png",
+    "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+  },
+  {
+    "framework": "solid-columns",
+    "mode": "foreground",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:54:44.935Z",
+    "selectedBefore": false,
+    "selectedAfter": true,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "solid-columns-ui-foreground-true.png",
+    "sha256": "028ccd90bdf42b8dea016d58d6d4989de38dfbcd8233dc3b3c2859cbb2b5a3ec"
+  },
+  {
+    "framework": "solid-columns",
+    "mode": "foreground",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:54:54.890Z",
+    "selectedBefore": true,
+    "selectedAfter": false,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "solid-columns-ui-foreground-false.png",
+    "sha256": "b3a0b246db1476b88d2258e80687c72fe951a13d606f5a89f84f01c66b4d9c8f"
+  },
+  {
+    "framework": "solid",
+    "mode": "background",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:55:15.483Z",
+    "selectedBefore": false,
+    "selectedAfter": false,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "solid-ui-background-false.png",
+    "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+  },
+  {
+    "framework": "solid-columns",
+    "mode": "background",
+    "input": "Actual simulator mouse click through cua_repl",
+    "verifiedAt": "2026-10-13T05:55:33.159Z",
+    "selectedBefore": false,
+    "selectedAfter": false,
+    "modelAndOtherRowsUnchanged": true,
+    "callbacksCompleted": true,
+    "screenshot": "solid-columns-ui-background-false.png",
+    "sha256": "f692427e0d66d75e65eb7ad6fee31a2988e907e5beb5a2c375ec633f8e9ca0af"
+  }
+]
