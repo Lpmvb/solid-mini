@@ -71,4 +71,4 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
   - 边界：这是保留指定导出的运行时体积，不是 tree shaking 后的业务包、小程序上传包、微信首屏或冷启动；尚无 TSX 编译器，不能称为 TSX 包体积。
 - **未做：** 列投影与元数据/热字段分离、可见窗口与延迟绑定，以及 TSX 生成同一套声明。第 5 项测得的 `createList` 挂载堆增量与第 3 项的字节比是这些工作的门槛依据；真机与微信端到端成本仍缺。
 
-本轮的来源核对快照：[2026-10-13T16-00-53-028Z-7455a9b6](../../benchmarks/results/evidence-audit-runs/2026-10-13T16-00-53-028Z-7455a9b6/README.md)，HEAD `eb79ce1`，覆盖含第 3/4/5 项新运行在内的 29 份报告；刷新第 3 项数字与“内存未测”表述时另开，先前 [15-57-01](../../benchmarks/results/evidence-audit-runs/2026-10-13T15-57-01-733Z-4edd13c6/README.md) 快照保留。核对时记录文档改动尚未提交，快照内容不受影响。
+本轮的来源核对快照：[2026-10-13T17-00-21-077Z-ab755447](../../benchmarks/results/evidence-audit-runs/2026-10-13T17-00-21-077Z-ab755447/README.md)，HEAD `dbf59d0`，工作树干净，覆盖 44 份报告（含新识别的 batch / resource / size / startup 与两轮密度运行）。两次被中断的密度运行仍记为 `running` 且无原因，它们的中途快照随归档保留；两轮密度运行都记录了 `benchmarks/run-wechat-density.mjs` 与 `benchmarks/shared/wechat-launch.mjs` 的漂移，因为端口记录与中途快照清理是在它们之后才改的。先前 [16-00-53](../../benchmarks/results/evidence-audit-runs/2026-10-13T16-00-53-028Z-7455a9b6/README.md) 与 [15-57-01](../../benchmarks/results/evidence-audit-runs/2026-10-13T15-57-01-733Z-4edd13c6/README.md) 快照保留。
