@@ -25,10 +25,18 @@ async function fixture(t) {
   await symlink(path.join(root, 'node_modules'), path.join(directory, 'node_modules'));
   await writeFile(path.join(directory, 'benchmarks/wechat/project.config.json'), '{"appid":"touristappid","libVersion":"3.16.2"}');
   const stub = path.join(directory, 'benchmarks/tests/fixtures/automator.mjs');
+  const launchStub = path.join(directory, 'benchmarks/tests/fixtures/startup-launch.mjs');
+  await writeFile(launchStub, `
+    export {launchOrConnectWeChat} from '../../shared/wechat-launch.mjs';
+    export async function closeWeChatProject() { return {closed:true}; }
+  `);
   await writeFile(path.join(directory, 'loader.mjs'), `
     export async function resolve(specifier, context, next) {
-      return specifier === 'miniprogram-automator'
-        ? {url: ${JSON.stringify(new URL(`file://${stub}`).href)}, shortCircuit: true} : next(specifier, context);
+      if(specifier === 'miniprogram-automator')
+        return {url: ${JSON.stringify(new URL(`file://${stub}`).href)}, shortCircuit: true};
+      if(specifier === './shared/wechat-launch.mjs' && context.parentURL?.endsWith('/run-wechat-startup.mjs'))
+        return {url: ${JSON.stringify(new URL(`file://${launchStub}`).href)}, shortCircuit: true};
+      return next(specifier, context);
     }`);
   await writeFile(path.join(directory, 'register.mjs'), "import {register} from 'node:module'; register('./loader.mjs', import.meta.url);");
   return directory;
@@ -122,13 +130,22 @@ test('all WeChat measurement entries save failed runs without changing archived 
   await writeFile(path.join(directory, sentinel), '{"archived":true}');
   const before = await hashFiles(directory, [sentinel]);
   for (const [script, kind] of [['run-wechat-render.mjs', 'wechat-render'], ['run-wechat-list.mjs', 'wechat-list'],
-    ['run-wechat-density.mjs', 'wechat-density'], ['probe-wechat.mjs', 'wechat-probe'], ['run-wechat.mjs', 'wechat']]) {
+    ['run-wechat-density.mjs', 'wechat-density'], ['run-wechat-startup.mjs', 'wechat-startup'],
+    ['probe-wechat.mjs', 'wechat-probe'], ['run-wechat.mjs', 'wechat']]) {
     const child = command(directory, script);
     assert.equal(child.status, 1, child.stderr);
     const [run] = await runs(directory, kind);
     const metadata = await json(path.join(run.directory, 'run.json'));
     assert.equal(metadata.state, 'failed');
     assert.match(metadata.error, /Protocol fixture: connection unavailable/);
+    if (kind === 'wechat-startup') {
+      const report = await json(path.join(run.directory, 'startup.json'));
+      assert.equal(report.attempts.length, 3);
+      assert(report.attempts.every(item => item.state === 'failed'));
+      assert.deepEqual(report.attempts.map(item => item.port), [9500, 9501, 9502],
+        'Retries must not reuse a port whose project was just closed');
+      assert.equal(report.measurements.length, 0, 'A failed open cannot produce startup measurements');
+    }
   }
   assert.deepEqual(await hashFiles(directory, [sentinel]), before);
 });

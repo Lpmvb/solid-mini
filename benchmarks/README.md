@@ -16,6 +16,7 @@ npm run benchmark:projection
 npm run benchmark:list
 npm run benchmark:density
 npm run benchmark:density:render
+npm run benchmark:startup:render
 npm run benchmark:size
 npm run benchmark:render
 npm run benchmark:evidence
@@ -43,9 +44,13 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 `npm run benchmark:probe` 可运行没有框架及计时代理的最小原生控制项目，以区分自动化环境与 benchmark 代码的问题，结果写入新的 `results/wechat-probe-runs/<run>/`。已启动该控制项目时，`WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<工程路径> npm run benchmark:probe` 只重连 9440。
 
+`npm run benchmark:startup:render` 比较 native / data / createList / bindList 四个独立工程。默认每组三次关闭后重新打开的应用会话，首个页面为 1000 行；每个会话再用 reLaunch 挂载 100/1000/5000 行的新页面。每次在 onReady 和首个原生 callback 都完成后查询所有真实 WXML 行，核对七字段、布局、模型与 JSON 补丁独立重放。安装同步返回、首次 callback、onReady、WXML 验证和 app.js 起点分别计时；开窗与编译耗时单列，不用于框架排名。应用计时不覆盖 app.js 之前的代码加载、原生进程启动或设备内存。
+
+该入口拒绝 `WECHAT_CONNECT=1` / `WECHAT_SKIP_BUILD=1`。`WECHAT_STARTUP_PORT` 为端口范围起点（默认 9500），每次尝试使用独立端口，默认三轮保留 36 个端口；`WECHAT_STARTUP_ROUNDS` 为 1-20（默认 3）。单个样本最多三次尝试，只重试失败、不重跑慢但有效的样本；失败原因、端口、关闭结果和有效实例身份保留。只关闭本次工程；CLI 关闭返回成功不表示旧端口立即释放。使用持续运行的终端会话，避免会话退出时中断测量（一次性 shell 里后台启动的运行会随会话被杀，只留下 `running` 的半截目录）。结果写入 `results/wechat-startup-runs/<run>/`，成功后去掉重复的 progress.json，失败或中断则保留。已完成的正式运行里 12 个冷样本用了 16 次尝试：9 个样本由 SDK `launch` 打开、3 个走 CLI `auto` + `automator.connect` 回退，说明缺失 `SDKVersion` 的版本比较失败并非每次必然出现。四张冷启动截图取自同一 1000 行夹具与同一模板，因此互为字节相同文件，不能当作四次不同渲染的证据。
+
 ## 运行目录与归档保护
 
-复跑型入口一律写入 `benchmarks/results/<kind>-runs/<run>/`，不再覆盖 `results/` 下的历史报告。已转换的入口：`run-node.mjs`、`run-stress.mjs`、`profile-node.mjs`、`compare-node.mjs`、`compare-scaling.mjs`、`run-projection.mjs`、`run-density.mjs`、`run-list.mjs`、`run-batch-list.mjs`、`run-resources.mjs`、`run-size.mjs`、`run-wechat.mjs`、`run-wechat-render.mjs`、`run-wechat-list.mjs`、`run-wechat-density.mjs`、`probe-wechat.mjs`、`wechat-ui-events.mjs`、`summarize-wechat-render.mjs`。
+复跑型入口一律写入 `benchmarks/results/<kind>-runs/<run>/`，不再覆盖 `results/` 下的历史报告。已转换的入口：`run-node.mjs`、`run-stress.mjs`、`profile-node.mjs`、`compare-node.mjs`、`compare-scaling.mjs`、`run-projection.mjs`、`run-density.mjs`、`run-list.mjs`、`run-batch-list.mjs`、`run-resources.mjs`、`run-size.mjs`、`run-wechat.mjs`、`run-wechat-render.mjs`、`run-wechat-list.mjs`、`run-wechat-density.mjs`、`run-wechat-startup.mjs`、`probe-wechat.mjs`、`wechat-ui-events.mjs`、`summarize-wechat-render.mjs`。
 
 - **运行 id 不复用。** `benchmarks/shared/evidence.mjs` 的 `runPaths()` 生成 `<ISO 时间戳>-<8 位随机>`；`reserveRun()` 用不带 `recursive` 的 `mkdir` 建立运行目录，目录已存在就直接抛错。半截的运行目录也是证据，绝不复用。
 - **`run.json` 生命周期。** `reserveRun()` 先写 `{runId, startedAt, state:'running'}`；未捕获异常与正常提前退出会把状态改成 `failed`，附可获取的堆栈与退出码；`completeRun()` 写 `complete`，`failRun()` 写 `failed`。同一个运行不能结束两次。结果与报告文件用 `{flag:'wx'}` 写入，截图只写本次运行目录。强制杀进程或断电可能留下 `running`，这种半截目录仍不复用，也不视为有效测量。
@@ -59,6 +64,7 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 ## 结果与范围
 
+- [微信首屏与应用 JS 启动](results/wechat-startup-runs/2026-10-13T17-42-33-080Z-6f0df034/README.md)：native / data / createList / bindList 四组各三次关闭后重开的应用会话，首个页面 1000 行，再在同一应用内 reLaunch 挂载 100/1000/5000 行；12 个应用实例、48 次页面挂载、85 200 个真实 WXML 节点断言、0 个 SDK exception。冷启动 1000 行的 WXML 验证中位数 246/244/259/253 ms，范围 207–294 ms 大幅重叠，本次不构成组间排名；`app.js` 到 onReady 中位数 97/147/167/163 ms。控制器开窗到取回结果 8406–9731 ms 中位数，含编译、连接与 RPC，不用于框架排名。应用计时不覆盖 `app.js` 之前的代码加载、原生进程启动、完整设备冷启动或设备内存。[四组冒烟运行](results/wechat-startup-runs/2026-10-13T17-29-52-320Z-af0d939f/README.md) 与各次失败、被中断的运行保留原样。`npm run benchmark:startup:render` 写新的 `results/wechat-startup-runs/<run>/`。
 - [当前 API 生产包体积](results/size-runs/2026-10-13T16-14-53-465Z-89104213/README.md)：基础 Solid/Vue Mini gzip 20843/9856 B，Solid 列表入口 21477 B，全量入口 21655/11265 B。五组使用相同构建选项，保留入口、CJS、gzip、metafile 和源码/实际依赖哈希；二次构建一致、解压一致，VM 验证更新与卸载。全量功能集合不同，保留导出的体积也不是业务 tree shaking、上传包、首屏或 TSX 产物。`npm run benchmark:size` 写新的 `results/size-runs/<run>/`。
 - [独立批量入口 Node 对照](results/batch-list-runs/2026-10-13T15-32-23-872Z-6233b301/README.md)：在行投影与路径构造之前，通过显式写入元数据选择 sparse / whole；仅接收标量展示字段，不导出为公开 API。4 组 × 12 场景 × 15 样本，每次独立重放实际 JSON 补丁。原型 sparse 在本次所有测试点的中位数低于原型 whole，自动切换阈值尚未校准。`npm run benchmark:batch` 写新的 `results/batch-list-runs/<run>/`，保留实际 bundle、测试与源码哈希；21 项行为回归纳入 `benchmark:projection:verify`。
 - [初始化与资源释放的 Node 证据](results/resources-runs/2026-10-13T15-47-51-486Z-20343f3e/README.md)：`data`、`createList`、`bindList` 三种绑定在 100/1000/5000 行下的安装耗时、callback 完成时间、初始补丁字节、挂载后与释放后的 V8 堆增量，以及连续 30 次挂卸后的堆与 WeakRef 回收。每格 15 样本、3 个进程、显式 GC。结论：挂卸后堆增量不再随轮次增长，30 次 cleanup 各一次、宿主全部可回收；`createList` 的挂载堆增量明显高于通用 `data`，因为它持有行 store 副本。`npm run benchmark:resources` 写新的 `results/resources-runs/<run>/`。行为侧由 `tests/resources.test.mjs` 固定，两种构建条件各 2 项。

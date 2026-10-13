@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-13T17-19-26-606Z-eb5b02a7",
+  "startedAt": "2026-10-13T17:19:26.608Z",
+  "state": "failed",
+  "error": "Error: Cold start of data failed 3 times: 1: Error: Port 9470 is in use, please specify another port | 2: Error: Port 9470 is in use, please specify another port | 3: Error: Port 9470 is in use, please specify another port\n    at coldSample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-startup.mjs:104:17)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-startup.mjs:115:44",
+  "finishedAt": "2026-10-13T17:19:48.935Z"
+}

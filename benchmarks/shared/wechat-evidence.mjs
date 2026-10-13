@@ -23,10 +23,11 @@ export async function wechatBuildInputs(root) {
 
 // The marker ties a live AppService to these exact artifacts. A reconnect must
 // not claim a newly built bundle merely because its local path looks right.
-export async function sealWeChatProject(root, project, inputs) {
+export async function sealWeChatProject(root, project, inputs, appSource) {
   await verifyHashes(root, inputs);
   const buildId = randomUUID();
-  await writeFile(path.join(project, 'miniprogram/app.js'), `App({__benchmarkBuild:${JSON.stringify(buildId)}});\n`);
+  await writeFile(path.join(project, 'miniprogram/app.js'), appSource
+    ? appSource(buildId) : `App({__benchmarkBuild:${JSON.stringify(buildId)}});\n`);
   const files = (await filesIn(path.join(project, 'miniprogram'))).map(file => path.relative(project, file));
   const artifacts = await hashFiles(project, files);
   const manifest = { buildId, inputs, artifacts };

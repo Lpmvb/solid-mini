@@ -8,10 +8,10 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 | 2 | 记录与报告现状 | 历史测量、当前复测和漂移分开；路由正确；不重写历史数值 | 已完成，见下方证据 |
 | 3 | 密集更新批量入口 | 独立原型在逐行 effect 前选择策略；稀疏不退化；背压、反向更新、重试、结构与卸载测试 | 已完成独立原型，见下方证据；公开 API 与自动阈值未验收 |
 | 4 | 微信密度验证 | 表长、密度与字段大小变化；真实 WXML、callback、字节和耗时验证；策略由证据决定 | 已取得模拟器样本与独立重放验证；自动阈值及真机另项验收 |
-| 5 | 初始化、内存、资源释放 | 首屏与安装分别测量；重复挂卸与 GC 后内存；资源释放有行为证据 | 已达 Node 部分，见下方证据；微信首屏与设备内存未做 |
+| 5 | 初始化、内存、资源释放 | 首屏与安装分别测量；重复挂卸与 GC 后内存；资源释放有行为证据 | Node 部分与微信首屏已完成，见下方证据；设备内存与真机未做 |
 | 6 | 通用模式与后续优化 | 减少重复编码并验证语义；列投影、窗口化、包体积和 TSX 分项验证 | 重复编码与当前 API 包体积已验证；列投影、窗口化、TSX、真机待做 |
 
-每项完成时补充提交及可复现命令。模拟器数据不推导真机结论；没有硬件或外部环境时明确记录阻塞，继续可独立完成的工作。第 5 项包含首次安装、真实 WXML 首屏、GC 后内存与挂卸行为；第 6 项包含通用模式编码、列投影、窗口化、当前包体积与 TSX，各自验收，不能以一个实验通过代替全部完成。
+每项完成时补充提交及可复现命令。模拟器数据不推导真机结论；没有硬件或外部环境时明确记录阻塞，继续可独立完成的工作。第 5 项包含首次安装、真实 WXML 首屏、GC 后内存与挂卸行为（安装、首屏与 Node 内存已在模拟器/Node 取得证据，设备内存与真机仍需硬件）；第 6 项包含通用模式编码、列投影、窗口化、当前包体积与 TSX，各自验收，不能以一个实验通过代替全部完成。
 
 ## 1. 基准入口与归档保护
 
@@ -53,13 +53,20 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 - 启动修复：工程增加原生首页，进入被测页面与安装夹具都在更新时间外。SDK `launch` 在本机对缺失的 `Tool.getInfo().SDKVersion` 执行版本比较时报 `undefined.split`；runner 仅针对该已观察错误回退到 `cli auto` + `automator.connect`，保留原错误，并把启动方式与端口记进结果的 `launch` 字段（该字段中的端口是本轮之后才补上的，两次运行只记录了启动方式）。端口被旧窗口占用时仍明确失败，不自动关闭其他工程。
 - 早期 AppService 超时与后来的版本比较/端口失败全部保留在 [wechat-density-runs](../../benchmarks/results/wechat-density-runs/)，不改写为成功。原生首页诊断的 [成功证据](../../benchmarks/results/wechat-startup-runs/2026-10-13T16-08-21-134Z-c26c7098/startup.json) 是排障记录，不是密度或冷启动测量；正式测量不依赖被忽略的临时脚本。
 
-## 5. 初始化、内存、资源释放（Node 部分已完成）
+## 5. 初始化、内存、资源释放（Node 与微信首屏已测）
 
 [run-resources.mjs](../../benchmarks/run-resources.mjs) 在生产构建上比较 `data` / `createList` / `bindList` 三种绑定、100/1000/5000 行：安装的同步返回与 callback 完成时间、初始补丁字节、显式 GC 后的 `heapUsed` 增量、连续 30 次挂卸后的堆与 WeakRef 回收。每格 15 样本、3 个独立进程、显式 `--expose-gc`。
 
 - 结果（[运行 2026-10-13T15-55-43-019Z-4c8ce223](../../benchmarks/results/resources-runs/2026-10-13T15-55-43-019Z-4c8ce223/README.md)）：5000 行挂载后堆增量为 `data` 约 3.25 MB、`createList` 约 21.2 MB、`bindList` 约 10.0 MB；释放一次后回到约 0（-2.4 KB / 4.7 KB），30 次挂卸后的增量在 ±1.1 MB 内波动、不随轮次增长。每格 90 次挂卸的 cleanup 各执行一次，全部宿主 WeakRef 均被回收。
 - 行为证据：`tests/resources.test.mjs` 保留旧 setter、已保存的方法引用和晚到 callback，在 30 轮挂卸后断言不再产生行读取与提交；两种构建条件各 2 项通过。
-- 结论边界：这是 Node/V8 的 `heapUsed`，不是设备 RSS 或渲染内存；`createList` 的行 store 副本显著高于通用 `data`，是第 6 项列投影/窗口化的直接动机。真实 WXML 首屏、整个应用冷启动与真机内存仍未测量，因此本项只算 Node 部分完成。
+- **已测量（微信模拟器）：真实 WXML 首屏与应用 JS 启动。** [run-wechat-startup.mjs](../../benchmarks/run-wechat-startup.mjs) 为 native / data / createList / bindList 各建独立封签工程，关闭后重开该工程得到新应用实例，首个页面 1000 行，随后在同一实例内 reLaunch 挂载 100/1000/5000 行。[正式运行 2026-10-13T17-42-33-080Z-6f0df034](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-42-33-080Z-6f0df034/README.md) 每格 3 样本、组顺序轮转，共 12 个不同应用实例、48 次页面挂载、85 200 个真实 WXML 节点断言（七字段、正尺寸、页面级 dataset），另逐个核对业务模型、原生 callback 次数与在途峰值，并把实际补丁独立重放到初始视图；SDK exception 为 0，初始补丁 1000 行 106772 B、5000 行 537882 B。前序 [四组冒烟运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-29-52-320Z-af0d939f/README.md) 保留，不被这次运行覆盖。
+  - 冷启动 1000 行中位数（min-max）ms，顺序为 `native` / `data` / `createList` / `bindList`：安装同步返回 17.0 (16–17) / 6.0 (5–6) / 9.0 (8–10) / 3.0 (3)；安装到首次原生 callback 170.0 (144–172) / 146.0 (143–168) / 169.0 (165–200) / 162.0 (161–215)；onReady 41.0 (32–45) / 39.0 (35–47) / 65.0 (59–98) / 60.0 (58–79)；onReady 与 callback 都完成后的 WXML 验证 246.0 (223–256) / 244.0 (207–259) / 259.0 (242–265) / 253.0 (243–294)，节点查询本身 59–99 ms。四组范围大幅重叠，本次运行不构成组间排名。
+  - 从 `app.js` 首次取钟到 onReady / WXML 验证：`native` 97.0 (90–107) / 298.0 (281–322)；`data` 147.0 (145–166) / 344.0 (317–386)；`createList` 167.0 (164–232) / 364.0 (334–409)；`bindList` 163.0 (145–175) / 360.0 (346–370)。控制器从开窗到取回结果的中位数为 8406–9731 ms（全距 8193–15173），含 SDK 回退、编译、连接与 RPC，不作为框架排名。
+  - 5000 行 warm 的 WXML 验证中位数 `native` 696 (687–704)、`data` 701 (685–739)、`createList` 746 (725–784)、`bindList` 752 (739–762)；只 3 样本、含节点查询成本，只能描述这次运行的方向。
+  - 工具事实：12 个冷样本共 16 次尝试，4 次失败（`data` 第 0 轮探测超时与等待超时、`bindList` 第 2 轮构建校验超时与等待超时），失败尝试、端口、关闭结果与原因全部保留在 `attempts`。9 个样本由 SDK `launch` 打开、3 个走 CLI `auto` + `automator.connect` 回退，说明缺失 `SDKVersion` 的版本比较失败并非每次必然出现。四张截图内容相同（同一夹具与模板）且互为字节相同文件，不能当作四次不同渲染的证明。
+- 验证与复跑：`npm run check` 开发与默认条件各 49/49，类型与示例通过；`npm run benchmark:projection:verify` 两种条件各 73/73（含截图哈希三种形状与未知/漂移/缺失的修复）；`benchmarks/tests/startup.test.mjs` 覆盖四组的 onReady/callback 两种到达顺序、重复 callback、封签应用时钟与带 query 的导航。复跑 `WECHAT_STARTUP_PORT=<空闲端口范围起点> npm run benchmark:startup:render`，默认 3 轮、36 个独立尝试端口；拒绝重连/跳过构建，以免把旧会话当冷启动。实现与运行证据随本次提交归档。
+- 早期运行全部保留、不重写：[SDK 版本比较失败](../../benchmarks/results/wechat-startup-runs/2026-10-13T16-07-08-787Z-43bb0f46/)、[端口 9456 占用](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-11-28-003Z-756f5e66/)、[10 秒探测超时](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-11-50-036Z-c534b727/)、[同端口重试三次都报占用](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-16-35-584Z-f98c4b0a/) 与 [9470](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-19-26-606Z-eb5b02a7/)、[探测超时后同端口重试](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-22-29-511Z-0429b617/)、[会话退出被杀的半截运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-40-23-557Z-bcd54c56/)；原生首页诊断的 `16-08-21` 与两次 `wechat-startup-probe-runs` 是排障记录，不是首屏测量。
+- 结论边界：Node 侧是 V8 的 `heapUsed`，不是设备 RSS 或渲染内存；`createList` 的行 store 副本显著高于通用 `data`，是第 6 项列投影/窗口化的直接动机。微信侧是开发者工具模拟器，`app.js` 之前的代码加载、原生进程启动、完整设备冷启动与设备内存都不在内，所以本项仍是部分完成。
 
 ## 6. 通用模式与后续优化（进行中）
 
@@ -71,4 +78,4 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
   - 边界：这是保留指定导出的运行时体积，不是 tree shaking 后的业务包、小程序上传包、微信首屏或冷启动；尚无 TSX 编译器，不能称为 TSX 包体积。
 - **未做：** 列投影与元数据/热字段分离、可见窗口与延迟绑定，以及 TSX 生成同一套声明。第 5 项测得的 `createList` 挂载堆增量与第 3 项的字节比是这些工作的门槛依据；真机与微信端到端成本仍缺。
 
-本轮的来源核对快照：[2026-10-13T17-00-21-077Z-ab755447](../../benchmarks/results/evidence-audit-runs/2026-10-13T17-00-21-077Z-ab755447/README.md)，HEAD `dbf59d0`，工作树干净，覆盖 44 份报告（含新识别的 batch / resource / size / startup 与两轮密度运行）。两次被中断的密度运行仍记为 `running` 且无原因，它们的中途快照随归档保留；两轮密度运行都记录了 `benchmarks/run-wechat-density.mjs` 与 `benchmarks/shared/wechat-launch.mjs` 的漂移，因为端口记录与中途快照清理是在它们之后才改的。先前 [16-00-53](../../benchmarks/results/evidence-audit-runs/2026-10-13T16-00-53-028Z-7455a9b6/README.md) 与 [15-57-01](../../benchmarks/results/evidence-audit-runs/2026-10-13T15-57-01-733Z-4edd13c6/README.md) 快照保留。
+最新来源核对快照：[2026-10-13T17-59-36-195Z-22d9c96d](../../benchmarks/results/evidence-audit-runs/2026-10-13T17-59-36-195Z-22d9c96d/README.md)，HEAD `716fc32`，工作树有本次首屏相关未提交改动，覆盖 53 份报告；正式首屏运行的 50 个已记录输入、24 个产物和 4 张截图均匹配。早一份 [17-56-59](../../benchmarks/results/evidence-audit-runs/2026-10-13T17-56-59-322Z-920da51e/README.md) 的截图误报来自审计器只识别 `sha256`、没识别 `hashes[file]` / `[file]`，其原始快照保留，修复已由行为测试覆盖。两次被中断的密度运行和一次被中断的首屏运行仍记为 `running` 且无原因，它们的中途快照随归档保留，不计为完成或性能样本。先前 [17-00-21](../../benchmarks/results/evidence-audit-runs/2026-10-13T17-00-21-077Z-ab755447/README.md)、[16-00-53](../../benchmarks/results/evidence-audit-runs/2026-10-13T16-00-53-028Z-7455a9b6/README.md) 与 [15-57-01](../../benchmarks/results/evidence-audit-runs/2026-10-13T15-57-01-733Z-4edd13c6/README.md) 快照保留。

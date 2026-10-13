@@ -19,11 +19,19 @@
 
 **SDK `launch` 的版本比较和可用连接是两回事。** 本机 SDK 0.12.1 从 `Tool.getInfo()` 取 `SDKVersion`，对缺失值调用 `licia/cmpVersion` 的 `.split()` 而抛 TypeError；同工程可经 CLI auto + `automator.connect` 工作。密度 runner 的 [启动 helper](../../benchmarks/shared/wechat-launch.mjs) 只为该已观察错误回退，保留错误与启动方法、探测 AppService 响应后再验证构建标识。端口占用与普通连接失败不会自动关闭其他工程或触发回退；重连路径不启动窗口。原生首页排障与 SDK 回退一起在正式运行验证，但这不是全应用冷启动测量。
 
+**CLI 关闭成功不表示旧端口立即释放，重试必须有自己的端口。** 首屏入口先用同端口重试，[失败运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-22-29-511Z-0429b617/startup.json) 的 data 第一次探测超时后，后两次只报端口占用；之后按轮次、组和尝试分配端口，[四组冒烟运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-29-52-320Z-af0d939f/README.md) 完成了 16 次页面验证，data 第二次、createList 第三次成功。因此“失败后换端口”修复重试控制流，不证明工具首次启动已经稳定，也不能把失败尝试或开窗耗时藏起来。SDK launch 在这次运行的部分重试中能成功，缺失版本的错误并非每次启动必然出现。
+
+**首屏验证必须同时等 onReady 与首次提交 callback。** 框架的首次响应式提交可能晚于 onReady；单独等 ready 会把空视图当首屏。反之，仅 callback 完成也不能代替生命周期就绪。[首屏 driver](../../benchmarks/wechat-startup-driver.mjs) 等两道条件后才查询真实 WXML，[测试](../../benchmarks/tests/startup.test.mjs) 对四组分别覆盖两种到达顺序和重复 callback。查询结果的终点包含查询成本，因此与 onReady 和 callback 分开报告，不称为精确首帧。
+
 **渲染 tracker 统计的是页面 + 组件两边的提交。** 想证明“框架发了哪条补丁”时，不要拿 tracker 的计数当索引去配对页面级提交——分支挂载时组件会额外提交，索引对不上，症状是“找不到补丁见证”。页面级见证要单独在 `page.setData` 上包一层，两者分开记录。
 
 ## 基准与证据
 
 **期望值必须在夹具变动前取。** 断言块里读 `expected.listData.length`，此时前面的步骤已经把夹具清空，比较对象变成 0；这类失败看起来像框架 bug，其实是 harness bug。把行数之类的快照在对应步骤当场存下来。
+
+**后台 shell 起的测量会随会话退出被杀。** 用 `caffeinate ... &` 这类一次性 shell 后台启动的首屏运行，在会话退出后被终止，只留下 `run.json: running`、部分样本和 `progress.json`（[中断运行](../../benchmarks/results/wechat-startup-runs/2026-10-13T17-40-23-557Z-bcd54c56/)）。微信测量必须跑在持续存在的会话里；中断目录按归档规则保留、绝不复用，也不补写成成功状态、不从中提取性能结论。
+
+**同一夹具与模板的截图会逐字节相同。** 四组首屏工程都用 1000 行优惠券夹具和同一份 WXML，四张 `*-cold.png` 的 SHA-256 完全一致，而且从冒烟运行到正式运行都一样。截图相同既不是“连错了窗口”的证据，也不是“四次不同渲染”的证据：窗口身份靠工程里的 `__benchmarkBuild` 标识、断言过的新应用实例 id 与逐样本 WXML 断言，截图只证明该次会话确实渲染出了内容。要区分不同组时，得让夹具或模板真的不同。
 
 **归档证据只增不改。** `benchmarks/results/` 下已有的 `wechat-render*`、`node*`、`scaling`、`projection` 都绑定各自的源码哈希，不能覆盖或重新标记。新的 harness 另建 `.generated/<name>` 与 `results/<name>/`；例如声明列表的模拟器验证就独立在 [wechat-list](../../benchmarks/results/wechat-list/README.md)。
 
@@ -44,6 +52,8 @@
 **中途快照在完成的运行里是重复数据。** density runner 每格写一次 `progress.json`，整轮原始补丁很大：一轮 17.75 MB 的 `progress.json` 与 `results.json` 只差 `state` 和末尾 8 KB 的 `summary`。留着它会把归档翻倍，所以运行成功时删除中途快照，失败时保留作排障；两次已完成的运行按同一规则去掉 `progress.json`，`results.json` 未被改动。`run-wechat-render.mjs` / `run-wechat-list.mjs` 有同样的残留，别把它们的中途快照当成必须归档的证据。
 
 **审计器必须识别新报告名。** `audit-evidence.mjs` 的白名单先前遗漏 `batch-list.json`、`resources.json`、`size.json` 和 `startup.json`；运行状态虽被收录，报告自身的输入与产物却没检查。现已补齐四类并用临时目录验证报告/产物都入账；新增入口时同时维护此覆盖，不能把“发现 run.json”当成“核对了测量”。
+
+**截图哈希的字段形状也要被审计器覆盖。** 旧渲染报告用 `sha256`，密度报告用 `[file]`，首屏报告用 `hashes[file]`；只读第一种会把另外两种的完好截图误报为漂移。审计器兼容三种已有形状，优先采用显式 `sha256`；无哈希的截图为 `not recorded`，不算匹配或漂移。`benchmarks/tests/audit-evidence.test.mjs` 覆盖三种匹配格式、已改变文件、缺失文件与未知哈希；报告表也单列截图可用性。早期错误审计快照保留，修复后另建快照。
 
 **改 `package.json` 会让旧报告哈希对不上。** 报告记录的是测量那一刻的源码哈希；新增一个 npm script 就会让 `package.json` 那一条失配（`public-list.json` 与 `projection.json` 都各中过一次，`package.json` 已从 `f728392e…` 走到 `3163c854…`）。正确做法是在报告里写明漂移范围，而不是偷偷重算哈希；被测源码与 bundle 没变时，结论仍然成立。
 

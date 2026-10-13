@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { launchOrConnectWeChat, openWeChatProject } from '../shared/wechat-launch.mjs';
+import { closeWeChatProject, launchOrConnectWeChat, openWeChatProject } from '../shared/wechat-launch.mjs';
 
 test('SDK version failure falls back for the same project and port; other failures do not', async () => {
   const calls = [];
@@ -17,7 +17,8 @@ test('SDK version failure falls back for the same project and port; other failur
   assert.equal(result.sdkLaunchError, versionFailure.message);
   assert.equal(calls[0].projectPath, options.project);
   assert.equal(calls[0].port, options.port);
-  assert.deepEqual(calls[1], { project: options.project, port: options.port, buildId: undefined });
+  assert.deepEqual(calls[1], { project: options.project, port: options.port, timeout: 45000,
+    probeTimeout: undefined, buildId: undefined });
   await assert.rejects(launchOrConnectWeChat(options, {
     automator: { launch: async () => { throw new Error('connection refused'); } },
     openProject: async () => { assert.fail('Unrelated failure must not open another window'); },
@@ -77,4 +78,23 @@ test('a port running another project is never adopted as this run', async () => 
   assert.equal(result, fresh);
   assert.equal(calls[0], 'disconnect');
   assert(calls.some(call => call.includes('--auto-port 9450')), 'A stale port must trigger the CLI launch');
+});
+
+test('closing names only the measured project, and a failed close is reported instead of thrown', async () => {
+  const calls = [];
+  assert.deepEqual(await closeWeChatProject('/fixture/project one', { runCli: async args => calls.push(args) }),
+    { closed: true });
+  assert.deepEqual(calls, [['close', '--project', '/fixture/project one']]);
+  const failure = await closeWeChatProject('/fixture/gone',
+    { runCli: async () => { throw new Error('no such project window'); } });
+  assert.equal(failure.closed, false);
+  assert.match(failure.error, /no such project window/);
+});
+
+test('a longer ready budget is forwarded to the CLI fallback for a first compile', async () => {
+  const calls = [];
+  await launchOrConnectWeChat({ project: '/fixture/slow', port: 9456, timeout: 180000, probeTimeout: 30000 },
+    { automator: { launch: async () => { throw new TypeError("Cannot read properties of undefined (reading 'split')"); } },
+      openProject: async request => { calls.push(request); return {}; } });
+  assert.deepEqual(calls, [{ project: '/fixture/slow', port: 9456, timeout: 180000, probeTimeout: 30000, buildId: undefined }]);
 });

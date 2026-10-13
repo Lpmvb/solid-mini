@@ -25,7 +25,7 @@ export async function navigate(mini, url) {
   await bounded(mini.callWxMethod('reLaunch', { url }), `AppService reLaunch ${url}`);
   for (let attempt = 0; attempt < 100; attempt++) {
     const page = await current(mini);
-    if (page?.route === url.replace(/^\//, '') && page.ready) return page;
+    if (page?.route === url.replace(/^\//, '').split('?')[0] && page.ready) return page;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   throw new Error(`Route did not become active: ${url}`);

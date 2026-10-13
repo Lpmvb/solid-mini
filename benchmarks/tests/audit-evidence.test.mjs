@@ -90,3 +90,27 @@ test('batch, resources, size and startup reports are inventoried with their arti
     assert.equal(report.artifacts[0].state, 'match');
   }
 });
+
+test('screenshot hashes in each recorded format distinguish matching, changed, missing and unknown evidence', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'solid-mini-audit-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const directory = 'benchmarks/results/wechat-startup-runs/one';
+  await mkdir(path.join(root, directory), { recursive: true });
+  for (const file of ['sha.png', 'nested.png', 'flat.png', 'changed.png', 'unknown.png']) {
+    await writeFile(path.join(root, directory, file), 'image');
+  }
+  await writeFile(path.join(root, directory, 'startup.json'), JSON.stringify({
+    screenshots: [
+      { file: 'sha.png', sha256: sha256('image') },
+      { file: 'nested.png', hashes: { 'nested.png': sha256('image') } },
+      { file: 'flat.png', 'flat.png': sha256('image') },
+      { file: 'changed.png', sha256: sha256('previous image'), hashes: { 'changed.png': sha256('image') } },
+      { file: 'missing.png', hashes: { 'missing.png': sha256('image') } },
+      { file: 'unknown.png' },
+    ],
+  }));
+  const report = await auditReport(root, `${directory}/startup.json`);
+  assert.deepEqual(report.screenshots.map(entry => entry.state),
+    ['match', 'match', 'match', 'drift', 'missing', 'not recorded']);
+  assert(report.screenshots.slice(0, 3).every(entry => entry.recorded === sha256('image')));
+});

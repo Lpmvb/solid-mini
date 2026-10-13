@@ -44,7 +44,7 @@ export async function auditReport(directory, file, observed = new Map()) {
       const current = currentBytes === null ? null : sha256(currentBytes);
       observe(observed, input, current);
       entries.push({ file: input, category: group === 'inputs' ? category(input) : group, recorded, current,
-        state: current === null ? 'missing' : current === recorded ? 'match' : 'drift' });
+        state: current === null ? 'missing' : recorded == null ? 'not recorded' : current === recorded ? 'match' : 'drift' });
     }
     return entries;
   }
@@ -52,7 +52,7 @@ export async function auditReport(directory, file, observed = new Map()) {
   const comparisonInputs = await inspect(report.inputHashes, 'comparison-input');
   const artifacts = await inspect(report.bundleHashes ?? report.projectEvidence?.bundleHashes, 'artifact');
   const screenshots = await inspect(Object.fromEntries((report.screenshots ?? []).map(entry => [
-    path.join(path.dirname(file), entry.file), entry.sha256,
+    path.join(path.dirname(file), entry.file), entry.sha256 ?? entry.hashes?.[entry.file] ?? entry[entry.file],
   ])), 'screenshot');
   const references = [];
   // Old comparisons predate inputHashes. Preserve the linked inputs as explicit references.
@@ -124,12 +124,13 @@ async function main() {
       observedHashes: Object.fromEntries(observed), reports, runs };
     const lines = ['# 基准证据现状核对', '', `核对于 ${snapshot.generatedAt}，HEAD \`${snapshot.commit}\`，工作树 ${snapshot.dirty ? '有未提交改动' : '干净'}。`, '',
       '这是一份哈希与文件可用性的快照，不是复测。输入匹配只覆盖报告记录的文件；没有哈希不等于没有漂移。历史耗时不重新标记为当前结果。', '',
-      '| 报告 | 来源 / 运行状态 | 输入覆盖 | 漂移或缺失输入 | 产物可用性 |',
-      '| --- | --- | --- | --- | --- |'];
+      '| 报告 | 来源 / 运行状态 | 输入覆盖 | 漂移或缺失输入 | 产物可用性 | 截图可用性 |',
+      '| --- | --- | --- | --- | --- | --- |'];
     for (const report of reports) {
       const drift = report.inputs.filter(entry => entry.state !== 'match');
       const artifacts = report.artifacts;
-      lines.push(`| [${path.relative(path.join(root, 'benchmarks/results'), path.join(root, report.file))}](${path.relative(run.results, path.join(root, report.file))}) | ${report.storage}${report.runState ? ` / ${report.runState}` : ''}${report.comparisonOnly ? ' / 比较摘要' : ''} | ${report.inputs.length}，${report.inputStatus} | ${drift.map(entry => `\`${entry.file}\``).join('、') || (report.inputs.length ? '无已记录漂移' : '未知')} | ${artifacts.length ? `${artifacts.filter(entry => entry.state === 'match').length}/${artifacts.length} 哈希匹配` : '未记录'} |`);
+      const screenshots = report.screenshots;
+      lines.push(`| [${path.relative(path.join(root, 'benchmarks/results'), path.join(root, report.file))}](${path.relative(run.results, path.join(root, report.file))}) | ${report.storage}${report.runState ? ` / ${report.runState}` : ''}${report.comparisonOnly ? ' / 比较摘要' : ''} | ${report.inputs.length}，${report.inputStatus} | ${drift.map(entry => `\`${entry.file}\``).join('、') || (report.inputs.length ? '无已记录漂移' : '未知')} | ${artifacts.length ? `${artifacts.filter(entry => entry.state === 'match').length}/${artifacts.length} 哈希匹配` : '未记录'} | ${screenshots.length ? `${screenshots.filter(entry => entry.state === 'match').length}/${screenshots.length} 哈希匹配` : '未记录'} |`);
     }
     lines.push('', '## 未完成运行', '');
     const unfinished = runs.filter(item => item.state !== 'complete');
