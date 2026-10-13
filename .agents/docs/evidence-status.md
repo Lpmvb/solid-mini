@@ -37,6 +37,7 @@ AI 核对与整理，未经人工确认。所有耗时都属于它们链接的�
 - `npm run benchmark:audit` 只读测量和当前输入，另建 `evidence-audit-runs/<run>/`。`audit.json` 保存已读文件的 SHA-256、漂移分类、产物/截图是否存在与匹配、比较引用和失败运行元数据；读取期间变化会失败。未记录的哈希标为未知，只有失败元数据而没有测量的运行也会列出。
 - 核对器的回归在 `benchmarks/tests/audit-evidence.test.mjs`，覆盖未知来源、缺失产物、运行时漂移、失败元数据、读取期间输入变化，以及不把产物内 JSON 误作测量。完整实验与证据回归：`npm run benchmark:projection:verify`。
 - 核对器已补齐 `batch-list.json`、`column-list.json`、`resources.json`、`size.json` 与 `startup.json` 的识别。早期快照只列出了部分运行的状态，遗漏报告自身的输入和产物；旧快照保留原样，新核对验证完整覆盖，启动诊断仍不计为性能测量。
+- [列模拟器提交后的干净工作树快照](../../benchmarks/results/evidence-audit-runs/2026-10-13T19-09-30-532Z-b6af50a3/README.md) 在 `ae9466433a38dbdad27ebdc7f830724988caf4c0` 上覆盖 59 份报告。列模拟器成功运行的 18 个产物和 4 张截图匹配；56 个已记录输入中的唯一漂移是 runner 的报告措辞修正，不代表新的性能测量。首次失败运行也纳入清单。
 - [首屏提交后的干净工作树核对快照](../../benchmarks/results/evidence-audit-runs/2026-10-13T18-01-47-524Z-89d0f8a7/README.md) 在 `2b6696ec3f252f9c6c8d79e5531acd99e7ddef92` 上覆盖 53 份报告，正式首屏运行的 50 个已记录输入、24 个产物和 4 张截图均匹配。截图哈希兼容旧 `sha256`、密度 `[file]` 与首屏 `hashes[file]`；未记录哈希仍是未知，不误报为漂移。提交前的 [17-59-36 快照](../../benchmarks/results/evidence-audit-runs/2026-10-13T17-59-36-195Z-22d9c96d/README.md) 与此前 [17-56-59 快照](../../benchmarks/results/evidence-audit-runs/2026-10-13T17-56-59-322Z-920da51e/README.md) 中的误报保留，不倒填修正。
 
 ## 仍需取得的证据
