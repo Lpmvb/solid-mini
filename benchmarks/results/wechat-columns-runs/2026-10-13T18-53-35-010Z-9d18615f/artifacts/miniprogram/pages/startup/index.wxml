@@ -1,0 +1,1 @@
+<view id="columns-startup" data-ok="{{ok}}">Columns ready</view>

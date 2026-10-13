@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-13T18-53-35-010Z-9d18615f",
+  "startedAt": "2026-10-13T18:53:35.012Z",
+  "state": "failed",
+  "error": "Error: Uncaught TypeError: Data bindings accept only plain objects and arrays\n    at Connection.onMessage (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Connection.js:1:985)\n    at Transport.emit (node:events:514:28)\n    at WebSocket.<anonymous> (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Transport.js:1:220)\n    at WebSocket.onMessage (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/event-target.js:120:16)\n    at WebSocket.emit (node:events:514:28)\n    at Receiver.receiverOnMessage (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/websocket.js:807:20)\n    at Receiver.emit (node:events:514:28)\n    at Receiver.dataMessage (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/receiver.js:448:14)\n    at Receiver.getData (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/receiver.js:377:17)\n    at Receiver.startLoop (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/receiver.js:158:22)",
+  "finishedAt": "2026-10-13T18:53:55.924Z"
+}

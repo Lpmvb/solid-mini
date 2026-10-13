@@ -42,8 +42,11 @@ export function installDensityPage(register, arm) {
     definition.densityReset = async function(rows) {
       await this.densitySettle();
       const t = this.__density;
+      // Normalize the SDK-crossed fixture before timing: the clone is harness
+      // overhead, not installation work.
+      const fixture = JSON.parse(JSON.stringify(rows));
       const start = t.now();
-      this.resetBenchmark({ listData: JSON.parse(JSON.stringify(rows)) });
+      this.resetBenchmark({ listData: fixture });
       const installationMs = t.now() - start;
       await this.densitySettle();
       return { installationMs, installationAndCallbackMs: t.lastCallback - start,

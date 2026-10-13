@@ -1,0 +1,6 @@
+<view id="columns-summary" data-count="{{listData.length}}">{{listData.length}}</view>
+<view wx:for="{{listData}}" wx:key="id" class="columns-row"
+  data-id="{{item.id}}" data-type="{{item.type}}" data-city="{{item.city}}" data-limit="{{item.limit}}"
+  data-amount="{{item.amount}}" data-valid="{{item.valid}}" data-date="{{item.date}}">
+  <text>{{item.id}} / {{item.type}} / {{item.city}} / {{item.limit}} / {{item.amount}} / {{item.valid}} / {{item.date}}</text>
+</view>
