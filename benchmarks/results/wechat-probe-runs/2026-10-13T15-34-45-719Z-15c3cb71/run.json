@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-13T15-34-45-719Z-15c3cb71",
+  "startedAt": "2026-10-13T15:34:45.722Z",
+  "state": "failed",
+  "error": "Error: TypeError: Cannot read properties of undefined (reading 'split')\n    at Object.exports [as default] (/Users/lpmvb/ai-code/solid-mini/node_modules/licia/cmpVersion.js:4:13)\n    at MiniProgram.checkVersion (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/MiniProgram.js:1:3725)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Launcher.launch (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Launcher.js:1:2312)\n    at async Automator.launch (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Automator.js:1:1406)\n    at async bounded (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-appservice.mjs:6:12)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat.mjs:39:7\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat.mjs:63:67",
+  "finishedAt": "2026-10-13T15:34:52.113Z"
+}

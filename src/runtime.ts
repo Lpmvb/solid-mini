@@ -1,6 +1,6 @@
 import { createEffect, createRoot, createSignal, deep, runWithOwner, type Accessor } from '@solidjs/signals';
 import { createBridge, type Channel } from './bridge.js';
-import { checkKey, snapshot, valueSnapshot, type ValueSnapshot } from './json.js';
+import { checkKey, snapshot } from './json.js';
 import { checkList, connectList, type ListBinding } from './list.js';
 
 export type MiniEvent<D = unknown> = {
@@ -47,12 +47,15 @@ const reservedMethods = new Set([
   'triggerEvent', 'selectComponent', 'selectAllComponents', 'getPageId', 'animate', 'clearAnimation',
 ]);
 
-function readValue(read: Accessor<unknown>): ValueSnapshot {
+type BindingValue = { data: unknown; encoded?: string };
+const isScalar = (data: unknown) => data === null || typeof data !== 'object';
+const encoded = (value: BindingValue): string => value.encoded ??= JSON.stringify(value.data);
+
+function readValue(read: Accessor<unknown>): BindingValue {
   // Public Solid 2 deep() tracks one witness per store record instead of
   // subscribing to every leaf property. Plain values/nested proxies still go
   // through the tracked JSON validation/clone below.
-  const data = snapshot(deep(read()));
-  return valueSnapshot(data);
+  return { data: snapshot(deep(read())) };
 }
 
 function mount(
@@ -126,15 +129,22 @@ function mount(
         Object.defineProperty(host, key, { value: installed, configurable: true, writable: true });
       }
       for (const [key, read] of Object.entries(sources)) {
-        let latest: ValueSnapshot;
-        let acknowledged: string | undefined;
+        let latest: BindingValue;
+        let acknowledged: BindingValue | undefined;
         const channel: Channel = {
           prepare() {
             const sent = latest;
-            if (sent.encoded === acknowledged) return;
+            if (acknowledged) {
+              if (isScalar(sent.data)) {
+                if (sent.data === acknowledged.data) return;
+              } else if (!isScalar(acknowledged.data) && encoded(sent) === encoded(acknowledged)) return;
+            }
+            // Stable snapshots are validated in the tracked phase. Encode only
+            // the frame being prepared, so backpressure can discard intermediates.
+            if (!isScalar(sent.data)) encoded(sent);
             return {
               patch: { [key]: sent.data },
-              acknowledge() { acknowledged = sent.encoded; },
+              acknowledge() { acknowledged = sent; },
               failed() { acknowledged = undefined; },
             };
           },

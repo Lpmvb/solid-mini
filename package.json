@@ -22,6 +22,8 @@
     "benchmark:list": "node benchmarks/run-list.mjs",
     "benchmark:density": "node benchmarks/run-density.mjs",
     "benchmark:batch": "node benchmarks/run-batch-list.mjs",
+    "benchmark:resources": "node benchmarks/run-resources.mjs",
+    "benchmark:density:render": "node benchmarks/run-wechat-density.mjs",
     "benchmark:list:render": "node benchmarks/run-wechat-list.mjs",
     "benchmark:render": "node benchmarks/run-wechat-render.mjs",
     "benchmark:render:build": "node benchmarks/build-wechat-render.mjs",

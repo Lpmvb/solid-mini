@@ -1,0 +1,53 @@
+{
+  "runId": "2026-10-13T15-36-35-457Z-25f46b70",
+  "hashes": {
+    "benchmarks/probe-wechat.mjs": "643cdfa30ccc66222fbb440a1fe64b65ce398ac50d66e3a35578b40841cdb3f0",
+    "benchmarks/wechat-appservice.mjs": "e30b0ab6df1de638442940f3a0c7b1881528b4938c38a238fff9e8d9a8124fcc",
+    "benchmarks/shared/evidence.mjs": "ee282defa9725ddaef0ec89760780a57aa0c756330e8bb5e18dab524641aba1d",
+    "benchmarks/shared/wechat-evidence.mjs": "7649a210a27fba0a61dfa73092cf3180ae380680d11052aab13f7d4a21624dda",
+    "package.json": "e82b0446f6feab27f96b008a41cc8f542b79516d7408d51024c4e56a8c5a5f02",
+    "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3"
+  },
+  "projectEvidence": {
+    "project": "/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/wechat-probe/2026-10-13T15-34-45-719Z-15c3cb71/project",
+    "buildId": "0630703c-5f04-4f2a-9cbf-0715e0d3ddbd",
+    "buildInputs": {
+      "benchmarks/probe-wechat.mjs": "643cdfa30ccc66222fbb440a1fe64b65ce398ac50d66e3a35578b40841cdb3f0",
+      "benchmarks/wechat-appservice.mjs": "e30b0ab6df1de638442940f3a0c7b1881528b4938c38a238fff9e8d9a8124fcc",
+      "benchmarks/shared/evidence.mjs": "ee282defa9725ddaef0ec89760780a57aa0c756330e8bb5e18dab524641aba1d",
+      "benchmarks/shared/wechat-evidence.mjs": "7649a210a27fba0a61dfa73092cf3180ae380680d11052aab13f7d4a21624dda",
+      "package.json": "e82b0446f6feab27f96b008a41cc8f542b79516d7408d51024c4e56a8c5a5f02",
+      "package-lock.json": "d705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3"
+    },
+    "projectHashes": {
+      "miniprogram/app.js": "b19c496d6b4a0887d4a51e6fd6d97e95f22b5890760ba64ffe9e6d258632c2a6",
+      "miniprogram/app.json": "674b227c4fb20c9df0690fa7766c2e311c8dd7703100a3c9e055bb0a42f12a6d",
+      "miniprogram/pages/index/index.js": "4aa8565cc2d6f09ae2358b351dd468d06aa5a62d42a6c9180f2bfa30276bc346",
+      "miniprogram/pages/index/index.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "miniprogram/pages/index/index.wxml": "09a923a896bb1da96de5a32a6b66130394212770a9c0012bd64162c79f726357"
+    },
+    "bundleHashes": {
+      "benchmarks/results/wechat-probe-runs/2026-10-13T15-36-35-457Z-25f46b70/artifacts/miniprogram/app.js": "b19c496d6b4a0887d4a51e6fd6d97e95f22b5890760ba64ffe9e6d258632c2a6",
+      "benchmarks/results/wechat-probe-runs/2026-10-13T15-36-35-457Z-25f46b70/artifacts/miniprogram/app.json": "674b227c4fb20c9df0690fa7766c2e311c8dd7703100a3c9e055bb0a42f12a6d",
+      "benchmarks/results/wechat-probe-runs/2026-10-13T15-36-35-457Z-25f46b70/artifacts/miniprogram/pages/index/index.js": "4aa8565cc2d6f09ae2358b351dd468d06aa5a62d42a6c9180f2bfa30276bc346",
+      "benchmarks/results/wechat-probe-runs/2026-10-13T15-36-35-457Z-25f46b70/artifacts/miniprogram/pages/index/index.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "benchmarks/results/wechat-probe-runs/2026-10-13T15-36-35-457Z-25f46b70/artifacts/miniprogram/pages/index/index.wxml": "09a923a896bb1da96de5a32a6b66130394212770a9c0012bd64162c79f726357"
+    }
+  },
+  "generatedAt": "2026-10-13T15:36:35.465Z",
+  "control": "Plain native Page with static data and ping; no benchmark driver",
+  "state": "passed",
+  "channel": "SDK public MiniProgram.evaluate / App.callFunction",
+  "renderedNode": {
+    "dataset": {
+      "ok": true
+    },
+    "left": 0,
+    "right": 390,
+    "top": 0,
+    "bottom": 22,
+    "width": 390,
+    "height": 22
+  },
+  "screenshot": "wechat-control.png"
+}
