@@ -17,6 +17,7 @@ npm run benchmark:list
 npm run benchmark:density
 npm run benchmark:render
 npm run benchmark:evidence
+npm run benchmark:audit
 ```
 
 当前实际渲染入口是 `benchmark:render`：构建独立的九组生产页面到本次运行自己的 `.generated/<kind>/<run>/`，默认 macOS 开发者工具 CLI / 端口 9441，可设置 `WECHAT_RENDER_PORT`。需先登录；AppID 从 `wechat/project.config.json` 复用，本地已通过工具“导入项目 → 测试号”获得测试号，无需 AppSecret。shared/private config 都固定基础库 3.16.2。详细结果见 [渲染报告](results/wechat-render/README.md) 和 [模拟器记录](results/wechat-status.md)。
@@ -50,6 +51,7 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 - **微信工程封签。** `benchmarks/shared/wechat-evidence.mjs` 先校验构建输入哈希，再往 `miniprogram/app.js` 写一个随机的 `__benchmarkBuild` 标识，并把输入与产物哈希记进工程根目录的 `benchmark-build.json`。连接后 `verifyWeChatBuild()` 断言在跑的 AppService 携带同一个标识；产物快照复制进本次运行目录，构建目录被清掉也不影响后续校验。
 - **后续步骤另开运行。** `openRun()` 只按运行 id 或显式路径读取已有运行，从不创建或修改；真实点击与汇总各自新开 `wechat-ui` / `wechat-render-summary` 运行，并记录它们引用的测量运行 id。
 - **入口回归。** `npm run benchmark:evidence` 跑 `benchmarks/tests/evidence.test.mjs`：运行 id 不可复用、崩溃/半截/完成三种元数据、严格比较的拒绝面、产物快照独立性与错误构建拒绝、四个微信入口失败时不碰归档、重复成功运行彼此隔离、汇总记录源码漂移并拒绝被改动的快照、UI prepare/verify 链。该测试用 `benchmarks/tests/fixtures/automator.mjs` 这个协议夹具驱动控制流，夹具数据永不归档。
+- **现状核对。** `npm run benchmark:audit` 只读历史报告与各次复跑，保存 `results/evidence-audit-runs/<run>/`：列出输入覆盖、逐键漂移、产物/截图可用性、比较引用及未完成运行。没有哈希的旧文件保留“未知”，不把哈希核对当性能复测。结论与覆盖面见 [性能证据现状](../.agents/docs/evidence-status.md)。
 
 ## 结果与范围
 
@@ -74,4 +76,4 @@ Node 包含响应式调度、快照、真实 JSON stringify/parse 和模拟 setD
 
 ## 当前实现的含义
 
-Solid Mini 已改成每 binding 独立 effect，store 使用公开的 `deep()` 收集记录级依赖，统一桥接队列在 `onSettled` 合并提交；只改 `show2` 不再重读两份列表。JSON 数据检查、顶层 diff、单个在途请求和最终状态约定保留。当前 12 个列表操作的 Node 中位数都低于 Vue Mini，标记切换仍略慢；不能将本机逻辑层结果推广为所有应用或微信渲染排名。完整解释见 [docs/benchmark.md](../docs/benchmark.md)。
+Solid Mini 已改成每 binding 独立 effect，store 使用公开的 `deep()` 收集记录级依赖，统一桥接队列在 `onSettled` 合并提交；只改 `show2` 不再重读两份列表。JSON 数据检查、顶层 diff、单个在途请求和最终状态约定保留。归档 Node 对照中的 12 个列表操作中位数都低于同轮 Vue Mini，标记切换仍略慢；该结论属于那份历史测量，不能将本机逻辑层结果推广为所有应用或微信渲染排名。完整解释见 [docs/benchmark.md](../docs/benchmark.md)。

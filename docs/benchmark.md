@@ -2,6 +2,8 @@
 
 2026-10-13 在 Apple M2 / macOS arm64 / Node v24.21.0 运行生产构建。Solid Mini 0.1.0 使用 `@solidjs/signals@2.0.0-rc.14`，对照 `@vue-mini/core@1.2.16` / `@vue/reactivity@3.5.43` 以及上游风格的 Native 全列表更新。
 
+本页数值保留所链接的历史测量，运行时与部分入口此后已改变。新复跑写入独立运行目录；当前覆盖面与逐报告漂移见 [性能证据现状](../.agents/docs/evidence-status.md)。默认 `benchmark:compare` 重新计算历史报告的比较，不验证当前工作树性能。
+
 **优化后，12 个列表操作场景的 Node 中位数全部低于 Vue Mini。** 排除亚毫秒的清空操作，其余列表操作中，Vue 耗时约为 Solid 的 1.52–2.51 倍。标记切换仍略慢，没有所有场景都领先的结论；Node 数据也不能推导微信真机渲染速度。
 
 从必要工作量分析下一步优化、局部更新的增长关系及独立分段实测，见 [性能模型与实施顺序](performance-model.md)。该诊断不修改此处的框架排名数据。
@@ -60,7 +62,7 @@ Native 路径组只实现明确位置的单项修改，发送 `listData[0].amoun
 3. 数组用索引循环复制，对象在危险键校验后用普通对象复制，减少迭代器、回调及序列化开销。
 4. 统一队列通过 `onSettled` 合并同一 flush 的字段；保持单个在途 setData、最新快照合并、反向更新、卸载清理和重复 callback 防护。提交失败保留未确认字段，后续更新再尝试；单个 binding 报错不会阻塞其他有效字段。
 
-接口仍为 `{ data: accessors, methods }`，仍发送变化的顶层字段，没有引入路径 diff 或改 benchmark adapter。TSX 编译器可随后复用这个桥接层。
+该轮测量针对 `{ data: accessors, methods }`，发送变化的顶层字段，没有引入路径 diff 或改 benchmark adapter。随后公开运行时新增 `lists` 声明与 `createList` / `bindList`，证据单独保存在公开列表报告；这里的旧数字不覆盖它们。TSX 编译器可随后复用这个桥接层。
 
 ## 背压与体积
 

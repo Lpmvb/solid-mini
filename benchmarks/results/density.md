@@ -1,5 +1,7 @@
 # 列表密集更新的策略交叉点
 
+> 历史测量归档：正文数值绑定当次输入与环境，不随复跑更新。源码漂移、覆盖面和新入口见 [性能证据现状](../../.agents/docs/evidence-status.md)；复跑另开运行目录。
+
 生成于 2026-10-13T13:49:25.983Z。环境 Apple M2 / v24.21.0。
 
 Public list API only: createList.update() loop, createList.replace(), and bindList whole-table fallback; no experimental runtime。Production Node + actual JSON serialization/parsing + callback mock; no WeChat renderer。每格 15 样本（3 个独立进程 × 5 次采样，各预热 3 轮，顺序轮转），每格：中位数 ms / UTF-8 字节 / setData 次数。每个样本都校验 host 最终状态与“仅重放实际补丁”的独立 view，源码与实际 bundle 哈希在测量前后一致。归档的 projection / public-list / node 报告未被覆盖。

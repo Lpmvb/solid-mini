@@ -18,6 +18,7 @@
     "benchmark:projection": "node benchmarks/run-projection.mjs",
     "benchmark:projection:verify": "node --conditions=development --test benchmarks/tests/*.test.mjs && node --test benchmarks/tests/*.test.mjs",
     "benchmark:evidence": "node --conditions=development --test benchmarks/tests/evidence.test.mjs && node --test benchmarks/tests/evidence.test.mjs",
+    "benchmark:audit": "node benchmarks/audit-evidence.mjs",
     "benchmark:list": "node benchmarks/run-list.mjs",
     "benchmark:density": "node benchmarks/run-density.mjs",
     "benchmark:list:render": "node benchmarks/run-wechat-list.mjs",

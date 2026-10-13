@@ -2,6 +2,8 @@
 
 结论：下一轮的主要目标应是**让局部修改的成本跟变化量一起增长**。现有优化已避免无关 binding 重算，但变化的 binding 如果是一份列表，仍按整份列表工作。换循环或微调调度器不会改变这个增长关系。
 
+本页诊断表保留旧 `costs.json` 的通用 `data` 模式测量与当时的实施建议。可选列表细粒度绑定随后已落地；减少通用模式重复编码仍未实施。现行待做顺序见 [工作清单](../.agents/docs/work-plan.md)，报告与源码的关系见 [性能证据现状](../.agents/docs/evidence-status.md)。
+
 本轮新增独立诊断脚本 [`profile-node.mjs`](../benchmarks/profile-node.mjs)，没有修改生产运行时、adapter 或原有排名数据。2026-10-13，Apple M2 / Node v24.21.0，每模式 3 个独立进程，各预热 3 轮、采样 5 轮，控制组不插桩，诊断组只对构建副本分段计时。180 个采样均验证最终状态；原始样本、哈希及计时限制见 [costs.json](../benchmarks/results/costs.json)，表格见 [costs.md](../benchmarks/results/costs.md)。这是 Node 逻辑层与模拟传输数据，未测微信渲染。
 
 ## 必须做什么
@@ -15,7 +17,7 @@
 
 正确性要求是：视图最终与已提交的响应式状态一致，未变化的内容可以复用；等待原生回调时，应保存最新状态；错误、卸载、重复回调不能破坏确认顺序。它不要求每次修改都遍历、复制、编码所有未变化的行。
 
-当前实现大致是：
+通用整字段 `data` 模式的成本大致是（声明列表不套用这一整表模型）：
 
 ```text
 T = 写入(Δ) + deep(N) + JSON 校验/复制(N)
@@ -77,7 +79,7 @@ setData({ listData: all1000Rows })
 setData({ 'listData[0].amount': 9 })
 ```
 
-字节数由同一 fixture 的实际 JSON 编码得到，约减少 99.98%。这是补丁大小的计算，尚不是 Solid Mini 已支持的接口或微信实测速度。
+字节数由同一 fixture 的实际 JSON 编码得到，约减少 99.98%。这是该诊断阶段的补丁大小计算；后来新增的 `lists` 声明已支持字段路径，Node 与微信证据另见公开列表报告，不能从这段计算直接推出渲染速度。
 
 仅在完整快照之后加递归 diff，能减少 B，但 `deep(N)`、复制和 diff 仍需处理整份列表。要同时消掉 CPU 开销，应让桥接层在订阅阶段就知道变化属于哪一行：可以先提供可选 `bindList` 类辅助 API，再让未来 TSX 的列表编译产物复用它。现有任意 accessor 保留通用整字段同步作为回退。
 
@@ -110,6 +112,6 @@ setData({ 'listData[0].amount': 9 })
 
 随后已补测 [扩展三方与 Native 路径基线](../benchmarks/results/scaling.md)：100/1000/5000 条改单项的三方比较、明确位置的路径补丁及 1000 条背压，420 个采样通过最终 host / 独立 view 校验。路径组尚未实现 Solid 细粒度绑定，它是单列的原生传输策略参照。
 
-上述诊断对应的编码策略和列表绑定尚未进入公开运行时。后续已通过独立的固定列表原型验证行投影、独立行状态和数值列的收益与代价；见 [性能边界与框架设计](performance-frontier.md) 及 [九组实验结果](../benchmarks/results/projection.md)。该实验没有修改此处的分段诊断数据。
+减少通用模式重复编码仍未进入公开运行时。后续独立的固定列表原型验证了行投影、独立行状态和数值列的收益与代价；见 [性能边界与框架设计](performance-frontier.md) 及 [九组实验结果](../benchmarks/results/projection.md)。这些实验没有修改此处的分段诊断数据。
 
-行投影与独立行状态随后被收进公开运行时的 `lists` 声明（`createList` / `bindList`），业务只声明稳定 key 与展示字段；公开 API 的独立测量见 [公开列表 API 的 Node 对比](../benchmarks/results/public-list.md)。紧凑数值列与按密度自动选择策略仍在实验之外，本节的分段诊断数据未随公开实现重测。
+行投影与独立行状态随后被收进公开运行时的 `lists` 声明（`createList` / `bindList`），业务只声明稳定 key 与展示字段；公开 API 的独立测量见 [公开列表 API 的 Node 对比](../benchmarks/results/public-list.md)。紧凑数值列仍是实验原型，按密度自动选择策略尚未实现。本页数字保留旧归档，新成本诊断复跑单独链接在 [工作清单](../.agents/docs/work-plan.md#1-基准入口与归档保护)。

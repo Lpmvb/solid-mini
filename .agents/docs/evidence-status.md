@@ -1,0 +1,42 @@
+# 性能证据现状
+
+AI 核对与整理，未经人工确认。所有耗时都属于它们链接的测量，不因源码匹配而成为新测量。需要当前结果时另跑对应入口；跨版本严格比较必须通过可比性门槛。
+
+## 当前结论
+
+公开 `createList` / `bindList` 的稀疏字段补丁、结构回退与生命周期已有行为测试和独立 Node / 微信模拟器证据。密集批量策略、初始化内存、完整首屏、真机和 TSX 仍未验收。微信工具稳定性与控制台审计也不能由节点校验或协议夹具替代。
+
+第 1 项归档保护实现提交为 `a9d63f332b32d92d51b6381ca53307a09d86fe6f`。复跑入口、运行生命周期、严格比较与微信封签的约定见 [基准说明](../../benchmarks/README.md#运行目录与归档保护)；具体工作顺序见 [work-plan.md](work-plan.md)。
+
+## 历史报告的覆盖面
+
+2026-10-13 逐报告核对输入哈希。这里只概括漂移类别，完整文件名与哈希由 `npm run benchmark:audit` 的独立快照保存；后续修改会让这个快照成为历史，不能把它的无漂移结论一直继承。
+
+| 报告 | 与核对时工作树的关系 | 如何使用 |
+| --- | --- | --- |
+| [原始 Node](../../benchmarks/results/node.json)、[基线](../../benchmarks/results/baseline/node.json)、[第一次优化](../../benchmarks/results/first-optimization/node.json) | `runtime.ts`、`index.ts` 与构建/runner/worker 已漂移；没有记录实际 bundle 哈希 | 历史三方与优化前后结果，不能描述新增列表 API |
+| [优化摘要](../../benchmarks/results/optimization.json) | 自身没有输入哈希，引用上述基线与优化后报告 | 历史比较摘要，沿引用检查可比性，不当作另一次测量 |
+| [成本诊断](../../benchmarks/results/costs.json) | `runtime.ts`、`index.ts` 与诊断 runner 已漂移 | 通用整字段模式的历史成本定位；新诊断另开 `costs-runs` |
+| [扩展对比](../../benchmarks/results/scaling.json) | `runtime.ts`、`index.ts` 与 runner 已漂移 | 历史规模与 Native 路径参照，不从旧哈希推出当前结果 |
+| [固定列表投影](../../benchmarks/results/projection.json) | 运行时、manifest、runner、两个 adapter 生命周期源码已漂移 | 历史固定形状实验，不能当作公开列表 API 或当前生命周期复测 |
+| [公开列表 Node](../../benchmarks/results/public-list.json) | 已记录运行时、adapter、工作负载与锁文件匹配；manifest 和 runner 已漂移 | 公开 API 的历史首轮结果；新入口复跑另开 `public-list-runs` |
+| [密度](../../benchmarks/results/density.json) | 已记录运行时、adapter、工作负载与锁文件匹配；manifest 和 runner 已漂移 | 三种公开更新入口的历史 Node 对照；微信阈值尚未测定 |
+| [九组微信](../../benchmarks/results/wechat-render/results.json)、[首轮](../../benchmarks/results/wechat-render-first/results.json) | 运行时与构建/runner 已漂移 | 历史 WXML 功能、点击与 callback 证据；不覆盖新的公开列表 API |
+| [公开列表微信](../../benchmarks/results/wechat-list/results.json) | 已记录运行时、adapter 与模板匹配；构建/runner 已漂移 | 独立模拟器首轮证据，不代表新封签入口已在微信实际复跑 |
+| [旧背压](../../benchmarks/results/backpressure.json)、[旧尝试](../../benchmarks/results/wechat-attempt.json)、[旧控制项目](../../benchmarks/results/wechat-probe.json) | 未记录输入哈希；失败或控制项目也不是性能测量 | 来源覆盖面未知，不能写成“无漂移”；失败不能计入有效样本 |
+
+原报告没有记录的文件仍是未知覆盖面。`package.json` 的漂移不能只凭 hash 推断为依赖变化；锁文件、adapter、构建方式需要分别看。旧产物通常位于被忽略的 `.generated/`，本机可用且哈希匹配不等于它们已经入库。新微信入口把产物快照放在结果目录，解决后续清理导致摘要无法验证的问题。
+
+## 独立复跑与核对
+
+- 入口修复时的成功 Node / 背压 / 扩展 / 成本复跑链接在 [work-plan.md](work-plan.md#1-基准入口与归档保护)。它们绑定各自输入；后续新增脚本和证据 helper 收尾已形成 manifest / harness 漂移，已记录运行时仍匹配。
+- `optimization-runs` 默认是重新计算历史比较，并未重新测量当前代码。环境、版本、方法、哈希覆盖面和场景集合要一致，运行时必须真的不同，其余输入须相同，调用数与字节也须相同。
+- 第一次运行目录格式的 projection / density / public-list 证据早于 `run.json` 生命周期落地；缺少状态文件不补造成功状态，也不改写旧目录。
+- `npm run benchmark:audit` 只读测量和当前输入，另建 `evidence-audit-runs/<run>/`。`audit.json` 保存已读文件的 SHA-256、漂移分类、产物/截图是否存在与匹配、比较引用和失败运行元数据；读取期间变化会失败。未记录的哈希标为未知，只有失败元数据而没有测量的运行也会列出。
+- 核对器的回归在 `benchmarks/tests/audit-evidence.test.mjs`，覆盖未知来源、缺失产物、运行时漂移、失败元数据、读取期间输入变化，以及不把产物内 JSON 误作测量。完整实验与证据回归：`npm run benchmark:projection:verify`。
+
+## 仍需取得的证据
+
+下一项密集批量入口必须先证明策略在逐行计算之前生效，并保留稀疏读取量、背压、反向更新、失败恢复、结构变更和卸载语义。之后在微信改变表长、密度与字段大小，独立验证实际 WXML、callback 和字节；不把 Node 交叉点固化为一个通用百分比。
+
+初始化、首屏、GC 后内存与资源释放分别测量；代码里存在 cleanup 或 owner 不能代替反复挂卸的行为证据。通用模式编码、数值列、窗口化、体积和 TSX 仍按 [工作清单](work-plan.md) 分项实施与验收。

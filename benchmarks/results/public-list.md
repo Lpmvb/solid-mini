@@ -1,5 +1,7 @@
 # 公开列表 API 的 Node 对比
 
+> 历史测量归档：正文数值绑定当次输入与环境，不随复跑更新。源码漂移、覆盖面和新入口见 [性能证据现状](../../.agents/docs/evidence-status.md)；复跑另开运行目录。
+
 生成于 2026-10-13T06:46:23.377Z。环境 Apple M2 / v24.21.0。
 
 Production Node + actual JSON serialization/parsing + callback mock; no WeChat renderer。每格 15 样本，3 独立进程，每进程预热 3 次、采样 5 次；顺序轮转。每次验证 host 和独立补丁重放 view，源码与实际 bundle 哈希在测量前后相同。旧实验归档未覆盖。

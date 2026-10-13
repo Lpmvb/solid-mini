@@ -1,5 +1,7 @@
 # Node benchmark 实测
 
+> 历史测量归档：正文数值绑定当次输入与环境，不随复跑更新。源码漂移、覆盖面和新入口见 [性能证据现状](../../.agents/docs/evidence-status.md)；复跑另开运行目录。
+
 此表是 Node 逻辑层与模拟桥接耗时，不是微信渲染时间。每格为 15 个样本的中位数，单位 ms；新增多步场景为整组累计时间。没有剔除离群值。原始样本、p10/p90、环境与源码 SHA-256 见 [node.json](node.json)。
 
 | 场景 | Native 全列表 | Vue Mini | Solid Mini | Solid / Vue | 次数 Native/Vue/Solid | 数据量 Native/Vue/Solid |

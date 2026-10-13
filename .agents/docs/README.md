@@ -20,6 +20,7 @@
 ## 性能与基准
 
 - 还有哪些活、按什么顺序推进、每项的验收 → [work-plan.md](work-plan.md)
+- 历史测量、独立复跑、当前源码漂移与缺失覆盖面 → [evidence-status.md](evidence-status.md)；可复现核对入口 → [benchmarks/audit-evidence.mjs](../../benchmarks/audit-evidence.mjs)
 - 与 Vue Mini / 原生三方对比的结论 → [solid-mini/docs/benchmark.md](../../docs/benchmark.md)
 - 必要工作量推导出的成本模型与下一步顺序 → [solid-mini/docs/performance-model.md](../../docs/performance-model.md)
 - 哪些优化由框架承担、哪些需要业务声明 → [solid-mini/docs/performance-frontier.md](../../docs/performance-frontier.md)

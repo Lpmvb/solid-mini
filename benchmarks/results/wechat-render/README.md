@@ -1,5 +1,7 @@
 # 微信开发者工具真实渲染验证
 
+> 历史测量归档：正文数值绑定当次输入与环境，不随复跑更新。源码漂移、覆盖面和新入口见 [性能证据现状](../../../.agents/docs/evidence-status.md)；复跑另开运行目录。
+
 **功能渲染和真实点击验证通过；控制台错误原因与工具稳定性仍未关闭。**
 
 2026-10-13：九组通过 264 次模型与实际 WXML 节点检查，采集 75 次更新，保存 37 张自动截图；另完成 10 次模拟器实际鼠标点击。
@@ -64,4 +66,4 @@ SDK 0.12.1 的 Page.* RPC 在本机超时，改用公开 MiniProgram.evaluate（
 
 关闭旧测试工程窗口后运行 `npm run benchmark:render`（端口可设 WECHAT_RENDER_PORT）。已有编译完成的窗口可用 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_RENDER_PORT=9461 npm run benchmark:render`。改源码后先运行 `npm run benchmark:render:build`，等工具完整编译后再连接，避免热重编译销毁自动化连接。
 
-实际点击复跑需用 WECHAT_RENDER_PORT 指定当前自动化端口：`node benchmarks/wechat-ui-events.mjs prepare solid`，在模拟器点第一张券，再运行 `node benchmarks/wechat-ui-events.mjs verify true`；再次点击后 `verify false`。无效券使用 `prepare solid background` 和 `verify false`。对 Native/Vue/Solid/Solid 数值列各做选中、取消，加 Solid 两种表示的失效券，共 10 次。重新验证时先归档旧 ui-events.json/截图，完成后 `npm run benchmark:render:summary` 核对截图并生成报告。
+本轮真实点击覆盖 Native/Vue/Solid/Solid 数值列的选中、取消，以及 Solid 两种表示的失效券，共 10 次。当前入口已改为引用 `WECHAT_RENDER_RUN` 的独立 `wechat-ui` 运行链，后续汇总另开运行，不再重写此处的 ui-events.json、截图或报告。操作命令与 `WECHAT_UI_RUN` 串联方式见 [当前基准入口](../../README.md#运行)。
