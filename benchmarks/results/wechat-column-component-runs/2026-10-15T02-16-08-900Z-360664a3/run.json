@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T02-16-08-900Z-360664a3",
+  "startedAt": "2026-10-15T02:16:08.902Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: View debugger evaluation failed\n    at evaluate (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-debug-records.mjs:15:5)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async discard (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-debug-records.mjs:36:22)\n    at async Object.begin (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-debug-records.mjs:68:7)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:126:9",
+  "finishedAt": "2026-10-15T02:16:10.985Z"
+}

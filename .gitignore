@@ -1,6 +1,13 @@
 node_modules/
 dist/
 examples/counter/miniprogram/
+examples/tsx/miniprogram/
+examples/tsx-tasks/miniprogram/
+examples/tsx-app/miniprogram/
+examples/tsx-workbench/miniprogram/
+examples/tsx-workbench/project.private.config.json
+examples/solid2-lab/miniprogram/
+examples/solid2-lab/project.private.config.json
 *.log
 benchmarks/.generated/
 benchmarks/wechat/miniprogram/

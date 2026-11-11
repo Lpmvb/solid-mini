@@ -2,7 +2,7 @@
 
 2026-10-13 在 Apple M2 / macOS arm64 / Node v24.21.0 运行生产构建。Solid Mini 0.1.0 使用 `@solidjs/signals@2.0.0-rc.14`，对照 `@vue-mini/core@1.2.16` / `@vue/reactivity@3.5.43` 以及上游风格的 Native 全列表更新。
 
-本页数值保留所链接的历史测量，运行时与部分入口此后已改变。新复跑写入独立运行目录；当前覆盖面与逐报告漂移见 [性能证据现状](../.agents/docs/evidence-status.md)。默认 `benchmark:compare` 重新计算历史报告的比较，不验证当前工作树性能。
+本页数值保留所链接的历史测量，运行时与部分入口此后已改变。新复跑写入独立运行目录；当前覆盖面与逐报告漂移见 [性能证据现状](../.agents/docs/evidence-status.md)。`benchmark:compare` 比较两份显式给出的 Node 报告，不验证当前工作树性能；原默认的历史报告对已清理。
 
 **优化后，12 个列表操作场景的 Node 中位数全部低于 Vue Mini。** 排除亚毫秒的清空操作，其余列表操作中，Vue 耗时约为 Solid 的 1.52–2.51 倍。标记切换仍略慢，没有所有场景都领先的结论；Node 数据也不能推导微信真机渲染速度。
 
@@ -30,7 +30,7 @@ Native 路径组只实现明确位置的单项修改，发送 `listData[0].amoun
 
 1000 条上扣回调的 20 次单项修改，Native/Vue 各 20 次 setData、2135459 B、最多 20 个在途；Solid 2 次、213545 B、最多 1 个在途；Native 路径 20 次、499 B、最多 20 个在途。这个实验按提交量与最终状态比较，不按人为延迟的时间排名。
 
-所有 420 个采样的 host 最终状态与独立 view 重放校验通过：view 只重放真正发出的 setData JSON，避免 Native 原地修改 `this.data` 掩盖错误或漏发补丁。亚毫秒差距仍受调度和 GC 等影响。完整结果见 [scaling.md](../benchmarks/results/scaling.md) / [scaling.json](../benchmarks/results/scaling.json)；这些 Node 数据保留，新增微信结果独立保存。
+所有 420 个采样的 host 最终状态与独立 view 重放校验通过：view 只重放真正发出的 setData JSON，避免 Native 原地修改 `this.data` 掩盖错误或漏发补丁。亚毫秒差距仍受调度和 GC 等影响。完整结果见 [scaling.md](../benchmarks/results/scaling.md) / scaling.json〔已清理〕；这些 Node 数据保留，新增微信结果独立保存。
 
 ## Node 结果
 
@@ -47,7 +47,7 @@ Native 路径组只实现明确位置的单项修改，发送 `listData[0].amoun
 | 新增 1000 × 5，后台 5000 条 | 316.171 | 55.269 | 132.629 |
 | 翻转标记，两份 5000 条列表 | 64.803 | 0.096 | 0.081 |
 
-完整 16 场景、Native 数字、setData 次数与 UTF-8 字节见 [完整实测表](../benchmarks/results/node.md)；每个原始样本、p10/p90、环境与源码 SHA-256 见 [node.json](../benchmarks/results/node.json)。[优化前后对比](../benchmarks/results/optimization.md) 保留全部场景与基线链接。12 个列表操作中有 11 个观测到 Solid p90 < Vue p10，这只是样本分位数，不能当作置信区间。表中小于毫秒的值受调度、GC 和计时噪声影响，不宜据微小差异作强结论。
+完整 16 场景、Native 数字、setData 次数与 UTF-8 字节见 [完整实测表](../benchmarks/results/node.md)；每个原始样本、p10/p90、环境与源码 SHA-256 见 node.json〔已清理〕。[优化前后对比](../benchmarks/results/optimization.md) 保留全部场景与基线链接。12 个列表操作中有 11 个观测到 Solid p90 < Vue p10，这只是样本分位数，不能当作置信区间。表中小于毫秒的值受调度、GC 和计时噪声影响，不宜据微小差异作强结论。
 
 正常更新中，三种实现的 setData 次数和字节完全相同。例如 1000 条改单项都发送一次完整前台列表（106772 B），翻转标记都只发送 14 B。因此表中翻转标记的差异主要发生在提交前的逻辑层计算，并非传输更多数据。
 
@@ -74,7 +74,7 @@ Native 路径组只实现明确位置的单项修改，发送 `listData[0].amoun
 | Vue Mini | 20 | 212000 | 20 |
 | Solid Mini | 2 | 21200 | 1 |
 
-释放回调后最终数据均验证正确。它验证 Solid Mini 的合并/背压策略；没有用人为延迟的耗时给框架排名。见 [原始压测数据](../benchmarks/results/backpressure.json)。
+释放回调后最终数据均验证正确。它验证 Solid Mini 的合并/背压策略；没有用人为延迟的耗时给框架排名。见 原始压测数据〔已清理〕。
 
 同一生产打包配置及代表性 API 范围下，Solid Mini 为 53719 B / gzip 19747 B，Vue Mini 为 28997 B / gzip 9856 B。Solid 优化前为 51171 B / gzip 18888 B：引入深层快照与合并逻辑后，gzip 增加 859 B，体积仍大于 Vue。范围为 Page、Component、signal/ref、memo/computed、store/reactive、ready、cleanup，包含对应依赖；不是全量 API 或完整应用包大小。
 

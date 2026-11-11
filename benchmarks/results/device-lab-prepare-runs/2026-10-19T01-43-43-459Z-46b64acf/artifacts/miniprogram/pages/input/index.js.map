@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../../../../../device-lab/placeholder.tsx"],
+  "sourcesContent": ["export default function Placeholder() { return <view>Device lab</view>; }\n"],
+  "mappings": "ugBAAc,SAAPA,GAAO,CAA0B,SAAA,EAAAC,UAAA,oBAAA,CAAA,EAAA,CAAA,EAAA,CAAA,CAAA,CAAgC",
+  "names": ["Placeholder", "__sm_template"]
+}

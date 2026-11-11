@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../../../../../examples/tsx-app/src/about.tsx"],
+  "sourcesContent": ["import { createSignal } from 'solid-js';\n\nexport default function About() {\n  const [value, setValue] = createSignal(20);\n  return <view class=\"page\">\n    <text class=\"eyebrow\">SOLID MINI / SECOND PAGE</text>\n    <text class=\"title\">同一个运行时，新的状态。</text>\n    <native-counter id=\"other\" value={value()} settings={{ step: 5 }}\n      onChange={event => setValue(Number((event.detail as { value: number }).value))}>\n      <text slot=\"heading\" class=\"slot-heading\">第二页的原生组件</text>\n    </native-counter>\n    <button id=\"back-page\" onTap={() => wx.navigateBack()}>← 返回，保留首页状态</button>\n  </view>;\n}\n"],
+  "mappings": "ugBAAAA,EAA6B,sCAEf,SAAPC,GAAO,CACZ,GAAM,CAACC,EAAOC,CAAQ,KAAI,gBAAa,EAAE,EACzC,SAAA,EAAAC,UAAA,oBAAA,QAGoCF,EAAK,UAAc,CAAE,KAAM,CAAC,YAClDG,GAASF,EAAS,OAAQE,EAAM,OAA6B,KAAK,CAAC,SAGjD,IAAM,GAAG,aAAY,MAEvD",
+  "names": ["import_solid_js", "About", "value", "setValue", "__sm_template", "event"]
+}

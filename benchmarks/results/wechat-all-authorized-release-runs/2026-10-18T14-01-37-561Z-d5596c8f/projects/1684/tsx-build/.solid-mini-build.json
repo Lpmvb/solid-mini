@@ -1,0 +1,28 @@
+{
+  "files": {
+    "app.js": "1ab645c73bcea61604f9cc4805a752ab9ba8fb66813d8c57cad34328c0ce4109",
+    "app.json": "19976d2b8c11d0d233489e725d9243eb45ecaf883ceaf3c9cec27296240717ec",
+    "components/solid-tsx/index.js": "07b8c171f8978e945f446d2263de73e463a12b2ff10ab04e867057fb30b5b105",
+    "components/solid-tsx/index.js.map": "b459f837aa01807a5942b36fe719e78a6f54b248b0513f21b07ec0bcffb905f3",
+    "components/solid-tsx/index.json": "4abbb087d7fd748c1f179f5d5e01ec21a16611238f63c510138b2be5805b7a61",
+    "components/solid-tsx/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+    "components/solid-tsx/index.recursive/index.json": "e839dfe2e9c3cbfe598872db9949372abe8694f846ffa80a778ca01c5ec0727f",
+    "components/solid-tsx/index.recursive/index.wxml": "fd3a2a06db93f49bf4d4b41a2e7aada26a095e08c9f4c67ab4fe12be57c7585b",
+    "components/solid-tsx/index.wxml": "0bc576a3c077097aba156f302d4a351661bec547749b83630eda57962f6b992c",
+    "pages/solid-tsx-static/index.js": "6efe4f8f03d10dce1c3c405f77149d9afaa14b8c1fa899375398120f945072a5",
+    "pages/solid-tsx-static/index.js.map": "7884e017a25110a88e76f7fedc6cd5479a80741d3c6541dec5befa9ec6e2a956",
+    "pages/solid-tsx-static/index.json": "678226045c28e8f09fb31f70a167b829686d8d9c5efc289fad6f79f93b01dc77",
+    "pages/solid-tsx-static/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+    "pages/solid-tsx-static/index.recursive/index.json": "e839dfe2e9c3cbfe598872db9949372abe8694f846ffa80a778ca01c5ec0727f",
+    "pages/solid-tsx-static/index.recursive/index.wxml": "5eeacf81551ef44eba69ca6a91df782da006a21f6e9674646e6cdd28c88073b7",
+    "pages/solid-tsx-static/index.wxml": "a547a491d1db6a399bb0d6ab339deeabc771e244849b195d4c9a1f29c175c090",
+    "pages/solid-tsx/index.js": "f398abca632aded482885968553f1307773d872ff65850c0ee82a7f5037df3b6",
+    "pages/solid-tsx/index.js.map": "cf853555e019a33783be5570a816387a99a2ba3a47965f58c0fbc428c83e49e7",
+    "pages/solid-tsx/index.json": "e4e6c7e9fe250e69dd51b0f24d34994f0e047749f01fd899b42255f7f9296fd6",
+    "pages/solid-tsx/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+    "pages/solid-tsx/index.recursive/index.json": "073db050727b954f5c65fe2465c498f5360a871bfcd38abef52e104cd9dea3a6",
+    "pages/solid-tsx/index.recursive/index.wxml": "17011f0c71de03e6da31dcc55130cdf2e59ad31aa070e23b487dd8305a848598",
+    "pages/solid-tsx/index.wxml": "3a9c7b6338b1dc8c5eaeb634e257c640adfa9c8559d43daa37c520012466705b",
+    "vendor/solid-mini.js": "5dfa3b16b3ebfc9e9a59109a34935b11d27336a874d803dd9970532fd48e8bc1"
+  }
+}

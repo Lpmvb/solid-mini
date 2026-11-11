@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T01-22-42-616Z-52473a4b",
+  "startedAt": "2026-10-15T01:22:42.620Z",
+  "state": "failed",
+  "error": "Error: AssertionError [ERR_ASSERTION]: Diagnostic heap ceiling reached; preserve profiles before further load\n    at sample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-native-view-memory.mjs:38:3)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-native-view-memory.mjs:109:7\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-native-view-memory.mjs:143:72",
+  "finishedAt": "2026-10-15T01:23:18.558Z"
+}

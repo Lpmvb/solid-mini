@@ -1,0 +1,5094 @@
+{
+  "state": "complete",
+  "buildId": "9cd5565f-3d79-4204-9ffa-fe32b9f4dc64",
+  "scope": "Android preview; debug enabled for loopback transport, no remote debugger. Operation start to last page setData callback, row dataset validation after timing. Shared-process PSS/RSS, no JS heap or cold-start claim.",
+  "startedAt": "2026-10-19T01:45:56.071Z",
+  "samples": [
+    {
+      "seq": 2,
+      "phase": "ab-native-warmup",
+      "op": "create",
+      "n": 100,
+      "start": 0.135,
+      "callbackAt": 26.112000000000002,
+      "writes": 1,
+      "ms": 25.977,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-0-0",
+        "last": "task-0-99"
+      }
+    },
+    {
+      "seq": 3,
+      "phase": "ab-native-warmup",
+      "op": "update",
+      "n": 100,
+      "start": 490.83500000000004,
+      "callbackAt": 504.392,
+      "writes": 1,
+      "ms": 13.55699999999996,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 4,
+      "phase": "ab-native-warmup",
+      "op": "clear",
+      "n": 0,
+      "start": 979.957,
+      "callbackAt": 997.61,
+      "writes": 1,
+      "ms": 17.65300000000002,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 5,
+      "phase": "ab-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 1469.548,
+      "callbackAt": 1492.14,
+      "writes": 1,
+      "ms": 22.5920000000001,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 6,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 1959.7939999999999,
+      "callbackAt": 1971.516,
+      "writes": 1,
+      "ms": 11.722000000000207,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-2-0",
+        "last": "task-2-99"
+      }
+    },
+    {
+      "seq": 7,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 2441.9230000000002,
+      "callbackAt": 2457.7270000000003,
+      "writes": 1,
+      "ms": 15.804000000000087,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-3-0",
+        "last": "task-3-99"
+      }
+    },
+    {
+      "seq": 8,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 2934.2549999999997,
+      "callbackAt": 2944.71,
+      "writes": 1,
+      "ms": 10.455000000000382,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 9,
+      "phase": "ab-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 3414.097,
+      "callbackAt": 3425.2050000000004,
+      "writes": 1,
+      "ms": 11.108000000000175,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 10,
+      "phase": "ab-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 3898.301,
+      "callbackAt": 3922.39,
+      "writes": 1,
+      "ms": 24.088999999999942,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 11,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 4392.138,
+      "callbackAt": 4408.024,
+      "writes": 1,
+      "ms": 15.886000000000422,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-5-0",
+        "last": "task-5-99"
+      }
+    },
+    {
+      "seq": 12,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 4899.974,
+      "callbackAt": 4917.098,
+      "writes": 1,
+      "ms": 17.123999999999796,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-6-0",
+        "last": "task-6-99"
+      }
+    },
+    {
+      "seq": 13,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 5399.877,
+      "callbackAt": 5408.177,
+      "writes": 1,
+      "ms": 8.299999999999272,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 14,
+      "phase": "ab-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 5893.449,
+      "callbackAt": 5903.14,
+      "writes": 1,
+      "ms": 9.691000000000713,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 15,
+      "phase": "ab-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 6363.012,
+      "callbackAt": 6398.292,
+      "writes": 1,
+      "ms": 35.280000000000655,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 16,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 6861.225,
+      "callbackAt": 6881.942999999999,
+      "writes": 1,
+      "ms": 20.717999999998938,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-8-0",
+        "last": "task-8-99"
+      }
+    },
+    {
+      "seq": 17,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 7377.376,
+      "callbackAt": 7386.981000000001,
+      "writes": 1,
+      "ms": 9.605000000000473,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-9-0",
+        "last": "task-9-99"
+      }
+    },
+    {
+      "seq": 18,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 7859.183,
+      "callbackAt": 7878.853,
+      "writes": 1,
+      "ms": 19.670000000000073,
+      "bytes": 3090,
+      "verified": {
+        "count": 100,
+        "first": "task-10-0",
+        "last": "task-10-99"
+      }
+    },
+    {
+      "seq": 19,
+      "phase": "ab-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 8372.592,
+      "callbackAt": 8387.546999999999,
+      "writes": 1,
+      "ms": 14.954999999998108,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 20,
+      "phase": "ab-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 8859.175,
+      "callbackAt": 8962.865,
+      "writes": 1,
+      "ms": 103.69000000000051,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-10-0",
+        "last": "task-10-999"
+      }
+    },
+    {
+      "seq": 21,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 12830.644,
+      "callbackAt": 12880.31,
+      "writes": 1,
+      "ms": 49.66599999999926,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-11-0",
+        "last": "task-11-999"
+      }
+    },
+    {
+      "seq": 22,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 13385.725,
+      "callbackAt": 13432.85,
+      "writes": 1,
+      "ms": 47.125,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-12-0",
+        "last": "task-12-999"
+      }
+    },
+    {
+      "seq": 23,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 13931.961,
+      "callbackAt": 13970.87,
+      "writes": 1,
+      "ms": 38.90900000000147,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 24,
+      "phase": "ab-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 14476.139000000001,
+      "callbackAt": 14499.338,
+      "writes": 1,
+      "ms": 23.198999999998705,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 25,
+      "phase": "ab-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 14962.634,
+      "callbackAt": 15044.866,
+      "writes": 1,
+      "ms": 82.23199999999997,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 26,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 15562.695,
+      "callbackAt": 15582.758,
+      "writes": 1,
+      "ms": 20.063000000000102,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-14-0",
+        "last": "task-14-999"
+      }
+    },
+    {
+      "seq": 27,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 16089.531,
+      "callbackAt": 16112.642,
+      "writes": 1,
+      "ms": 23.110999999998967,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-15-0",
+        "last": "task-15-999"
+      }
+    },
+    {
+      "seq": 28,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 16619.134,
+      "callbackAt": 16640.178,
+      "writes": 1,
+      "ms": 21.044000000001688,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 29,
+      "phase": "ab-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 17141.113999999998,
+      "callbackAt": 17167.101,
+      "writes": 1,
+      "ms": 25.98700000000099,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 30,
+      "phase": "ab-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 17630.531000000003,
+      "callbackAt": 17714.721,
+      "writes": 1,
+      "ms": 84.18999999999869,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 31,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 18229.004,
+      "callbackAt": 18275.176,
+      "writes": 1,
+      "ms": 46.17199999999866,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-17-0",
+        "last": "task-17-999"
+      }
+    },
+    {
+      "seq": 32,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 18778.875,
+      "callbackAt": 18799.174,
+      "writes": 1,
+      "ms": 20.29899999999907,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-18-0",
+        "last": "task-18-999"
+      }
+    },
+    {
+      "seq": 33,
+      "phase": "ab-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 19319.774,
+      "callbackAt": 19350.747,
+      "writes": 1,
+      "ms": 30.972999999998137,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-19-0",
+        "last": "task-19-999"
+      }
+    },
+    {
+      "seq": 34,
+      "phase": "ab-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 19854.265,
+      "callbackAt": 19884.31,
+      "writes": 1,
+      "ms": 30.04500000000189,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 36,
+      "phase": "ab-tsx-warmup",
+      "op": "create",
+      "n": 100,
+      "start": 27953.072,
+      "callbackAt": 27995.557,
+      "writes": 1,
+      "ms": 42.48500000000058,
+      "bytes": 9791,
+      "verified": {
+        "count": 100,
+        "first": "task-0-0",
+        "last": "task-0-99"
+      }
+    },
+    {
+      "seq": 37,
+      "phase": "ab-tsx-warmup",
+      "op": "update",
+      "n": 100,
+      "start": 28475.533,
+      "callbackAt": 28520.177,
+      "writes": 1,
+      "ms": 44.64400000000023,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 38,
+      "phase": "ab-tsx-warmup",
+      "op": "clear",
+      "n": 0,
+      "start": 28990.61,
+      "callbackAt": 29011.291,
+      "writes": 1,
+      "ms": 20.681000000000495,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 39,
+      "phase": "ab-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 29482.039999999997,
+      "callbackAt": 29515.252,
+      "writes": 1,
+      "ms": 33.21200000000317,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 40,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 29977.136,
+      "callbackAt": 30010.047,
+      "writes": 1,
+      "ms": 32.91100000000006,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-2-0",
+        "last": "task-2-99"
+      }
+    },
+    {
+      "seq": 41,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 30476.392,
+      "callbackAt": 30532.848,
+      "writes": 1,
+      "ms": 56.45600000000195,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-3-0",
+        "last": "task-3-99"
+      }
+    },
+    {
+      "seq": 42,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 30993.657,
+      "callbackAt": 31038.357,
+      "writes": 1,
+      "ms": 44.70000000000073,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 43,
+      "phase": "ab-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 31494.673000000003,
+      "callbackAt": 31506.242,
+      "writes": 1,
+      "ms": 11.568999999995867,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 44,
+      "phase": "ab-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 31968.219999999998,
+      "callbackAt": 31991.058,
+      "writes": 1,
+      "ms": 22.838000000003376,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 45,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 32455.802,
+      "callbackAt": 32504.304,
+      "writes": 1,
+      "ms": 48.50200000000041,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-5-0",
+        "last": "task-5-99"
+      }
+    },
+    {
+      "seq": 46,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 32966.88,
+      "callbackAt": 33003.805,
+      "writes": 1,
+      "ms": 36.92500000000291,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-6-0",
+        "last": "task-6-99"
+      }
+    },
+    {
+      "seq": 47,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 33475.735,
+      "callbackAt": 33514.964,
+      "writes": 1,
+      "ms": 39.22899999999936,
+      "bytes": 9900,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 48,
+      "phase": "ab-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 33982.848,
+      "callbackAt": 33999.288,
+      "writes": 1,
+      "ms": 16.44000000000233,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 49,
+      "phase": "ab-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 34477.761,
+      "callbackAt": 34504.021,
+      "writes": 1,
+      "ms": 26.260000000002037,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 50,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 34976.789,
+      "callbackAt": 35013.867,
+      "writes": 1,
+      "ms": 37.07800000000134,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-8-0",
+        "last": "task-8-99"
+      }
+    },
+    {
+      "seq": 51,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 35490.053,
+      "callbackAt": 35523.390999999996,
+      "writes": 1,
+      "ms": 33.3379999999961,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-9-0",
+        "last": "task-9-99"
+      }
+    },
+    {
+      "seq": 52,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 35992.445,
+      "callbackAt": 36027.217,
+      "writes": 1,
+      "ms": 34.771999999997206,
+      "bytes": 10199,
+      "verified": {
+        "count": 100,
+        "first": "task-10-0",
+        "last": "task-10-99"
+      }
+    },
+    {
+      "seq": 53,
+      "phase": "ab-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 36500.089,
+      "callbackAt": 36512.164,
+      "writes": 1,
+      "ms": 12.07499999999709,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 54,
+      "phase": "ab-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 36981.015999999996,
+      "callbackAt": 37115.652,
+      "writes": 1,
+      "ms": 134.63600000000588,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-10-0",
+        "last": "task-10-999"
+      }
+    },
+    {
+      "seq": 55,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 40976.1,
+      "callbackAt": 41191.537000000004,
+      "writes": 1,
+      "ms": 215.43700000000536,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-11-0",
+        "last": "task-11-999"
+      }
+    },
+    {
+      "seq": 56,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 41742.943,
+      "callbackAt": 41917.171,
+      "writes": 1,
+      "ms": 174.2280000000028,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-12-0",
+        "last": "task-12-999"
+      }
+    },
+    {
+      "seq": 57,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 42441.252,
+      "callbackAt": 42622.445999999996,
+      "writes": 1,
+      "ms": 181.19399999999587,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 58,
+      "phase": "ab-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 43143.752,
+      "callbackAt": 43209.455,
+      "writes": 1,
+      "ms": 65.70300000000134,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 59,
+      "phase": "ab-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 43665.604,
+      "callbackAt": 43774.769,
+      "writes": 1,
+      "ms": 109.16500000000087,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 60,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 44292.276,
+      "callbackAt": 44454.346999999994,
+      "writes": 1,
+      "ms": 162.07099999999627,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-14-0",
+        "last": "task-14-999"
+      }
+    },
+    {
+      "seq": 61,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 44970.962,
+      "callbackAt": 45142.666999999994,
+      "writes": 1,
+      "ms": 171.70499999999447,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-15-0",
+        "last": "task-15-999"
+      }
+    },
+    {
+      "seq": 62,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 45663.218,
+      "callbackAt": 45857.074,
+      "writes": 1,
+      "ms": 193.85599999999977,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 63,
+      "phase": "ab-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 46378.523,
+      "callbackAt": 46453.451,
+      "writes": 1,
+      "ms": 74.92799999999988,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 64,
+      "phase": "ab-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 46910.952000000005,
+      "callbackAt": 47013.558000000005,
+      "writes": 1,
+      "ms": 102.60599999999977,
+      "bytes": 104200,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 65,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 47532.717,
+      "callbackAt": 47693.623,
+      "writes": 1,
+      "ms": 160.90600000000268,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-17-0",
+        "last": "task-17-999"
+      }
+    },
+    {
+      "seq": 66,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 48219.776999999995,
+      "callbackAt": 48402.142,
+      "writes": 1,
+      "ms": 182.36500000000524,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-18-0",
+        "last": "task-18-999"
+      }
+    },
+    {
+      "seq": 67,
+      "phase": "ab-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 48918.734,
+      "callbackAt": 49098.503,
+      "writes": 1,
+      "ms": 179.76900000000023,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-19-0",
+        "last": "task-19-999"
+      }
+    },
+    {
+      "seq": 68,
+      "phase": "ab-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 49620.986,
+      "callbackAt": 49691.959,
+      "writes": 1,
+      "ms": 70.97300000000541,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 70,
+      "phase": "ba-tsx-warmup",
+      "op": "create",
+      "n": 100,
+      "start": 57761.206,
+      "callbackAt": 57818.617,
+      "writes": 1,
+      "ms": 57.41100000000006,
+      "bytes": 9791,
+      "verified": {
+        "count": 100,
+        "first": "task-0-0",
+        "last": "task-0-99"
+      }
+    },
+    {
+      "seq": 71,
+      "phase": "ba-tsx-warmup",
+      "op": "update",
+      "n": 100,
+      "start": 58299.906,
+      "callbackAt": 58338.065,
+      "writes": 1,
+      "ms": 38.15899999999965,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 72,
+      "phase": "ba-tsx-warmup",
+      "op": "clear",
+      "n": 0,
+      "start": 58798.967000000004,
+      "callbackAt": 58804.533,
+      "writes": 1,
+      "ms": 5.565999999998894,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 73,
+      "phase": "ba-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 59266.503,
+      "callbackAt": 59300.586,
+      "writes": 1,
+      "ms": 34.083000000005995,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 74,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 59768.614,
+      "callbackAt": 59793.564999999995,
+      "writes": 1,
+      "ms": 24.950999999993655,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-2-0",
+        "last": "task-2-99"
+      }
+    },
+    {
+      "seq": 75,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 60267.176,
+      "callbackAt": 60300.28200000001,
+      "writes": 1,
+      "ms": 33.10600000000704,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-3-0",
+        "last": "task-3-99"
+      }
+    },
+    {
+      "seq": 76,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 60769.718,
+      "callbackAt": 60806.123,
+      "writes": 1,
+      "ms": 36.404999999998836,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 77,
+      "phase": "ba-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 61274.952,
+      "callbackAt": 61294.855,
+      "writes": 1,
+      "ms": 19.903000000005704,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 78,
+      "phase": "ba-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 61762.966,
+      "callbackAt": 61801.424999999996,
+      "writes": 1,
+      "ms": 38.458999999995285,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 79,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 62264.334,
+      "callbackAt": 62307.601,
+      "writes": 1,
+      "ms": 43.266999999999825,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-5-0",
+        "last": "task-5-99"
+      }
+    },
+    {
+      "seq": 80,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 62778.621,
+      "callbackAt": 62820.408,
+      "writes": 1,
+      "ms": 41.7870000000039,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-6-0",
+        "last": "task-6-99"
+      }
+    },
+    {
+      "seq": 81,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 63283.953,
+      "callbackAt": 63332.212,
+      "writes": 1,
+      "ms": 48.258999999998196,
+      "bytes": 9900,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 82,
+      "phase": "ba-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 63794.922000000006,
+      "callbackAt": 63813.543,
+      "writes": 1,
+      "ms": 18.62099999999191,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 83,
+      "phase": "ba-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 64286.846,
+      "callbackAt": 64314.726,
+      "writes": 1,
+      "ms": 27.880000000004657,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 84,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 64782.458,
+      "callbackAt": 64820.469999999994,
+      "writes": 1,
+      "ms": 38.01199999999517,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-8-0",
+        "last": "task-8-99"
+      }
+    },
+    {
+      "seq": 85,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 65289.602000000006,
+      "callbackAt": 65329.359,
+      "writes": 1,
+      "ms": 39.75699999999051,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-9-0",
+        "last": "task-9-99"
+      }
+    },
+    {
+      "seq": 86,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 65800.376,
+      "callbackAt": 65841.69799999999,
+      "writes": 1,
+      "ms": 41.321999999985565,
+      "bytes": 10199,
+      "verified": {
+        "count": 100,
+        "first": "task-10-0",
+        "last": "task-10-99"
+      }
+    },
+    {
+      "seq": 87,
+      "phase": "ba-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 66312.323,
+      "callbackAt": 66327.12,
+      "writes": 1,
+      "ms": 14.796999999991385,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 88,
+      "phase": "ba-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 66796.421,
+      "callbackAt": 66922.708,
+      "writes": 1,
+      "ms": 126.28699999999662,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-10-0",
+        "last": "task-10-999"
+      }
+    },
+    {
+      "seq": 89,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 70798.772,
+      "callbackAt": 71010.83200000001,
+      "writes": 1,
+      "ms": 212.06000000001222,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-11-0",
+        "last": "task-11-999"
+      }
+    },
+    {
+      "seq": 90,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 71532.742,
+      "callbackAt": 71720.023,
+      "writes": 1,
+      "ms": 187.28100000000268,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-12-0",
+        "last": "task-12-999"
+      }
+    },
+    {
+      "seq": 91,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 72254.692,
+      "callbackAt": 72420.444,
+      "writes": 1,
+      "ms": 165.75200000000768,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 92,
+      "phase": "ba-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 72935.01000000001,
+      "callbackAt": 73011.37899999999,
+      "writes": 1,
+      "ms": 76.36899999997695,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 93,
+      "phase": "ba-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 73469.956,
+      "callbackAt": 73570.981,
+      "writes": 1,
+      "ms": 101.02499999999418,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 94,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 74086.25,
+      "callbackAt": 74284.014,
+      "writes": 1,
+      "ms": 197.76399999999558,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-14-0",
+        "last": "task-14-999"
+      }
+    },
+    {
+      "seq": 95,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 74812.919,
+      "callbackAt": 74985.55399999999,
+      "writes": 1,
+      "ms": 172.63499999999476,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-15-0",
+        "last": "task-15-999"
+      }
+    },
+    {
+      "seq": 96,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 75502.912,
+      "callbackAt": 75671.804,
+      "writes": 1,
+      "ms": 168.8920000000071,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 97,
+      "phase": "ba-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 76189.068,
+      "callbackAt": 76264.693,
+      "writes": 1,
+      "ms": 75.625,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 98,
+      "phase": "ba-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 76722.77600000001,
+      "callbackAt": 76824.672,
+      "writes": 1,
+      "ms": 101.89599999999336,
+      "bytes": 104200,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 99,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 77352.529,
+      "callbackAt": 77527.589,
+      "writes": 1,
+      "ms": 175.06000000001222,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-17-0",
+        "last": "task-17-999"
+      }
+    },
+    {
+      "seq": 100,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 78041.065,
+      "callbackAt": 78206.848,
+      "writes": 1,
+      "ms": 165.7829999999958,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-18-0",
+        "last": "task-18-999"
+      }
+    },
+    {
+      "seq": 101,
+      "phase": "ba-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 78726.897,
+      "callbackAt": 78895.137,
+      "writes": 1,
+      "ms": 168.24000000000524,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-19-0",
+        "last": "task-19-999"
+      }
+    },
+    {
+      "seq": 102,
+      "phase": "ba-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 79421.269,
+      "callbackAt": 79496.956,
+      "writes": 1,
+      "ms": 75.68700000000536,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 104,
+      "phase": "ba-native-warmup",
+      "op": "create",
+      "n": 100,
+      "start": 87490.087,
+      "callbackAt": 87516.463,
+      "writes": 1,
+      "ms": 26.37600000000384,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-0-0",
+        "last": "task-0-99"
+      }
+    },
+    {
+      "seq": 105,
+      "phase": "ba-native-warmup",
+      "op": "update",
+      "n": 100,
+      "start": 87991.807,
+      "callbackAt": 88010.78,
+      "writes": 1,
+      "ms": 18.972999999998137,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 106,
+      "phase": "ba-native-warmup",
+      "op": "clear",
+      "n": 0,
+      "start": 88503.143,
+      "callbackAt": 88516.706,
+      "writes": 1,
+      "ms": 13.563000000009197,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 107,
+      "phase": "ba-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 88982.26,
+      "callbackAt": 89020.19900000001,
+      "writes": 1,
+      "ms": 37.93900000001304,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 108,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 89488.322,
+      "callbackAt": 89498.251,
+      "writes": 1,
+      "ms": 9.929000000003725,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-2-0",
+        "last": "task-2-99"
+      }
+    },
+    {
+      "seq": 109,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 89973.24399999999,
+      "callbackAt": 90000.996,
+      "writes": 1,
+      "ms": 27.752000000007683,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-3-0",
+        "last": "task-3-99"
+      }
+    },
+    {
+      "seq": 110,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 90489.209,
+      "callbackAt": 90507.141,
+      "writes": 1,
+      "ms": 17.9320000000007,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 111,
+      "phase": "ba-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 90975.11499999999,
+      "callbackAt": 90994.958,
+      "writes": 1,
+      "ms": 19.843000000008033,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 112,
+      "phase": "ba-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 91459.063,
+      "callbackAt": 91487.59400000001,
+      "writes": 1,
+      "ms": 28.53100000001723,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 113,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 91956.013,
+      "callbackAt": 91976.305,
+      "writes": 1,
+      "ms": 20.29199999998673,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-5-0",
+        "last": "task-5-99"
+      }
+    },
+    {
+      "seq": 114,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 92455.112,
+      "callbackAt": 92464.993,
+      "writes": 1,
+      "ms": 9.881000000008498,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-6-0",
+        "last": "task-6-99"
+      }
+    },
+    {
+      "seq": 115,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 92945.708,
+      "callbackAt": 92957.462,
+      "writes": 1,
+      "ms": 11.754000000000815,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 116,
+      "phase": "ba-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 93426.42199999999,
+      "callbackAt": 93438.694,
+      "writes": 1,
+      "ms": 12.272000000011758,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 117,
+      "phase": "ba-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 93917.298,
+      "callbackAt": 93943.835,
+      "writes": 1,
+      "ms": 26.537000000011176,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 118,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 94406.84700000001,
+      "callbackAt": 94422.287,
+      "writes": 1,
+      "ms": 15.439999999987776,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-8-0",
+        "last": "task-8-99"
+      }
+    },
+    {
+      "seq": 119,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 94898.17,
+      "callbackAt": 94914.087,
+      "writes": 1,
+      "ms": 15.91700000000128,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-9-0",
+        "last": "task-9-99"
+      }
+    },
+    {
+      "seq": 120,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 95397.675,
+      "callbackAt": 95417.401,
+      "writes": 1,
+      "ms": 19.72599999999511,
+      "bytes": 3090,
+      "verified": {
+        "count": 100,
+        "first": "task-10-0",
+        "last": "task-10-99"
+      }
+    },
+    {
+      "seq": 121,
+      "phase": "ba-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 95895.729,
+      "callbackAt": 95909.31599999999,
+      "writes": 1,
+      "ms": 13.586999999984982,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 122,
+      "phase": "ba-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 96380.941,
+      "callbackAt": 96473.006,
+      "writes": 1,
+      "ms": 92.06499999998778,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-10-0",
+        "last": "task-10-999"
+      }
+    },
+    {
+      "seq": 123,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 100348.39199999999,
+      "callbackAt": 100390.374,
+      "writes": 1,
+      "ms": 41.98200000000361,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-11-0",
+        "last": "task-11-999"
+      }
+    },
+    {
+      "seq": 124,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 100890.796,
+      "callbackAt": 100944.28199999999,
+      "writes": 1,
+      "ms": 53.48599999998987,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-12-0",
+        "last": "task-12-999"
+      }
+    },
+    {
+      "seq": 125,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 101446.433,
+      "callbackAt": 101480.187,
+      "writes": 1,
+      "ms": 33.754000000000815,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 126,
+      "phase": "ba-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 101983.235,
+      "callbackAt": 102013.141,
+      "writes": 1,
+      "ms": 29.906000000002678,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 127,
+      "phase": "ba-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 102471.653,
+      "callbackAt": 102553.892,
+      "writes": 1,
+      "ms": 82.2390000000014,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 128,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 103060.867,
+      "callbackAt": 103102.008,
+      "writes": 1,
+      "ms": 41.14100000000326,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-14-0",
+        "last": "task-14-999"
+      }
+    },
+    {
+      "seq": 129,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 103607.615,
+      "callbackAt": 103646.99200000001,
+      "writes": 1,
+      "ms": 39.37700000000768,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-15-0",
+        "last": "task-15-999"
+      }
+    },
+    {
+      "seq": 130,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 104168.227,
+      "callbackAt": 104211.355,
+      "writes": 1,
+      "ms": 43.12799999999697,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 131,
+      "phase": "ba-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 104719.70199999999,
+      "callbackAt": 104746.95199999999,
+      "writes": 1,
+      "ms": 27.25,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 132,
+      "phase": "ba-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 105211.175,
+      "callbackAt": 105278.26,
+      "writes": 1,
+      "ms": 67.08499999999185,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 133,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 105776.342,
+      "callbackAt": 105796.867,
+      "writes": 1,
+      "ms": 20.52499999999418,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-17-0",
+        "last": "task-17-999"
+      }
+    },
+    {
+      "seq": 134,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 106286.168,
+      "callbackAt": 106315.21100000001,
+      "writes": 1,
+      "ms": 29.043000000005122,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-18-0",
+        "last": "task-18-999"
+      }
+    },
+    {
+      "seq": 135,
+      "phase": "ba-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 106818.129,
+      "callbackAt": 106835.93400000001,
+      "writes": 1,
+      "ms": 17.805000000007567,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-19-0",
+        "last": "task-19-999"
+      }
+    },
+    {
+      "seq": 136,
+      "phase": "ba-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 107328.755,
+      "callbackAt": 107342.504,
+      "writes": 1,
+      "ms": 13.748999999996158,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 138,
+      "phase": "ab2-native-warmup",
+      "op": "create",
+      "n": 100,
+      "start": 115310.942,
+      "callbackAt": 115340.676,
+      "writes": 1,
+      "ms": 29.734000000011292,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-0-0",
+        "last": "task-0-99"
+      }
+    },
+    {
+      "seq": 139,
+      "phase": "ab2-native-warmup",
+      "op": "update",
+      "n": 100,
+      "start": 115808.06599999999,
+      "callbackAt": 115820.449,
+      "writes": 1,
+      "ms": 12.38300000000163,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 140,
+      "phase": "ab2-native-warmup",
+      "op": "clear",
+      "n": 0,
+      "start": 116296.04699999999,
+      "callbackAt": 116305.602,
+      "writes": 1,
+      "ms": 9.555000000007567,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 141,
+      "phase": "ab2-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 116763.092,
+      "callbackAt": 116807.96399999999,
+      "writes": 1,
+      "ms": 44.871999999988475,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 142,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 117278.455,
+      "callbackAt": 117306.539,
+      "writes": 1,
+      "ms": 28.08400000000256,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-2-0",
+        "last": "task-2-99"
+      }
+    },
+    {
+      "seq": 143,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 117782.22499999999,
+      "callbackAt": 117806.15400000001,
+      "writes": 1,
+      "ms": 23.929000000018277,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-3-0",
+        "last": "task-3-99"
+      }
+    },
+    {
+      "seq": 144,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 118278.37400000001,
+      "callbackAt": 118290.25300000001,
+      "writes": 1,
+      "ms": 11.879000000000815,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 145,
+      "phase": "ab2-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 118748.03,
+      "callbackAt": 118760.574,
+      "writes": 1,
+      "ms": 12.543999999994412,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 146,
+      "phase": "ab2-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 119235.663,
+      "callbackAt": 119279.4,
+      "writes": 1,
+      "ms": 43.736999999993714,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 147,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 119748.604,
+      "callbackAt": 119769.864,
+      "writes": 1,
+      "ms": 21.25999999999476,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-5-0",
+        "last": "task-5-99"
+      }
+    },
+    {
+      "seq": 148,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 120259.693,
+      "callbackAt": 120279.505,
+      "writes": 1,
+      "ms": 19.812000000005355,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-6-0",
+        "last": "task-6-99"
+      }
+    },
+    {
+      "seq": 149,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 120755.24500000001,
+      "callbackAt": 120771.466,
+      "writes": 1,
+      "ms": 16.220999999990454,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 150,
+      "phase": "ab2-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 121242.46,
+      "callbackAt": 121258.432,
+      "writes": 1,
+      "ms": 15.971999999994296,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 151,
+      "phase": "ab2-native-formal",
+      "op": "create",
+      "n": 100,
+      "start": 121728.182,
+      "callbackAt": 121764.821,
+      "writes": 1,
+      "ms": 36.638999999995576,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 152,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 122229.345,
+      "callbackAt": 122245.368,
+      "writes": 1,
+      "ms": 16.023000000001048,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-8-0",
+        "last": "task-8-99"
+      }
+    },
+    {
+      "seq": 153,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 122737.689,
+      "callbackAt": 122763.989,
+      "writes": 1,
+      "ms": 26.30000000000291,
+      "bytes": 2990,
+      "verified": {
+        "count": 100,
+        "first": "task-9-0",
+        "last": "task-9-99"
+      }
+    },
+    {
+      "seq": 154,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 100,
+      "start": 123231.916,
+      "callbackAt": 123256.511,
+      "writes": 1,
+      "ms": 24.595000000001164,
+      "bytes": 3090,
+      "verified": {
+        "count": 100,
+        "first": "task-10-0",
+        "last": "task-10-99"
+      }
+    },
+    {
+      "seq": 155,
+      "phase": "ab2-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 123737.053,
+      "callbackAt": 123752.62800000001,
+      "writes": 1,
+      "ms": 15.575000000011642,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 156,
+      "phase": "ab2-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 124221.016,
+      "callbackAt": 124309.007,
+      "writes": 1,
+      "ms": 87.99099999999453,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-10-0",
+        "last": "task-10-999"
+      }
+    },
+    {
+      "seq": 157,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 128188.79699999999,
+      "callbackAt": 128226.012,
+      "writes": 1,
+      "ms": 37.21500000001106,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-11-0",
+        "last": "task-11-999"
+      }
+    },
+    {
+      "seq": 158,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 128726.308,
+      "callbackAt": 128778.662,
+      "writes": 1,
+      "ms": 52.353999999992084,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-12-0",
+        "last": "task-12-999"
+      }
+    },
+    {
+      "seq": 159,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 129282.361,
+      "callbackAt": 129313.151,
+      "writes": 1,
+      "ms": 30.789999999993597,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 160,
+      "phase": "ab2-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 129824.068,
+      "callbackAt": 129853.796,
+      "writes": 1,
+      "ms": 29.728000000002794,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 161,
+      "phase": "ab2-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 130314.64,
+      "callbackAt": 130387.49399999999,
+      "writes": 1,
+      "ms": 72.85399999999208,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 162,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 130890.98300000001,
+      "callbackAt": 130910.779,
+      "writes": 1,
+      "ms": 19.795999999987544,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-14-0",
+        "last": "task-14-999"
+      }
+    },
+    {
+      "seq": 163,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 131429.023,
+      "callbackAt": 131458.071,
+      "writes": 1,
+      "ms": 29.04800000000978,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-15-0",
+        "last": "task-15-999"
+      }
+    },
+    {
+      "seq": 164,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 131966.359,
+      "callbackAt": 132000.60199999998,
+      "writes": 1,
+      "ms": 34.24299999998766,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 165,
+      "phase": "ab2-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 132508.307,
+      "callbackAt": 132539.494,
+      "writes": 1,
+      "ms": 31.187000000005355,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 166,
+      "phase": "ab2-native-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 133001.544,
+      "callbackAt": 133092.381,
+      "writes": 1,
+      "ms": 90.83699999999953,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 167,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 133602.84600000002,
+      "callbackAt": 133643.251,
+      "writes": 1,
+      "ms": 40.40499999996973,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-17-0",
+        "last": "task-17-999"
+      }
+    },
+    {
+      "seq": 168,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 134145.35,
+      "callbackAt": 134185.185,
+      "writes": 1,
+      "ms": 39.83499999999185,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-18-0",
+        "last": "task-18-999"
+      }
+    },
+    {
+      "seq": 169,
+      "phase": "ab2-native-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 134709.122,
+      "callbackAt": 134731.905,
+      "writes": 1,
+      "ms": 22.78299999999581,
+      "bytes": 32790,
+      "verified": {
+        "count": 1000,
+        "first": "task-19-0",
+        "last": "task-19-999"
+      }
+    },
+    {
+      "seq": 170,
+      "phase": "ab2-native-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 135238.812,
+      "callbackAt": 135273.301,
+      "writes": 1,
+      "ms": 34.4890000000014,
+      "bytes": 11,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 172,
+      "phase": "ab2-tsx-warmup",
+      "op": "create",
+      "n": 100,
+      "start": 143249.209,
+      "callbackAt": 143288.983,
+      "writes": 1,
+      "ms": 39.77400000000489,
+      "bytes": 9791,
+      "verified": {
+        "count": 100,
+        "first": "task-0-0",
+        "last": "task-0-99"
+      }
+    },
+    {
+      "seq": 173,
+      "phase": "ab2-tsx-warmup",
+      "op": "update",
+      "n": 100,
+      "start": 143757.279,
+      "callbackAt": 143789.487,
+      "writes": 1,
+      "ms": 32.20799999998417,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 174,
+      "phase": "ab2-tsx-warmup",
+      "op": "clear",
+      "n": 0,
+      "start": 144253.786,
+      "callbackAt": 144262.72400000002,
+      "writes": 1,
+      "ms": 8.938000000023749,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 175,
+      "phase": "ab2-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 144713.128,
+      "callbackAt": 144742.24399999998,
+      "writes": 1,
+      "ms": 29.115999999979977,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-1-0",
+        "last": "task-1-99"
+      }
+    },
+    {
+      "seq": 176,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 145210.922,
+      "callbackAt": 145246.811,
+      "writes": 1,
+      "ms": 35.888999999995576,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-2-0",
+        "last": "task-2-99"
+      }
+    },
+    {
+      "seq": 177,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 145716.442,
+      "callbackAt": 145771.618,
+      "writes": 1,
+      "ms": 55.17599999997765,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-3-0",
+        "last": "task-3-99"
+      }
+    },
+    {
+      "seq": 178,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 146233.081,
+      "callbackAt": 146270.832,
+      "writes": 1,
+      "ms": 37.75099999998929,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 179,
+      "phase": "ab2-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 146738.096,
+      "callbackAt": 146759.21999999997,
+      "writes": 1,
+      "ms": 21.123999999981606,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 180,
+      "phase": "ab2-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 147231.13700000002,
+      "callbackAt": 147274.838,
+      "writes": 1,
+      "ms": 43.70099999997183,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-4-0",
+        "last": "task-4-99"
+      }
+    },
+    {
+      "seq": 181,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 147738.939,
+      "callbackAt": 147783.701,
+      "writes": 1,
+      "ms": 44.76199999998789,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-5-0",
+        "last": "task-5-99"
+      }
+    },
+    {
+      "seq": 182,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 148248.32700000002,
+      "callbackAt": 148292.179,
+      "writes": 1,
+      "ms": 43.8519999999844,
+      "bytes": 9899,
+      "verified": {
+        "count": 100,
+        "first": "task-6-0",
+        "last": "task-6-99"
+      }
+    },
+    {
+      "seq": 183,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 148758.125,
+      "callbackAt": 148788.088,
+      "writes": 1,
+      "ms": 29.962999999988824,
+      "bytes": 9900,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 184,
+      "phase": "ab2-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 149245.367,
+      "callbackAt": 149249.785,
+      "writes": 1,
+      "ms": 4.418000000005122,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 185,
+      "phase": "ab2-tsx-formal",
+      "op": "create",
+      "n": 100,
+      "start": 149695.065,
+      "callbackAt": 149710.981,
+      "writes": 1,
+      "ms": 15.915999999997439,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-7-0",
+        "last": "task-7-99"
+      }
+    },
+    {
+      "seq": 186,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 150176.64,
+      "callbackAt": 150210.851,
+      "writes": 1,
+      "ms": 34.21099999998114,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-8-0",
+        "last": "task-8-99"
+      }
+    },
+    {
+      "seq": 187,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 150684.03,
+      "callbackAt": 150726.246,
+      "writes": 1,
+      "ms": 42.2160000000149,
+      "bytes": 9999,
+      "verified": {
+        "count": 100,
+        "first": "task-9-0",
+        "last": "task-9-99"
+      }
+    },
+    {
+      "seq": 188,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 100,
+      "start": 151178.372,
+      "callbackAt": 151199.539,
+      "writes": 1,
+      "ms": 21.16699999998673,
+      "bytes": 10199,
+      "verified": {
+        "count": 100,
+        "first": "task-10-0",
+        "last": "task-10-99"
+      }
+    },
+    {
+      "seq": 189,
+      "phase": "ab2-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 151654.891,
+      "callbackAt": 151659.73599999998,
+      "writes": 1,
+      "ms": 4.84499999997206,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 190,
+      "phase": "ab2-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 152113.09300000002,
+      "callbackAt": 152237.58399999997,
+      "writes": 1,
+      "ms": 124.49099999995087,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-10-0",
+        "last": "task-10-999"
+      }
+    },
+    {
+      "seq": 191,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 156094.875,
+      "callbackAt": 156293.818,
+      "writes": 1,
+      "ms": 198.9429999999993,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-11-0",
+        "last": "task-11-999"
+      }
+    },
+    {
+      "seq": 192,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 156822.294,
+      "callbackAt": 157010.318,
+      "writes": 1,
+      "ms": 188.0240000000049,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-12-0",
+        "last": "task-12-999"
+      }
+    },
+    {
+      "seq": 193,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 157538.234,
+      "callbackAt": 157715.839,
+      "writes": 1,
+      "ms": 177.60500000001048,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 194,
+      "phase": "ab2-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 158229.983,
+      "callbackAt": 158295.946,
+      "writes": 1,
+      "ms": 65.96299999998882,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 195,
+      "phase": "ab2-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 158755.21099999998,
+      "callbackAt": 158874.493,
+      "writes": 1,
+      "ms": 119.28200000000652,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-13-0",
+        "last": "task-13-999"
+      }
+    },
+    {
+      "seq": 196,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 159383.854,
+      "callbackAt": 159567.768,
+      "writes": 1,
+      "ms": 183.91400000001886,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-14-0",
+        "last": "task-14-999"
+      }
+    },
+    {
+      "seq": 197,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 160095.119,
+      "callbackAt": 160268.238,
+      "writes": 1,
+      "ms": 173.11900000000605,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-15-0",
+        "last": "task-15-999"
+      }
+    },
+    {
+      "seq": 198,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 160788.33,
+      "callbackAt": 160967.397,
+      "writes": 1,
+      "ms": 179.06700000001,
+      "bytes": 103799,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 199,
+      "phase": "ab2-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 161476.122,
+      "callbackAt": 161539.212,
+      "writes": 1,
+      "ms": 63.08999999999651,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 200,
+      "phase": "ab2-tsx-formal",
+      "op": "create",
+      "n": 1000,
+      "start": 162000.633,
+      "callbackAt": 162134.169,
+      "writes": 1,
+      "ms": 133.53599999999278,
+      "bytes": 104200,
+      "verified": {
+        "count": 1000,
+        "first": "task-16-0",
+        "last": "task-16-999"
+      }
+    },
+    {
+      "seq": 201,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 162647.09999999998,
+      "callbackAt": 162814.329,
+      "writes": 1,
+      "ms": 167.2290000000212,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-17-0",
+        "last": "task-17-999"
+      }
+    },
+    {
+      "seq": 202,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 163337.462,
+      "callbackAt": 163503.106,
+      "writes": 1,
+      "ms": 165.64400000000023,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-18-0",
+        "last": "task-18-999"
+      }
+    },
+    {
+      "seq": 203,
+      "phase": "ab2-tsx-formal",
+      "op": "update",
+      "n": 1000,
+      "start": 164023.918,
+      "callbackAt": 164198.419,
+      "writes": 1,
+      "ms": 174.5009999999893,
+      "bytes": 104799,
+      "verified": {
+        "count": 1000,
+        "first": "task-19-0",
+        "last": "task-19-999"
+      }
+    },
+    {
+      "seq": 204,
+      "phase": "ab2-tsx-formal",
+      "op": "clear",
+      "n": 0,
+      "start": 164725.127,
+      "callbackAt": 164799.065,
+      "writes": 1,
+      "ms": 73.93799999999464,
+      "bytes": 20,
+      "verified": {
+        "count": 0
+      }
+    },
+    {
+      "seq": 207,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 178761.482,
+      "callbackAt": 178879.25,
+      "writes": 1,
+      "ms": 117.76800000001094,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 210,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 184482.65899999999,
+      "callbackAt": 184585.53600000002,
+      "writes": 1,
+      "ms": 102.87700000003679,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 213,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 186851.863,
+      "callbackAt": 186936.63900000002,
+      "writes": 1,
+      "ms": 84.77600000001257,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 216,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 189174.424,
+      "callbackAt": 189268.06,
+      "writes": 1,
+      "ms": 93.6359999999986,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 219,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 191544.264,
+      "callbackAt": 191615.734,
+      "writes": 1,
+      "ms": 71.47000000000116,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 222,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 197203.785,
+      "callbackAt": 197264.715,
+      "writes": 1,
+      "ms": 60.929999999993015,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 225,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 199494.198,
+      "callbackAt": 199556.02000000002,
+      "writes": 1,
+      "ms": 61.82200000001467,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 228,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 201777.717,
+      "callbackAt": 201875.533,
+      "writes": 1,
+      "ms": 97.81599999999162,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 231,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 204156.644,
+      "callbackAt": 204234.412,
+      "writes": 1,
+      "ms": 77.76800000001094,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 234,
+      "phase": "native-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 206472.78699999998,
+      "callbackAt": 206554.343,
+      "writes": 1,
+      "ms": 81.55600000001141,
+      "bytes": 31790,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 238,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 219702.762,
+      "callbackAt": 219862.305,
+      "writes": 1,
+      "ms": 159.54300000000512,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 241,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 225462.482,
+      "callbackAt": 225597.16999999998,
+      "writes": 1,
+      "ms": 134.68799999999464,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 244,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 227848.191,
+      "callbackAt": 227974.033,
+      "writes": 1,
+      "ms": 125.84200000000419,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 247,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 230197.50199999998,
+      "callbackAt": 230340.607,
+      "writes": 1,
+      "ms": 143.10500000001048,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 250,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 232602.26,
+      "callbackAt": 232737.042,
+      "writes": 1,
+      "ms": 134.78199999997742,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 253,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 238333.062,
+      "callbackAt": 238461.63100000002,
+      "writes": 1,
+      "ms": 128.5690000000177,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 256,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 240726.187,
+      "callbackAt": 240874.335,
+      "writes": 1,
+      "ms": 148.1479999999865,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 259,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 243102.42799999999,
+      "callbackAt": 243218.066,
+      "writes": 1,
+      "ms": 115.63800000000629,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 262,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 245440.899,
+      "callbackAt": 245559.807,
+      "writes": 1,
+      "ms": 118.90799999999581,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 265,
+      "phase": "tsx-memory-cycles",
+      "op": "create",
+      "n": 1000,
+      "start": 247814.997,
+      "callbackAt": 247939.473,
+      "writes": 1,
+      "ms": 124.47599999999511,
+      "bytes": 100692,
+      "verified": {
+        "count": 1000,
+        "first": "task-0-0",
+        "last": "task-0-999"
+      }
+    },
+    {
+      "seq": 268,
+      "phase": "workbench-warmup",
+      "op": "reverse",
+      "n": 3,
+      "start": 260216.851,
+      "callbackAt": 260243.711,
+      "writes": 1,
+      "ms": 26.860000000015134,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 269,
+      "phase": "workbench-warmup",
+      "op": "reverse",
+      "n": 3,
+      "start": 260688.571,
+      "callbackAt": 260699.919,
+      "writes": 1,
+      "ms": 11.347999999998137,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 270,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 261147.653,
+      "callbackAt": 261168.92799999999,
+      "writes": 1,
+      "ms": 21.27499999999418,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 271,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 261620.92500000002,
+      "callbackAt": 261645.016,
+      "writes": 1,
+      "ms": 24.090999999985797,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 272,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 262098.29,
+      "callbackAt": 262109.466,
+      "writes": 1,
+      "ms": 11.175999999977648,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 273,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 262561.70900000003,
+      "callbackAt": 262582.104,
+      "writes": 1,
+      "ms": 20.39499999996042,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 274,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 263027.275,
+      "callbackAt": 263048.743,
+      "writes": 1,
+      "ms": 21.46799999999348,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 275,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 263504.892,
+      "callbackAt": 263530.634,
+      "writes": 1,
+      "ms": 25.742000000027474,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 276,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 263980.85099999997,
+      "callbackAt": 264000.933,
+      "writes": 1,
+      "ms": 20.082000000053085,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 277,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 264454.419,
+      "callbackAt": 264472.38,
+      "writes": 1,
+      "ms": 17.961000000010245,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 278,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 264925.515,
+      "callbackAt": 264935.543,
+      "writes": 1,
+      "ms": 10.027999999991152,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 279,
+      "phase": "workbench-formal",
+      "op": "reverse",
+      "n": 3,
+      "start": 265388.61199999996,
+      "callbackAt": 265405.525,
+      "writes": 1,
+      "ms": 16.913000000058673,
+      "bytes": 1889,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 280,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 265863.156,
+      "callbackAt": 265892.46,
+      "writes": 1,
+      "ms": 29.304000000003725,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 281,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 266343.965,
+      "callbackAt": 266380.018,
+      "writes": 1,
+      "ms": 36.05299999995623,
+      "bytes": 1952,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 282,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 266826.832,
+      "callbackAt": 266851.251,
+      "writes": 1,
+      "ms": 24.418999999994412,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 283,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 267304.69,
+      "callbackAt": 267335.515,
+      "writes": 1,
+      "ms": 30.82500000001164,
+      "bytes": 1952,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 284,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 267779.23099999997,
+      "callbackAt": 267801.437,
+      "writes": 1,
+      "ms": 22.206000000005588,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 285,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 268252.304,
+      "callbackAt": 268291.371,
+      "writes": 1,
+      "ms": 39.06699999998091,
+      "bytes": 1952,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 286,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 268740.801,
+      "callbackAt": 268766.006,
+      "writes": 1,
+      "ms": 25.205000000016298,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 287,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 269213.63399999996,
+      "callbackAt": 269242.908,
+      "writes": 1,
+      "ms": 29.274000000033993,
+      "bytes": 1961,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 288,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 269690.516,
+      "callbackAt": 269714.012,
+      "writes": 1,
+      "ms": 23.495999999984633,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 289,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 270154.716,
+      "callbackAt": 270180.531,
+      "writes": 1,
+      "ms": 25.81500000000233,
+      "bytes": 1971,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 290,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 270622.039,
+      "callbackAt": 270635.894,
+      "writes": 1,
+      "ms": 13.854999999981374,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 291,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 271074.714,
+      "callbackAt": 271093.71499999997,
+      "writes": 1,
+      "ms": 19.00099999998929,
+      "bytes": 1971,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 292,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 271532.97,
+      "callbackAt": 271544.239,
+      "writes": 1,
+      "ms": 11.269000000029337,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 293,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 272000.998,
+      "callbackAt": 272050.549,
+      "writes": 1,
+      "ms": 49.55099999997765,
+      "bytes": 1971,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 294,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 272491.321,
+      "callbackAt": 272502.48,
+      "writes": 1,
+      "ms": 11.158999999985099,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 295,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 272948.206,
+      "callbackAt": 272971.948,
+      "writes": 1,
+      "ms": 23.741999999969266,
+      "bytes": 1971,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 296,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 273415.847,
+      "callbackAt": 273428.172,
+      "writes": 1,
+      "ms": 12.325000000011642,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 297,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 273874.118,
+      "callbackAt": 273906.091,
+      "writes": 1,
+      "ms": 31.972999999998137,
+      "bytes": 1971,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    },
+    {
+      "seq": 298,
+      "phase": "workbench-mount-cycles",
+      "op": "hide",
+      "n": 3,
+      "start": 274350.901,
+      "callbackAt": 274370.302,
+      "writes": 1,
+      "ms": 19.401000000012573,
+      "bytes": 54,
+      "verified": {
+        "count": 3,
+        "visible": false
+      }
+    },
+    {
+      "seq": 299,
+      "phase": "workbench-mount-cycles",
+      "op": "show",
+      "n": 3,
+      "start": 274815.39300000004,
+      "callbackAt": 274843.502,
+      "writes": 1,
+      "ms": 28.108999999938533,
+      "bytes": 1971,
+      "verified": {
+        "count": 3,
+        "visible": true
+      }
+    }
+  ],
+  "memory": [
+    {
+      "name": "ab-native-empty",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab-native-empty-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   363912    27176    18432   306351   211836   342215   188796   147194",
+            "TOTAL PSS:   363912            TOTAL RSS:   211836       TOTAL SWAP PSS:   306351"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   337445    55248     3852   251806   269516   221717   124417    92160",
+            "TOTAL PSS:   337445            TOTAL RSS:   269516       TOTAL SWAP PSS:   251806"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   700832   246908    73280   316181   641596   688174   414238   266243",
+            "TOTAL PSS:   700832            TOTAL RSS:   641596       TOTAL SWAP PSS:   316181"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   848066   474410   210160    85844  1021646   229837   129918    94234",
+            "TOTAL PSS:   848066            TOTAL RSS:  1021646       TOTAL SWAP PSS:    85844"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab-native-loaded",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab-native-loaded-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   363537   103460    36604   208946   316076   341999   187959   147816",
+            "TOTAL PSS:   363537            TOTAL RSS:   316076       TOTAL SWAP PSS:   208946"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   324442    93812    16932   185122   329756   220477   122864    92492",
+            "TOTAL PSS:   324442            TOTAL RSS:   329756       TOTAL SWAP PSS:   185122"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   647321   219124    78712   283030   627364   656267   371995   276604",
+            "TOTAL PSS:   647321            TOTAL RSS:   627364       TOTAL SWAP PSS:   283030"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   881042   505990   212888    82593  1063562   234299   131670    96826",
+            "TOTAL PSS:   881042            TOTAL RSS:  1063562       TOTAL SWAP PSS:    82593"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab-native-cleared",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab-native-cleared-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362875   102352    37080   208890   315496   341987   187945   147817",
+            "TOTAL PSS:   362875            TOTAL RSS:   315496       TOTAL SWAP PSS:   208890"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323572    92972    17000   185026   328984   220482   122874    92487",
+            "TOTAL PSS:   323572            TOTAL RSS:   328984       TOTAL SWAP PSS:   185026"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   647204   215280    84856   280606   629680   656441   372126   276647",
+            "TOTAL PSS:   647204            TOTAL RSS:   629680       TOTAL SWAP PSS:   280606"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   928162   552886   212900    82753  1110574   231822   131327    94466",
+            "TOTAL PSS:   928162            TOTAL RSS:  1110574       TOTAL SWAP PSS:    82753"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab-tsx-empty",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab-tsx-empty-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362819   102468    37256   208562   315744   341959   187919   147816",
+            "TOTAL PSS:   362819            TOTAL RSS:   315744       TOTAL SWAP PSS:   208562"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323449    92876    17044   184958   328924   220479   122872    92486",
+            "TOTAL PSS:   323449            TOTAL RSS:   328924       TOTAL SWAP PSS:   184958"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   640996   208944    85236   280318   623788   656372   371872   276832",
+            "TOTAL PSS:   640996            TOTAL RSS:   623788       TOTAL SWAP PSS:   280318"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   854977   479758   213108    82485  1037570   257460   157103    94300",
+            "TOTAL PSS:   854977            TOTAL RSS:  1037570       TOTAL SWAP PSS:    82485"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab-tsx-loaded",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab-tsx-loaded-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   364329   102972    38484   208253   317668   341988   187945   147818",
+            "TOTAL PSS:   364329            TOTAL RSS:   317668       TOTAL SWAP PSS:   208253"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323383    92828    17036   184958   328884   220508   122886    92501",
+            "TOTAL PSS:   323383            TOTAL RSS:   328884       TOTAL SWAP PSS:   184958"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   640753   208776    85220   280245   623668   656693   372064   276968",
+            "TOTAL PSS:   640753            TOTAL RSS:   623668       TOTAL SWAP PSS:   280245"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   932575   557470   213180    82312  1115474   264565   159562    98969",
+            "TOTAL PSS:   932575            TOTAL RSS:  1115474       TOTAL SWAP PSS:    82312"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab-tsx-cleared",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab-tsx-cleared-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   363903   102284    38508   208553   316880   342034   187991   147818",
+            "TOTAL PSS:   363903            TOTAL RSS:   316880       TOTAL SWAP PSS:   208553"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323233    92668    16996   185026   328644   220474   122869    92484",
+            "TOTAL PSS:   323233            TOTAL RSS:   328644       TOTAL SWAP PSS:   185026"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   643714   213540    83384   280401   626340   656886   372205   277021",
+            "TOTAL PSS:   643714            TOTAL RSS:   626340       TOTAL SWAP PSS:   280401"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1095219   735510   201824    83612  1271406   234998   133467    96018",
+            "TOTAL PSS:  1095219            TOTAL RSS:  1271406       TOTAL SWAP PSS:    83612"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ba-tsx-empty",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ba-tsx-empty-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362904   102192    37728   208597   315668   341954   187911   147818",
+            "TOTAL PSS:   362904            TOTAL RSS:   315668       TOTAL SWAP PSS:   208597"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323633    93060    17012   185018   329052   220481   122873    92487",
+            "TOTAL PSS:   323633            TOTAL RSS:   329052       TOTAL SWAP PSS:   185018"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   640156   210036    83352   280385   622792   656828   372124   277043",
+            "TOTAL PSS:   640156            TOTAL RSS:   622792       TOTAL SWAP PSS:   280385"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1084329   726074   200040    84620  1258814   234263   133104    95964",
+            "TOTAL PSS:  1084329            TOTAL RSS:  1258814       TOTAL SWAP PSS:    84620"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ba-tsx-loaded",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ba-tsx-loaded-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362835   102040    37548   208861   315324   342002   187959   147818",
+            "TOTAL PSS:   362835            TOTAL RSS:   315324       TOTAL SWAP PSS:   208861"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323602    93032    17000   185026   329016   220478   122871    92486",
+            "TOTAL PSS:   323602            TOTAL RSS:   329016       TOTAL SWAP PSS:   185026"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   642146   211644    83340   280689   624572   656997   372224   277112",
+            "TOTAL PSS:   642146            TOTAL RSS:   624572       TOTAL SWAP PSS:   280689"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   901529   543486   199868    84608  1075998   239133   134148    99863",
+            "TOTAL PSS:   901529            TOTAL RSS:  1075998       TOTAL SWAP PSS:    84608"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ba-tsx-cleared",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ba-tsx-cleared-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362988   102288    37568   208745   315596   341955   187912   147818",
+            "TOTAL PSS:   362988            TOTAL RSS:   315596       TOTAL SWAP PSS:   208745"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323434    92856    17012   185022   328852   220488   122877    92490",
+            "TOTAL PSS:   323434            TOTAL RSS:   328852       TOTAL SWAP PSS:   185022"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   655820   227160    86496   275045   644544   659014   376674   274639",
+            "TOTAL PSS:   655820            TOTAL RSS:   644544       TOTAL SWAP PSS:   275045"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   984989   630894   196860    83124  1161494   236119   134142    97076",
+            "TOTAL PSS:   984989            TOTAL RSS:  1161494       TOTAL SWAP PSS:    83124"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ba-native-empty",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ba-native-empty-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362988   102280    37576   208745   315596   341953   187910   147818",
+            "TOTAL PSS:   362988            TOTAL RSS:   315596       TOTAL SWAP PSS:   208745"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323706    93272    17200   184690   329456   220509   123004    92384",
+            "TOTAL PSS:   323706            TOTAL RSS:   329456       TOTAL SWAP PSS:   184690"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   643336   214712    86604   274873   632260   657853   375449   274720",
+            "TOTAL PSS:   643336            TOTAL RSS:   632260       TOTAL SWAP PSS:   274873"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   898989   544946   196812    83108  1075522   261616   159435    97155",
+            "TOTAL PSS:   898989            TOTAL RSS:  1075522       TOTAL SWAP PSS:    83108"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ba-native-loaded",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ba-native-loaded-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362985   102332    37536   208701   315668   341959   187920   147814",
+            "TOTAL PSS:   362985            TOTAL RSS:   315668       TOTAL SWAP PSS:   208701"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323454    93052    17212   184646   329248   220483   122874    92488",
+            "TOTAL PSS:   323454            TOTAL RSS:   329248       TOTAL SWAP PSS:   184646"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   645401   216416    86980   274857   634344   658084   375469   274931",
+            "TOTAL PSS:   645401            TOTAL RSS:   634344       TOTAL SWAP PSS:   274857"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   910960   556930   196932    82976  1087626   266549   160080   101443",
+            "TOTAL PSS:   910960            TOTAL RSS:  1087626       TOTAL SWAP PSS:    82976"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ba-native-cleared",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ba-native-cleared-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362892   102376    37480   208621   315656   341954   187912   147818",
+            "TOTAL PSS:   362892            TOTAL RSS:   315656       TOTAL SWAP PSS:   208621"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323417    93036    17196   184642   329216   220483   122873    92489",
+            "TOTAL PSS:   323417            TOTAL RSS:   329216       TOTAL SWAP PSS:   184642"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   653382   225212    87064   273825   643492   658595   376209   274701",
+            "TOTAL PSS:   653382            TOTAL RSS:   643492       TOTAL SWAP PSS:   273825"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   938041   584206   196692    82992  1114722   237257   133218    99045",
+            "TOTAL PSS:   938041            TOTAL RSS:  1114722       TOTAL SWAP PSS:    82992"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab2-native-empty",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab2-native-empty-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   362624   102260    37428   208521   315488   341970   187928   147817",
+            "TOTAL PSS:   362624            TOTAL RSS:   315488       TOTAL SWAP PSS:   208521"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323277    92896    17196   184642   329076   220487   122876    92490",
+            "TOTAL PSS:   323277            TOTAL RSS:   329076       TOTAL SWAP PSS:   184642"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   645869   217964    86932   273685   636124   658131   375632   274815",
+            "TOTAL PSS:   645869            TOTAL RSS:   636124       TOTAL SWAP PSS:   273685"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   883722   531706   196140    82856  1059406   279569   133067   141343",
+            "TOTAL PSS:   883722            TOTAL RSS:  1059406       TOTAL SWAP PSS:    82856"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab2-native-loaded",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab2-native-loaded-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   367920   102788    42680   207901   321540   342250   188211   147815",
+            "TOTAL PSS:   367920            TOTAL RSS:   321540       TOTAL SWAP PSS:   207901"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323525    93144    17196   184642   329324   220549   122907    92521",
+            "TOTAL PSS:   323525            TOTAL RSS:   329324       TOTAL SWAP PSS:   184642"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   644513   216428    87128   273669   634784   658230   375692   274853",
+            "TOTAL PSS:   644513            TOTAL RSS:   634784       TOTAL SWAP PSS:   273669"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   870358   518394   196032    82832  1046174   284500   134686   144732",
+            "TOTAL PSS:   870358            TOTAL RSS:  1046174       TOTAL SWAP PSS:    82832"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab2-native-cleared",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab2-native-cleared-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   369708   104092    43900   207109   324176   341990   187950   147815",
+            "TOTAL PSS:   369708            TOTAL RSS:   324176       TOTAL SWAP PSS:   207109"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323349    92964    17200   184642   329148   220483   122874    92488",
+            "TOTAL PSS:   323349            TOTAL RSS:   329148       TOTAL SWAP PSS:   184642"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   647065   218596    87372   273669   637476   657999   375401   274929",
+            "TOTAL PSS:   647065            TOTAL RSS:   637476       TOTAL SWAP PSS:   273669"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   914198   562242   195896    82820  1090166   280441   133719   141640",
+            "TOTAL PSS:   914198            TOTAL RSS:  1090166       TOTAL SWAP PSS:    82820"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab2-tsx-empty",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab2-tsx-empty-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   369608   104004    43892   207105   324080   341965   187924   147816",
+            "TOTAL PSS:   369608            TOTAL RSS:   324080       TOTAL SWAP PSS:   207105"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323345    92984    17192   184626   329160   220490   122878    92491",
+            "TOTAL PSS:   323345            TOTAL RSS:   329160       TOTAL SWAP PSS:   184626"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   644203   215744    87348   273665   634636   657917   375365   274884",
+            "TOTAL PSS:   644203            TOTAL RSS:   634636       TOTAL SWAP PSS:   273665"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   933156   581150   195928    82808  1109166   306788   159670   141982",
+            "TOTAL PSS:   933156            TOTAL RSS:  1109166       TOTAL SWAP PSS:    82808"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab2-tsx-loaded",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab2-tsx-loaded-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   369700   104116    43880   207097   324180   341971   187931   147815",
+            "TOTAL PSS:   369700            TOTAL RSS:   324180       TOTAL SWAP PSS:   207097"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323537    93192    17180   184622   329356   220490   122877    92492",
+            "TOTAL PSS:   323537            TOTAL RSS:   329356       TOTAL SWAP PSS:   184622"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   726690   298668    87240   273261   717604   656917   374384   274864",
+            "TOTAL PSS:   726690            TOTAL RSS:   717604       TOTAL SWAP PSS:   273261"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   905065   553330   195648    82744  1081214   311833   161485   145260",
+            "TOTAL PSS:   905065            TOTAL RSS:  1081214       TOTAL SWAP PSS:    82744"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ab2-tsx-cleared",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/ab2-tsx-cleared-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   368922   103916    43424   207073   323328   341969   187928   147817",
+            "TOTAL PSS:   368922            TOTAL RSS:   323328       TOTAL SWAP PSS:   207073"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323444    93092    17184   184634   329236   220547   122906    92520",
+            "TOTAL PSS:   323444            TOTAL RSS:   329236       TOTAL SWAP PSS:   184634"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   719627   293776    85392   273305   710108   656949   374472   274808",
+            "TOTAL PSS:   719627            TOTAL RSS:   710108       TOTAL SWAP PSS:   273305"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1069958   720318   194156    82776  1245342   281905   135326   141523",
+            "TOTAL PSS:  1069958            TOTAL RSS:  1245342       TOTAL SWAP PSS:    82776"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native-cycles-before",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/native-cycles-before-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": null
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323414    93140    17164   184634   329092   220487   122876    92490",
+            "TOTAL PSS:   323414            TOTAL RSS:   329092       TOTAL SWAP PSS:   184634"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   718900   294856    83840   273273   709120   656982   374452   274862",
+            "TOTAL PSS:   718900            TOTAL RSS:   709120       TOTAL SWAP PSS:   273273"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   871064   521586   194008    82764  1046462   280780   134488   141165",
+            "TOTAL PSS:   871064            TOTAL RSS:  1046462       TOTAL SWAP PSS:    82764"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native-cycles-after-1",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/native-cycles-after-1-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   367382   103784    42752   206525   322432   341971   187931   147816",
+            "TOTAL PSS:   367382            TOTAL RSS:   322432       TOTAL SWAP PSS:   206525"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323269    92996    17164   184634   328948   220482   122873    92488",
+            "TOTAL PSS:   323269            TOTAL RSS:   328948       TOTAL SWAP PSS:   184634"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   718438   294424    83832   273261   708668   657571   375104   274799",
+            "TOTAL PSS:   718438            TOTAL RSS:   708668       TOTAL SWAP PSS:   273261"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1011353   661734   194188    82724  1186794   317753   170288   142263",
+            "TOTAL PSS:  1011353            TOTAL RSS:  1186794       TOTAL SWAP PSS:    82724"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native-cycles-after-5",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/native-cycles-after-5-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   364359   104008    39784   206521   319120   341973   187932   147816",
+            "TOTAL PSS:   364359            TOTAL RSS:   319120       TOTAL SWAP PSS:   206521"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323242    93048    17156   184634   328784   220485   122875    92489",
+            "TOTAL PSS:   323242            TOTAL RSS:   328784       TOTAL SWAP PSS:   184634"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   654468   235840    81384   271433   645308   657868   375370   274829",
+            "TOTAL PSS:   654468            TOTAL RSS:   645308       TOTAL SWAP PSS:   271433"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1106769   763070   185532    87152  1276062   324538   173935   145405",
+            "TOTAL PSS:  1106769            TOTAL RSS:  1276062       TOTAL SWAP PSS:    87152"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native-cycles-loaded",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/native-cycles-loaded-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   364331   103884    39928   206477   319132   341977   187938   147815",
+            "TOTAL PSS:   364331            TOTAL RSS:   319132       TOTAL SWAP PSS:   206477"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323768    93588    17144   184634   329312   220499   122883    92495",
+            "TOTAL PSS:   323768            TOTAL RSS:   329312       TOTAL SWAP PSS:   184634"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   650884   232456    81404   271213   641948   657761   375298   274795",
+            "TOTAL PSS:   650884            TOTAL RSS:   641948       TOTAL SWAP PSS:   271213"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1133227   789238   185512    87356  1302422   322196   165232   151716",
+            "TOTAL PSS:  1133227            TOTAL RSS:  1302422       TOTAL SWAP PSS:    87356"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native-cycles-after-10",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/native-cycles-after-10-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   364335   104168    39864   206261   319352   341972   187931   147816",
+            "TOTAL PSS:   364335            TOTAL RSS:   319352       TOTAL SWAP PSS:   206261"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323220    93036    17152   184634   328764   220548   122906    92521",
+            "TOTAL PSS:   323220            TOTAL RSS:   328764       TOTAL SWAP PSS:   184634"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   638470   219984    81452   271201   629572   658175   375719   274788",
+            "TOTAL PSS:   638470            TOTAL RSS:   629572       TOTAL SWAP PSS:   271201"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   853646   509634   185500    87368  1022854   325777   169134   151493",
+            "TOTAL PSS:   853646            TOTAL RSS:  1022854       TOTAL SWAP PSS:    87368"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tsx-cycles-before",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/tsx-cycles-before-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   364243   104096    39852   206260   319268   342004   187963   147816",
+            "TOTAL PSS:   364243            TOTAL RSS:   319268       TOTAL SWAP PSS:   206260"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   322986    92844    17140   184633   328560   220487   122876    92490",
+            "TOTAL PSS:   322986            TOTAL RSS:   328560       TOTAL SWAP PSS:   184633"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   637631   219264    81444   271121   628844   657405   374856   274881",
+            "TOTAL PSS:   637631            TOTAL RSS:   628844       TOTAL SWAP PSS:   271121"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   837822   493954   185272    87431  1007174   301290   143406   152280",
+            "TOTAL PSS:   837822            TOTAL RSS:  1007174       TOTAL SWAP PSS:    87431"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tsx-cycles-after-1",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/tsx-cycles-after-1-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   378644   106264    50044   205312   337628   341941   187903   147813",
+            "TOTAL PSS:   378644            TOTAL RSS:   337628       TOTAL SWAP PSS:   205312"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   322965    92816    17148   184633   328540   220485   122875    92489",
+            "TOTAL PSS:   322965            TOTAL RSS:   328540       TOTAL SWAP PSS:   184633"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   638615   220124    81580   271113   629836   657930   375479   274783",
+            "TOTAL PSS:   638615            TOTAL RSS:   629836       TOTAL SWAP PSS:   271113"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1017310   673186   185264    87691  1186418   337448   179708   152416",
+            "TOTAL PSS:  1017310            TOTAL RSS:  1186418       TOTAL SWAP PSS:    87691"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tsx-cycles-after-5",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/tsx-cycles-after-5-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   381362   106016    52396   204700   342184   341874   187831   147819",
+            "TOTAL PSS:   381362            TOTAL RSS:   342184       TOTAL SWAP PSS:   204700"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323203    93088    17128   184625   328784   220491   122878    92492",
+            "TOTAL PSS:   323203            TOTAL RSS:   328784       TOTAL SWAP PSS:   184625"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   656987   238876    81352   270957   648372   658234   376166   274399",
+            "TOTAL PSS:   656987            TOTAL RSS:   648372       TOTAL SWAP PSS:   270957"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1082732   738310   185260    87939  1251650   344379   183253   155415",
+            "TOTAL PSS:  1082732            TOTAL RSS:  1251650       TOTAL SWAP PSS:    87939"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tsx-cycles-loaded",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/tsx-cycles-loaded-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   379475   105364    51292   204672   340212   341924   187882   147817",
+            "TOTAL PSS:   379475            TOTAL RSS:   340212       TOTAL SWAP PSS:   204672"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   322863    92852    17076   184713   328028   220485   122875    92489",
+            "TOTAL PSS:   322863            TOTAL RSS:   328028       TOTAL SWAP PSS:   184713"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   652615   232820    79352   275277   638844   657705   375688   274341",
+            "TOTAL PSS:   652615            TOTAL RSS:   638844       TOTAL SWAP PSS:   275277"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL  1138676   792106   181756    94183  1300554   344024   175365   163419",
+            "TOTAL PSS:  1138676            TOTAL RSS:  1300554       TOTAL SWAP PSS:    94183"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tsx-cycles-after-10",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/tsx-cycles-after-10-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   381142   105676    52520   204556   342240   341869   187943   147701",
+            "TOTAL PSS:   381142            TOTAL RSS:   342240       TOTAL SWAP PSS:   204556"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   322875    92864    17076   184713   328040   220482   122873    92488",
+            "TOTAL PSS:   322875            TOTAL RSS:   328040       TOTAL SWAP PSS:   184713"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   635421   215816    79240   275205   621716   658630   376590   274364",
+            "TOTAL PSS:   635421            TOTAL RSS:   621716       TOTAL SWAP PSS:   275205"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   848164   501642   181708    94183  1010046   346788   179325   162281",
+            "TOTAL PSS:   848164            TOTAL RSS:  1010046       TOTAL SWAP PSS:    94183"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "workbench-idle",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/workbench-idle-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   380901   105464    52512   204540   342020   341859   187815   147819",
+            "TOTAL PSS:   380901            TOTAL RSS:   342020       TOTAL SWAP PSS:   204540"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   322991    92984    17076   184713   328160   220514   122889    92504",
+            "TOTAL PSS:   322991            TOTAL RSS:   328160       TOTAL SWAP PSS:   184713"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   635904   216272    79304   275153   622288   657176   375042   274465",
+            "TOTAL PSS:   635904            TOTAL RSS:   622288       TOTAL SWAP PSS:   275153"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   885580   531978   189140    93539  1051902   323072   155586   162388",
+            "TOTAL PSS:   885580            TOTAL RSS:  1051902       TOTAL SWAP PSS:    93539"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "workbench-after-cycles",
+      "file": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf/device/workbench-after-cycles-memory.json",
+      "pids": [
+        {
+          "pid": 14958,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   381595   105988    52744   204436   342860   341912   187867   147820",
+            "TOTAL PSS:   381595            TOTAL RSS:   342860       TOTAL SWAP PSS:   204436"
+          ]
+        },
+        {
+          "pid": 16667,
+          "name": "com.tencent.mm:appbrand1",
+          "total": [
+            "TOTAL   323275    93272    17072   184713   328444   220566   122916    92528",
+            "TOTAL PSS:   323275            TOTAL RSS:   328444       TOTAL SWAP PSS:   184713"
+          ]
+        },
+        {
+          "pid": 18924,
+          "name": "com.tencent.mm",
+          "total": [
+            "TOTAL   713288   293292    79672   275141   699692   657374   375170   274535",
+            "TOTAL PSS:   713288            TOTAL RSS:   699692       TOTAL SWAP PSS:   275141"
+          ]
+        },
+        {
+          "pid": 24103,
+          "name": "com.tencent.mm:appbrand0",
+          "total": [
+            "TOTAL   924183   570514   189448    93283  1090846   324443   155918   163489",
+            "TOTAL PSS:   924183            TOTAL RSS:  1090846       TOTAL SWAP PSS:    93283"
+          ]
+        }
+      ]
+    }
+  ],
+  "environment": [
+    {
+      "name": "start",
+      "at": "2026-10-19T01:45:56.094Z",
+      "battery": "Current Battery Service state:\n  AC powered: true\n  USB powered: false\n  Wireless powered: false\n  Dock powered: false\n  Max charging current: 1500000\n Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +5d6h50m18s604ms\n  Max charging voltage: 5000000\n  Charge counter: 3853000\n  status: 2\n  health: 2\n  present: true\n  level: 60\n  scale: 100\n  voltage: 4121\n Time when the latest updated value of the voltage was sent via battery changed broadcast: +5d7h41m54s407ms\n The last voltage value sent via the battery changed broadcast: 4120\n  temperature: 333\n  technology: Li-poly\n  Charging state: 0\n  Charging policy: 0\n  Capacity level: 3\nMiuiBatteryService first usage time:\n  mSetBatteryUsageTimeCount=0\n  mNtpTime=-1\n  mParseNtpTime=\n",
+      "thermal": "IsStatusOverride: false\nThermalEventListeners:\n\tcallbacks: 4\n\tkilled: false\n\tbroadcasts count: -1\nThermalStatusListeners:\n\tcallbacks: 25\n\tkilled: false\n\tbroadcasts count: -1\nThermal Status: 0\nCached temperatures:\n\tTemperature{mValue=58.217, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=58.217, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=13, mName=SOC, mStatus=0}\n\tTemperature{mValue=58.097, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=31.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=31.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=38.712, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\nHAL Ready: true\nHAL connection:\n\tThermalHAL AIDL 3  connected: yes\nCurrent temperatures from HAL:\n\tTemperature{mValue=47.609, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=47.609, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=33.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=33.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=37.584, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\n\tTemperature{mValue=47.609, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=47.609, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=47.609, mType=13, mName=SOC, mStatus=0}\nCurrent cooling devices from HAL:\n\tCoolingDevice{mValue=0, mType=6, mName=charger-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=lcd-backlight}\n\tCoolingDevice{mValue=0, mType=6, mName=wifi-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=flashlight_cooler}\nTemperature static thresholds from HAL:\n\tTemperatureThreshold{mType=0, mName=CPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=1, mName=GPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=2, mName=BATTERY, mHotThrottlingThresholds=[NaN, NaN, NaN, 50.0, 55.0, 59.0, 60.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[NaN, 53.0, 55.0, 57.0, 70.0, 80.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=5, mName=POWER_AMPLIFIER, mHotThrottlingThresholds=[NaN, NaN, NaN, 68.0, 90.0, 100.0, 110.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=9, mName=NPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=10, mName=TPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=13, mName=SOC, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\nTemperature headroom thresholds:\n[NaN, 0.8666667, 0.93333334, 1.0, 1.4333333, 1.7666667, 2.1]\n"
+    },
+    {
+      "name": "ab-native",
+      "at": "2026-10-19T01:46:24.822Z",
+      "battery": "Current Battery Service state:\n  AC powered: true\n  USB powered: false\n  Wireless powered: false\n  Dock powered: false\n  Max charging current: 1500000\n Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +5d6h50m18s604ms\n  Max charging voltage: 5000000\n  Charge counter: 3880000\n  status: 2\n  health: 2\n  present: true\n  level: 60\n  scale: 100\n  voltage: 4113\n Time when the latest updated value of the voltage was sent via battery changed broadcast: +5d7h41m54s407ms\n The last voltage value sent via the battery changed broadcast: 4120\n  temperature: 332\n  technology: Li-poly\n  Charging state: 0\n  Charging policy: 0\n  Capacity level: 3\nMiuiBatteryService first usage time:\n  mSetBatteryUsageTimeCount=0\n  mNtpTime=-1\n  mParseNtpTime=\n",
+      "thermal": "IsStatusOverride: false\nThermalEventListeners:\n\tcallbacks: 4\n\tkilled: false\n\tbroadcasts count: -1\nThermalStatusListeners:\n\tcallbacks: 25\n\tkilled: false\n\tbroadcasts count: -1\nThermal Status: 0\nCached temperatures:\n\tTemperature{mValue=58.217, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=58.217, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=13, mName=SOC, mStatus=0}\n\tTemperature{mValue=58.097, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=31.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=31.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=38.712, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\nHAL Ready: true\nHAL connection:\n\tThermalHAL AIDL 3  connected: yes\nCurrent temperatures from HAL:\n\tTemperature{mValue=43.762, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=43.762, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=33.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=33.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=37.255, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\n\tTemperature{mValue=43.762, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=43.762, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=43.571, mType=13, mName=SOC, mStatus=0}\nCurrent cooling devices from HAL:\n\tCoolingDevice{mValue=0, mType=6, mName=charger-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=lcd-backlight}\n\tCoolingDevice{mValue=0, mType=6, mName=wifi-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=flashlight_cooler}\nTemperature static thresholds from HAL:\n\tTemperatureThreshold{mType=0, mName=CPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=1, mName=GPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=2, mName=BATTERY, mHotThrottlingThresholds=[NaN, NaN, NaN, 50.0, 55.0, 59.0, 60.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[NaN, 53.0, 55.0, 57.0, 70.0, 80.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=5, mName=POWER_AMPLIFIER, mHotThrottlingThresholds=[NaN, NaN, NaN, 68.0, 90.0, 100.0, 110.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=9, mName=NPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=10, mName=TPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=13, mName=SOC, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\nTemperature headroom thresholds:\n[NaN, 0.8666667, 0.93333334, 1.0, 1.4333333, 1.7666667, 2.1]\n"
+    },
+    {
+      "name": "ab-tsx",
+      "at": "2026-10-19T01:46:54.684Z",
+      "battery": "Current Battery Service state:\n  AC powered: true\n  USB powered: false\n  Wireless powered: false\n  Dock powered: false\n  Max charging current: 1500000\n Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +5d6h50m18s604ms\n  Max charging voltage: 5000000\n  Charge counter: 3880000\n  status: 2\n  health: 2\n  present: true\n  level: 60\n  scale: 100\n  voltage: 4113\n Time when the latest updated value of the voltage was sent via battery changed broadcast: +5d7h41m54s407ms\n The last voltage value sent via the battery changed broadcast: 4120\n  temperature: 332\n  technology: Li-poly\n  Charging state: 0\n  Charging policy: 0\n  Capacity level: 3\nMiuiBatteryService first usage time:\n  mSetBatteryUsageTimeCount=0\n  mNtpTime=-1\n  mParseNtpTime=\n",
+      "thermal": "IsStatusOverride: false\nThermalEventListeners:\n\tcallbacks: 4\n\tkilled: false\n\tbroadcasts count: -1\nThermalStatusListeners:\n\tcallbacks: 25\n\tkilled: false\n\tbroadcasts count: -1\nThermal Status: 0\nCached temperatures:\n\tTemperature{mValue=58.217, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=58.217, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=13, mName=SOC, mStatus=0}\n\tTemperature{mValue=58.097, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=31.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=31.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=38.712, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\nHAL Ready: true\nHAL connection:\n\tThermalHAL AIDL 3  connected: yes\nCurrent temperatures from HAL:\n\tTemperature{mValue=43.595, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=43.81, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=33.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=33.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=37.319, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\n\tTemperature{mValue=43.81, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=43.81, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=43.81, mType=13, mName=SOC, mStatus=0}\nCurrent cooling devices from HAL:\n\tCoolingDevice{mValue=0, mType=6, mName=charger-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=lcd-backlight}\n\tCoolingDevice{mValue=0, mType=6, mName=wifi-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=flashlight_cooler}\nTemperature static thresholds from HAL:\n\tTemperatureThreshold{mType=0, mName=CPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=1, mName=GPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=2, mName=BATTERY, mHotThrottlingThresholds=[NaN, NaN, NaN, 50.0, 55.0, 59.0, 60.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[NaN, 53.0, 55.0, 57.0, 70.0, 80.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=5, mName=POWER_AMPLIFIER, mHotThrottlingThresholds=[NaN, NaN, NaN, 68.0, 90.0, 100.0, 110.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=9, mName=NPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=10, mName=TPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=13, mName=SOC, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\nTemperature headroom thresholds:\n[NaN, 0.8666667, 0.93333334, 1.0, 1.4333333, 1.7666667, 2.1]\n"
+    },
+    {
+      "name": "ba-tsx",
+      "at": "2026-10-19T01:47:24.368Z",
+      "battery": "Current Battery Service state:\n  AC powered: true\n  USB powered: false\n  Wireless powered: false\n  Dock powered: false\n  Max charging current: 1500000\n Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +5d6h50m18s604ms\n  Max charging voltage: 5000000\n  Charge counter: 3907000\n  status: 2\n  health: 2\n  present: true\n  level: 60\n  scale: 100\n  voltage: 4123\n Time when the latest updated value of the voltage was sent via battery changed broadcast: +5d7h41m54s407ms\n The last voltage value sent via the battery changed broadcast: 4120\n  temperature: 335\n  technology: Li-poly\n  Charging state: 0\n  Charging policy: 0\n  Capacity level: 3\nMiuiBatteryService first usage time:\n  mSetBatteryUsageTimeCount=0\n  mNtpTime=-1\n  mParseNtpTime=\n",
+      "thermal": "IsStatusOverride: false\nThermalEventListeners:\n\tcallbacks: 4\n\tkilled: false\n\tbroadcasts count: -1\nThermalStatusListeners:\n\tcallbacks: 25\n\tkilled: false\n\tbroadcasts count: -1\nThermal Status: 0\nCached temperatures:\n\tTemperature{mValue=58.217, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=58.217, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=13, mName=SOC, mStatus=0}\n\tTemperature{mValue=58.097, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=31.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=31.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=38.712, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\nHAL Ready: true\nHAL connection:\n\tThermalHAL AIDL 3  connected: yes\nCurrent temperatures from HAL:\n\tTemperature{mValue=44.479, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=44.479, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=33.6, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=33.6, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=37.521, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\n\tTemperature{mValue=44.479, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=44.479, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=44.479, mType=13, mName=SOC, mStatus=0}\nCurrent cooling devices from HAL:\n\tCoolingDevice{mValue=0, mType=6, mName=charger-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=lcd-backlight}\n\tCoolingDevice{mValue=0, mType=6, mName=wifi-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=flashlight_cooler}\nTemperature static thresholds from HAL:\n\tTemperatureThreshold{mType=0, mName=CPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=1, mName=GPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=2, mName=BATTERY, mHotThrottlingThresholds=[NaN, NaN, NaN, 50.0, 55.0, 59.0, 60.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[NaN, 53.0, 55.0, 57.0, 70.0, 80.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=5, mName=POWER_AMPLIFIER, mHotThrottlingThresholds=[NaN, NaN, NaN, 68.0, 90.0, 100.0, 110.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=9, mName=NPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=10, mName=TPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=13, mName=SOC, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\nTemperature headroom thresholds:\n[NaN, 0.8666667, 0.93333334, 1.0, 1.4333333, 1.7666667, 2.1]\n"
+    },
+    {
+      "name": "ba-native",
+      "at": "2026-10-19T01:47:52.305Z",
+      "battery": "Current Battery Service state:\n  AC powered: true\n  USB powered: false\n  Wireless powered: false\n  Dock powered: false\n  Max charging current: 1500000\n Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +5d6h50m18s604ms\n  Max charging voltage: 5000000\n  Charge counter: 3921000\n  status: 2\n  health: 2\n  present: true\n  level: 61\n  scale: 100\n  voltage: 4122\n Time when the latest updated value of the voltage was sent via battery changed broadcast: +5d7h44m28s34ms\n The last voltage value sent via the battery changed broadcast: 4122\n  temperature: 336\n  technology: Li-poly\n  Charging state: 0\n  Charging policy: 0\n  Capacity level: 3\nMiuiBatteryService first usage time:\n  mSetBatteryUsageTimeCount=0\n  mNtpTime=-1\n  mParseNtpTime=\n",
+      "thermal": "IsStatusOverride: false\nThermalEventListeners:\n\tcallbacks: 4\n\tkilled: false\n\tbroadcasts count: -1\nThermalStatusListeners:\n\tcallbacks: 25\n\tkilled: false\n\tbroadcasts count: -1\nThermal Status: 0\nCached temperatures:\n\tTemperature{mValue=58.217, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=58.217, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=13, mName=SOC, mStatus=0}\n\tTemperature{mValue=58.097, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=31.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=31.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=38.712, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\nHAL Ready: true\nHAL connection:\n\tThermalHAL AIDL 3  connected: yes\nCurrent temperatures from HAL:\n\tTemperature{mValue=47.035, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=47.035, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=33.6, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=33.6, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=37.566, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\n\tTemperature{mValue=47.035, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=47.035, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=47.035, mType=13, mName=SOC, mStatus=0}\nCurrent cooling devices from HAL:\n\tCoolingDevice{mValue=0, mType=6, mName=charger-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=lcd-backlight}\n\tCoolingDevice{mValue=0, mType=6, mName=wifi-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=flashlight_cooler}\nTemperature static thresholds from HAL:\n\tTemperatureThreshold{mType=0, mName=CPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=1, mName=GPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=2, mName=BATTERY, mHotThrottlingThresholds=[NaN, NaN, NaN, 50.0, 55.0, 59.0, 60.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[NaN, 53.0, 55.0, 57.0, 70.0, 80.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=5, mName=POWER_AMPLIFIER, mHotThrottlingThresholds=[NaN, NaN, NaN, 68.0, 90.0, 100.0, 110.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=9, mName=NPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=10, mName=TPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=13, mName=SOC, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\nTemperature headroom thresholds:\n[NaN, 0.8666667, 0.93333334, 1.0, 1.4333333, 1.7666667, 2.1]\n"
+    },
+    {
+      "name": "ab2-native",
+      "at": "2026-10-19T01:48:20.204Z",
+      "battery": "Current Battery Service state:\n  AC powered: true\n  USB powered: false\n  Wireless powered: false\n  Dock powered: false\n  Max charging current: 1500000\n Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +5d6h50m18s604ms\n  Max charging voltage: 5000000\n  Charge counter: 3935000\n  status: 2\n  health: 2\n  present: true\n  level: 61\n  scale: 100\n  voltage: 4126\n Time when the latest updated value of the voltage was sent via battery changed broadcast: +5d7h44m28s34ms\n The last voltage value sent via the battery changed broadcast: 4122\n  temperature: 336\n  technology: Li-poly\n  Charging state: 0\n  Charging policy: 0\n  Capacity level: 3\nMiuiBatteryService first usage time:\n  mSetBatteryUsageTimeCount=0\n  mNtpTime=-1\n  mParseNtpTime=\n",
+      "thermal": "IsStatusOverride: false\nThermalEventListeners:\n\tcallbacks: 4\n\tkilled: false\n\tbroadcasts count: -1\nThermalStatusListeners:\n\tcallbacks: 25\n\tkilled: false\n\tbroadcasts count: -1\nThermal Status: 0\nCached temperatures:\n\tTemperature{mValue=58.217, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=58.217, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=13, mName=SOC, mStatus=0}\n\tTemperature{mValue=58.097, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=31.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=31.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=38.712, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\nHAL Ready: true\nHAL connection:\n\tThermalHAL AIDL 3  connected: yes\nCurrent temperatures from HAL:\n\tTemperature{mValue=43.762, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=43.762, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=33.7, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=33.7, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=37.56, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\n\tTemperature{mValue=43.762, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=43.762, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=44.383, mType=13, mName=SOC, mStatus=0}\nCurrent cooling devices from HAL:\n\tCoolingDevice{mValue=0, mType=6, mName=charger-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=lcd-backlight}\n\tCoolingDevice{mValue=0, mType=6, mName=wifi-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=flashlight_cooler}\nTemperature static thresholds from HAL:\n\tTemperatureThreshold{mType=0, mName=CPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=1, mName=GPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=2, mName=BATTERY, mHotThrottlingThresholds=[NaN, NaN, NaN, 50.0, 55.0, 59.0, 60.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[NaN, 53.0, 55.0, 57.0, 70.0, 80.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=5, mName=POWER_AMPLIFIER, mHotThrottlingThresholds=[NaN, NaN, NaN, 68.0, 90.0, 100.0, 110.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=9, mName=NPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=10, mName=TPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=13, mName=SOC, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\nTemperature headroom thresholds:\n[NaN, 0.8666667, 0.93333334, 1.0, 1.4333333, 1.7666667, 2.1]\n"
+    },
+    {
+      "name": "ab2-tsx",
+      "at": "2026-10-19T01:48:49.802Z",
+      "battery": "Current Battery Service state:\n  AC powered: true\n  USB powered: false\n  Wireless powered: false\n  Dock powered: false\n  Max charging current: 1500000\n Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +5d6h50m18s604ms\n  Max charging voltage: 5000000\n  Charge counter: 3935000\n  status: 2\n  health: 2\n  present: true\n  level: 61\n  scale: 100\n  voltage: 4126\n Time when the latest updated value of the voltage was sent via battery changed broadcast: +5d7h44m28s34ms\n The last voltage value sent via the battery changed broadcast: 4122\n  temperature: 336\n  technology: Li-poly\n  Charging state: 0\n  Charging policy: 0\n  Capacity level: 3\nMiuiBatteryService first usage time:\n  mSetBatteryUsageTimeCount=0\n  mNtpTime=-1\n  mParseNtpTime=\n",
+      "thermal": "IsStatusOverride: false\nThermalEventListeners:\n\tcallbacks: 4\n\tkilled: false\n\tbroadcasts count: -1\nThermalStatusListeners:\n\tcallbacks: 25\n\tkilled: false\n\tbroadcasts count: -1\nThermal Status: 0\nCached temperatures:\n\tTemperature{mValue=58.217, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=58.217, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=13, mName=SOC, mStatus=0}\n\tTemperature{mValue=58.097, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=31.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=31.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=38.712, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\nHAL Ready: true\nHAL connection:\n\tThermalHAL AIDL 3  connected: yes\nCurrent temperatures from HAL:\n\tTemperature{mValue=46.175, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=46.175, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=33.7, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=33.7, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=37.625, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\n\tTemperature{mValue=46.175, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=46.175, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=46.175, mType=13, mName=SOC, mStatus=0}\nCurrent cooling devices from HAL:\n\tCoolingDevice{mValue=0, mType=6, mName=charger-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=lcd-backlight}\n\tCoolingDevice{mValue=0, mType=6, mName=wifi-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=flashlight_cooler}\nTemperature static thresholds from HAL:\n\tTemperatureThreshold{mType=0, mName=CPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=1, mName=GPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=2, mName=BATTERY, mHotThrottlingThresholds=[NaN, NaN, NaN, 50.0, 55.0, 59.0, 60.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[NaN, 53.0, 55.0, 57.0, 70.0, 80.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=5, mName=POWER_AMPLIFIER, mHotThrottlingThresholds=[NaN, NaN, NaN, 68.0, 90.0, 100.0, 110.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=9, mName=NPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=10, mName=TPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=13, mName=SOC, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\nTemperature headroom thresholds:\n[NaN, 0.8666667, 0.93333334, 1.0, 1.4333333, 1.7666667, 2.1]\n"
+    },
+    {
+      "name": "end",
+      "at": "2026-10-19T01:50:40.146Z",
+      "battery": "Current Battery Service state:\n  AC powered: true\n  USB powered: false\n  Wireless powered: false\n  Dock powered: false\n  Max charging current: 1500000\n Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +5d6h50m18s604ms\n  Max charging voltage: 5000000\n  Charge counter: 4002000\n  status: 2\n  health: 2\n  present: true\n  level: 62\n  scale: 100\n  voltage: 4129\n Time when the latest updated value of the voltage was sent via battery changed broadcast: +5d7h47m1s616ms\n The last voltage value sent via the battery changed broadcast: 4127\n  temperature: 340\n  technology: Li-poly\n  Charging state: 0\n  Charging policy: 0\n  Capacity level: 3\nMiuiBatteryService first usage time:\n  mSetBatteryUsageTimeCount=0\n  mNtpTime=-1\n  mParseNtpTime=\n",
+      "thermal": "IsStatusOverride: false\nThermalEventListeners:\n\tcallbacks: 4\n\tkilled: false\n\tbroadcasts count: -1\nThermalStatusListeners:\n\tcallbacks: 25\n\tkilled: false\n\tbroadcasts count: -1\nThermal Status: 0\nCached temperatures:\n\tTemperature{mValue=58.217, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=58.217, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=58.097, mType=13, mName=SOC, mStatus=0}\n\tTemperature{mValue=58.097, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=31.5, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=31.5, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=38.712, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\nHAL Ready: true\nHAL connection:\n\tThermalHAL AIDL 3  connected: yes\nCurrent temperatures from HAL:\n\tTemperature{mValue=43.332, mType=0, mName=CPU, mStatus=0}\n\tTemperature{mValue=42.926, mType=1, mName=GPU, mStatus=0}\n\tTemperature{mValue=34.1, mType=2, mName=BATTERY, mStatus=0}\n\tTemperature{mValue=34.1, mType=3, mName=SKIN, mStatus=0}\n\tTemperature{mValue=38.241, mType=5, mName=POWER_AMPLIFIER, mStatus=0}\n\tTemperature{mValue=42.926, mType=9, mName=NPU, mStatus=0}\n\tTemperature{mValue=42.926, mType=10, mName=TPU, mStatus=0}\n\tTemperature{mValue=42.926, mType=13, mName=SOC, mStatus=0}\nCurrent cooling devices from HAL:\n\tCoolingDevice{mValue=0, mType=6, mName=charger-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=lcd-backlight}\n\tCoolingDevice{mValue=0, mType=6, mName=wifi-cooler}\n\tCoolingDevice{mValue=0, mType=6, mName=flashlight_cooler}\nTemperature static thresholds from HAL:\n\tTemperatureThreshold{mType=0, mName=CPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=1, mName=GPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=2, mName=BATTERY, mHotThrottlingThresholds=[NaN, NaN, NaN, 50.0, 55.0, 59.0, 60.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[NaN, 53.0, 55.0, 57.0, 70.0, 80.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=5, mName=POWER_AMPLIFIER, mHotThrottlingThresholds=[NaN, NaN, NaN, 68.0, 90.0, 100.0, 110.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=9, mName=NPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=10, mName=TPU, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\n\tTemperatureThreshold{mType=13, mName=SOC, mHotThrottlingThresholds=[NaN, NaN, NaN, 85.0, 90.0, 100.0, 117.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\nTemperature headroom thresholds:\n[NaN, 0.8666667, 0.93333334, 1.0, 1.4333333, 1.7666667, 2.1]\n"
+    }
+  ],
+  "device": {
+    "deviceAbi": "arm64-v8a",
+    "benchmarkLevel": -1,
+    "cpuType": "unknown",
+    "system": "Android 16",
+    "memorySize": 11285,
+    "abi": "arm64-v8a",
+    "model": "25060RK16C",
+    "brand": "Redmi",
+    "platform": "android"
+  },
+  "errors": [],
+  "finishedAt": "2026-10-19T01:50:40.250Z"
+}

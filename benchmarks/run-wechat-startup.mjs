@@ -13,7 +13,7 @@ import { prepareWeChatProject, verifyWeChatBuild } from './shared/wechat-evidenc
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const warmRows = [100, 1000, 5000];
-const attemptBudget = 3;
+const attemptBudget = 1;
 const run = runPaths(root, 'wechat-startup');
 await reserveRun(run);
 const result = { runId: run.id, generatedAt: new Date().toISOString(), state: 'running',
@@ -27,7 +27,7 @@ const result = { runId: run.id, generatedAt: new Date().toISOString(), state: 'r
     controller: 'SDK/CLI open through retrieval of verified WXML includes tooling and RPC latency; not application performance',
     validation: 'All seven fields of every real WXML node, model, callbacks, JSON patch replay and new session identity',
     samples: 'Three new app sessions per arm by default; all samples retained, no outlier removal',
-    retries: `Only a failed open, build check or WXML verification is retried (up to ${attemptBudget} times per sample); a slow but valid sample is never repeated`,
+    retries: 'One attempt per cold sample; any failure stops the run and preserves the failed window for diagnosis',
   }, projects: [], hashes: {}, bundleHashes: {}, measurements: [], attempts: [], closes: [],
   screenshots: [], exceptions: [] };
 let mini;
@@ -105,8 +105,6 @@ try {
           error: error.stack ?? String(error) });
         attempts.push(record);
         mini?.disconnect(); mini = undefined;
-        const close = await closeWeChatProject(evidence.project);
-        record.close = close;
         await save(false);
         if (attempt === attemptBudget) {
           throw new Error(`Cold start of ${evidence.arm} failed ${attemptBudget} times: ` +

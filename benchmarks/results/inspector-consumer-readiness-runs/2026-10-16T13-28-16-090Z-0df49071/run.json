@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T13-28-16-090Z-0df49071",
+  "startedAt": "2026-10-16T13:28:16.100Z",
+  "state": "failed",
+  "error": "TypeError: Cannot read properties of undefined (reading 'command')\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-inspector-consumer-readiness.mjs:53:76\n    at Array.every (<anonymous>)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-inspector-consumer-readiness.mjs:53:57",
+  "finishedAt": "2026-10-16T13:28:16.170Z"
+}

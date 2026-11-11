@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T01-27-51-465Z-995686dd",
+  "startedAt": "2026-10-15T01:27:51.467Z",
+  "state": "failed",
+  "error": "Error: AssertionError [ERR_ASSERTION]: Stop controlled diagnostic before heap pressure\n    at sample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-native-inspector-retention.mjs:41:3)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-native-inspector-retention.mjs:88:24\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-native-inspector-retention.mjs:108:72",
+  "finishedAt": "2026-10-15T01:28:43.005Z"
+}

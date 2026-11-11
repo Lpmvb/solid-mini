@@ -1,0 +1,204 @@
+{
+  "state": "passed",
+  "scope": "Independent native boundary acceptance. Synthetic view touches are not physical inputs; no arbitrary-depth, slot/style equivalence or performance claim.",
+  "runs": [
+    {
+      "directory": "benchmarks/results/tsx-template-boundaries-runs/2026-10-18T12-43-17-836Z-3cb4dc36",
+      "engine": "exparser",
+      "originalState": "failed",
+      "inputs": {
+        "probe.json": "501cf98ed465eae5c2d76929d452f8fc8891a1024c621bec947be060aa89f98b",
+        "probe.mjs": "73c3cd4272a4b22df4593089b2a8bc64053b6fc8f72a22d11b59ddbafbf39fbc",
+        "run.json": "f3a042d4ed73fac0c7298640ca85c789c554aaca9dd15f682278fde009316e8d"
+      },
+      "checks": [],
+      "failure": {
+        "file": "checks/0-initial.json",
+        "hashes": {
+          "checks/0-initial.json": "06a56534e268313908dc9d47cb3e59dded68ba20cb85bc38cfcfc760212e211c"
+        },
+        "nativeRows": 0
+      }
+    },
+    {
+      "directory": "benchmarks/results/tsx-template-boundaries-runs/2026-10-18T13-19-09-539Z-90a6f27e",
+      "engine": "exparser",
+      "originalState": "passed",
+      "fixture": "tests/fixtures/tsx/boundaries.tsx",
+      "inputs": {
+        "probe.json": "45d1d395a8f9905e1032d0728fc9db31c6cd3247612be23c6bce1eaf3b2b154e",
+        "probe.mjs": "62d6bdd68ab88e0d86cac9581d106e161272e0eac3c68d17380eedbf4e96c50a",
+        "run.json": "d3871d1ba671bb050d636062b99cfe844a5de3b1810ecbfa01be85f309ae6077"
+      },
+      "checks": [
+        {
+          "file": "checks/0-initial.json",
+          "checks/0-initial.json": "400eb0cd5420234fd068b9953b9a8e0584de67a71208f34d7d1eb358f2754a69"
+        },
+        {
+          "file": "checks/1-event.json",
+          "checks/1-event.json": "ae7f4881f68984382953119c68f82c0b9d6b9eece5b052696c9de916740ef15e"
+        },
+        {
+          "file": "checks/2-reorder.json",
+          "checks/2-reorder.json": "4d7fc886ff0aa87d0ab2770783603ae62e9e8a8d186be444d246c4e969fce49d"
+        },
+        {
+          "file": "checks/3-moved-leaf.json",
+          "checks/3-moved-leaf.json": "4a2b1cfc8a804f314714388d13a859007ce95ac2d920dda61d985ab8caf2b6fc"
+        },
+        {
+          "file": "checks/4-remove-branch.json",
+          "checks/4-remove-branch.json": "c7dbb116bfad998b8d79a245c4e6ce621a31291104cdd1522e473a4ba4f812ac"
+        },
+        {
+          "file": "checks/5-stale-event.json",
+          "checks/5-stale-event.json": "dfd9720a282372e9f940c6ba26753e276a132809d1c59bef940e3a3ee98dbee5"
+        },
+        {
+          "file": "checks/6-hidden.json",
+          "checks/6-hidden.json": "e0ea5f23b56a09d758f3d55d6fe923720e4ec8141f947fcb9faa9cabf4ab19ee"
+        },
+        {
+          "file": "checks/7-remount.json",
+          "checks/7-remount.json": "70a9927e1a52c9eeaa5cc8148bed932cade1cc1593caee5b0009df5243de3e0b"
+        }
+      ]
+    },
+    {
+      "directory": "benchmarks/results/tsx-template-boundaries-runs/2026-10-18T13-21-18-494Z-55a8b8ba",
+      "engine": "glass-easel",
+      "originalState": "passed",
+      "fixture": "tests/fixtures/tsx/boundaries.tsx",
+      "inputs": {
+        "probe.json": "a970bde8b8af3cf08f69bae7840bca021f7bc023a1e868f61c9c943e9300a096",
+        "probe.mjs": "62d6bdd68ab88e0d86cac9581d106e161272e0eac3c68d17380eedbf4e96c50a",
+        "run.json": "ff3aa09c317c61b3e798c851da18ad8ea1c92bbf596b039d2a62244e44b8fc01"
+      },
+      "checks": [
+        {
+          "file": "checks/0-initial.json",
+          "checks/0-initial.json": "30e3a62791303874594680df604998a1dc16484e4de365e42b8181f3f298fbb4"
+        },
+        {
+          "file": "checks/1-event.json",
+          "checks/1-event.json": "2350ab6c06669e4fa9b3a27185b2a7be97895aa984c6ef0b1946a7a5f4a3c5c5"
+        },
+        {
+          "file": "checks/2-reorder.json",
+          "checks/2-reorder.json": "901e557d00c79e70c107d2893a615a4f13885fa2b8ab47a3055011cb3d9cc57b"
+        },
+        {
+          "file": "checks/3-moved-leaf.json",
+          "checks/3-moved-leaf.json": "af24fabb8ff0faa95b20957a2d509a4fd7daf555b860c69d46ec9a3383dbee2b"
+        },
+        {
+          "file": "checks/4-remove-branch.json",
+          "checks/4-remove-branch.json": "ed698b3527fdd0875b901cef2a55d3fffdf1c45a6b9e74a04714c254e9e25074"
+        },
+        {
+          "file": "checks/5-stale-event.json",
+          "checks/5-stale-event.json": "61416d6b80c19c2d271a7c7355fbee3377f424dae991a578c3e66f24d658e87e"
+        },
+        {
+          "file": "checks/6-hidden.json",
+          "checks/6-hidden.json": "22ef9728e2ec1982bb4e0cea9958c0e55c20cf119b7d8ddf60a86afad06bb601"
+        },
+        {
+          "file": "checks/7-remount.json",
+          "checks/7-remount.json": "7ce017691f16890909a381d91006bdeaf8d346d5ed23419081825aa2eb7a4bd9"
+        }
+      ]
+    },
+    {
+      "directory": "benchmarks/results/tsx-template-boundaries-runs/2026-10-18T13-23-01-112Z-fa93382f",
+      "engine": "exparser",
+      "originalState": "passed",
+      "fixture": "tests/fixtures/tsx/boundaries-chain.tsx",
+      "inputs": {
+        "probe.json": "9d4235ff9361feab2af002d08d46b6fcaf8c00b4031243ccab5d016b13c9aad7",
+        "probe.mjs": "62d6bdd68ab88e0d86cac9581d106e161272e0eac3c68d17380eedbf4e96c50a",
+        "run.json": "1676565d1d34fe3bfb6855f2bbfc974ac0d507d86270d21c6a973533652c3816"
+      },
+      "checks": [
+        {
+          "file": "checks/0-initial.json",
+          "checks/0-initial.json": "64846e642e276a7f2ac4a184e14d478f3d0d19735db0b31ed0a4e1816b989166"
+        },
+        {
+          "file": "checks/1-event.json",
+          "checks/1-event.json": "85ab3249a4ff387249a46b8d2d33ed3be07dd9f15db96ca9bdc65a61cdb5475f"
+        },
+        {
+          "file": "checks/2-reorder.json",
+          "checks/2-reorder.json": "180b0a295211a18a46e37592fac7b33aa26a08d05115999bc4f38713bc72f76c"
+        },
+        {
+          "file": "checks/3-moved-leaf.json",
+          "checks/3-moved-leaf.json": "3f7c4c709a0b6f32003ec121c385934b007bea2749c9358f40f84fcd30ad2f2b"
+        },
+        {
+          "file": "checks/4-remove-branch.json",
+          "checks/4-remove-branch.json": "5bac6e6b1a11b8160da9c4b7dcb8c2d398313b3ef3bb620894169e21efecf021"
+        },
+        {
+          "file": "checks/5-stale-event.json",
+          "checks/5-stale-event.json": "949e59ef264b8a2a0956e2933fd2fa393ffdad97e65d1a5b5c3dbaead6b6ac73"
+        },
+        {
+          "file": "checks/6-hidden.json",
+          "checks/6-hidden.json": "464bb9cd2e4008ef613aaecd4f17f24af8ac3c4619f47424e4fee10b17821359"
+        },
+        {
+          "file": "checks/7-remount.json",
+          "checks/7-remount.json": "dae79b0fba8d47bbc3647595ee47694aef1cda7600caafbc1b2c9b58320c12d8"
+        }
+      ]
+    },
+    {
+      "directory": "benchmarks/results/tsx-template-boundaries-runs/2026-10-18T13-24-32-735Z-014ac7be",
+      "engine": "exparser",
+      "originalState": "passed",
+      "fixture": "tests/fixtures/tsx/boundaries-distinct.tsx",
+      "inputs": {
+        "probe.json": "a00b29bf4e3c3c5972ed2311ceb8adaf5e16a4a4ff8890241311a4191541d39c",
+        "probe.mjs": "62d6bdd68ab88e0d86cac9581d106e161272e0eac3c68d17380eedbf4e96c50a",
+        "run.json": "bee5382ff4cc66087a393968887c00ff5fc0c92c514c92dfad6a28f81d559f60"
+      },
+      "checks": [
+        {
+          "file": "checks/0-initial.json",
+          "checks/0-initial.json": "0b4352e896b3f0eb5ff9d58aa335e765ba5078e0cebb3c9a092f21a178cb6192"
+        },
+        {
+          "file": "checks/1-event.json",
+          "checks/1-event.json": "81705e1e8f4dc0fb0a541e04b6f56b2245fcaf1030ed96ed63f96d69c24688b5"
+        },
+        {
+          "file": "checks/2-reorder.json",
+          "checks/2-reorder.json": "982b703c54292807c018e872df515c4bd7f427f3d35621f0a26d206cf7b4f400"
+        },
+        {
+          "file": "checks/3-moved-leaf.json",
+          "checks/3-moved-leaf.json": "01eee37b94f662b41f75281de976759f71e70f79e4d4898b6a16435c099b6a0a"
+        },
+        {
+          "file": "checks/4-remove-branch.json",
+          "checks/4-remove-branch.json": "4d0b5099389273b861ee90ed7e08c84c19b07f6e5099448f5b701f2a38d7807a"
+        },
+        {
+          "file": "checks/5-stale-event.json",
+          "checks/5-stale-event.json": "62763e0bb5e7b9203c78ca476e3aac856b119c8874dea13c8d55ddcec1b025e4"
+        },
+        {
+          "file": "checks/6-hidden.json",
+          "checks/6-hidden.json": "9263bce645f364c212ef599b4070a98eccc35615f5b67cafbb15cdba1c0bf500"
+        },
+        {
+          "file": "checks/7-remount.json",
+          "checks/7-remount.json": "0a8b4689cccd93158c4089bb1e1ad3ef12a886dc28287f8cb6541213d6f51709"
+        }
+      ]
+    }
+  ]
+}

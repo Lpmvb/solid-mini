@@ -1,0 +1,5 @@
+<template name="sm_text">{{v}}</template>
+<template name="sm_list"><block wx:for="{{items}}" wx:key="k"><template is="{{item.node.t}}" data="{{...item.node}}"/></block></template>
+<template name="sm_recursive"><sm-internal-node node="{{node}}" bindsmrelay="__sm_relay"/></template>
+<template name="sm_a28514104fda_0"><view class="page"><text class="eyebrow">PROJECT / OVERVIEW</text><text class="title">进度，也是积累。</text><text id="detail-summary"><template is="{{c0.t}}" data="{{...c0}}"/>/<template is="{{c1.t}}" data="{{...c1}}"/> 已完成</text><button id="back" data-sm-tap="{{e0}}" bindtap="__sm_event">返回工作台</button></view></template>
+<template is="{{__sm.t}}" data="{{...__sm}}"/>

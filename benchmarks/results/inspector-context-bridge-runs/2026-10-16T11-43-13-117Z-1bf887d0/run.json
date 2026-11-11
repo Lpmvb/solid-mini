@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T11-43-13-117Z-1bf887d0",
+  "startedAt": "2026-10-16T11:43:13.122Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'service cleanup: Error: {\"columnNumber\":30,\"exception\":{\"className\":\"Error\",\"description\":\"Error: Diagnostic listener remains\\\\n    at _.<anonymous> (<anonymous>:2:37)\",\"objectId\":\"-5344804152994971979.4.17\",\"subtype\":\"error\",\"type\":\"object\"},\"exceptionId\":1,\"lineNumber\":1,\"scriptId\":\"68\",\"text\":\"Uncaught\"}'\n+ ]\n- []\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-context-bridge.mjs:166:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+  "finishedAt": "2026-10-16T11:43:13.874Z"
+}

@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-18T13-07-59-488Z-1a12867e",
+  "startedAt": "2026-10-18T13:07:59.489Z",
+  "state": "failed",
+  "error": "TypeError: Cannot read properties of undefined (reading 'dataset')\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-tsx-boundaries.mjs:64:51",
+  "finishedAt": "2026-10-18T13:08:10.556Z"
+}

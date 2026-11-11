@@ -1,8 +1,0 @@
-<view id="window-summary" data-start="{{windowStart}}" data-end="{{windowEnd}}" data-total="{{windowTotal}}" data-visible="{{windowVisible}}" data-count="{{listData.length}}">{{windowStart}}-{{windowEnd}} / {{windowTotal}}</view>
-<block wx:if="{{windowVisible}}">
-  <view wx:for="{{listData}}" wx:for-index="rowIndex" wx:key="id" class="window-row"
-    data-id="{{item.id}}" data-type="{{item.type}}" data-city="{{item.city}}" data-limit="{{item.limit}}"
-    data-amount="{{listDataAmount[rowIndex]}}" data-valid="{{item.valid}}" data-date="{{item.date}}">
-    <text>{{item.id}} / {{item.type}} / {{item.city}} / {{item.limit}} / {{listDataAmount[rowIndex]}} / {{item.valid}} / {{item.date}}</text>
-  </view>
-</block>

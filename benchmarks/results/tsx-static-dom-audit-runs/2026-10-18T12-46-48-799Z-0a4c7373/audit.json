@@ -1,0 +1,107 @@
+{
+  "state": "passed",
+  "scope": "Independent visible-text and 58 native element geometry comparisons. Raw formatting whitespace intentionally differs; screenshot hashes do not assert pixel equality or static performance.",
+  "runs": [
+    {
+      "directory": "benchmarks/results/tsx-static-dom-runs/2026-10-18T12-30-12-376Z-706cd25d",
+      "inputs": {
+        "probe.json": "03ffc0d7e614bde8217d8d0e2d02d15da4f4e9de1ab1a11bb27b078ba99c2fcc",
+        "probe.mjs": "2785e3f2bed407550c4c6aa26764adc000bc07e936759bca5e0f9e1a3485591c",
+        "run.json": "63469b472924d2138399268c4826c309158282d8515139c179265a954a0f69ba",
+        "native.json": "6f14c9e82d2622c21ff581c7748aeb29918977af03b641f67362420501836147",
+        "solid.json": "39d28e2191cc201ffa9a7799627bebfbf22214cd6f9ab742c5fff2b225da8a31",
+        "solid-tsx.json": "7f523f4eb9858b9e01f7173d0e84eb245107c9fdbf462c6065294ca41eaed43a"
+      },
+      "visibleTextEqual": false,
+      "geometryDeltas": [
+        {
+          "index": 5,
+          "native": {
+            "x": 120.890625,
+            "y": 610.140625,
+            "width": 194,
+            "height": 18
+          },
+          "tsx": {
+            "x": 117,
+            "y": 610.140625,
+            "width": 194,
+            "height": 18
+          }
+        }
+      ],
+      "rawTextLengths": [
+        6148,
+        6148,
+        5480
+      ]
+    },
+    {
+      "directory": "benchmarks/results/tsx-static-dom-runs/2026-10-18T12-35-52-932Z-7214e877",
+      "inputs": {
+        "probe.json": "7e0a0c9ac92ab568fe2fef581cca101d44d22568d92a06a2796c8288dde0c903",
+        "probe.mjs": "2785e3f2bed407550c4c6aa26764adc000bc07e936759bca5e0f9e1a3485591c",
+        "run.json": "c1dc24a071fc066312591c40b29c6a2e8d2cd20f52f62f6369eee9a6db7e6726",
+        "native.json": "ee84ada41e9a828915b00da8636c061c5b32ac7f7d772f581d59b3f533018711",
+        "solid.json": "015fe5eee667a4dd8978cb7c589ff3e062cf6ba833e10a6a9385b2bfd3e0e878",
+        "solid-tsx.json": "2e23576b08c51330638f69f917cba989b98559313af391cc608a26e45ce7a416"
+      },
+      "visibleTextEqual": true,
+      "geometryDeltas": [],
+      "rawTextLengths": [
+        6148,
+        6148,
+        5552
+      ]
+    }
+  ],
+  "dynamicEquivalence": [
+    {
+      "file": "vendor/solid-mini.js",
+      "sha256": "7fecdfcd3c4612b3fe84ba23137d6a59639a2fe309449624da80b711b102eb80"
+    },
+    {
+      "file": "pages/solid-tsx/index.js",
+      "sha256": "f398abca632aded482885968553f1307773d872ff65850c0ee82a7f5037df3b6"
+    },
+    {
+      "file": "pages/solid-tsx/index.wxml",
+      "sha256": "b9b44cb761c1c25b3f7306e181903c814a06e47b42f103edbc33eca0215607a0"
+    },
+    {
+      "file": "pages/solid-tsx/index.wxss",
+      "sha256": "44c6675579c13859ebf24f9eac7cf7fcec34a1202ec874c25f3670e4f8b30bfb"
+    },
+    {
+      "file": "pages/solid-tsx/index.json",
+      "sha256": "62b81a2fdc25f5c7ce353721a6b49cb0c3121a10138314c067b09e366e4df5cc"
+    },
+    {
+      "file": "components/solid-tsx/index.js",
+      "sha256": "07b8c171f8978e945f446d2263de73e463a12b2ff10ab04e867057fb30b5b105"
+    },
+    {
+      "file": "components/solid-tsx/index.wxml",
+      "sha256": "d2420603c3863032bff8a84b955b021d6e15d72b85a7014eab2480e5f54b7914"
+    },
+    {
+      "file": "components/solid-tsx/index.wxss",
+      "sha256": "7ce2ddfed578651885a0737b4a05352b880a5499c6adf3ca54efb5d2ac5b01c4"
+    },
+    {
+      "file": "components/solid-tsx/index.json",
+      "sha256": "f48c8e400ab8eb7aa599888cada25f002b3ab59fd0a490a648d577256b250be4"
+    }
+  ],
+  "formalInputDrift": [
+    {
+      "file": "benchmarks/build-upstream-tsx.mjs",
+      "before": "9cea80ab017b3218eef2f9b49509fc76ceb277a9685b1961504c46a2f75c9a84",
+      "after": "d6753e43f6ea34b2fb696e85969a45ebafd3edff7957231ea1cfe1d77396c98f"
+    }
+  ],
+  "sourceInputs": {
+    "benchmarks/build-upstream-tsx.mjs": "d6753e43f6ea34b2fb696e85969a45ebafd3edff7957231ea1cfe1d77396c98f",
+    "benchmarks/tests/upstream-tsx.test.mjs": "073392aabad6f09e07d8ce954fe07805d0c351e7fc6b1f86e9df0e18a14d8369"
+  }
+}

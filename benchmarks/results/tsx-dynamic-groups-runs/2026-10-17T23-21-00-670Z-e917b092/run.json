@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-17T23-21-00-670Z-e917b092",
+  "startedAt": "2026-10-17T23:21:00.672Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'Error: Previous native callbacks remain pending\\n' +\n+     '    at Page.s.onLoad (weapp:///http://127.0.0.1:59452/appservice/getmainpackagebundle.js?t=wechat&s=&v=c2e6b71dc8981a64280ff392d05b5be5:4047:28)\\n' +\n+     '    at di.<anonymous> (http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:465997)\\n' +\n+     '    at s.__callPageLifeTime__ (http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:465790)\\n' +\n+     '    at http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:477456\\n' +\n+     '    at http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:441109\\n' +\n+     '    at http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:482829\\n' +\n+     '    at http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:441109\\n' +\n+     '    at http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:486449\\n' +\n+     '    at http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:441109\\n' +\n+     '    at Er (http://127.0.0.1:59452/__dev__/WASubContext.js?t=wechat&v=3.16.2:1:487468)'\n+ ]\n- []\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-tsx-groups.mjs:65:133",
+  "finishedAt": "2026-10-17T23:21:12.091Z"
+}

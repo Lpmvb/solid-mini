@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-17T14-52-17-442Z-c7ae32d5",
+  "startedAt": "2026-10-17T14:52:17.444Z",
+  "state": "failed",
+  "error": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-guard-audit-runs/2026-10-17T14-52-17-442Z-c7ae32d5/app.mjs' imported from /Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-guard-audit-runs/2026-10-17T14-52-17-442Z-c7ae32d5/archived-compiler.mjs\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at #resolve (node:internal/modules/esm/loader:687:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)\n    at ModuleJob.link (node:internal/modules/esm/module_job:381:17)",
+  "finishedAt": "2026-10-17T14:52:17.613Z"
+}

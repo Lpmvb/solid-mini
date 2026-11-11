@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-14T10-13-19-601Z-ee0890e4",
+  "startedAt": "2026-10-14T10:13:19.606Z",
+  "state": "failed",
+  "error": "Error: Navigation did not reach pages/home/index\n    at waitRoute (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:104:11)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:136:3",
+  "finishedAt": "2026-10-14T10:13:42.857Z"
+}

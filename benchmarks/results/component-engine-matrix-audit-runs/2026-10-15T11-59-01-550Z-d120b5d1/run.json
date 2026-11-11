@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T11-59-01-550Z-d120b5d1",
+  "startedAt": "2026-10-15T11:59:01.558Z",
+  "state": "failed",
+  "error": "Error: ENOENT: no such file or directory, open 'file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-component-engine-matrix.mjs'\n    at async open (node:internal/fs/promises:1345:25)\n    at async readFile (node:internal/fs/promises:2003:14)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-component-engine-matrix.mjs:82:63",
+  "finishedAt": "2026-10-15T11:59:01.899Z"
+}

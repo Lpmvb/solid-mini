@@ -1,0 +1,92 @@
+import { createSignal, For, Show } from 'solid-js';
+import { createList } from '../src/list.js';
+import type { MiniEvent } from '../src/runtime.js';
+import type { NativeAttributes } from 'solid-mini/jsx-runtime';
+import {
+  action, children, createContext, createMemo, createOptimistic, createOptimisticStore,
+  createProjection, createStore, Errored, lazy, Loading, Match, merge, omit, Repeat, Reveal, Switch,
+  createErrorBoundary, createLoadingBoundary, createRevealOrder,
+  type Component, type ComponentProps, type ParentComponent,
+} from 'solid-mini';
+
+declare module 'solid-mini/jsx-runtime' {
+  namespace JSX {
+    interface IntrinsicElements { 'typed-counter': NativeAttributes<{ value: number }> }
+  }
+}
+const native = <typed-counter value={1} onValueChange={(event: MiniEvent) => event.detail} />;
+// @ts-expect-error registered native properties keep their declared type
+const badNativeProperty = <typed-counter value="wrong" />;
+// @ts-expect-error a custom event handler must be a function
+const badNativeEvent = <typed-counter value={1} onValueChange="change" />;
+
+function Child(props: { value: number }) { return <text>{props.value}</text>; }
+export function Page() {
+  const [value, setValue] = createSignal(0);
+  return <view>
+    <button disabled={false} onTap={(event: MiniEvent) => setValue(n => n + 1)}>{value()}</button>
+    <Show when={value()}><Child value={value()} /></Show>
+  </view>;
+}
+// @ts-expect-error props remain statically typed
+const badProp = <Child value="wrong" />;
+// @ts-expect-error event handlers are functions
+const badEvent = <button onTap="increment" />;
+// @ts-expect-error a browser DOM tag is not a WeChat primitive
+const browserElement = <div />;
+
+export function Lists() {
+  const list = createList([{ id: 'a', label: 'A' }], { key: 'id', fields: ['label'] });
+  return <view>
+    <For each={list.rows()}>{(row, index) => <text data-index={index()}>{row.label}</text>}</For>
+    <For each={list.rows()} keyed={row => row.id}>{(row, index) => <text>{row().label}{index()}</text>}</For>
+    <For each={list.rows()} keyed={false}>{(row, index) => <text>{row().label}{index}</text>}</For>
+  </view>;
+}
+
+const Theme = createContext('default');
+const UI = { Child };
+const Async = lazy(async () => ({ default: Child }));
+const Named = lazy(async () => ({ Label: Child }), { export: 'Label' });
+const props: ComponentProps<typeof Child> = { value: 1 };
+const nativeProps: ComponentProps<{ value: NumberConstructor }> = { value: 1 };
+// @ts-expect-error Solid component prop extraction retains value types
+const invalidExtracted: ComponentProps<typeof Child> = { value: 'wrong' };
+const Wrapper: ParentComponent = props => <>{children(() => props.children)()}</>;
+const Typed: Component<{ value: number }> = Child;
+
+export function Solid2Types() {
+  const [source] = createSignal(1);
+  const [derived] = createSignal(() => source() * 2);
+  const [store] = createStore({ amount: 1 });
+  const projected = createProjection(() => [{ id: 'a', amount: store.amount }], [], { key: 'id' });
+  const [optimistic, setOptimistic] = createOptimistic(() => source());
+  const [optimisticStore, setOptimisticStore] = createOptimisticStore(() => ({ amount: store.amount }), { amount: 0 });
+  const resource = createMemo(async () => String(source()));
+  const save = action(function* () {
+    setOptimistic(2); setOptimisticStore(draft => { draft.amount = 2; });
+    yield Promise.resolve();
+  });
+  const selected = omit(merge({ ...props, ignored: true }, () => ({ value: source() })), 'ignored');
+  const low = createErrorBoundary(() => createLoadingBoundary(() => resource(), () => 'pending'), error => String(error()));
+  const reveal = createRevealOrder(() => low, { order: () => 'together' });
+  return <Theme value="mini"><Wrapper>
+    <UI.Child {...selected} /><Typed {...props} /><text>{derived()}{projected[0].amount}{optimistic()}{optimisticStore.amount}</text>
+    <button {...{ disabled: false, onTap: () => save() }}>save</button>
+    <Switch fallback="empty"><Match when={source() > 0}>{value => <text>{String(value())}</text>}</Match></Switch>
+    <Repeat count={source()}>{index => <text>{index}</text>}</Repeat>
+    <Errored fallback={(error, reset) => <button onTap={reset}>{String(error())}</button>}>
+      <Reveal order="sequential" collapsed><Loading on={source()} fallback="pending">
+        <Async value={1} /><Named value={1} /><text>{resource()}{reveal}</text>
+      </Loading></Reveal>
+    </Errored>
+  </Wrapper></Theme>;
+}
+// @ts-expect-error member expressions and spreads do not erase component prop types
+const invalidSpread = <UI.Child {...{ value: 'bad' }} />;
+// @ts-expect-error async component preserves its prop type
+const invalidLazy = <Async value="bad" />;
+// @ts-expect-error only upstream reveal orders are accepted
+const invalidOrder = <Reveal order="reverse" />;
+// @ts-expect-error Repeat children receive a number, not an accessor
+const invalidRepeat = <Repeat count={2}>{index => <text>{index()}</text>}</Repeat>;

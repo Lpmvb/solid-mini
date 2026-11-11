@@ -1,0 +1,9 @@
+{
+  "state": "passed",
+  "scope": "Read-only offline integrity and current formal model replay; no live SDK/device run and no historical replay claim.",
+  "retainedFiles": 4375,
+  "currentSamples": 564,
+  "currentChecksReplayed": 576,
+  "androidSamples": 500,
+  "androidFiles": 1462
+}

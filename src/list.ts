@@ -1,9 +1,14 @@
 import {
-  createEffect, createRoot, createSignal, createStore, deep, getOwner, onCleanup, runWithOwner,
+  createRoot, createSignal, createStore, deep, getOwner, onCleanup, runWithOwner,
   type Accessor,
 } from '@solidjs/signals';
 import type { Bridge, Channel } from './bridge.js';
+import { observeBinding } from './binding.js';
+import { createListBinding, type ListBinding } from './list-binding.js';
 import { isPathKey, snapshot, unsafeNames, valueSnapshot, type ValueSnapshot } from './json.js';
+
+export type { ListBinding } from './list-binding.js';
+export { checkList, connectList } from './list-binding.js';
 
 export type ListKey = string | number;
 type ReadonlyRow<T> = T extends object ? { readonly [P in keyof T]: ReadonlyRow<T[P]> } : T;
@@ -12,8 +17,6 @@ export interface ListOptions<T, K extends keyof T & string> {
   /** Top-level displayed fields; key is included automatically. */
   fields: readonly (keyof T & string)[];
 }
-const listBrand: unique symbol = Symbol('solid-mini.list');
-export interface ListBinding { readonly [listBrand]: true }
 export interface ListState<T extends object, K extends keyof T & string> extends ListBinding {
   rows: Accessor<readonly ReadonlyRow<T>[]>;
   /** Functional patches compose even before Solid flushes. Keys cannot change. */
@@ -46,8 +49,10 @@ export function bindList<T extends object, K extends keyof T & string>(
   if (!Array.isArray(options.fields) || options.fields.some(field => typeof field !== 'string' || unsafeNames.has(field))) {
     throw new TypeError('Invalid list fields');
   }
-  const binding: ListBinding = { [listBrand]: true };
-  definitions.set(binding, { source, key: options.key, fields: [...new Set([options.key, ...options.fields])] });
+  const definition = { source, key: options.key, fields: [...new Set([options.key, ...options.fields])] };
+  const binding = createListBinding((name, bridge, report, immediate) =>
+    connectDefinition(name, definition, bridge, report, immediate));
+  definitions.set(binding, definition);
   return binding;
 }
 
@@ -123,13 +128,10 @@ export function createList<T extends object, K extends keyof T & string>(
   });
 }
 
-export function checkList(binding: ListBinding): void {
-  if (!definitions.has(binding)) throw new TypeError('lists bindings must come from createList or bindList');
-}
-
 /** Each list owns a channel; structure changes invalidate every old child path. */
-export function connectList(name: string, binding: ListBinding, bridge: Bridge, report: (error: unknown) => void): void {
-  const { source, key, fields } = definitions.get(binding)!;
+function connectDefinition(name: string | (() => string), definition: Definition, bridge: Bridge, report: (error: unknown) => void,
+  immediate = false): void {
+  const { source, key, fields } = definition;
   const owner = getOwner();
   type Values = ValueSnapshot[];
   type Entry = { row: object; key: ListKey; index: number; initial: boolean; values?: Values; dispose(): void };
@@ -151,6 +153,7 @@ export function connectList(name: string, binding: ListBinding, bridge: Bridge, 
     waiting: () => active && valid && waitingRows > 0,
     prepare() {
       if (!active || !valid) return;
+      const path = typeof name === 'function' ? name() : name;
       if (version !== acknowledgedVersion) {
         if (invalidRows) return;
         const sentVersion = version;
@@ -158,7 +161,7 @@ export function connectList(name: string, binding: ListBinding, bridge: Bridge, 
         const data = (fallback ?? sent.map(([, values]) => values)).map(object);
         dirty.clear();
         return {
-          patch: { [name]: data },
+          patch: { [path]: data },
           acknowledge() { acknowledgedVersion = sentVersion; acknowledged = new Map(sent); },
           failed() { acknowledgedVersion = -1; },
         };
@@ -170,7 +173,7 @@ export function connectList(name: string, binding: ListBinding, bridge: Bridge, 
         const before = acknowledged.get(entry);
         for (let i = 0; i < fields.length; i++) {
           if (entry.values[i].encoded !== before?.[i].encoded) {
-            patch[`${name}[${entry.index}].${fields[i]}`] = entry.values[i].data;
+            patch[`${path}[${entry.index}].${fields[i]}`] = entry.values[i].data;
             sent.set(entry, entry.values);
           }
         }
@@ -194,7 +197,7 @@ export function connectList(name: string, binding: ListBinding, bridge: Bridge, 
     waitingRows = 0;
   }
   onCleanup(() => { active = false; clear(); acknowledged.clear(); });
-  createEffect(() => {
+  observeBinding(() => {
     const rows = source();
     if (!Array.isArray(rows)) throw new TypeError('List source must be an array');
     const seen = new Set<ListKey>();
@@ -206,57 +209,51 @@ export function connectList(name: string, binding: ListBinding, bridge: Bridge, 
       return { row, key: id };
     });
     return { structure, full: duplicate || !pathSafe ? Array.from(rows, readFields) : undefined };
-  }, {
-    effect({ structure, full }) {
-      valid = true;
-      if (full) {
-        clear(); fallback = full; version++;
-      } else {
-        let changed = !!fallback || entries.length !== structure.length;
-        fallback = undefined;
-        const next = structure.map(({ row, key: id }, index) => {
-          let entry = byKey.get(id);
-          if (!entry || entry.row !== row) {
-            entry = { row, key: id, index, initial: true, dispose() {} };
-            const target = entry;
-            invalidRows++;
-            waitingRows++;
-            runWithOwner(owner, () => createRoot(dispose => {
-              target.dispose = dispose;
-              createEffect(() => readFields(row), {
-                effect(values) {
-                  if (target.initial) { target.initial = false; waitingRows--; }
-                  if (!target.values) invalidRows--;
-                  target.values = values;
-                  dirty.add(target);
-                  bridge.submit(channel);
-                },
-                error(error) {
-                  if (target.initial) { target.initial = false; waitingRows--; }
-                  if (target.values) invalidRows++;
-                  target.values = undefined;
-                  dirty.delete(target);
-                  report(error);
-                },
-              });
-            }));
-          }
-          if (entries[index] !== entry) changed = true;
-          entry.index = index;
-          return entry;
-        });
-        const kept = new Set(next);
-        for (const entry of entries) if (!kept.has(entry)) {
-          if (!entry.values) invalidRows--;
-          if (entry.initial) waitingRows--;
-          entry.dispose(); dirty.delete(entry);
+  }, ({ structure, full }) => {
+    valid = true;
+    if (full) {
+      clear(); fallback = full; version++;
+    } else {
+      let changed = !!fallback || entries.length !== structure.length;
+      fallback = undefined;
+      const next = structure.map(({ row, key: id }, index) => {
+        let entry = byKey.get(id);
+        if (!entry || entry.row !== row) {
+          entry = { row, key: id, index, initial: true, dispose() {} };
+          const target = entry;
+          invalidRows++;
+          waitingRows++;
+          runWithOwner(owner, () => createRoot(dispose => {
+            target.dispose = dispose;
+            observeBinding(() => readFields(row), values => {
+              if (target.initial) { target.initial = false; waitingRows--; }
+              if (!target.values) invalidRows--;
+              target.values = values;
+              dirty.add(target);
+              bridge.submit(channel);
+            }, error => {
+              if (target.initial) { target.initial = false; waitingRows--; }
+              if (target.values) invalidRows++;
+              target.values = undefined;
+              dirty.delete(target);
+              report(error);
+            }, immediate);
+          }));
         }
-        entries = next;
-        byKey = new Map(entries.map(entry => [entry.key, entry]));
-        if (changed) version++;
+        if (entries[index] !== entry) changed = true;
+        entry.index = index;
+        return entry;
+      });
+      const kept = new Set(next);
+      for (const entry of entries) if (!kept.has(entry)) {
+        if (!entry.values) invalidRows--;
+        if (entry.initial) waitingRows--;
+        entry.dispose(); dirty.delete(entry);
       }
-      bridge.submit(channel);
-    },
-    error(error) { valid = false; report(error); },
-  });
+      entries = next;
+      byKey = new Map(entries.map(entry => [entry.key, entry]));
+      if (changed) version++;
+    }
+    bridge.submit(channel);
+  }, error => { valid = false; report(error); }, immediate);
 }

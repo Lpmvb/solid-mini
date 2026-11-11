@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T16-54-02-398Z-337d02c1",
+  "startedAt": "2026-10-15T16:54:02.400Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(!after.some(v => [leg.engine.app.id, leg.engine.view.id, leg.engine.ui.id].includes(v.id)))\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/release-glass-easel-completed-pair.mjs:47:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+  "finishedAt": "2026-10-15T16:54:02.736Z"
+}

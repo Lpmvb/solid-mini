@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T05-41-41-132Z-9c0f8e36",
+  "startedAt": "2026-10-15T05:41:41.136Z",
+  "state": "failed",
+  "error": "Error: AppService windowSnapshot: Error: Component row witness ids invalid: 4999 unique for 5000 rows\n    at di.<anonymous> (http://127.0.0.1:17141/appservice/getmainpackagebundle.js?t=wechat&s=&v=53b2e31f5b70971bc01aeabe1b153eee:16042:19)\n    at s (http://127.0.0.1:17141/appservice/@babel/runtime/helpers/regeneratorRuntime.js?forceSync=true:1:1511)\n    at Generator.<anonymous> (http://127.0.0.1:17141/appservice/@babel/runtime/helpers/regeneratorRuntime.js?forceSync=true:1:2848)\n    at Generator.next (http://127.0.0.1:17141/appservice/@babel/runtime/helpers/regeneratorRuntime.js?forceSync=true:1:1874)\n    at asyncGeneratorStep (http://127.0.0.1:17141/appservice/@babel/runtime/helpers/asyncToGenerator.js?forceSync=true:1:829)\n    at c (http://127.0.0.1:17141/appservice/@babel/runtime/helpers/asyncToGenerator.js?forceSync=true:1:1048)\n    at callLongRunning (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-long-call.mjs:41:39)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async accept (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:138:28)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:158:9",
+  "finishedAt": "2026-10-15T05:49:36.442Z"
+}

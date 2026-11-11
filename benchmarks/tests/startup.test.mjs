@@ -83,11 +83,15 @@ test('startup application instrumentation is preserved in the sealed artifact an
 });
 
 test('navigation to a startup page with a row-count query matches the route, preserving the query', async () => {
-  const mini = { evaluate: async fn => String(fn).includes('return page')
-    ? { route: 'pages/startup/index', ready: true } : null,
+  const page = { route: 'before', data: {}, __renderReady: true };
+  const context = vm.createContext({ getCurrentPages: () => [page] });
+  const mini = { evaluate: async fn => vm.runInContext(`(${fn})()`, context),
   callWxMethod: async (method, options) => {
     assert.equal(method, 'reLaunch');
     assert.equal(options.url, '/pages/startup/index?rows=1000');
+    assert.equal(page.__renderReady, false);
+    page.route = options.url.replace(/^\//, '').split('?')[0];
+    page.__renderReady = true;
   } };
   assert.equal((await navigate(mini, '/pages/startup/index?rows=1000')).route, 'pages/startup/index');
 });

@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "native-counter": "/components/counter/index",
+    "sm-internal-node": "./index.recursive/index"
+  }
+}

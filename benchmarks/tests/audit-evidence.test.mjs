@@ -74,7 +74,8 @@ test('list and encoding experiments, rendered columns, column UI, resources, siz
     ['column-list', 'column-list.json'], ['wechat-columns', 'results.json'],
     ['wechat-column-ui', 'results.json'], ['window-list', 'window-list.json'],
     ['wechat-window', 'results.json'], ['encoding', 'encoding.json'],
-    ['size', 'size.json'], ['wechat-startup', 'startup.json']]) {
+    ['size', 'size.json'], ['wechat-startup', 'startup.json'],
+    ['wechat-column-component-probe', 'witness-probe.json'], ['tsx', 'tsx.json']]) {
     const directory = `benchmarks/results/${kind}-runs/one`;
     await mkdir(path.join(root, directory), { recursive: true });
     await writeFile(path.join(root, directory, 'run.json'), JSON.stringify({ runId: 'one', state: 'complete' }));
@@ -85,8 +86,8 @@ test('list and encoding experiments, rendered columns, column UI, resources, siz
     }));
   }
   const inventory = await auditInventory(root);
-  assert.equal(inventory.reports.length, 10);
-  assert.equal(inventory.runs.length, 10);
+  assert.equal(inventory.reports.length, 12);
+  assert.equal(inventory.runs.length, 12);
   for (const report of inventory.reports) {
     assert.equal(report.runState, 'complete');
     assert.equal(report.artifacts.length, 1);

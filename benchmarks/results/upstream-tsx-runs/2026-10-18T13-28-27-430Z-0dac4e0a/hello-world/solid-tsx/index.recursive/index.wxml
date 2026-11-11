@@ -1,0 +1,5 @@
+<template name="sm_text">{{v}}</template>
+<template name="sm_list"><block wx:for="{{items}}" wx:key="k"><template is="{{item.node.t}}" data="{{...item.node}}"/></block></template>
+<template name="sm_recursive"><sm-internal-node node="{{node}}" bindsmrelay="__sm_relay"/></template>
+<template name="sm_d178ab75c090_0"><view><template is="{{c0.t}}" data="{{...c0}}"/></view></template>
+<block wx:if="{{node}}"><template is="{{node.t}}" data="{{...node}}"/></block>

@@ -1,7 +1,0 @@
-{
-  "generatedAt": "2026-10-13T02:13:06.470Z",
-  "state": "failed",
-  "error": "Error: native page.data timed out after 60000 ms\n    at Timeout.<anonymous> (file:///Users/lpmvb/Documents/Codex/2026-06-16/raft-daemon-pm2-log/solid-mini/benchmarks/run-wechat.mjs:12:37)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)",
-  "cliPath": "/Applications/wechatwebdevtools.app/Contents/MacOS/cli",
-  "project": "wechat-test"
-}

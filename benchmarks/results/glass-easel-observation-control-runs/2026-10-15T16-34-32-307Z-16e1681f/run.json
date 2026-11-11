@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T16-34-32-307Z-16e1681f",
+  "startedAt": "2026-10-15T16:34:32.308Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Original AppService exited; preserve it and use a separately sealed diagnostic target\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-glass-easel-observation-control.mjs:107:3",
+  "finishedAt": "2026-10-15T16:34:32.383Z"
+}

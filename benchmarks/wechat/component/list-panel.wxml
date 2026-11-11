@@ -1,0 +1,15 @@
+<view>{{title}}</view>
+<block wx:if="{{visible}}">
+  <block wx:if="{{!mirrored}}">
+  <view wx:for="{{items}}" wx:key="id" class="panel-row"
+    data-id="{{item.id}}" data-amount="{{item.amount}}" data-city="{{item.city}}">
+    <text>{{item.id}} / {{item.city}} / {{item.amount}}</text>
+    <text wx:if="{{item.amount >= 20}}" class="panel-high" data-id="{{item.id}}">HIGH</text>
+    <text wx:else class="panel-low" data-id="{{item.id}}">LOW</text>
+  </view>
+  </block>
+  <block wx:else>
+  <view wx:for="{{mirror}}" wx:key="id" class="mirror-row"
+    data-id="{{item.id}}" data-amount="{{item.amount}}" data-city="{{item.city}}">{{item.amount}}</view>
+  </block>
+</block>

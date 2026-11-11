@@ -1,0 +1,1 @@
+<view><text class="row" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" data-value="{{item.value}}">{{item.value}}</text></view>

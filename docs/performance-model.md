@@ -4,7 +4,7 @@
 
 本页诊断表保留旧 `costs.json` 的通用 `data` 模式测量与当时的实施建议。可选列表细粒度绑定随后已落地；减少通用模式重复编码仍未实施。现行待做顺序见 [工作清单](../.agents/docs/work-plan.md)，报告与源码的关系见 [性能证据现状](../.agents/docs/evidence-status.md)。
 
-本轮新增独立诊断脚本 [`profile-node.mjs`](../benchmarks/profile-node.mjs)，没有修改生产运行时、adapter 或原有排名数据。2026-10-13，Apple M2 / Node v24.21.0，每模式 3 个独立进程，各预热 3 轮、采样 5 轮，控制组不插桩，诊断组只对构建副本分段计时。180 个采样均验证最终状态；原始样本、哈希及计时限制见 [costs.json](../benchmarks/results/costs.json)，表格见 [costs.md](../benchmarks/results/costs.md)。这是 Node 逻辑层与模拟传输数据，未测微信渲染。
+本轮新增独立诊断脚本 [`profile-node.mjs`](../benchmarks/profile-node.mjs)，没有修改生产运行时、adapter 或原有排名数据。2026-10-13，Apple M2 / Node v24.21.0，每模式 3 个独立进程，各预热 3 轮、采样 5 轮，控制组不插桩，诊断组只对构建副本分段计时。180 个采样均验证最终状态；原始样本、哈希及计时限制见 costs.json〔已清理〕，表格见 [costs.md](../benchmarks/results/costs.md)。这是 Node 逻辑层与模拟传输数据，未测微信渲染。
 
 ## 必须做什么
 

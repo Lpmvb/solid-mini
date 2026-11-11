@@ -1,0 +1,71 @@
+{
+  "state": "failed",
+  "request": "Validate native recursion compatibility and article whitespace changes with the unchanged upstream four-arm benchmark.",
+  "port": 9589,
+  "steps": [
+    {
+      "label": "tests-default",
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "benchmarks/tests/upstream-standard.test.mjs",
+        "benchmarks/tests/upstream-tsx.test.mjs"
+      ],
+      "startedAt": "2026-10-18T13:28:03.870Z",
+      "code": 0,
+      "finishedAt": "2026-10-18T13:28:11.924Z"
+    },
+    {
+      "label": "tests-development",
+      "args": [
+        "--conditions=development",
+        "--test",
+        "--test-concurrency=1",
+        "benchmarks/tests/upstream-standard.test.mjs",
+        "benchmarks/tests/upstream-tsx.test.mjs"
+      ],
+      "startedAt": "2026-10-18T13:28:11.925Z",
+      "code": 0,
+      "finishedAt": "2026-10-18T13:28:20.059Z"
+    },
+    {
+      "label": "four-arm-benchmark",
+      "args": [
+        "benchmarks/run-upstream-standard.mjs",
+        "--tsx",
+        "--port",
+        "9589",
+        "--previous-project",
+        "/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-template-boundaries/2026-10-18T13-24-32-735Z-014ac7be/project",
+        "--previous-build",
+        "ec2406aa-9c03-4da7-8b8a-175b73d19cd4"
+      ],
+      "startedAt": "2026-10-18T13:28:27.023Z",
+      "code": 0,
+      "finishedAt": "2026-10-18T13:48:08.293Z"
+    },
+    {
+      "label": "independent-audit",
+      "args": [
+        "benchmarks/audit-upstream-standard.mjs",
+        "--run",
+        "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/upstream-tsx-runs/2026-10-18T13-28-27-430Z-0dac4e0a",
+        "--test-log",
+        "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundary-formal-runs/2026-10-18T13-28-03-865Z-df8659b9/tests-default.stdout.log",
+        "--dev-test-log",
+        "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundary-formal-runs/2026-10-18T13-28-03-865Z-df8659b9/tests-development.stdout.log"
+      ],
+      "startedAt": "2026-10-18T13:48:08.298Z",
+      "code": 1,
+      "finishedAt": "2026-10-18T13:48:11.230Z"
+    }
+  ],
+  "relay": {
+    "project": "/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-template-boundaries/2026-10-18T13-24-32-735Z-014ac7be/project",
+    "buildId": "ec2406aa-9c03-4da7-8b8a-175b73d19cd4",
+    "purpose": "Identity-checked owned diagnostic relay only; measurements use a fresh four-arm build.",
+    "source": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundaries-runs/2026-10-18T13-24-32-735Z-014ac7be/probe.json"
+  },
+  "source": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/upstream-tsx-runs/2026-10-18T13-28-27-430Z-0dac4e0a",
+  "error": "AssertionError [ERR_ASSERTION]: independent-audit: native whole-array patches (4252.176667ms)\\n' +\n  '✔ engine experiments opt in globally and reject unknown engines before creating a project (100.615917ms)\\n' +\n  '✔ WXML article conversion preserves inline whitespace without changing JSX or attributes (22.587917ms)\\n' +\n  '✔ TSX upstream fixture preserves all sequential histories, visible props, local selection and disposal (3390.776875ms)\\n' +\n  'ℹ tests 7\\n' +\n  'ℹ suites 0\\n' +\n  'ℹ pass 7\\n' +\n  'ℹ fail 0\\n' +\n  'ℹ cancelled 0\\n' +\n  'ℹ skipped 0\\n' +\n  'ℹ todo 0\\n' +\n  'ℹ duration_ms 8020.69775\\n'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-upstream-standard.mjs:122:55 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: '✔ protocol preserves upstream histories, background creation, and local selection setup (0.65875ms)\\n' +\n    '✔ summary uses all three arithmetic samples and does not turn missing callbacks into zero (0.295ms)\\n' +\n    '✔ target callback timer remains distinct from the all-component completion barrier (31.391291ms)\\n' +\n    '✔ sealed upstream project executes every sequential page workload with identical data and native whole-array patches (4252.176667ms)\\n' +\n    '✔ engine experiments opt in globally and reject unknown engines before creating a project (100.615917ms)\\n' +\n    '✔ WXML article conversion preserves inline whitespace without changing JSX or attributes (22.587917ms)\\n' +\n    '✔ TSX upstream fixture preserves all sequential histories, visible props, local selection and disposal (3390.776875ms)\\n' +\n    'ℹ tests 7\\n' +\n    'ℹ suites 0\\n' +\n    'ℹ pass 7\\n' +\n    'ℹ fail 0\\n' +\n    'ℹ cancelled 0\\n' +\n    'ℹ skipped 0\\n' +\n    'ℹ todo 0\\n' +\n    'ℹ duration_ms 8020.69775\\n',\n  expected: /tests 6\\b/,\n  operator: 'match',\n  diff: 'simple'\n}\n\nNode.js v24.22.0\n \n\n1 !== 0\n\n    at command (file:///private/tmp/solid-mini-boundary-formal.mjs:18:206)\n    at async file:///private/tmp/solid-mini-boundary-formal.mjs:38:15"
+}

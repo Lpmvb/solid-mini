@@ -1,0 +1,8 @@
+{
+  "runId": "2026-10-17T09-48-20-257Z-c46c0272",
+  "startedAt": "2026-10-17T09:48:20.266Z",
+  "state": "failed",
+  "signal": "SIGTERM",
+  "error": "Terminated by SIGTERM",
+  "finishedAt": "2026-10-17T09:51:53.641Z"
+}

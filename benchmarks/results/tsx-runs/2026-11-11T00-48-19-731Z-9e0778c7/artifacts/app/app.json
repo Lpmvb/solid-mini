@@ -1,0 +1,11 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/about/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "Solid Mini · 组件",
+    "navigationBarBackgroundColor": "#f6f2e8",
+    "navigationBarTextStyle": "black"
+  }
+}

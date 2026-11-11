@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T06-03-18-918Z-05dc27e6",
+  "startedAt": "2026-10-15T06:03:18.922Z",
+  "state": "failed",
+  "error": "Error: Error: Port 9518 already has a listener; preserve its scene\n    at Socket.<anonymous> (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat-dual-list-boundary.mjs:31:61)\n    at Socket.wrapper (node:events:639:12)\n    at Socket.emit (node:events:514:28)\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2068:10)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat-dual-list-boundary.mjs:193:72",
+  "finishedAt": "2026-10-15T06:03:18.931Z"
+}

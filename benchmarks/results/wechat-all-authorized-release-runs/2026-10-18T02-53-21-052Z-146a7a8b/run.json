@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-18T02-53-21-052Z-146a7a8b",
+  "startedAt": "2026-10-18T02:53:21.053Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Only close the owned rerun relay\n+ actual - expected\n\n+ '/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-scalar-guard-cost/2026-10-18T02-27-15-573Z-b7b879ac/project'\n- '/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/upstream-tsx/2026-10-18T02-34-10-635Z-dfa5cb57/project'\n\n    at file:///private/tmp/solid-mini-close-benchmark-relay.mjs:36:90",
+  "finishedAt": "2026-10-18T02:53:21.123Z"
+}

@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T09-35-13-452Z-68b4267d",
+  "startedAt": "2026-10-16T09:35:13.453Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: benchmarks/probe-wechat-inspector-child-list.mjs\n+ actual - expected\n\n+ '229ce5d8b5025cc7338a92d69dfae1fefbc692299d0877438b2e2c5ca1ac306b'\n- '22ad173221dda50250315744c95b0e20b39c0623a815afbc0c67648c7e5adc36'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-inspector-index-control.mjs:45:106",
+  "finishedAt": "2026-10-16T09:35:14.081Z"
+}

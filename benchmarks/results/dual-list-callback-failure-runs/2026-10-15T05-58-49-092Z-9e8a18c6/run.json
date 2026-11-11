@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T05-58-49-092Z-9e8a18c6",
+  "startedAt": "2026-10-15T05:58:49.093Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 5000\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/capture-dual-list-callback-failure.mjs:65:16",
+  "finishedAt": "2026-10-15T05:58:49.256Z"
+}

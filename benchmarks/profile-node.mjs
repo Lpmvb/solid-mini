@@ -116,12 +116,19 @@ if (process.argv[2] === '--worker') {
   await reserveRun(run);
   const runtimeFile = path.join(root, 'src/runtime.ts');
   const source = await readFile(runtimeFile, 'utf8');
-  const original = 'const data = snapshot(deep(read()));\n  return valueSnapshot(data);';
-  assert.equal(source.split(original).length, 2, 'Runtime changed; update diagnostic injection explicitly');
-  const injected = `const phase = (globalThis as any).__solidMiniPhase;
+  // Both sites must exist exactly once: the tracked read, and the frame fingerprint.
+  const edits = [
+    ['return { data: snapshot(deep(read())) };', `const phase = (globalThis as any).__solidMiniPhase;
   const raw = phase('dependencySnapshot', () => deep(read()));
-  const data = phase('validationClone', () => snapshot(raw));
-  return phase('equalityJSON', () => valueSnapshot(data));`;
+  return { data: phase('validationClone', () => snapshot(raw)) };`],
+    ['value.encoded ??= JSON.stringify(value.data);',
+      `value.encoded ??= (globalThis as any).__solidMiniPhase('equalityJSON', () => JSON.stringify(value.data));`],
+  ];
+  let instrumentedSource = source;
+  for (const [original, injected] of edits) {
+    assert.equal(source.split(original).length, 2, 'Runtime changed; update diagnostic injection explicitly');
+    instrumentedSource = instrumentedSource.replace(original, () => injected);
+  }
   const config = { bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
     define: { 'process.env.NODE_ENV': '"production"' }, format: 'cjs',
     entryPoints: [path.join(bench, 'adapters/solid.mjs')] };
@@ -129,7 +136,7 @@ if (process.argv[2] === '--worker') {
   await build({ ...config, outfile: path.join(generated, 'instrumented.cjs'), plugins: [{
     name: 'diagnostic-phases', setup(api) {
       api.onLoad({ filter: /[/\\]src[/\\]runtime\.ts$/ }, () => ({
-        contents: source.replace(original, injected), loader: 'ts', resolveDir: path.join(root, 'src'),
+        contents: instrumentedSource, loader: 'ts', resolveDir: path.join(root, 'src'),
       }));
     },
   }] });

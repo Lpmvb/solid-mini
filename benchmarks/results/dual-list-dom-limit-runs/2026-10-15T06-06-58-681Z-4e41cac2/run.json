@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T06-06-58-681Z-4e41cac2",
+  "startedAt": "2026-10-15T06:06:58.684Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: TypeError: render is not a function\n+ actual - expected\n\n+ 'threw'\n- 'rendered'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-dual-list-dom-limit.mjs:54:19",
+  "finishedAt": "2026-10-15T06:06:58.735Z"
+}

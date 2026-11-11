@@ -1,0 +1,5 @@
+<template name="sm_text">{{v}}</template>
+<template name="sm_list"><block wx:for="{{items}}" wx:key="k"><template is="{{item.node.t}}" data="{{...item.node}}"/></block></template>
+<template name="sm_recursive"><sm-internal-node node="{{node}}" bindsmrelay="__sm_relay"/></template>
+<template name="sm_0729000a54d7_0"><view class="page"><text class="eyebrow">SOLID MINI / SECOND PAGE</text><text class="title">同一个运行时，新的状态。</text><native-counter id="other" value="{{v0}}" settings="{{v1}}" data-sm-change="{{e0}}" bindchange="__sm_event"><text slot="heading" class="slot-heading">第二页的原生组件</text></native-counter><button id="back-page" data-sm-tap="{{e1}}" bindtap="__sm_event">← 返回，保留首页状态</button></view></template>
+<template is="{{__sm.t}}" data="{{...__sm}}"/>

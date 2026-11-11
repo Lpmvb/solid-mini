@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-19T00-39-16-478Z-1b3bdc3c",
+  "startedAt": "2026-10-19T00:39:16.479Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Native text notice\n\n'' !== '请先填写任务名称'\n\n    at check (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-workbench.mjs:141:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-workbench.mjs:193:3",
+  "finishedAt": "2026-10-19T00:39:30.881Z"
+}

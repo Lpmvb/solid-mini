@@ -1,7 +1,9 @@
-import { createEffect, createRoot, createSignal, deep, runWithOwner, type Accessor } from '@solidjs/signals';
+import { createContext, createRoot, createSignal, deep, getContext, getObserver, getOwner, onCleanup,
+  runWithOwner, setContext, type Accessor } from '@solidjs/signals';
+import { observeBinding } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
 import { checkKey, snapshot } from './json.js';
-import { checkList, connectList, type ListBinding } from './list.js';
+import { checkList, connectList, type ListBinding } from './list-binding.js';
 
 export type MiniEvent<D = unknown> = {
   type: string;
@@ -23,6 +25,9 @@ export interface MiniInstance {
   data: Record<string, unknown>;
   properties?: Record<string, unknown>;
   setData(data: Record<string, unknown>, callback?: () => void): void;
+  groupSetData?(callback: () => void): void;
+  getPageId?(): string;
+  triggerEvent?(name: string, detail?: unknown, options?: { bubbles?: boolean; composed?: boolean; capturePhase?: boolean }): void;
 }
 type HookName = 'load' | 'ready' | 'show' | 'hide' | 'unload' | 'attached' | 'detached';
 type Hook = (...args: any[]) => unknown;
@@ -30,6 +35,10 @@ interface Scope {
   kind: 'page' | 'component';
   host: MiniInstance;
   hooks: Map<HookName, Hook[]>;
+  /** Renderer checks that follow a native property change without a computation. */
+  props?: Set<() => void>;
+  /** The host's root owner; set once setup starts. */
+  owner?: ReturnType<typeof getOwner>;
 }
 interface State {
   scope: Scope;
@@ -41,15 +50,42 @@ export interface RuntimeOptions {
   onError?: (error: unknown) => void;
 }
 let currentScope: Scope | undefined;
+const hostContext = createContext<Scope | undefined>(undefined);
+const inheritedScope = () => (getOwner() ? getContext(hostContext) : undefined) ?? currentScope;
 const states = new WeakMap<MiniInstance, State>();
 const reservedMethods = new Set([
   'data', 'properties', 'setData', 'onLoad', 'onReady', 'onShow', 'onHide', 'onUnload',
-  'triggerEvent', 'selectComponent', 'selectAllComponents', 'getPageId', 'animate', 'clearAnimation',
+  'triggerEvent', 'selectComponent', 'selectAllComponents', 'getPageId', 'groupSetData', 'animate', 'clearAnimation',
 ]);
 
 type BindingValue = { data: unknown; encoded?: string };
 const isScalar = (data: unknown) => data === null || typeof data !== 'object';
 const encoded = (value: BindingValue): string => value.encoded ??= JSON.stringify(value.data);
+
+const isContainer = (value: unknown): value is Record<string, unknown> => {
+  if (value === null || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return true;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+/** Structural equality of plain native property data. Any other object may have changed in place. */
+function sameData(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return a === null || typeof a !== 'object';
+  if (!isContainer(a) || !isContainer(b) || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  for (const key of keys) {
+    if (!Object.prototype.hasOwnProperty.call(b, key) || !sameData(a[key], b[key])) return false;
+  }
+  return true;
+}
+function copyData(value: unknown): unknown {
+  if (!isContainer(value)) return value;
+  if (Array.isArray(value)) return value.map(copyData);
+  const result: Record<string, unknown> = {};
+  for (const key of Object.keys(value)) result[key] = copyData(value[key]);
+  return result;
+}
 
 function readValue(read: Accessor<unknown>): BindingValue {
   // Public Solid 2 deep() tracks one witness per store record instead of
@@ -64,13 +100,15 @@ function mount(
   setup: () => Bindings | void,
   options: RuntimeOptions,
   createProps?: () => State['updateProps'],
-): void {
+): () => void {
   states.get(host)?.dispose();
   const scope: Scope = { kind, host, hooks: new Map() };
   const report = options.onError ?? ((error: unknown) => { console.error('[solid-mini]', error); });
-  const sync = createBridge(host, report);
+  // TSX hosts return no data sources: their renderer owns its own bridge.
+  let sync: ReturnType<typeof createBridge> | undefined;
   let disposeRoot = () => {};
   let updateProps: State['updateProps'];
+  let connectBindings = () => {};
   const methods = new Map<string, { installed: Hook; prior: PropertyDescriptor | undefined }>();
   let disposed = false;
   const state: State = {
@@ -78,10 +116,11 @@ function mount(
     dispose() {
       if (disposed) return;
       disposed = true;
-      sync.stop();
+      sync?.stop();
       try { disposeRoot(); }
       finally {
-        for (const [key, saved] of methods) {
+        // Newest first: removing the last-added member keeps the host's shape fast.
+        for (const [key, saved] of [...methods].reverse()) {
           if ((host as unknown as Methods)[key] !== saved.installed) continue;
           if (saved.prior) Object.defineProperty(host, key, saved.prior);
           else delete (host as unknown as Methods)[key];
@@ -95,7 +134,10 @@ function mount(
     // A page/component must not become a child of an unrelated render owner.
     runWithOwner(null, () => createRoot(dispose => {
       disposeRoot = dispose;
+      setContext(hostContext, scope);
+      scope.owner = getOwner();
       updateProps = createProps?.();
+      state.updateProps = updateProps;
       const previous = currentScope;
       let bindings: Bindings | void;
       currentScope = scope;
@@ -128,55 +170,88 @@ function mount(
         methods.set(key, { installed, prior: Object.getOwnPropertyDescriptor(host, key) });
         Object.defineProperty(host, key, { value: installed, configurable: true, writable: true });
       }
-      for (const [key, read] of Object.entries(sources)) {
-        let latest: BindingValue;
-        let acknowledged: BindingValue | undefined;
-        const channel: Channel = {
-          prepare() {
-            const sent = latest;
-            if (acknowledged) {
-              if (isScalar(sent.data)) {
-                if (sent.data === acknowledged.data) return;
-              } else if (!isScalar(acknowledged.data) && encoded(sent) === encoded(acknowledged)) return;
-            }
-            // Stable snapshots are validated in the tracked phase. Encode only
-            // the frame being prepared, so backpressure can discard intermediates.
-            if (!isScalar(sent.data)) encoded(sent);
-            return {
-              patch: { [key]: sent.data },
-              acknowledge() { acknowledged = sent; },
-              failed() { acknowledged = undefined; },
-            };
-          },
-        };
-        createEffect(() => readValue(read), {
-          effect(value) { latest = value; sync.submit(channel); },
-          error(error) { report(error); },
-        });
-      }
-      for (const [key, list] of Object.entries(lists)) connectList(key, list, sync, report);
+      const owner = getOwner();
+      if (!Object.keys(sources).length && !Object.keys(lists).length) return;
+      const bridge = sync = createBridge(host, report);
+      connectBindings = () => runWithOwner(owner, () => {
+        for (const [key, read] of Object.entries(sources)) {
+          let latest: BindingValue;
+          let acknowledged: BindingValue | undefined;
+          const channel: Channel = {
+            prepare() {
+              const sent = latest;
+              if (acknowledged) {
+                if (isScalar(sent.data)) {
+                  if (sent.data === acknowledged.data) return;
+                } else if (!isScalar(acknowledged.data) && encoded(sent) === encoded(acknowledged)) return;
+              }
+              // Stable snapshots are validated in the tracked phase. Encode only
+              // the frame being prepared, so backpressure can discard intermediates.
+              if (!isScalar(sent.data)) encoded(sent);
+              return {
+                patch: { [key]: sent.data },
+                acknowledge() { acknowledged = sent; },
+                failed() { acknowledged = undefined; },
+              };
+            },
+          };
+          observeBinding(() => readValue(read), value => { latest = value; bridge.submit(channel); },
+            report, kind === 'component');
+        }
+        for (const [key, list] of Object.entries(lists)) connectList(key, list, bridge, report, kind === 'component');
+      });
+      if (kind === 'page') connectBindings();
     }));
-    state.updateProps = updateProps;
   } catch (error) {
     state.dispose();
     throw error;
   }
+  return () => {
+    if (disposed) return;
+    try { sync?.initialize(connectBindings); }
+    catch (error) { state.dispose(); throw error; }
+  };
 }
 
 function emit(host: MiniInstance, name: HookName, ...args: unknown[]): void {
   const scope = states.get(host)?.scope;
   if (!scope) return;
-  for (const hook of scope.hooks.get(name) ?? []) {
+  for (const hook of [...scope.hooks.get(name) ?? []]) {
     runWithOwner(null, () => hook.apply(host, args));
   }
 }
 function hook(name: HookName, callback: Hook, kind?: Scope['kind']): void {
-  if (!currentScope || (kind && currentScope.kind !== kind)) {
+  const scope = inheritedScope();
+  if (!scope || (kind && scope.kind !== kind)) {
     throw new Error(`on${name[0].toUpperCase()}${name.slice(1)} must be registered synchronously in ${kind ?? 'page/component'} setup`);
   }
-  const list = currentScope.hooks.get(name) ?? [];
+  const list = scope.hooks.get(name) ?? [];
   list.push(callback);
-  currentScope.hooks.set(name, list);
+  scope.hooks.set(name, list);
+  // Hooks of the host's own owner end with the scope itself.
+  if (getOwner() !== scope.owner) onCleanup(() => {
+    const index = list.indexOf(callback);
+    if (index !== -1) list.splice(index, 1);
+  });
+}
+
+/** Renderer entry points restore the host scope when a deferred child mounts. */
+export function captureHostScope(): <T>(run: () => T) => T {
+  const scope = inheritedScope();
+  if (!scope) throw new Error('A renderer must mount inside a page/component');
+  return run => {
+    const previous = currentScope;
+    currentScope = scope;
+    try { return run(); }
+    finally { currentScope = previous; }
+  };
+}
+/** Internal: run after each effective native property change; returns its removal. */
+export function onNativeProps(run: () => void): () => void {
+  const scope = inheritedScope();
+  if (!scope) throw new Error('A renderer must mount inside a page/component');
+  (scope.props ??= new Set()).add(run);
+  return () => { scope.props!.delete(run); };
 }
 export const onLoad = (fn: (query: Query) => unknown): void => hook('load', fn, 'page');
 export const onReady = (fn: () => unknown): void => hook('ready', fn);
@@ -186,8 +261,9 @@ export const onUnload = (fn: () => unknown): void => hook('unload', fn, 'page');
 export const onAttached = (fn: () => unknown): void => hook('attached', fn, 'component');
 export const onDetached = (fn: () => unknown): void => hook('detached', fn, 'component');
 export function useInstance(): MiniInstance {
-  if (!currentScope) throw new Error('useInstance must be called synchronously in setup');
-  return currentScope.host;
+  const scope = inheritedScope();
+  if (!scope) throw new Error('useInstance must be called synchronously in setup');
+  return scope.host;
 }
 
 declare const Page: (options: Record<string, unknown>) => unknown;
@@ -226,6 +302,8 @@ export type ComponentProps<P> = { readonly [K in keyof P]: PropertyValue<P[K]> }
 export interface ComponentOptions<P extends Record<string, PropertyDeclaration>> extends RuntimeOptions {
   properties?: P;
   options?: Record<string, unknown>;
+  /** Compiler-declared initial native data. */
+  data?: Record<string, unknown>;
   setup: (props: ComponentProps<P>) => Bindings | void;
 }
 
@@ -233,30 +311,58 @@ export interface ComponentOptions<P extends Record<string, PropertyDeclaration>>
 export function defineComponent<P extends Record<string, PropertyDeclaration> = {}>(options: ComponentOptions<P>): void {
   if (typeof Component !== 'function') throw new Error('WeChat Component global is unavailable');
   const declarations = options.properties ?? {};
-  for (const key of Object.keys(declarations)) checkKey(key);
+  const propertyNames = Object.keys(declarations);
+  for (const key of propertyNames) checkKey(key);
   Component({
-    data: {},
+    data: { ...options.data },
     properties: declarations,
     options: options.options,
-    observers: {
-      '**'(this: MiniInstance) {
+    // Include nested property writes without observing our own data/list frames.
+    observers: propertyNames.length ? {
+      [propertyNames.map(key => `${key}.**`).join(',')](this: MiniInstance) {
         const state = states.get(this);
-        if (state?.updateProps) runWithOwner(null, () => state.updateProps!({ ...this.properties }));
+        state?.updateProps?.(this.properties!);
       },
-    },
+    } : {},
     lifetimes: {
       attached(this: MiniInstance) {
         let props: ComponentProps<P>;
-        mount(this, 'component', () => options.setup(props), options, () => {
-          const [read, write] = createSignal({ ...this.properties });
+        const initialize = mount(this, 'component', () => options.setup(props), options, () => {
+          // Most instances only read properties outside tracking (WXML draws them):
+          // a property gets its signal, and the equality check that guards it, on
+          // its first tracked read. One signal per property keeps dependents of
+          // one property still when another changes.
+          let signals: Record<string, ReturnType<typeof createSignal<{ value: unknown }>>> | undefined;
+          let seen: Record<string, unknown>;
           const getters = Object.create(null);
-          for (const key of Object.keys(declarations)) {
-            Object.defineProperty(getters, key, { enumerable: true, get: () => read()[key] });
+          for (const key of propertyNames) {
+            Object.defineProperty(getters, key, { enumerable: true, get: () => {
+              let signal = signals?.[key];
+              if (!signal) {
+                if (!getObserver()) return this.properties![key];
+                signals ??= (seen = Object.create(null), Object.create(null));
+                seen[key] = copyData(this.properties![key]);
+                signal = signals![key] = runWithOwner(null, () => createSignal({ value: this.properties![key] }));
+              }
+              return signal[0]().value;
+            } });
           }
           props = getters;
-          return write;
+          return next => {
+            const listeners = states.get(this)?.scope.props;
+            if (!signals && !listeners) return;
+            runWithOwner(null, () => {
+              for (const key in signals) {
+                // Native re-sets object properties on every parent update; equal data is not a change.
+                if (sameData(next[key], seen[key])) continue;
+                seen[key] = copyData(next[key]);
+                signals![key]![1]({ value: next[key] });
+              }
+              if (listeners) for (const listener of listeners) listener();
+            });
+          };
         });
-        try { emit(this, 'attached'); }
+        try { emit(this, 'attached'); initialize(); }
         catch (error) { states.get(this)?.dispose(); throw error; }
       },
       ready(this: MiniInstance) { emit(this, 'ready'); },

@@ -1,0 +1,66 @@
+{
+  "mp-framework-benchmark": {
+    "url": "https://github.com/yangmingshan/mp-framework-benchmark",
+    "commit": "178c16cf51df77689b83f26c8f29fca78310cb2e",
+    "files": {
+      "LICENSE": "ca64df1d6fb9b0779ad10e4da809e09c2ddc3d829638bc114bd902aa74060ac7",
+      "README.md": "af8f4d224106ef1543d6394b88f85d8177e5888de89193523b333e8ff59d76fe"
+    }
+  },
+  "native-benchmark": {
+    "url": "https://github.com/yangmingshan/native-benchmark",
+    "commit": "c73b4276403a3d76c693145f5a19ee176b98b620",
+    "files": {
+      "LICENSE": "ca64df1d6fb9b0779ad10e4da809e09c2ddc3d829638bc114bd902aa74060ac7",
+      "README.md": "6b1053d577f7709e1c228f48d4eea0350e5e2d895fe1587f3a84bbefa8303e2f",
+      "package.json": "20d03489087f9fb47a0ff83b8df5b1ca60228dd100b25d1cc007701afe9ffe40",
+      "postcss.config.js": "abd4cd3bb639bf8bdfabf70fededfac2831c4504e8f5dba583729273a93ceb18",
+      "src/app.css": "74f9c4ef6e087ff3e0b55796ad92661e983ad9e5e32e2a89694173a7d79c8503",
+      "src/app.js": "5f1f6d680ed0bf268a05271b5d68a3d991cff27544ccdc84d556b4874e5268a0",
+      "src/app.json": "f57853f3a0867504a71ead670863e6b049df7a85804a196a67cdca9562471974",
+      "src/components/coupon-card/index.css": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+      "src/components/coupon-card/index.html": "3a93bc33eea1352cefe8770c75a0818bc72e2f8ccbffaf7c2ddb62c4eee815a6",
+      "src/components/coupon-card/index.js": "e8ec85182a11bd053955bc049a369009d2967efd3eb0d220753be73c5053a8ba",
+      "src/components/coupon-card/index.json": "3cac147888c7f1804ca5c8fd5aeca071cc29e1a776c6c7c6d52d823c4f568ef3",
+      "src/data.js": "0f9d2be2103e331542695eaa8d71d48348de414ad1f40ba5bee2a74262b3346f",
+      "src/pages/index/index.css": "2153c9be2dd8d660fcf5fa96e754a3c622a56d1e634f9fc1da059384d22e524f",
+      "src/pages/index/index.html": "5a991c349227dadd60a9447aecfd3b35c2339467e65217157f6d59917ff8a391",
+      "src/pages/index/index.js": "919a75244020e77779198eb4a8bd093c8f550fa248c82fca36cc7a48e337a441",
+      "src/pages/index/index.json": "8bf0cb567be8c99c15a0ef6ac1c05ec62092772304a80aac9aa96c64b76fb2d5",
+      "src/pages/static/index.css": "e563156c5fe5f834b2de6e7d5009a025fe17cb0b5378f617144d97dfdda4c2bb",
+      "src/pages/static/index.html": "77d2beb6eaad51b09ffe05985cc386998e22342c2defac31d5e33f22c5abfe6e",
+      "src/pages/static/index.js": "31931d8988d88330b7d0f5e2a38b9b52151f04d1bef9e94c0716cc94072e6f5f",
+      "src/pages/static/index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "src/proxy.js": "07293e3d268e0c3a1b3f7fe01ad8bdf7fa12e7a0ce3f37c5800cad06865ddfc0",
+      "src/sitemap.json": "cdcdf1913db02ace48776e2b361ee5892f374cf2e560e7e44e5d61748661aa36"
+    }
+  },
+  "vue-mini-benchmark": {
+    "url": "https://github.com/yangmingshan/vue-mini-benchmark",
+    "commit": "12ae56e51d1fc553f3a166dff30f562858cfd64f",
+    "files": {
+      "LICENSE": "ca64df1d6fb9b0779ad10e4da809e09c2ddc3d829638bc114bd902aa74060ac7",
+      "README.md": "b23bdeed170c2b365c8dc3a2acdf36d59072252a5c964b32fdb51ee7fd055d33",
+      "package.json": "70fca25929c0d80c50382f444808a1ac28331129868ee9ccc9f9763eb3be36ad",
+      "postcss.config.js": "117963f63368cb98d5418baea517af6778699772dbfe5547ed8f52be4934b63c",
+      "src/app.css": "74f9c4ef6e087ff3e0b55796ad92661e983ad9e5e32e2a89694173a7d79c8503",
+      "src/app.js": "d6619acae8f4b6f2dfedb325208c7044183bef491f5b3c394b43275ac27d50a8",
+      "src/app.json": "95fd5a7cb31a10c09a7821ba17e0eb402eb092c201948c8a38239fe3fff948b7",
+      "src/components/coupon-card/index.css": "c9480642ba4a53314f5f9b524fe8caced45fdeb00c41eea27986b7e0ab7f09e6",
+      "src/components/coupon-card/index.html": "c9f2e9cd539d387f32b8188abb802fac89edb37d13140e21dc474d4cf7a724a0",
+      "src/components/coupon-card/index.js": "b416dc0c01f6e4bead6471162cd2d19fc59ffaf5421caf422ffcd6cc83e1cc9b",
+      "src/components/coupon-card/index.json": "3cac147888c7f1804ca5c8fd5aeca071cc29e1a776c6c7c6d52d823c4f568ef3",
+      "src/data.js": "0f9d2be2103e331542695eaa8d71d48348de414ad1f40ba5bee2a74262b3346f",
+      "src/pages/index/index.css": "2153c9be2dd8d660fcf5fa96e754a3c622a56d1e634f9fc1da059384d22e524f",
+      "src/pages/index/index.html": "5a991c349227dadd60a9447aecfd3b35c2339467e65217157f6d59917ff8a391",
+      "src/pages/index/index.js": "bbd1d0f1949d84e9a042f6a8ae81cbfe0469b879f1dfb684be597d194b553bec",
+      "src/pages/index/index.json": "8bf0cb567be8c99c15a0ef6ac1c05ec62092772304a80aac9aa96c64b76fb2d5",
+      "src/pages/static/index.css": "e563156c5fe5f834b2de6e7d5009a025fe17cb0b5378f617144d97dfdda4c2bb",
+      "src/pages/static/index.html": "77d2beb6eaad51b09ffe05985cc386998e22342c2defac31d5e33f22c5abfe6e",
+      "src/pages/static/index.js": "877c26044b0e27052aeaf87a02847262f600e21722e85aae3eccc86da6d2002b",
+      "src/pages/static/index.json": "e9855c008134217b13856fca019c551a06b64f00ced1a60e40de117f67f4ca8c",
+      "src/proxy.js": "fa5cd22aaad1900db3c6a6c920597b1c227460b72af68ac375d8f6fd30c41d33",
+      "src/sitemap.json": "cdcdf1913db02ace48776e2b361ee5892f374cf2e560e7e44e5d61748661aa36"
+    }
+  }
+}

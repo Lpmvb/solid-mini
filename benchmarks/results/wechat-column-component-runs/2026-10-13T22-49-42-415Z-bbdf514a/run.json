@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-13T22-49-42-415Z-bbdf514a",
+  "startedAt": "2026-10-13T22:49:42.417Z",
+  "state": "failed",
+  "error": "Error: WeChat CLI auto timed out after 45000 ms\n    at Timeout._onTimeout (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-launch.mjs:12:14)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)",
+  "finishedAt": "2026-10-13T22:50:30.622Z"
+}

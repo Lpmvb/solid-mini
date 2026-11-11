@@ -50,6 +50,10 @@ async function connect(project) {
       } };
     },
     async evaluate(fn, ...args) {
+      const value = await this.evaluateValue(fn, ...args);
+      return String(fn).includes('return JSON.stringify(') ? JSON.stringify(value) : value;
+    },
+    async evaluateValue(fn, ...args) {
       const source = String(fn);
       const [method, methodArgs] = args;
       if (source.includes('__benchmarkBuild')) return mode === 'wrong-build' ? 'wrong' : manifest.buildId;

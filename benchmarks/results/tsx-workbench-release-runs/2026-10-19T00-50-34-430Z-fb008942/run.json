@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-19T00-50-34-430Z-fb008942",
+  "startedAt": "2026-10-19T00:50:34.431Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(target)\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/release-tsx-workbench.mjs:40:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+  "finishedAt": "2026-10-19T00:50:34.476Z"
+}

@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T08-55-35-922Z-691e2cf1",
+  "startedAt": "2026-10-16T08:55:35.924Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(!byId.has(e.frame.id))\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/analyze-inspector-queue-timing.mjs:65:7",
+  "finishedAt": "2026-10-16T08:55:36.338Z"
+}

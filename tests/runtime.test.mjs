@@ -1,3 +1,4 @@
+import { notifyObservers } from './native-observers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -33,6 +34,31 @@ function page(setup, options, hostOptions) {
   return { ...mock, native, load: (query = {}) => native.onLoad.call(mock.instance, query),
     unload: () => native.onUnload.call(mock.instance) };
 }
+
+test('deferred child hooks inherit their owner host even during another page setup', () => {
+  let owner, disposeChild;
+  const shown = [];
+  const first = page(() => { owner = getOwner(); });
+  first.load();
+  const second = page(() => {
+    assert.equal(useInstance(), second.instance);
+    runWithOwner(owner, () => createRoot(dispose => {
+      disposeChild = dispose;
+      assert.equal(useInstance(), first.instance);
+      onShow(() => shown.push('first'));
+    }));
+    onShow(() => shown.push('second'));
+  });
+  second.load();
+  first.native.onShow.call(first.instance);
+  assert.deepEqual(shown, ['first']);
+  second.native.onShow.call(second.instance);
+  assert.deepEqual(shown, ['first', 'second']);
+  disposeChild();
+  first.native.onShow.call(first.instance);
+  assert.deepEqual(shown, ['first', 'second']);
+  second.unload(); first.unload();
+});
 
 test('page tracks accessors and memo; events batch and preserve instance this', () => {
   let setupCount = 0;
@@ -184,7 +210,7 @@ test('component properties remain reactive without rerunning setup', () => {
   const { instance, patches } = host({ properties: { step: 2 } });
   native.lifetimes.attached.call(instance); flush();
   assert.deepEqual(patches[0], { count: 0, doubledStep: 4 });
-  instance.properties.step = 3; native.observers['**'].call(instance); flush();
+  instance.properties.step = 3; notifyObservers(native, instance, ['step']); flush();
   instance.increment(); flush();
   assert.equal(instance.data.count, 3); assert.equal(instance.data.doubledStep, 6);
   native.lifetimes.ready.call(instance); native.pageLifetimes.show.call(instance);
@@ -193,15 +219,53 @@ test('component properties remain reactive without rerunning setup', () => {
   assert.deepEqual(events, ['attached', 'ready', 'show', 'hide', 'detached']);
 });
 
-test('component observers triggered by own data do not create an update loop', () => {
-  defineComponent({ properties: { value: Number }, setup: props => ({ data: { doubled: () => props.value * 2 } }) });
+test('own component data does not invalidate property bindings', () => {
+  let reads = 0;
+  defineComponent({ properties: { value: Number }, setup: props => ({ data: { doubled: () => {
+    reads++; return props.value * 2;
+  } } }) });
   const native = componentDefinition;
   let updates = 0;
   const instance = { data: {}, properties: { value: 2 }, setData(patch, done) {
-    updates++; Object.assign(this.data, patch); native.observers['**'].call(this); done();
+    updates++; Object.assign(this.data, patch); notifyObservers(native, this, Object.keys(patch)); done();
   } };
   native.lifetimes.attached.call(instance); flush();
   assert.equal(updates, 1);
+  assert.equal(reads, 1);
+  native.lifetimes.detached.call(instance);
+});
+
+test('property observers retain nested object and array writes even with identical references', () => {
+  let reads = 0;
+  defineComponent({ properties: { item: Object, rows: Array, flag: Boolean }, setup: props => ({
+    data: { value: () => { reads++; return [props.item.amount, props.rows[0], props.flag]; } },
+  }) });
+  const native = componentDefinition;
+  const { instance, patches } = host({ properties: { item: { amount: 1 }, rows: [2], flag: false } });
+  notifyObservers(native, instance, ['item']); // Native notifications can precede attached.
+  native.lifetimes.attached.call(instance); flush();
+  instance.properties.item.amount = 3;
+  instance.properties.rows[0] = 4;
+  notifyObservers(native, instance, ['item.amount', 'rows[0]']); flush();
+  assert.deepEqual(instance.data.value, [3, 4, false]);
+  instance.properties.flag = true;
+  notifyObservers(native, instance, ['flag']); flush();
+  assert.deepEqual(instance.data.value, [3, 4, true]);
+  assert.equal(reads, 3);
+  native.lifetimes.detached.call(instance);
+  instance.properties.item.amount = 5;
+  notifyObservers(native, instance, ['item.amount']); flush();
+  assert.equal(reads, 3); assert.equal(patches.length, 3);
+});
+
+test('components without properties do not subscribe to native data notifications', () => {
+  let reads = 0;
+  defineComponent({ setup: () => ({ data: { value: () => ++reads } }) });
+  const native = componentDefinition, { instance } = host();
+  assert.deepEqual(Object.keys(native.observers), []);
+  native.lifetimes.attached.call(instance);
+  notifyObservers(native, instance, ['value']); flush();
+  assert.equal(reads, 1);
   native.lifetimes.detached.call(instance);
 });
 

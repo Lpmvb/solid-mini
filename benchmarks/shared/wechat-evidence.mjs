@@ -18,7 +18,8 @@ export async function wechatBuildInputs(root) {
   const files = (await Promise.all(directories.map(dir => filesIn(path.join(root, dir))))).flat();
   return [...files.map(file => path.relative(root, file)), 'package.json', 'package-lock.json',
     'benchmarks/build.mjs', 'benchmarks/build-wechat-list.mjs', 'benchmarks/build-wechat-render.mjs',
-    'benchmarks/wechat-driver.mjs', 'benchmarks/wechat-render-driver.mjs'];
+    'benchmarks/wechat-driver.mjs', 'benchmarks/wechat-render-driver.mjs',
+    'benchmarks/wechat-ready.mjs', 'benchmarks/wechat-long-call.mjs', 'benchmarks/reconnect-evidence.mjs'];
 }
 
 // The marker ties a live AppService to these exact artifacts. A reconnect must

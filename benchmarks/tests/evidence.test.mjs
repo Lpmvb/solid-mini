@@ -174,6 +174,7 @@ test('all WeChat measurement entries save failed runs without changing archived 
   for (const [script, kind] of [['run-wechat-render.mjs', 'wechat-render'], ['run-wechat-list.mjs', 'wechat-list'],
     ['run-wechat-density.mjs', 'wechat-density'], ['run-wechat-columns.mjs', 'wechat-columns'],
     ['run-wechat-startup.mjs', 'wechat-startup'],
+    ['run-wechat-window.mjs', 'wechat-window'], ['run-wechat-column-component.mjs', 'wechat-column-component'],
     ['probe-wechat.mjs', 'wechat-probe'], ['run-wechat.mjs', 'wechat']]) {
     const child = command(directory, script);
     assert.equal(child.status, 1, child.stderr);
@@ -181,12 +182,13 @@ test('all WeChat measurement entries save failed runs without changing archived 
     const metadata = await json(path.join(run.directory, 'run.json'));
     assert.equal(metadata.state, 'failed');
     assert.match(metadata.error, /Protocol fixture: connection unavailable/);
-    if (kind === 'wechat-startup') {
-      const report = await json(path.join(run.directory, 'startup.json'));
-      assert.equal(report.attempts.length, 3);
+    if (['wechat-startup', 'wechat-window', 'wechat-column-component'].includes(kind)) {
+      const report = await json(path.join(run.directory, kind === 'wechat-startup' ? 'startup.json' : 'results.json'));
+      assert.equal(report.attempts.length, 1);
       assert(report.attempts.every(item => item.state === 'failed'));
-      assert.deepEqual(report.attempts.map(item => item.port), [9500, 9501, 9502],
-        'Retries must not reuse a port whose project was just closed');
+      assert.deepEqual(report.attempts.map(item => item.port),
+        [kind === 'wechat-startup' ? 9500 : kind === 'wechat-window' ? 9496 : 9515]);
+      assert(report.attempts.every(item => !('close' in item)), 'Preserve the failed project window');
       assert.equal(report.measurements.length, 0, 'A failed open cannot produce startup measurements');
     }
   }

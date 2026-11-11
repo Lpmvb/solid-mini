@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T02-16-36-364Z-8ec3c731",
+  "startedAt": "2026-10-16T02:16:36.368Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: - initialize\n\n(node:1255) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.\n(Use `Electron --trace-deprecation ...` to show where the warning was created)\n✖ IDE may already started at port 43270, trying to connect\n\n✔ IDE server started successfully, listening on http://127.0.0.1:43270\n- preparing\n- Fetching AppID () permissions\n✔ Using AppID: wx0be77eea660126b2\n✔ auto\n\n    at requireWeChatCliSuccess (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-cli-control.mjs:6:3)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:66:66",
+  "finishedAt": "2026-10-16T02:16:42.973Z"
+}

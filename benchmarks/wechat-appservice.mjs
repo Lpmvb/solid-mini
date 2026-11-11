@@ -10,10 +10,11 @@ export async function bounded(promise, label, milliseconds = 20000) {
 }
 
 export async function current(mini) {
-  return bounded(mini.evaluate(() => {
+  const encoded = await bounded(mini.evaluate(() => {
     const page = getCurrentPages().slice(-1)[0];
-    return page ? { route: page.route, data: page.data, ready: page.__renderReady } : null;
+    return JSON.stringify(page ? { route: page.route, data: page.data, ready: page.__renderReady } : null);
   }), 'AppService current page');
+  return JSON.parse(encoded);
 }
 
 export async function navigate(mini, url) {
@@ -31,10 +32,21 @@ export async function navigate(mini, url) {
   throw new Error(`Route did not become active: ${url}`);
 }
 
-export async function call(mini, method, ...args) {
-  return bounded(mini.evaluate((method, args) => {
+// The budget is harness patience, not measured time: a step is timed inside the
+// AppService by the driver's own clock, so a step whose own work outlasts the
+// shared default must be given an explicit larger budget instead of being
+// failed or dropped from the matrix.
+export async function callBounded(mini, method, budgetMs, ...args) {
+  // Object returns acquire SDK debug handles independently of by-value decoding.
+  // Await the page result before encoding; never serialize the Promise itself.
+  const encoded = await bounded(mini.evaluate(async (method, args) => {
     const page = getCurrentPages().slice(-1)[0];
     if (!page || typeof page[method] !== 'function') throw new Error(`Page method missing: ${method}`);
-    return page[method](...args);
-  }, method, args), `AppService ${method}`, 60000);
+    return JSON.stringify(await page[method](...args));
+  }, method, args), `AppService ${method}`, budgetMs);
+  return encoded === undefined ? undefined : JSON.parse(encoded);
+}
+
+export async function call(mini, method, ...args) {
+  return callBounded(mini, method, 60000, ...args);
 }

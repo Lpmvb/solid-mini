@@ -12,7 +12,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const primaryReports = new Set(['node.json', 'backpressure.json', 'costs.json', 'density.json',
   'optimization.json', 'projection.json', 'public-list.json', 'scaling.json', 'results.json',
   'batch-list.json', 'column-list.json', 'window-list.json', 'encoding.json', 'resources.json', 'size.json', 'startup.json',
-  'wechat.json', 'wechat-probe.json', 'wechat-attempt.json']);
+  'wechat.json', 'wechat-probe.json', 'wechat-attempt.json', 'witness-probe.json', 'tsx.json']);
 
 function category(file) {
   if (file.startsWith('src/')) return 'runtime';
@@ -51,9 +51,11 @@ export async function auditReport(directory, file, observed = new Map()) {
   const inputs = await inspect(report.hashes ?? report.projectEvidence?.buildInputs, 'inputs');
   const comparisonInputs = await inspect(report.inputHashes, 'comparison-input');
   const artifacts = await inspect(report.bundleHashes ?? report.projectEvidence?.bundleHashes, 'artifact');
-  const screenshots = await inspect(Object.fromEntries((report.screenshots ?? []).map(entry => [
-    path.join(path.dirname(file), entry.file), entry.sha256 ?? entry.hashes?.[entry.file] ?? entry[entry.file],
-  ])), 'screenshot');
+  // Older reports list { file, sha256 } entries; newer ones store a file-to-hash map.
+  const screenshots = await inspect(Object.fromEntries(Array.isArray(report.screenshots)
+    ? report.screenshots.map(entry => [path.join(path.dirname(file), entry.file),
+      entry.sha256 ?? entry.hashes?.[entry.file] ?? entry[entry.file]])
+    : Object.entries(report.screenshots ?? {}).map(([name, hash]) => [path.join(path.dirname(file), name), hash])), 'screenshot');
   const references = [];
   // Old comparisons predate inputHashes. Preserve the linked inputs as explicit references.
   for (const name of ['baseline', 'optimized', 'baselineSource']) {

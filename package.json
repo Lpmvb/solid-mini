@@ -7,14 +7,15 @@
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --conditions=development --test tests/*.test.mjs && node --test tests/*.test.mjs",
     "build:example": "npm run build && tsc -p tsconfig.example.json && node scripts/build-example.mjs",
-    "check": "npm test && tsc -p tsconfig.types.json && npm run build:example && node scripts/smoke-example.mjs",
+    "build:tsx-example": "npm run build && tsc -p tsconfig.tsx.json && node scripts/build-tsx-example.mjs",
+    "build:tsx-tasks": "npm run build && tsc -p examples/tsx-tasks/tsconfig.json && node scripts/build-tsx-example.mjs tsx-tasks",
+    "check": "npm test && tsc -p tsconfig.types.json && npm run build:example && node scripts/smoke-example.mjs && npm run build:tsx-example && npm run build:tsx-tasks && npm run build:tsx-app && npm run build:tsx-workbench && npm run build:solid2-lab",
     "benchmark:build": "node benchmarks/build.mjs",
     "benchmark:verify": "npm run benchmark:build && node benchmarks/verify.mjs",
     "benchmark:probe": "node benchmarks/probe-wechat.mjs",
     "benchmark:node": "node benchmarks/run-node.mjs && node benchmarks/run-stress.mjs",
     "benchmark:compare": "node benchmarks/compare-node.mjs",
     "benchmark:profile": "node benchmarks/profile-node.mjs",
-    "benchmark:encoding": "node benchmarks/run-encoding.mjs",
     "benchmark:scaling": "node benchmarks/compare-scaling.mjs",
     "benchmark:projection": "node benchmarks/run-projection.mjs",
     "benchmark:projection:verify": "node --conditions=development --test benchmarks/tests/*.test.mjs && node --test benchmarks/tests/*.test.mjs",
@@ -28,6 +29,7 @@
     "benchmark:columns:ui": "node benchmarks/run-wechat-column-ui.mjs",
     "benchmark:columns:cost": "node benchmarks/run-wechat-column-cost.mjs",
     "benchmark:columns:layout": "node benchmarks/run-wechat-column-layout.mjs",
+    "benchmark:columns:component": "node benchmarks/run-wechat-column-component.mjs",
     "benchmark:window": "node benchmarks/run-window-list.mjs",
     "benchmark:window:render": "node benchmarks/run-wechat-window.mjs",
     "benchmark:resources": "node benchmarks/run-resources.mjs",
@@ -38,19 +40,31 @@
     "benchmark:render": "node benchmarks/run-wechat-render.mjs",
     "benchmark:render:build": "node benchmarks/build-wechat-render.mjs",
     "benchmark:render:summary": "node benchmarks/summarize-wechat-render.mjs",
-    "benchmark:wechat": "node benchmarks/run-wechat.mjs"
+    "benchmark:wechat": "node benchmarks/run-wechat.mjs",
+    "build:tsx-app": "npm run build && tsc -p examples/tsx-app/tsconfig.json && node compiler/cli.mjs build examples/tsx-app/solid-mini.config.mjs",
+    "dev:tsx-app": "node compiler/cli.mjs watch examples/tsx-app/solid-mini.config.mjs",
+    "benchmark:tsx": "node benchmarks/run-tsx.mjs",
+    "benchmark:tsx:render": "node benchmarks/run-wechat-tsx-performance.mjs",
+    "benchmark:upstream": "node benchmarks/run-upstream-standard.mjs",
+    "build:tsx-workbench": "npm run build && tsc -p examples/tsx-workbench/tsconfig.json && node compiler/cli.mjs build examples/tsx-workbench/solid-mini.config.mjs",
+    "dev:tsx-workbench": "node compiler/cli.mjs watch examples/tsx-workbench/solid-mini.config.mjs",
+    "verify:tsx-workbench": "node benchmarks/verify-wechat-tsx-workbench.mjs",
+    "build:solid2-lab": "npm run build && tsc -p examples/solid2-lab/tsconfig.json && node compiler/cli.mjs build examples/solid2-lab/solid-mini.config.mjs",
+    "dev:solid2-lab": "node compiler/cli.mjs watch examples/solid2-lab/solid-mini.config.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@solidjs/signals": "2.0.0-rc.14"
+    "@solidjs/signals": "2.0.0-rc.14",
+    "solid-js": "2.0.0-rc.14"
   },
   "devDependencies": {
     "@types/node": "26.6.5",
     "@vue-mini/core": "1.2.16",
     "esbuild": "0.28.2",
     "miniprogram-automator": "0.12.1",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "typescript-compiler": "npm:typescript@6.0.3"
   },
   "private": true,
   "types": "./dist/index.d.ts",
@@ -58,10 +72,20 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./renderer": {
+      "types": "./dist/renderer.d.ts",
+      "import": "./dist/renderer.js"
+    },
+    "./jsx-runtime": {
+      "types": "./dist/jsx-runtime.d.ts",
+      "import": "./dist/jsx-runtime.js"
+    },
+    "./compiler": "./compiler/index.mjs"
   },
   "files": [
     "dist",
+    "compiler",
     "README.md",
     "docs"
   ],

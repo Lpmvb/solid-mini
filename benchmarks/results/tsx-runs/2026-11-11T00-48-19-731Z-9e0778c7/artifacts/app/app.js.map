@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../../../examples/tsx-app/src/app.ts"],
+  "sourcesContent": ["/// <reference path=\"./native.d.ts\" />\nApp({ events: [] });\n"],
+  "mappings": "aACA,IAAI,CAAE,OAAQ,CAAC,CAAE,CAAC",
+  "names": []
+}

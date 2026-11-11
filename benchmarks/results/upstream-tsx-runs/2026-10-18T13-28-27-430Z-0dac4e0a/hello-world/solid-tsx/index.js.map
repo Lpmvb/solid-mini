@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../../../upstream-standard/tsx/hello.tsx"],
+  "sourcesContent": ["export default function Hello() {\n  const message = () => 'Hello World';\n  return <view>{message()}</view>;\n}\n"],
+  "mappings": "mgBAAc,SAAPA,GAAO,CACZ,IAAMC,EAAU,IAAM,cACtB,SAAA,EAAAC,UAAA,oBAAA,CAAA,EAAA,CAAA,EAAA,YAAcD,EAAO,GACvB",
+  "names": ["Hello", "message", "__sm_template"]
+}

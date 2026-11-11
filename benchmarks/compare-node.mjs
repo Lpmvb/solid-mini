@@ -2,25 +2,20 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 import { validateComparison } from './shared/comparison.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const results = path.join(root, 'benchmarks/results');
+// The archived default pair was removed with the 2026-10-20 history cleanup: name both reports.
+assert(process.argv[2] && process.argv[3], 'Usage: npm run benchmark:compare -- <baseline node.json> <current node.json>');
+const baselineFile = path.resolve(process.argv[2]), currentFile = path.resolve(process.argv[3]);
 const run = runPaths(root, 'optimization');
 await reserveRun(run);
-const baselineFile = path.resolve(process.argv[2] ?? path.join(results, 'baseline/node.json'));
-const currentFile = path.resolve(process.argv[3] ?? path.join(results, 'node.json'));
 const inputFiles = [baselineFile, currentFile].map(file => path.relative(root, file));
 const inputHashes = await hashFiles(root, inputFiles);
 const baseline = JSON.parse(readFileSync(baselineFile, 'utf8'));
 const current = JSON.parse(readFileSync(currentFile, 'utf8'));
-const sha256 = data => crypto.createHash('sha256').update(data).digest('hex');
 validateComparison(baseline, current);
-if (baselineFile === path.join(results, 'baseline/node.json')) {
-  assert.equal(sha256(readFileSync(path.join(results, 'baseline/runtime.ts'))), baseline.hashes['src/runtime.ts']);
-}
 assert.equal(current.summary.length, baseline.summary.length);
 const rows = current.summary.map(row => {
   const before = baseline.summary.find(previous => previous.id === row.id);

@@ -1,0 +1,51 @@
+{
+  "state": "passed",
+  "source": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/upstream-tsx-runs/2026-10-18T13-28-27-430Z-0dac4e0a",
+  "evidence": {
+    "results.json": "b463c3b9ecd207853faa88dbbdf734d08c6ecea4d65f10258cedcbac5ea03ed6",
+    "run.json": "622daf29c1b423ee477eb64ed4401c33538aa108b9387768ff02cf5e69a33b17",
+    "README.md": "0eca9fddb2cfebd424f289614382a3abadf6955c6f729217e258a62ecc6b6c8d"
+  },
+  "ownInputs": {
+    "benchmarks/audit-upstream-standard.mjs": "ab1fdaddb03487a82b42095fcc721ca2e9ad7c008f9a674e4dd4e6d3d75cb5e8",
+    "benchmarks/tests/upstream-standard.test.mjs": "d4186fd9b414f8e9e3272cdae9c6cf5ec9993cec1f457917ebaced5d7484ffdc",
+    "benchmarks/upstream-test-log.mjs": "1558eadd9b53017c80875e929e884afa8cedc63273695f58c8ce3e044431baaf",
+    "benchmarks/tests/upstream-test-log.test.mjs": "743f5c0ca07fab3316831554c0676ac81154eea159e147515dfceb185dab3fdc",
+    "benchmarks/upstream-standard/protocol.mjs": "ccd37bf392ff265424ef97b32f2fa643b631543df784b51ab32508e5e36bb6d3",
+    "benchmarks/shared/evidence.mjs": "0b863bf2474d01cfceedd0e9ab55a117c6b8e204d35c164551e793ab2a03bb54",
+    "benchmarks/tests/upstream-tsx.test.mjs": "d7a0c2029271a943437c2ddca66300553ed1f3cc5000273a76ada847bf41ff5f",
+    "benchmarks/shared/upstream-tsx-vm.mjs": "386b2e92540473ab24bef79823db46f602c37dbcbbc192b6dec1a1a4b3f1865d",
+    "benchmarks/build-upstream-tsx.mjs": "fab75974d469a0aa426a8a15e196bd4e5abfd5cf5cf39b4c66024c4e4c41e522"
+  },
+  "previousEvidence": {
+    "benchmarks/results/wechat-column-component-runs/2026-10-14T13-30-56-322Z-aa5a1a65/results.json": "3e1db96b9751df5f12bcb90f53d2da74c0a5e19fb58217e7fb71383bdf95b08b",
+    "benchmarks/results/component-witness-diagnostic-runs/2026-10-14T14-09-28-663Z-c46a440b/diagnostic.json": "2acef94a8c0f221b81a9d2d59617cba4df20bdf779a1588232f339416a359a13",
+    "benchmarks/results/component-witness-diagnostic-runs/2026-10-14T14-09-28-663Z-c46a440b/contexts.json": "0e99dad590794b1c3fede881b8f0d5d6e895f8a816da3e2d063774c1554571b8",
+    "benchmarks/results/component-witness-diagnostic-runs/2026-10-14T14-09-28-663Z-c46a440b/cross-queries.json": "bb55bedf3ded252ae1bccd91a6a4ea56c995a08e9c2a0c98947ad5604d46018f"
+  },
+  "tests": {
+    "tests-default.log": "6ab36242d01b0fe811aaaca5ef080c45656309e518c0a1736872cf1c3eaba6f4",
+    "tests-development.log": "fc224f829b3144a9d298aa089d626097bd90ae018f6fc16602f48f6d8efb2885"
+  },
+  "samples": 564,
+  "cells": 188,
+  "dynamicChecks": 576,
+  "staticChecks": 12,
+  "hostObservedAtAudit": {
+    "arch": "arm64",
+    "platform": "darwin",
+    "release": "27.0.0",
+    "cpu": "Apple M2",
+    "logicalCpus": 8
+  },
+  "fullCaseCoverage": true,
+  "restoredBuild": "ec2406aa-9c03-4da7-8b8a-175b73d19cd4",
+  "exceptions": 0,
+  "recoveries": [],
+  "limits": [
+    "Simulator and programmatic handlers only; not historical device data.",
+    "Separate TSX implementation uses generated templates, not byte-identical WXML; no Taro.",
+    "Native text/order is not read; complete logical props and native count/geometry/classes are checked.",
+    "Old component scoped-query mismatch and historical compiler root cause remain open."
+  ]
+}

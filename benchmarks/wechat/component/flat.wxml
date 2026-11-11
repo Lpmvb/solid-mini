@@ -1,0 +1,7 @@
+<view class="window-row"
+  data-id="{{row.id}}" data-type="{{row.type}}" data-city="{{row.city}}" data-limit="{{row.limit}}"
+  data-amount="{{row.amount}}" data-valid="{{row.valid}}" data-date="{{row.date}}">
+  <text>{{row.id}} / {{row.type}} / {{row.city}} / {{row.limit}} / {{row.amount}} / {{row.valid}} / {{row.date}}</text>
+  <text wx:if="{{row.amount >= 20}}" class="window-high" data-id="{{row.id}}" data-amount="{{row.amount}}">HIGH</text>
+  <text wx:else class="window-low" data-id="{{row.id}}" data-amount="{{row.amount}}">LOW</text>
+</view>

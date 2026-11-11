@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "项目概览",
+  "usingComponents": {
+    "sm-internal-node": "./index.recursive/index"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "probe-input": "/components/probe/index",
+    "sm-internal-node": "./index.recursive/index"
+  },
+  "disableScroll": true
+}

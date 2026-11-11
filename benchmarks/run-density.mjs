@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { coupons } from './shared/workloads.mjs';
-import { completeRun, hashDrift, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
+import { completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = runPaths(root, 'density', process.argv[2] === '--worker' ? process.argv[4] : undefined);
@@ -106,16 +106,6 @@ if (process.argv[2] === '--worker') {
   console.log(JSON.stringify(await worker(process.argv[3])));
 } else {
   const sourceHashes = await hashFiles(root, sourceFiles);
-  // Archived reports still hold numbers this run quotes as context; record how far their
-  // recorded inputs have drifted instead of asserting them equal or rewriting them.
-  const baselines = [];
-  for (const file of ['benchmarks/results/node.json', 'benchmarks/results/public-list.json', 'benchmarks/results/projection.json']) {
-    const [sha256] = Object.values(await hashFiles(root, [file]));
-    const previous = JSON.parse(await readFile(path.join(root, file)));
-    baselines.push({ file, sha256, generatedAt: previous.generatedAt,
-      drift: hashDrift(previous.hashes, await hashFiles(root, Object.keys(previous.hashes))) });
-  }
-  console.log(`Archived baselines: ${baselines.map(baseline => `${baseline.file}=${baseline.drift.length} drift`).join(', ')}`);
   await reserveRun(run);
   for (const framework of frameworks) await build({
     bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
@@ -162,9 +152,8 @@ if (process.argv[2] === '--worker') {
   });
   assert.deepEqual(await hashFiles(root, sourceFiles), sourceHashes, 'sources changed during measurement');
   assert.deepEqual(await hashFiles(root, bundles), bundleHashes, 'bundles changed during measurement');
-  await verifyHashes(root, Object.fromEntries(baselines.map(baseline => [baseline.file, baseline.sha256])));
   const result = { schemaVersion: 1, generatedAt: new Date().toISOString(),
-    runId: run.id, baselines,
+    runId: run.id,
     layer: 'Production Node + actual JSON serialization/parsing + callback mock; no WeChat renderer',
     scope: 'Public list API only: createList.update() loop, createList.replace(), and bindList whole-table fallback; no experimental runtime',
     environment: { node: process.version, cpu: os.cpus()[0].model, platform: process.platform, arch: process.arch, os: os.release() },
@@ -221,7 +210,7 @@ ${summary.map(row => `| ${row.label} | ${setups(row)} |`).join('\n')}
 - **B 是纯亏损路径**：字节与调用次数和 A 完全相同，却额外重写每一行的快照（5000 条改全部 ${armOf('n5000-d100', 'solid-list-replace').medianMs.toFixed(3)} ms 对 A 的 ${armOf('n5000-d100', 'solid-list-loop').medianMs.toFixed(3)} ms）。
 - **公开 API 没有“密集时发整表”的入口**：createList 的 key 稳定路径永远发稀疏补丁；想发整表只能靠 bindList 的行身份变化回退，那条路径同时把安装成本降到 A 的约一半（5000 条改 1 行的安装：${armOf('n5000-d1', 'solid-list-whole').setupMedianMs.toFixed(3)} 对 ${armOf('n5000-d1', 'solid-list-loop').setupMedianMs.toFixed(3)} ms）。
 - 这是本机 Node 逻辑层、单一 schema（7 个标量字段）、统一前缀密度的观测值；交叉点是观测区间，不是可跨 schema 复用的固定阈值。
-- 归档参照（未重测，其记录的输入哈希与当前源码的漂移见 JSON 的 \`baselines\`）：同场景 \`solid\` 整页数据绑定在 1000 条改全部为 6.423 ms / 106806 B、Native 整表 0.752 ms / 106806 B，见 [公开列表 API 的 Node 对比](../../public-list.md) 与 [显式字段投影实验](../../projection.md)。数值列实验（1000 条改全部 0.080 ms / 2769 B）改变视图契约，不能与这里的行对象契约直接比较。
+- 归档参照（未重测，原始数据已于 2026-10-20 清理）：同场景 \`solid\` 整页数据绑定在 1000 条改全部为 6.423 ms / 106806 B、Native 整表 0.752 ms / 106806 B，见 [公开列表 API 的 Node 对比](../../public-list.md) 与 [显式字段投影实验](../../projection.md)。数值列实验（1000 条改全部 0.080 ms / 2769 B）改变视图契约，不能与这里的行对象契约直接比较。
 
 原始样本、p10/p90 与输入哈希见 [density.json](density.json)。复跑：\`npm run benchmark:density\`。
 `;

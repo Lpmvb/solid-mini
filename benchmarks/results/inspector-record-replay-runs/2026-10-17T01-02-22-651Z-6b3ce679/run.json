@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-17T01-02-22-651Z-6b3ce679",
+  "startedAt": "2026-10-17T01:02:22.656Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   __webviewId__: 3,\n    inputValue: '',\n    tapCount: 0\n  }\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-record-replay.mjs:93:61\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+  "finishedAt": "2026-10-17T01:02:36.937Z"
+}

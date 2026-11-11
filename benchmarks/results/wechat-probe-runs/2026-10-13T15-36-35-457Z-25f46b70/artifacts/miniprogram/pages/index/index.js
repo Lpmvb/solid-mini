@@ -1,1 +1,0 @@
-Page({data:{ok:true},ping(){return "pong"}});

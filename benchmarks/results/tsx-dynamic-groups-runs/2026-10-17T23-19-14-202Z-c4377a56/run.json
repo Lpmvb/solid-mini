@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-17T23-19-14-202Z-c4377a56",
+  "startedAt": "2026-10-17T23:19:14.204Z",
+  "state": "failed",
+  "error": "TypeError: Cannot read properties of undefined (reading 'dataset')\n    at file:///private/tmp/solid-mini-probe-tsx-groups.mjs:44:51",
+  "finishedAt": "2026-10-17T23:19:25.420Z"
+}

@@ -1,0 +1,173 @@
+{
+  "state": "complete",
+  "authorization": "User requested a fresh same-protocol Vue Mini comparison; prior all-project closure authorization remains in scope.",
+  "scope": "Only the owned relay fixture opened for this rerun; reject if unrelated project windows are present. Preserve all result files.",
+  "projects": [
+    {
+      "target": 1684,
+      "project": "/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-current-static-acceptance/2026-10-18T14-01-23-862Z-3ecaeb1e/project",
+      "port": 9589,
+      "pid": 61565,
+      "files": {
+        "benchmark-build.json": "816580f7b5903c6c3f6e814f53fe1a2769978f05a96fc1c38ff1e9c2d2a4f2c1",
+        "miniprogram/THIRD_PARTY_NOTICE.md": "ca64df1d6fb9b0779ad10e4da809e09c2ddc3d829638bc114bd902aa74060ac7",
+        "miniprogram/app.js": "0c84e52106e1233240613dcf8f353bdaf83b1ce5bdd1c1970dd2bebd77eb99f0",
+        "miniprogram/app.json": "5826b67fdb4d5edfb3e5329d82d2e92c199434111663ee96a3fd6a79b91dd978",
+        "miniprogram/app.wxss": "08d35ca4e580975090c39ec45e31e207e25df80597155b1ea0a1a799c22f1110",
+        "miniprogram/components/native/index.js": "e3b45a1d997cabe5594780354c9adc649d7972e55258ed164d7ec31089ee1ebf",
+        "miniprogram/components/native/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+        "miniprogram/components/native/index.wxml": "3a93bc33eea1352cefe8770c75a0818bc72e2f8ccbffaf7c2ddb62c4eee815a6",
+        "miniprogram/components/native/index.wxss": "7ce2ddfed578651885a0737b4a05352b880a5499c6adf3ca54efb5d2ac5b01c4",
+        "miniprogram/components/solid/index.js": "539937b0bfa7bab454384d56804b0b8c5adf6d35b38549cfdf17ba65564945bd",
+        "miniprogram/components/solid/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+        "miniprogram/components/solid/index.wxml": "3a93bc33eea1352cefe8770c75a0818bc72e2f8ccbffaf7c2ddb62c4eee815a6",
+        "miniprogram/components/solid/index.wxss": "7ce2ddfed578651885a0737b4a05352b880a5499c6adf3ca54efb5d2ac5b01c4",
+        "miniprogram/components/solid-tsx/index.js": "07b8c171f8978e945f446d2263de73e463a12b2ff10ab04e867057fb30b5b105",
+        "miniprogram/components/solid-tsx/index.js.map": "b459f837aa01807a5942b36fe719e78a6f54b248b0513f21b07ec0bcffb905f3",
+        "miniprogram/components/solid-tsx/index.json": "4abbb087d7fd748c1f179f5d5e01ec21a16611238f63c510138b2be5805b7a61",
+        "miniprogram/components/solid-tsx/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+        "miniprogram/components/solid-tsx/index.recursive/index.json": "e839dfe2e9c3cbfe598872db9949372abe8694f846ffa80a778ca01c5ec0727f",
+        "miniprogram/components/solid-tsx/index.recursive/index.wxml": "fd3a2a06db93f49bf4d4b41a2e7aada26a095e08c9f4c67ab4fe12be57c7585b",
+        "miniprogram/components/solid-tsx/index.wxml": "0bc576a3c077097aba156f302d4a351661bec547749b83630eda57962f6b992c",
+        "miniprogram/components/solid-tsx/index.wxss": "7ce2ddfed578651885a0737b4a05352b880a5499c6adf3ca54efb5d2ac5b01c4",
+        "miniprogram/components/vue/index.js": "d3447cd0ce41862d56a37a35ffe6f65132564765d1f46e4755dacc3d3b08b2b6",
+        "miniprogram/components/vue/index.json": "5f0c700cc36dc094e14d245415390f4661d744ddd561090b64fcfcca416536db",
+        "miniprogram/components/vue/index.wxml": "3a93bc33eea1352cefe8770c75a0818bc72e2f8ccbffaf7c2ddb62c4eee815a6",
+        "miniprogram/components/vue/index.wxss": "7ce2ddfed578651885a0737b4a05352b880a5499c6adf3ca54efb5d2ac5b01c4",
+        "miniprogram/pages/blank/index.js": "18e7fbfff5e94107c9839dcfc7bc3e7095babf0060a57dfbeb258fb17b67fef4",
+        "miniprogram/pages/blank/index.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "miniprogram/pages/blank/index.wxml": "4069d09f03c7161a5a4d4a7e94f52b20622fa6d1bcdc96c99937eaa918f703a5",
+        "miniprogram/pages/native/index.js": "cd3f33d742349faa617e4f5f532b4416fb8ca32da2821c3cb8850655eeeef912",
+        "miniprogram/pages/native/index.json": "58fe7bf4a8279458ce5155350c16b774d60ed3bf73007212a65f0cf2aab973f2",
+        "miniprogram/pages/native/index.wxml": "5a991c349227dadd60a9447aecfd3b35c2339467e65217157f6d59917ff8a391",
+        "miniprogram/pages/native/index.wxss": "44c6675579c13859ebf24f9eac7cf7fcec34a1202ec874c25f3670e4f8b30bfb",
+        "miniprogram/pages/native-static/index.js": "80f80c40d1049ab83a1bc0188e41b19e98974bd41156579e6cb609c2728cf0b2",
+        "miniprogram/pages/native-static/index.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "miniprogram/pages/native-static/index.wxml": "77d2beb6eaad51b09ffe05985cc386998e22342c2defac31d5e33f22c5abfe6e",
+        "miniprogram/pages/native-static/index.wxss": "103d4a45574d6cc03725ebade102e0f0880356816fea3faa227ff0c01b25c79c",
+        "miniprogram/pages/solid/index.js": "624ae1ad957c98b00aa3e3668ecd9acabd11ffd2eacee1f66bd0b6138dd0bd5d",
+        "miniprogram/pages/solid/index.json": "496cb5867fa839c09577ee53fae92ec9264335b64a454fef07c44d9c1a1c8133",
+        "miniprogram/pages/solid/index.wxml": "5a991c349227dadd60a9447aecfd3b35c2339467e65217157f6d59917ff8a391",
+        "miniprogram/pages/solid/index.wxss": "44c6675579c13859ebf24f9eac7cf7fcec34a1202ec874c25f3670e4f8b30bfb",
+        "miniprogram/pages/solid-static/index.js": "7f47ba6eb387bcdb84a220921d3c2e021b3657247b06a51cc0bd8187b44a9cb5",
+        "miniprogram/pages/solid-static/index.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "miniprogram/pages/solid-static/index.wxml": "77d2beb6eaad51b09ffe05985cc386998e22342c2defac31d5e33f22c5abfe6e",
+        "miniprogram/pages/solid-static/index.wxss": "103d4a45574d6cc03725ebade102e0f0880356816fea3faa227ff0c01b25c79c",
+        "miniprogram/pages/solid-tsx/index.js": "f398abca632aded482885968553f1307773d872ff65850c0ee82a7f5037df3b6",
+        "miniprogram/pages/solid-tsx/index.js.map": "cf853555e019a33783be5570a816387a99a2ba3a47965f58c0fbc428c83e49e7",
+        "miniprogram/pages/solid-tsx/index.json": "e4e6c7e9fe250e69dd51b0f24d34994f0e047749f01fd899b42255f7f9296fd6",
+        "miniprogram/pages/solid-tsx/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+        "miniprogram/pages/solid-tsx/index.recursive/index.json": "073db050727b954f5c65fe2465c498f5360a871bfcd38abef52e104cd9dea3a6",
+        "miniprogram/pages/solid-tsx/index.recursive/index.wxml": "17011f0c71de03e6da31dcc55130cdf2e59ad31aa070e23b487dd8305a848598",
+        "miniprogram/pages/solid-tsx/index.wxml": "3a9c7b6338b1dc8c5eaeb634e257c640adfa9c8559d43daa37c520012466705b",
+        "miniprogram/pages/solid-tsx/index.wxss": "44c6675579c13859ebf24f9eac7cf7fcec34a1202ec874c25f3670e4f8b30bfb",
+        "miniprogram/pages/solid-tsx-static/index.js": "6efe4f8f03d10dce1c3c405f77149d9afaa14b8c1fa899375398120f945072a5",
+        "miniprogram/pages/solid-tsx-static/index.js.map": "7884e017a25110a88e76f7fedc6cd5479a80741d3c6541dec5befa9ec6e2a956",
+        "miniprogram/pages/solid-tsx-static/index.json": "678226045c28e8f09fb31f70a167b829686d8d9c5efc289fad6f79f93b01dc77",
+        "miniprogram/pages/solid-tsx-static/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+        "miniprogram/pages/solid-tsx-static/index.recursive/index.json": "e839dfe2e9c3cbfe598872db9949372abe8694f846ffa80a778ca01c5ec0727f",
+        "miniprogram/pages/solid-tsx-static/index.recursive/index.wxml": "5eeacf81551ef44eba69ca6a91df782da006a21f6e9674646e6cdd28c88073b7",
+        "miniprogram/pages/solid-tsx-static/index.wxml": "a547a491d1db6a399bb0d6ab339deeabc771e244849b195d4c9a1f29c175c090",
+        "miniprogram/pages/solid-tsx-static/index.wxss": "103d4a45574d6cc03725ebade102e0f0880356816fea3faa227ff0c01b25c79c",
+        "miniprogram/pages/vue/index.js": "d8033b08ca777facb1f61582f63d8876fc867159a2d90ccc1347c12a84ad0218",
+        "miniprogram/pages/vue/index.json": "2589c52b8e56282f4a36baf7647257a266444b09a049f8f16cc8d1c4f1e4e7e4",
+        "miniprogram/pages/vue/index.wxml": "5a991c349227dadd60a9447aecfd3b35c2339467e65217157f6d59917ff8a391",
+        "miniprogram/pages/vue/index.wxss": "44c6675579c13859ebf24f9eac7cf7fcec34a1202ec874c25f3670e4f8b30bfb",
+        "miniprogram/pages/vue-static/index.js": "988d0503ef32d93906f33e190e533173f5084abe0243e12614b05aac1d1004f8",
+        "miniprogram/pages/vue-static/index.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "miniprogram/pages/vue-static/index.wxml": "77d2beb6eaad51b09ffe05985cc386998e22342c2defac31d5e33f22c5abfe6e",
+        "miniprogram/pages/vue-static/index.wxss": "103d4a45574d6cc03725ebade102e0f0880356816fea3faa227ff0c01b25c79c",
+        "miniprogram/vendor/solid-mini.js": "5dfa3b16b3ebfc9e9a59109a34935b11d27336a874d803dd9970532fd48e8bc1",
+        "project.config.json": "f044981b2808af5a95a5c87fa5d917c78e974932a4bf9c6e47cc4e0af60d11fa",
+        "tsx-build/.solid-mini-build.json": "001458388d805584aa2b6ba7ac5a22655f0ba87634e37b8da01169222466c080",
+        "tsx-build/app.js": "1ab645c73bcea61604f9cc4805a752ab9ba8fb66813d8c57cad34328c0ce4109",
+        "tsx-build/app.json": "19976d2b8c11d0d233489e725d9243eb45ecaf883ceaf3c9cec27296240717ec",
+        "tsx-build/components/solid-tsx/index.js": "07b8c171f8978e945f446d2263de73e463a12b2ff10ab04e867057fb30b5b105",
+        "tsx-build/components/solid-tsx/index.js.map": "b459f837aa01807a5942b36fe719e78a6f54b248b0513f21b07ec0bcffb905f3",
+        "tsx-build/components/solid-tsx/index.json": "4abbb087d7fd748c1f179f5d5e01ec21a16611238f63c510138b2be5805b7a61",
+        "tsx-build/components/solid-tsx/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+        "tsx-build/components/solid-tsx/index.recursive/index.json": "e839dfe2e9c3cbfe598872db9949372abe8694f846ffa80a778ca01c5ec0727f",
+        "tsx-build/components/solid-tsx/index.recursive/index.wxml": "fd3a2a06db93f49bf4d4b41a2e7aada26a095e08c9f4c67ab4fe12be57c7585b",
+        "tsx-build/components/solid-tsx/index.wxml": "0bc576a3c077097aba156f302d4a351661bec547749b83630eda57962f6b992c",
+        "tsx-build/pages/solid-tsx/index.js": "f398abca632aded482885968553f1307773d872ff65850c0ee82a7f5037df3b6",
+        "tsx-build/pages/solid-tsx/index.js.map": "cf853555e019a33783be5570a816387a99a2ba3a47965f58c0fbc428c83e49e7",
+        "tsx-build/pages/solid-tsx/index.json": "e4e6c7e9fe250e69dd51b0f24d34994f0e047749f01fd899b42255f7f9296fd6",
+        "tsx-build/pages/solid-tsx/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+        "tsx-build/pages/solid-tsx/index.recursive/index.json": "073db050727b954f5c65fe2465c498f5360a871bfcd38abef52e104cd9dea3a6",
+        "tsx-build/pages/solid-tsx/index.recursive/index.wxml": "17011f0c71de03e6da31dcc55130cdf2e59ad31aa070e23b487dd8305a848598",
+        "tsx-build/pages/solid-tsx/index.wxml": "3a9c7b6338b1dc8c5eaeb634e257c640adfa9c8559d43daa37c520012466705b",
+        "tsx-build/pages/solid-tsx-static/index.js": "6efe4f8f03d10dce1c3c405f77149d9afaa14b8c1fa899375398120f945072a5",
+        "tsx-build/pages/solid-tsx-static/index.js.map": "7884e017a25110a88e76f7fedc6cd5479a80741d3c6541dec5befa9ec6e2a956",
+        "tsx-build/pages/solid-tsx-static/index.json": "678226045c28e8f09fb31f70a167b829686d8d9c5efc289fad6f79f93b01dc77",
+        "tsx-build/pages/solid-tsx-static/index.recursive/index.js": "e986d88cc8656a4a4100320633fadcdf1f12d8aeea55e5b6285fc71fd9dab723",
+        "tsx-build/pages/solid-tsx-static/index.recursive/index.json": "e839dfe2e9c3cbfe598872db9949372abe8694f846ffa80a778ca01c5ec0727f",
+        "tsx-build/pages/solid-tsx-static/index.recursive/index.wxml": "5eeacf81551ef44eba69ca6a91df782da006a21f6e9674646e6cdd28c88073b7",
+        "tsx-build/pages/solid-tsx-static/index.wxml": "a547a491d1db6a399bb0d6ab339deeabc771e244849b195d4c9a1f29c175c090",
+        "tsx-build/vendor/solid-mini.js": "5dfa3b16b3ebfc9e9a59109a34935b11d27336a874d803dd9970532fd48e8bc1",
+        "tsx-sources/coupon.tsx": "62a8791c9650320c4f9ebd84858b163d919fe417cb25841889650e930d7c7f5f",
+        "tsx-sources/data.mjs": "16bf23d4fd05cbe6b6f72732769d951db6938817784364bd3db533529b4211ca",
+        "tsx-sources/page.tsx": "dc54dffdff3b301cb75e3fb678f7d958b9a15dc241029a152b0d866ce05addf6",
+        "tsx-sources/static.tsx": "1acb651f6d6b45c5fadfde40e018e0df17815ec1ab231ec84172053e1abaa546"
+      }
+    }
+  ],
+  "closures": [
+    {
+      "project": "/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-current-static-acceptance/2026-10-18T14-01-23-862Z-3ecaeb1e/project",
+      "port": 9589,
+      "requestedAt": "2026-10-18T14:01:37.660Z",
+      "output": "- initialize\n\n(node:61737) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.\n(Use `Electron --trace-deprecation ...` to show where the warning was created)\n✔ IDE server has started, listening on http://127.0.0.1:43270\n- preparing\n✔ close\n",
+      "completedAt": "2026-10-18T14:01:37.852Z"
+    }
+  ],
+  "before": [
+    {
+      "id": 1686,
+      "url": "devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@61dafe6541432a46304ba3c84a0a6135b7cddd69/&can_dock=&toolbarColor=rgba(223,223,223,1)&textColor=rgba(0,0,0,1)&experiments=true",
+      "isDefaultSession": false,
+      "pid": 61632
+    },
+    {
+      "id": 1685,
+      "url": "http://127.0.0.1:61547/appservice/s105/_sessionId/simulator-app-session-s105/mainframe?load",
+      "isDefaultSession": false,
+      "pid": 61614
+    },
+    {
+      "id": 1684,
+      "url": "file:///Applications/wechatwebdevtools.app/Contents/Resources/app.asar/html/electron-project.html?projectpath=%2FUsers%2Flpmvb%2Fai-code%2Fsolid-mini%2Fbenchmarks%2F.generated%2Ftsx-current-static-acceptance%2F2026-10-18T14-01-23-862Z-3ecaeb1e%2Fproject&projectname=solid-mini-upstream-standard&projectid=%2FUsers%2Flpmvb%2Fai-code%2Fsolid-mini%2Fbenchmarks%2F.generated%2Ftsx-current-static-acceptance%2F2026-10-18T14-01-23-862Z-3ecaeb1e%2Fproject&theme=dark&skeletonPath=%2FUsers%2Flpmvb%2FLibrary%2FApplication%20Support%2F%E5%BE%AE%E4%BF%A1%E5%BC%80%E5%8F%91%E8%80%85%E5%B7%A5%E5%85%B7%2Fd1e8765721a6c23d43b14c95b1843e6b%2FWeappCache%2FskeletonCache%2Fccfc892fa3752399996aa57c27fc3cf1%2Fpageskeleton.html&trustProject=1&openSource=cli&autoPort=9589&frame=0&devid=s105&runtimeid=0&devtype=miniprogram&proxyPort=23633&userDataPath=%2FUsers%2Flpmvb%2FLibrary%2FApplication%2520Support%2F%25E5%25BE%25AE%25E4%25BF%25A1%25E5%25BC%2580%25E5%258F%2591%25E8%2580%2585%25E5%25B7%25A5%25E5%2585%25B7%2Fd1e8765721a6c23d43b14c95b1843e6b&appVersion=2.02.2608080&appVersionType=0",
+      "isDefaultSession": true,
+      "pid": 61565
+    },
+    {
+      "id": 1690,
+      "url": "http://127.0.0.1:61547/__pageframe__/pages/solid-tsx-static/index",
+      "isDefaultSession": false,
+      "pid": 61733
+    },
+    {
+      "id": 235,
+      "url": "file:///Applications/wechatwebdevtools.app/Contents/Resources/app.asar/html/electron-entrance.html?devid=entrance&proxyPort=23633&userDataPath=%2FUsers%2Flpmvb%2FLibrary%2FApplication%2520Support%2F%25E5%25BE%25AE%25E4%25BF%25A1%25E5%25BC%2580%25E5%258F%2591%25E8%2580%2585%25E5%25B7%25A5%25E5%2585%25B7%2Fd1e8765721a6c23d43b14c95b1843e6b&appVersion=2.02.2608080&appVersionType=0",
+      "isDefaultSession": true,
+      "pid": 92984
+    }
+  ],
+  "finalProjectProcesses": [
+    {
+      "port": 9589,
+      "pid": 61565,
+      "alive": false
+    }
+  ],
+  "finalAutomationPorts": [
+    {
+      "port": 9589,
+      "connected": false
+    }
+  ],
+  "capacity": {
+    "before": 1,
+    "after": 0,
+    "verification": "Per-project CLI acknowledgement; intermediate exact target removal; final all project UI PIDs absent and all automation endpoints closed."
+  }
+}

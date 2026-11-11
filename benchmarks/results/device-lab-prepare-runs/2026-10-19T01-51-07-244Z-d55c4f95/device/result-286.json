@@ -1,0 +1,28 @@
+{
+  "seq": 286,
+  "build": "60dde87e-8046-4064-b79e-5967ed3ba422",
+  "device": {
+    "deviceAbi": "arm64-v8a",
+    "benchmarkLevel": -1,
+    "cpuType": "unknown",
+    "system": "Android 16",
+    "memorySize": 11285,
+    "abi": "arm64-v8a",
+    "model": "25060RK16C",
+    "brand": "Redmi",
+    "platform": "android"
+  },
+  "result": {
+    "op": "hide",
+    "n": 3,
+    "start": 271541.408,
+    "callbackAt": 271562.85,
+    "writes": 1,
+    "ms": 21.441999999980908,
+    "bytes": 54,
+    "verified": {
+      "count": 3,
+      "visible": false
+    }
+  }
+}

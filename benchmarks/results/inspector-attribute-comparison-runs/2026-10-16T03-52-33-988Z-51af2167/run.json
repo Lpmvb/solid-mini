@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T03-52-33-988Z-51af2167",
+  "startedAt": "2026-10-16T03:52:33.994Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n\n1 !== 0\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/compare-inspector-attributes.mjs:46:102",
+  "finishedAt": "2026-10-16T03:52:34.388Z"
+}

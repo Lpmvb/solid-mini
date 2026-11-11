@@ -1,12 +1,14 @@
 # Solid Mini
 
-使用 **Solid 2 响应式 + 原生 WXML/WXSS** 开发微信小程序的第一阶段原型，参考 [Vue Mini](https://github.com/vue-mini/vue-mini) 的逻辑层桥接方式。
+使用 **Solid 2 响应式 + 原生 WXML/WXSS** 开发微信小程序的原型，参考 [Vue Mini](https://github.com/vue-mini/vue-mini) 的逻辑层桥接方式。现有桥接 API 之外，已实现 Solid 风格 TSX、原生自定义组件与多页面构建。
 
-当前固定 `@solidjs/signals@2.0.0-rc.14`，这是 Solid 2 的 RC 响应式核心。没有引入 DOM renderer；没有实现 JSX/TSX 编译器；包尚未发布。版本和源码调研见 [docs/research.md](docs/research.md)。
+当前固定 `solid-js` / `@solidjs/signals@2.0.0-rc.14`，使用同一响应式核心，没有引入 DOM renderer；包尚未发布。TSX 已覆盖函数组件、响应式 props、事件、`<Show>`、`<For>`、原生组件和多页共享引擎；提供 watch、原始 TSX source map 与行列诊断。安卓列表性能和进程内存已有实测；快速输入丢字尚未修复，发布环境等设备验收仍有缺口。版本调研见 [docs/research.md](docs/research.md)，TSX 用法与边界见 [docs/tsx.md](docs/tsx.md)。
+
+**从这里开始：[solid-mini 中文使用指南](docs/usage.md)**，包含可构建的最小 TSX 项目、状态/组件/列表/输入/生命周期/原生组件写法，特别注明 Solid 2 签名、行身份和当前未解决的问题。
 
 ## 运行示例
 
-构建环境 Node >=22.12.0；已在 Node 24.21.0 验证。
+构建环境 Node >=22.12.0；已在 Node 24.21.0 与 26.13.0 验证。
 
 ```sh
 npm ci
@@ -17,7 +19,11 @@ npm run check
 
 示例包含计数器、派生值、页面 hooks、组件 properties 更新、嵌套 store 和声明列表（`createList`）。
 
-示例构建将运行时打包为一份 `vendor/solid-mini.js`，页面和组件使用相对 CommonJS 引用共享它。打包文件提供 Promise 微任务回退；自建打包链时同样要保证 `queueMicrotask` 可用。这个脚本是示例构建器，没有 watch、分包、业务共享模块提取等完整应用构建功能。
+复杂 TSX 示例见 [点滴项目工作台](examples/tsx-workbench/README.md)：任务编辑/筛选、递归子任务、Context、原生组件与插槽、异步竞态和跨页会话。运行 `npm run build:tsx-workbench` 后导入 `examples/tsx-workbench/`；[功能验收报告](benchmarks/results/tsx-workbench.md) 区分自动测试与真实输入缺口。
+
+Solid 2 新能力可运行 [交互实验室](examples/solid2-lab/README.md)：异步加载与错误重试、乐观提交与回滚、列表身份、Reveal顺序和lazy报告。运行 `npm run build:solid2-lab` 后导入 `examples/solid2-lab/`，不需要后端；已覆盖编译产物交互回归，模拟器与真机验收待补。
+
+旧桥接 API 的示例构建将运行时打包为一份 `vendor/solid-mini.js`，页面和组件使用相对 CommonJS 引用共享它。打包文件提供 Promise 微任务回退；自建打包链时同样要保证 `queueMicrotask` 可用。该脚本仍是示例构建器；TSX 的应用构建与 watch 使用独立的 `solid-mini/compiler`，见下方示例。分包与业务共享模块提取尚未实现。
 
 ## 页面
 
@@ -128,7 +134,7 @@ definePage(() => {
 
 ## 响应式和生命周期约定
 
-导出 `createSignal`、`createMemo`、`createEffect`、`createStore`、`createRoot`、`onCleanup`、`onSettled`、`getOwner`、`runWithOwner`、`untrack`、`flush`，以及相应 accessor/setter 类型。
+包根转出锁定的 Solid 2 RC.14 核心 API，包括响应式状态、异步边界、控制流、action/optimistic、projection 与相应类型；SSR/hydration 和 DOM 不在支持范围。标准 API 推荐从 `solid-js` 导入，微信 hooks 从 `solid-mini` 导入。范围、示例与原生限制见 [Solid 2 支持说明](docs/solid2-compatibility.md)。
 
 这套 API 遵循 Solid **2**：
 
@@ -142,6 +148,8 @@ setCount(n => n + 1);
 ```
 
 `createStore` 使用 draft setter：`setStore(draft => { draft.user.name = '新名字'; })`。传递 `data: { user: () => store.user }` 即可跟踪深层变化；各 binding 独立追踪，store 使用 Solid 的 `deep()` 获取追踪式快照，再完成 JSON 校验和复制。没有共同依赖的 binding 不会因其他字段更新而重读。
+
+组件在 `attached` 内合并提交当前已提交状态的首帧，包含 `data` 与 `lists`，只初始化当前实例，不调用全局 `flush()`。`onAttached` 中的 signal/store 写入仍遵循 Solid 的微任务提交规则，随后合并更新；挂起的数据等就绪后提交，绑定错误通过 `onError` 报告。后续更新与页面初始化继续等待 settle，同一实例最多一个在途 `setData`；同步首写不代表微信视图已完成渲染。
 
 可用 hooks：
 
@@ -161,20 +169,23 @@ setCount(n => n + 1);
 
 普通 `data` 绑定按顶层 binding 比较 JSON 快照，只发送变化的字段；声明的列表在此之上做行级字段路径补丁（`items[2].text`）。两条路径共用同一个桥接队列，同一 Solid flush 中变化的 binding 与列表合并提交。一次最多保留一个进行中的 `setData`，等待 callback 时为各变化字段保留最新快照，包括恢复原值的更新。卸载会丢弃待发送状态，迟到 callback 不会继续发送。
 
+同页多个组件在自然 settle 后有待发送数据时，支持 `groupSetData` / `getPageId` 的宿主共享原生绘制批次。每个组件仍独立提交、确认和背压；能力缺失时分别提交，不推进 Solid 全局队列。组件首帧仍局部初始化。[混合安装定位与修复](benchmarks/results/component-install-fix.md) 包含同构建开关对照、正式模拟器复测和兼容边界。
+
 单个 binding 的数据错误进入 `onError`，其他有效 binding 仍能更新。原生提交失败后保留未确认字段，等后续更新再尝试；不会立即循环重试。重复 callback 或抛错提交的迟到 callback 不会确认后续请求。
 
 数据仅接受普通 JSON 对象、数组、字符串、布尔值、有限数值和 null；undefined 转为 null。函数、BigInt、Date、类实例、循环引用会报错。顶层 binding 必须是合法标识符；方法不得覆盖原生成员，禁止危险原型键。异步同步错误进入可选 `onError`，默认使用 `console.error`；初次 setup 或配置错误同步抛出。微信单次 setData 大小限制仍适用，目前没有自动拆包。
 
-当前未实现 App 组合式 API、分享/滚动等全部页面 hooks、provide/inject、微信视图完成后的 nextTick、跨模块业务代码拆包、JSX/TSX。这些都不影响本示例覆盖的页面和组件桥接，但完整框架需要继续扩展。
+当前未实现 App 组合式 API、分享/滚动等全部页面 hooks、Vue 风格 provide/inject、微信视图完成后的 nextTick、跨模块业务代码拆包及 TSX 实验列投影/窗口化。TSX 中已验证上游 Solid Context；旧桥接 API 没有新增 provide/inject。
 
 ## 验证
 
 `npm run check` 包含：
 
 1. 严格 TypeScript 类型检查、声明文件生成，以及 `tests/list-types.ts` 的列表 API 正向与负向类型用例。
-2. 45 个使用真实 Solid 2 开发构建的 Node 测试：25 项运行时回归（批处理、memo、深层 store、properties、实例隔离、owner、卸载、错误恢复、setData 延迟与反向更新、独立绑定、相同 JSON、迟到失败回调）加 20 项声明列表测试（初始合并提交、单行字段读取与补丁、结构提交覆盖旧路径、迟到与失败 callback、行替换、重复 key 回退、非法输入、卸载清理、确定性随机操作重放）。同一测试集在生产构建下也通过。
+2. 当前 151 个使用真实 Solid 2 的 Node 测试，开发与默认构建各跑一遍：65 项运行时/列表/组件/编码/资源测试，以及 86 项 TSX 编译、props/Context、条件/列表挂卸、keyed 行、原生组件、Solid 2 边界与异步、应用/watch/source map、事件与背压回归；包含确定性随机操作重放。
 3. 示例类型检查与原生 JS/WXML/JSON/WXSS 构建；示例首页使用 `createList` 与 `lists` 声明。
 4. 无 DOM、无原生 queueMicrotask 的 VM 冒烟测试，加载实际 CommonJS 产物并操作页面、组件和声明列表。
+5. TSX 示例与 JSX 正负类型用例检查，生成 JS/WXML/JSON；TSX 回归加载实际生成产物，在无 DOM 的 VM 中运行。
 
 **微信 benchmark 的功能渲染和真实点击验证通过，稳定性尚未验收。** 两轮九组各通过 264 次模型/实际 WXML 节点检查、75 次更新；10 次鼠标点击验证选中、取消和失效券不可选。覆盖金额 properties 更新、条件挂载、页面重开及原生 callback 完成。首轮有控制台错误；复跑抽查没有新增错误，但采样完成后工具 AppService 非正常退出并重载，原因未定位。详见 [渲染报告](benchmarks/results/wechat-render/README.md)。环境为 Stable 2.01.2510290 / 基础库 3.16.2，未做真机或多基础库验收；共享模板仍有金额与日期重叠的排版问题。这轮验证针对当时的生产运行时和两个固定形状实验 adapter。
 
@@ -192,7 +203,7 @@ setCount(n => n + 1);
 
 进一步的 [性能边界与框架设计](docs/performance-frontier.md) 用独立实验对比行投影、独立行状态、数值列和具有合并能力的原生基线，并说明哪些优化可由框架封装、哪些需要业务约定。885 个 Node 采样通过最终状态与补丁重放校验；数值列对应微信模板已补齐并验证。这些实验自身仍只支持固定列表，不作为公开 API；不能据此宣称全面超过 Vue Mini 或最佳原生。复跑：`npm run benchmark:projection:verify`、`npm run benchmark:projection`、`npm run benchmark:render`。
 
-其中固定列表的行投影已经收进公开运行时，成为 `createList` / `bindList`：业务声明 key 与展示字段，框架维护行订阅、字段路径补丁、确认缓存、结构回退与清理。紧凑数值列仍是实验原型，密集批量入口与 TSX 编译器尚未实现。
+其中固定列表的行投影已经收进公开运行时，成为 `createList` / `bindList`：业务声明 key 与展示字段，框架维护行订阅、字段路径补丁、确认缓存、结构回退与清理。紧凑数值列和密集批量入口仍属实验；TSX 已接通公开逐行投影，实验列投影/窗口化仍未接入。
 
 ## 声明列表 API 的 Node 对比
 
@@ -215,15 +226,26 @@ setCount(n => n + 1);
 
 结论要分场景读：稀疏行修改把补丁从 106772 B 降到 24 B，100/1000/5000 行的 `solid-list` 都快于同轮 Native 整列表、Vue Mini 和 Solid 通用 data；Native 路径合并参照仍更快（分别为 0.021/0.028/0.054 ms，对 `solid-list` 的 0.049/0.095/0.149 ms）。密集改全部、结构操作和初始化仍是 Native 整列表更快，`solid-list` 在 1000 行改全部时 10.593 ms，慢于 Native 的 0.752 ms。原因是声明列表保留行对象视图契约，密集更新仍要运行每一行的 effect 并读取每个声明字段；紧凑数值列和跳过逐行计算的批量入口尚未进入公开运行时。这些数字全部来自 Node 逻辑层、真实 JSON 编码解析和模拟 callback，不含微信跨线程、WXML 渲染、真机、内存与完整首屏。同一 API 已在 [微信模拟器](benchmarks/results/wechat-list/README.md) 独立复核：补丁形态与上表一致（1000 行改单项 24 B、改全部 25639 B 且为 1 次提交），1000 行改单项中位数 17 ms，改全部 99 ms 慢于 native 84 ms；真机仍未测。
 
-## 第二阶段 TSX
+## Solid 风格 TSX
 
-两条路线共用 signal → binding → setData 的逻辑层。后续编译器可以把：
+运行 `npm run build:tsx-example` 后，在微信开发者工具导入 `examples/tsx/`。页面直接默认导出函数组件：
 
 ```tsx
-<text>{count()}</text>
-<button onTap={increment}>增加</button>
+import { createSignal } from 'solid-js';
+
+export default function Counter() {
+  const [count, setCount] = createSignal(0);
+  return <view>
+    <text>{count()}</text>
+    <button onTap={() => setCount(n => n + 1)}>增加</button>
+  </view>;
+}
 ```
 
-生成 `data` accessor、`methods` 及相应 WXML，让业务方免写桥接声明。
+编译器生成命名 WXML 模板与惰性绑定、事件槽；运行时复用现有 bridge，逻辑组件共享页面提交队列。业务不写 `setup`、`definePage`、`data` 或 `methods`。逻辑函数组件不会自动生成微信自定义组件。
 
-但完整 Solid TSX 还要处理组件 owner、响应式 props、children/slot、条件挂载、列表身份与资源清理；这些可能需要扩展当前运行时。先冻结上述公共绑定接口，再依次实现原生标签/表达式/事件、受限条件与列表、函数组件语义。默认 Solid Web JSX 编译产物不能直接用于小程序。
+支持响应式 props、成员组件、spread、多 children/Fragment、Context、Show/For/Switch/Match/Repeat，以及 Solid 2 异步与错误边界。新增能力的无 DOM 组合回归与历史原生验收分开记录，见 [支持矩阵](docs/solid2-compatibility.md)。任务清单示例运行 `npm run build:tsx-tasks` 后导入 [examples/tsx-tasks/](examples/tsx-tasks/README.md)，其历史构建有 14 次原生节点核对〔已清理〕。
+
+多页面与原生组件运行 `npm run build:tsx-app` 后导入 [examples/tsx-app/](examples/tsx-app/README.md)，`npm run dev:tsx-app` 持续重建。原生组件仍默认导出函数，通过配置声明 properties/usingComponents，支持 triggerEvent、具名/默认 slot、生命周期与样式隔离；全应用共用一个 vendor。支持 development / observe 诊断构建、watch 与原始 TSX source map；分包、自动 HMR 与发布布局仍待做。
+
+历史 [TSX 模拟器测量](benchmarks/results/wechat-tsx-performance-runs/2026-10-14T10-01-06-163Z-9002efe4/README.md) 中，1000 行首次安装到 callback 为 124 ms、91628 B、1 次提交，单行更新 26 ms / 104 B；公开绑定对照为 54 ms、22790 B，单行更新 14 ms / 25 B。后续已有[安卓性能与内存报告](benchmarks/results/tsx-workbench-android-performance.md)，仍未全面达到原生性能。两份历史测量均不能替代本次 Solid 2 兼容修改后的复测。

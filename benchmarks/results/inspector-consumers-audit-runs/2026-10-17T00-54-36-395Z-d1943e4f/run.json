@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-17T00-54-36-395Z-d1943e4f",
+  "startedAt": "2026-10-17T00:54:36.403Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n15 !== 0\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-inspector-consumers.mjs:48:12",
+  "finishedAt": "2026-10-17T00:54:36.423Z"
+}

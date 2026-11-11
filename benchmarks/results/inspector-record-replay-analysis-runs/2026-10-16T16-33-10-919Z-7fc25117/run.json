@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T16-33-10-919Z-7fc25117",
+  "startedAt": "2026-10-16T16:33:10.928Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 1\n\n    at extract (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/analyze-inspector-record-replay.mjs:18:12)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/analyze-inspector-record-replay.mjs:23:15",
+  "finishedAt": "2026-10-16T16:33:10.932Z"
+}

@@ -1,0 +1,45 @@
+{
+  "state": "complete",
+  "original": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundary-formal-runs/2026-10-18T13-28-03-865Z-df8659b9/rerun.json",
+  "source": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/upstream-tsx-runs/2026-10-18T13-28-27-430Z-0dac4e0a",
+  "relay": {
+    "project": "/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-template-boundaries/2026-10-18T13-24-32-735Z-014ac7be/project",
+    "buildId": "ec2406aa-9c03-4da7-8b8a-175b73d19cd4",
+    "purpose": "Identity-checked owned diagnostic relay only; measurements use a fresh four-arm build.",
+    "source": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundaries-runs/2026-10-18T13-24-32-735Z-014ac7be/probe.json"
+  },
+  "reason": "Original audit hardcoded six TSX tests; the added whitespace regression makes seven. Measurement passed. Validate exact names and complete success totals without altering the failed run.",
+  "steps": [
+    {
+      "label": "audit",
+      "args": [
+        "benchmarks/audit-upstream-standard.mjs",
+        "--run",
+        "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/upstream-tsx-runs/2026-10-18T13-28-27-430Z-0dac4e0a",
+        "--test-log",
+        "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundary-formal-runs/2026-10-18T13-28-03-865Z-df8659b9/tests-default.stdout.log",
+        "--dev-test-log",
+        "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundary-formal-runs/2026-10-18T13-28-03-865Z-df8659b9/tests-development.stdout.log"
+      ],
+      "code": 0
+    },
+    {
+      "label": "close-owned-relay",
+      "args": [
+        "/tmp/solid-mini-close-benchmark-relay.mjs",
+        "9589"
+      ],
+      "code": 0
+    }
+  ],
+  "audit": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/upstream-standard-audit-runs/2026-10-18T13-54-02-260Z-e5528b63",
+  "release": {
+    "directory": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/wechat-all-authorized-release-runs/2026-10-18T13-54-05-061Z-e392fdb8",
+    "state": "complete",
+    "capacity": {
+      "before": 1,
+      "after": 0,
+      "verification": "Per-project CLI acknowledgement; intermediate exact target removal; final all project UI PIDs absent and all automation endpoints closed."
+    }
+  }
+}

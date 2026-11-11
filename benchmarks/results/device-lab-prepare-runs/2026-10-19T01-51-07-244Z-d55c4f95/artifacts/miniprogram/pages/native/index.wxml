@@ -1,0 +1,1 @@
+<view><text>Native task list</text><view class="row" wx:for="{{rows}}" wx:key="id" data-title="{{item.title}}"><text>{{item.title}}</text></view></view>

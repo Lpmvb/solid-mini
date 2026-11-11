@@ -83,17 +83,6 @@ export function failRun(run, error) {
   run.finish('failed', { error: error.stack ?? String(error) });
 }
 
-export async function archivedBaselines(root, files) {
-  const baselines = [];
-  for (const file of files) {
-    const sha256 = (await hashFiles(root, [file]))[file];
-    const previous = JSON.parse(await readFile(path.join(root, file)));
-    baselines.push({ file, sha256, generatedAt: previous.generatedAt,
-      drift: hashDrift(previous.hashes, await hashFiles(root, Object.keys(previous.hashes))) });
-  }
-  return baselines;
-}
-
 export async function hashFiles(root, files) {
   return Object.fromEntries(await Promise.all(files.map(async file => [
     file, createHash('sha256').update(await readFile(path.join(root, file))).digest('hex'),

@@ -1,0 +1,809 @@
+{
+  "state": "passed",
+  "buildId": "9cd5565f-3d79-4204-9ffa-fe32b9f4dc64",
+  "device": {
+    "deviceAbi": "arm64-v8a",
+    "benchmarkLevel": -1,
+    "cpuType": "unknown",
+    "system": "Android 16",
+    "memorySize": 11285,
+    "abi": "arm64-v8a",
+    "model": "25060RK16C",
+    "brand": "Redmi",
+    "platform": "android"
+  },
+  "checks": {
+    "sourceFiles": 34,
+    "artifacts": 60,
+    "receipts": 300,
+    "rowChecks": 218
+  },
+  "groups": {
+    "native-create-100": {
+      "n": 9,
+      "mean": 33.357333333335546,
+      "median": 35.280000000000655,
+      "p95": 44.871999999988475,
+      "min": 22.5920000000001,
+      "max": 44.871999999988475,
+      "bytes": {
+        "n": 9,
+        "mean": 2990,
+        "median": 2990,
+        "p95": 2990,
+        "min": 2990,
+        "max": 2990
+      },
+      "writes": {
+        "n": 9,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 3,
+          "mean": 27.320333333333565,
+          "median": 24.088999999999942,
+          "p95": 35.280000000000655,
+          "min": 22.5920000000001,
+          "max": 35.280000000000655
+        },
+        "ba": {
+          "n": 3,
+          "mean": 31.00233333334715,
+          "median": 28.53100000001723,
+          "p95": 37.93900000001304,
+          "min": 26.537000000011176,
+          "max": 37.93900000001304
+        },
+        "ab2": {
+          "n": 3,
+          "mean": 41.74933333332592,
+          "median": 43.736999999993714,
+          "p95": 44.871999999988475,
+          "min": 36.638999999995576,
+          "max": 44.871999999988475
+        }
+      }
+    },
+    "native-create-1000": {
+      "n": 9,
+      "mean": 84.79811111110737,
+      "median": 84.18999999999869,
+      "p95": 103.69000000000051,
+      "min": 67.08499999999185,
+      "max": 103.69000000000051,
+      "bytes": {
+        "n": 9,
+        "mean": 32790,
+        "median": 32790,
+        "p95": 32790,
+        "min": 32790,
+        "max": 32790
+      },
+      "writes": {
+        "n": 9,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 3,
+          "mean": 90.03733333333305,
+          "median": 84.18999999999869,
+          "p95": 103.69000000000051,
+          "min": 82.23199999999997,
+          "max": 103.69000000000051
+        },
+        "ba": {
+          "n": 3,
+          "mean": 80.46299999999367,
+          "median": 82.2390000000014,
+          "p95": 92.06499999998778,
+          "min": 67.08499999999185,
+          "max": 92.06499999998778
+        },
+        "ab2": {
+          "n": 3,
+          "mean": 83.89399999999539,
+          "median": 87.99099999999453,
+          "p95": 90.83699999999953,
+          "min": 72.85399999999208,
+          "max": 90.83699999999953
+        }
+      }
+    },
+    "native-update-100": {
+      "n": 27,
+      "mean": 17.259629629629973,
+      "median": 16.220999999990454,
+      "p95": 27.752000000007683,
+      "min": 8.299999999999272,
+      "max": 28.08400000000256,
+      "bytes": {
+        "n": 27,
+        "mean": 3001.1111111111113,
+        "median": 2990,
+        "p95": 3090,
+        "min": 2990,
+        "max": 3090
+      },
+      "writes": {
+        "n": 27,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 9,
+          "mean": 14.36488888888885,
+          "median": 15.804000000000087,
+          "p95": 20.717999999998938,
+          "min": 8.299999999999272,
+          "max": 20.717999999998938
+        },
+        "ba": {
+          "n": 9,
+          "mean": 16.513666666665813,
+          "median": 15.91700000000128,
+          "p95": 27.752000000007683,
+          "min": 9.881000000008498,
+          "max": 27.752000000007683
+        },
+        "ab2": {
+          "n": 9,
+          "mean": 20.90033333333526,
+          "median": 21.25999999999476,
+          "p95": 28.08400000000256,
+          "min": 11.879000000000815,
+          "max": 28.08400000000256
+        }
+      }
+    },
+    "native-update-1000": {
+      "n": 27,
+      "mean": 34.22488888888687,
+      "median": 34.24299999998766,
+      "p95": 52.353999999992084,
+      "min": 17.805000000007567,
+      "max": 53.48599999998987,
+      "bytes": {
+        "n": 27,
+        "mean": 32790,
+        "median": 32790,
+        "p95": 32790,
+        "min": 32790,
+        "max": 32790
+      },
+      "writes": {
+        "n": 27,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 9,
+          "mean": 33.04022222222193,
+          "median": 30.972999999998137,
+          "p95": 49.66599999999926,
+          "min": 20.063000000000102,
+          "max": 49.66599999999926
+        },
+        "ba": {
+          "n": 9,
+          "mean": 35.58233333333434,
+          "median": 39.37700000000768,
+          "p95": 53.48599999998987,
+          "min": 17.805000000007567,
+          "max": 53.48599999998987
+        },
+        "ab2": {
+          "n": 9,
+          "mean": 34.052111111104345,
+          "median": 34.24299999998766,
+          "p95": 52.353999999992084,
+          "min": 19.795999999987544,
+          "max": 52.353999999992084
+        }
+      }
+    },
+    "native-clear-0": {
+      "n": 18,
+      "mean": 20.615944444445226,
+      "median": 17.907500000001164,
+      "p95": 34.4890000000014,
+      "min": 9.691000000000713,
+      "max": 34.4890000000014,
+      "bytes": {
+        "n": 18,
+        "mean": 11,
+        "median": 11,
+        "p95": 11,
+        "min": 11,
+        "max": 11
+      },
+      "writes": {
+        "n": 18,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 6,
+          "mean": 19.164166666666762,
+          "median": 19.076999999998407,
+          "p95": 30.04500000000189,
+          "min": 9.691000000000713,
+          "max": 30.04500000000189
+        },
+        "ba": {
+          "n": 6,
+          "mean": 19.4345000000006,
+          "median": 16.796000000002095,
+          "p95": 29.906000000002678,
+          "min": 12.272000000011758,
+          "max": 29.906000000002678
+        },
+        "ab2": {
+          "n": 6,
+          "mean": 23.249166666668316,
+          "median": 22.849999999998545,
+          "p95": 34.4890000000014,
+          "min": 12.543999999994412,
+          "max": 34.4890000000014
+        }
+      }
+    },
+    "tsx-create-100": {
+      "n": 9,
+      "mean": 30.16277777777375,
+      "median": 29.115999999979977,
+      "p95": 43.70099999997183,
+      "min": 15.915999999997439,
+      "max": 43.70099999997183,
+      "bytes": {
+        "n": 9,
+        "mean": 9932.333333333334,
+        "median": 9899,
+        "p95": 9999,
+        "min": 9899,
+        "max": 9999
+      },
+      "writes": {
+        "n": 9,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 3,
+          "mean": 27.436666666669527,
+          "median": 26.260000000002037,
+          "p95": 33.21200000000317,
+          "min": 22.838000000003376,
+          "max": 33.21200000000317
+        },
+        "ba": {
+          "n": 3,
+          "mean": 33.47400000000198,
+          "median": 34.083000000005995,
+          "p95": 38.458999999995285,
+          "min": 27.880000000004657,
+          "max": 38.458999999995285
+        },
+        "ab2": {
+          "n": 3,
+          "mean": 29.577666666649748,
+          "median": 29.115999999979977,
+          "p95": 43.70099999997183,
+          "min": 15.915999999997439,
+          "max": 43.70099999997183
+        }
+      }
+    },
+    "tsx-create-1000": {
+      "n": 9,
+      "mean": 116.99155555554898,
+      "median": 119.28200000000652,
+      "p95": 134.63600000000588,
+      "min": 101.02499999999418,
+      "max": 134.63600000000588,
+      "bytes": {
+        "n": 9,
+        "mean": 103932.66666666667,
+        "median": 103799,
+        "p95": 104200,
+        "min": 103799,
+        "max": 104200
+      },
+      "writes": {
+        "n": 9,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 3,
+          "mean": 115.46900000000217,
+          "median": 109.16500000000087,
+          "p95": 134.63600000000588,
+          "min": 102.60599999999977,
+          "max": 134.63600000000588
+        },
+        "ba": {
+          "n": 3,
+          "mean": 109.73599999999472,
+          "median": 101.89599999999336,
+          "p95": 126.28699999999662,
+          "min": 101.02499999999418,
+          "max": 126.28699999999662
+        },
+        "ab2": {
+          "n": 3,
+          "mean": 125.76966666665005,
+          "median": 124.49099999995087,
+          "p95": 133.53599999999278,
+          "min": 119.28200000000652,
+          "max": 133.53599999999278
+        }
+      }
+    },
+    "tsx-update-100": {
+      "n": 27,
+      "mean": 39.1023703703659,
+      "median": 38.01199999999517,
+      "p95": 55.17599999997765,
+      "min": 21.16699999998673,
+      "max": 56.45600000000195,
+      "bytes": {
+        "n": 27,
+        "mean": 9954.666666666666,
+        "median": 9899,
+        "p95": 10199,
+        "min": 9899,
+        "max": 10199
+      },
+      "writes": {
+        "n": 27,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 9,
+          "mean": 40.43455555555556,
+          "median": 37.07800000000134,
+          "p95": 56.45600000000195,
+          "min": 32.91100000000006,
+          "max": 56.45600000000195
+        },
+        "ba": {
+          "n": 9,
+          "mean": 38.54066666666363,
+          "median": 39.75699999999051,
+          "p95": 48.258999999998196,
+          "min": 24.950999999993655,
+          "max": 48.258999999998196
+        },
+        "ab2": {
+          "n": 9,
+          "mean": 38.33188888887849,
+          "median": 37.75099999998929,
+          "p95": 55.17599999997765,
+          "min": 21.16699999998673,
+          "max": 55.17599999997765
+        }
+      }
+    },
+    "tsx-update-1000": {
+      "n": 27,
+      "mean": 179.37200000000357,
+      "median": 175.06000000001222,
+      "p95": 212.06000000001222,
+      "min": 160.90600000000268,
+      "max": 215.43700000000536,
+      "bytes": {
+        "n": 27,
+        "mean": 104132.33333333333,
+        "median": 103799,
+        "p95": 104799,
+        "min": 103799,
+        "max": 104799
+      },
+      "writes": {
+        "n": 27,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 9,
+          "mean": 180.1701111111114,
+          "median": 179.76900000000023,
+          "p95": 215.43700000000536,
+          "min": 160.90600000000268,
+          "max": 215.43700000000536
+        },
+        "ba": {
+          "n": 9,
+          "mean": 179.27411111111482,
+          "median": 172.63499999999476,
+          "p95": 212.06000000001222,
+          "min": 165.75200000000768,
+          "max": 212.06000000001222
+        },
+        "ab2": {
+          "n": 9,
+          "mean": 178.67177777778448,
+          "median": 177.60500000001048,
+          "p95": 198.9429999999993,
+          "min": 165.64400000000023,
+          "max": 198.9429999999993
+        }
+      }
+    },
+    "tsx-clear-0": {
+      "n": 18,
+      "mean": 42.559333333328446,
+      "median": 42.10699999998906,
+      "p95": 76.36899999997695,
+      "min": 4.418000000005122,
+      "max": 76.36899999997695,
+      "bytes": {
+        "n": 18,
+        "mean": 20,
+        "median": 20,
+        "p95": 20,
+        "min": 20,
+        "max": 20
+      },
+      "writes": {
+        "n": 18,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "blocks": {
+        "ab": {
+          "n": 6,
+          "mean": 41.94800000000032,
+          "median": 41.07150000000183,
+          "p95": 74.92799999999988,
+          "min": 11.568999999995867,
+          "max": 74.92799999999988
+        },
+        "ba": {
+          "n": 6,
+          "mean": 46.833666666661884,
+          "median": 47.76400000000285,
+          "p95": 76.36899999997695,
+          "min": 14.796999999991385,
+          "max": 76.36899999997695
+        },
+        "ab2": {
+          "n": 6,
+          "mean": 38.89633333332313,
+          "median": 42.10699999998906,
+          "p95": 73.93799999999464,
+          "min": 4.418000000005122,
+          "max": 73.93799999999464
+        }
+      }
+    }
+  },
+  "memory": [
+    {
+      "name": "ab-native-empty",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 828.189453125,
+      "rssMiB": 997.701171875
+    },
+    {
+      "name": "ab-native-loaded",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 860.392578125,
+      "rssMiB": 1038.634765625
+    },
+    {
+      "name": "ab-native-cleared",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 906.408203125,
+      "rssMiB": 1084.544921875
+    },
+    {
+      "name": "ab-tsx-empty",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 834.9384765625,
+      "rssMiB": 1013.251953125
+    },
+    {
+      "name": "ab-tsx-loaded",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 910.7177734375,
+      "rssMiB": 1089.330078125
+    },
+    {
+      "name": "ab-tsx-cleared",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 1069.5498046875,
+      "rssMiB": 1241.607421875
+    },
+    {
+      "name": "ba-tsx-empty",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 1058.9150390625,
+      "rssMiB": 1229.310546875
+    },
+    {
+      "name": "ba-tsx-loaded",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 880.3994140625,
+      "rssMiB": 1050.779296875
+    },
+    {
+      "name": "ba-tsx-cleared",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 961.9033203125,
+      "rssMiB": 1134.271484375
+    },
+    {
+      "name": "ba-native-empty",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 877.9189453125,
+      "rssMiB": 1050.314453125
+    },
+    {
+      "name": "ba-native-loaded",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 889.609375,
+      "rssMiB": 1062.134765625
+    },
+    {
+      "name": "ba-native-cleared",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 916.0556640625,
+      "rssMiB": 1088.595703125
+    },
+    {
+      "name": "ab2-native-empty",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 863.009765625,
+      "rssMiB": 1034.576171875
+    },
+    {
+      "name": "ab2-native-loaded",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 849.958984375,
+      "rssMiB": 1021.654296875
+    },
+    {
+      "name": "ab2-native-cleared",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 892.771484375,
+      "rssMiB": 1064.615234375
+    },
+    {
+      "name": "ab2-tsx-empty",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 911.28515625,
+      "rssMiB": 1083.169921875
+    },
+    {
+      "name": "ab2-tsx-loaded",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 883.8525390625,
+      "rssMiB": 1055.873046875
+    },
+    {
+      "name": "ab2-tsx-cleared",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 1044.880859375,
+      "rssMiB": 1216.154296875
+    },
+    {
+      "name": "native-cycles-before",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 850.6484375,
+      "rssMiB": 1021.935546875
+    },
+    {
+      "name": "native-cycles-after-1",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 987.6494140625,
+      "rssMiB": 1158.978515625
+    },
+    {
+      "name": "native-cycles-after-5",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 1080.8291015625,
+      "rssMiB": 1246.154296875
+    },
+    {
+      "name": "native-cycles-loaded",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 1106.6669921875,
+      "rssMiB": 1271.896484375
+    },
+    {
+      "name": "native-cycles-after-10",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 833.638671875,
+      "rssMiB": 998.880859375
+    },
+    {
+      "name": "tsx-cycles-before",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 818.185546875,
+      "rssMiB": 983.568359375
+    },
+    {
+      "name": "tsx-cycles-after-1",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 993.466796875,
+      "rssMiB": 1158.611328125
+    },
+    {
+      "name": "tsx-cycles-after-5",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 1057.35546875,
+      "rssMiB": 1222.314453125
+    },
+    {
+      "name": "tsx-cycles-loaded",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 1111.98828125,
+      "rssMiB": 1270.072265625
+    },
+    {
+      "name": "tsx-cycles-after-10",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 828.28515625,
+      "rssMiB": 986.373046875
+    },
+    {
+      "name": "workbench-idle",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 864.82421875,
+      "rssMiB": 1027.248046875
+    },
+    {
+      "name": "workbench-after-cycles",
+      "pid": 24103,
+      "process": "com.tencent.mm:appbrand0",
+      "pssMiB": 902.5224609375,
+      "rssMiB": 1065.279296875
+    }
+  ],
+  "environment": [
+    {
+      "name": "start",
+      "batteryCelsius": 33.3,
+      "thermalStatus": 0
+    },
+    {
+      "name": "ab-native",
+      "batteryCelsius": 33.2,
+      "thermalStatus": 0
+    },
+    {
+      "name": "ab-tsx",
+      "batteryCelsius": 33.2,
+      "thermalStatus": 0
+    },
+    {
+      "name": "ba-tsx",
+      "batteryCelsius": 33.5,
+      "thermalStatus": 0
+    },
+    {
+      "name": "ba-native",
+      "batteryCelsius": 33.6,
+      "thermalStatus": 0
+    },
+    {
+      "name": "ab2-native",
+      "batteryCelsius": 33.6,
+      "thermalStatus": 0
+    },
+    {
+      "name": "ab2-tsx",
+      "batteryCelsius": 33.6,
+      "thermalStatus": 0
+    },
+    {
+      "name": "end",
+      "batteryCelsius": 34,
+      "thermalStatus": 0
+    }
+  ],
+  "workbench": {
+    "reverse": {
+      "n": 10,
+      "mean": 18.913100000005215,
+      "median": 20.238500000006752,
+      "p95": 25.742000000027474,
+      "min": 10.027999999991152,
+      "max": 25.742000000027474
+    },
+    "hide": {
+      "n": 10,
+      "mean": 19.26390000000247,
+      "median": 20.80350000000908,
+      "p95": 29.304000000003725,
+      "min": 11.158999999985099,
+      "max": 29.304000000003725
+    },
+    "show": {
+      "n": 10,
+      "mean": 31.340999999985797,
+      "median": 30.049500000022817,
+      "p95": 49.55099999997765,
+      "min": 19.00099999998929,
+      "max": 49.55099999997765
+    }
+  },
+  "limits": [
+    "Default For preserves object identity; keyed fixture preserves row.id.",
+    "Page setData callback latency, not physical input latency, FPS, cold startup or all descendant callbacks.",
+    "Whole owning miniapp process PSS/RSS; automatic GC, shared base library and debug allocations included.",
+    "Workbench verifies business state; native row dataset readback is limited to the list fixtures."
+  ]
+}

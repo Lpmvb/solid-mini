@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T03-04-59-379Z-0c7f9377",
+  "startedAt": "2026-10-16T03:04:59.383Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/wechat-inspector-child-list-runs/2026-10-16T03-01-19-552Z-ce3c2aac/project'\n- '/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/wechat-inspector-child-list/2026-10-16T03-01-19-552Z-ce3c2aac/project'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat-inspector-child-list.mjs:88:12",
+  "finishedAt": "2026-10-16T03:04:59.399Z"
+}

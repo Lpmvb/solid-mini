@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-19T00-37-42-954Z-cc5513d1",
+  "startedAt": "2026-10-19T00:37:42.956Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Isolated native styles at root and recursive boundary\n+ actual - expected\n\n+ []\n- [\n-   'rgb(235, 243, 225)',\n-   'rgb(235, 243, 225)'\n- ]\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-workbench.mjs:187:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+  "finishedAt": "2026-10-19T00:37:53.118Z"
+}

@@ -1,0 +1,9 @@
+<template name="sm_text">{{v}}</template>
+<template name="sm_list"><block wx:for="{{items}}" wx:key="k"><template is="{{item.node.t}}" data="{{...item.node}}"/></block></template>
+<template name="sm_recursive"><sm-internal-node node="{{node}}" bindsmrelay="__sm_relay"/></template>
+<template name="sm_8f0ba0a0afb5_0"><view><view class="controls"><button data-sm-tap="{{e0}}" bindtap="__sm_event">新增可用券(100)</button><button data-sm-tap="{{e1}}" bindtap="__sm_event">删除可用券(all)</button><button data-sm-tap="{{e2}}" bindtap="__sm_event">新增可用券(1000)</button><button data-sm-tap="{{e3}}" bindtap="__sm_event">更新可用券(1)</button><button data-sm-tap="{{e4}}" bindtap="__sm_event">更新可用券(all)</button><button data-sm-tap="{{e5}}" bindtap="__sm_event">删除可用券(1)</button><button data-sm-tap="{{e6}}" bindtap="__sm_event">新增不可用券(1000)</button><button data-sm-tap="{{e7}}" bindtap="__sm_event">新增不可用券(5000)</button><button data-sm-tap="{{e8}}" bindtap="__sm_event">切换到<template is="{{c0.t}}" data="{{...c0}}"/></button><button data-sm-tap="{{e9}}" bindtap="__sm_event">刷新页面</button><button data-sm-tap="{{e10}}" bindtap="__sm_event">进入静态测试</button></view><template is="{{c1.t}}" data="{{...c1}}"/></view></template>
+<template name="sm_8f0ba0a0afb5_1"><view class="couponList"><view class="title">不可用券列表(<template is="{{c0.t}}" data="{{...c0}}"/>)</view><block wx:for="{{c1.items}}" wx:key="k"><coupon-card info="{{item.v0}}"></coupon-card></block></view></template>
+<template name="sm_8f0ba0a0afb5_2"><coupon-card info="{{v0}}"></coupon-card></template>
+<template name="sm_8f0ba0a0afb5_3"><view class="couponList"><view class="title">可用券列表(<template is="{{c0.t}}" data="{{...c0}}"/>)</view><block wx:for="{{c1.items}}" wx:key="k"><coupon-card info="{{item.v0}}"></coupon-card></block></view></template>
+<template name="sm_8f0ba0a0afb5_4"><coupon-card info="{{v0}}"></coupon-card></template>
+<template is="{{__sm.t}}" data="{{...__sm}}"/>

@@ -1,1 +1,0 @@
-<view id="control" data-ok="{{ok}}">Automation control: {{ok}}</view>

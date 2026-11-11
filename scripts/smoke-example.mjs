@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { notifyObservers } from '../tests/native-observers.mjs';
 
 const output = fileURLToPath(new URL('../examples/counter/miniprogram/', import.meta.url));
 let page; let component; let app;
@@ -52,7 +53,7 @@ assert.equal(p.data.items[0].done, true);
 const c = instance({ step: 1 });
 component.lifetimes.attached.call(c); runtime.flush();
 c.increment(); runtime.flush(); assert.equal(c.data.value, 1);
-c.properties.step = 2; component.observers['**'].call(c); runtime.flush();
+c.properties.step = 2; notifyObservers(component, c, ['step']); runtime.flush();
 c.increment(); runtime.flush(); assert.equal(c.data.value, 3);
 assert.equal(c.data.hint, '每次增加 2');
 component.lifetimes.detached.call(c); page.onUnload.call(p);

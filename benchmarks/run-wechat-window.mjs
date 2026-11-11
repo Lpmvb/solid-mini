@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildWindowProject } from './build-wechat-window.mjs';
 import { bounded, call, navigate } from './wechat-appservice.mjs';
-import { closeWeChatProject, launchOrConnectWeChat } from './shared/wechat-launch.mjs';
+import { launchOrConnectWeChat } from './shared/wechat-launch.mjs';
 import { wechatWindowArms, windowFixture, windowSteps, applyWindowOperation,
   checkWindowSnapshot, checkWindowTrace } from './shared/wechat-window.mjs';
 import { completeRun, failRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
@@ -14,7 +14,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const run = runPaths(root, 'wechat-window');
 await reserveRun(run);
 const sizes = [100, 1000, 5000], rounds = 3;
-const launchAttempts = Number(process.env.WECHAT_WINDOW_ATTEMPTS ?? 3);
+const launchAttempts = Number(process.env.WECHAT_WINDOW_ATTEMPTS ?? 1);
 const result = { runId: run.id, generatedAt: new Date().toISOString(), state: 'running',
   layer: 'WeChat DevTools simulator; actual WXML, native page scroll events and setData callbacks; no device input',
   methodology: {
@@ -25,7 +25,7 @@ const result = { runId: run.id, generatedAt: new Date().toISOString(), state: 'r
     scroll: 'Range/rapid steps directly request the model; two native cases call wx.pageScrollTo(duration=0) and require real onPageScroll events. These are programmatic simulator scrolls, not physical mouse/touch input.',
     installation: 'Fixture normalization before timing; create subscriptions, bind data and callback on an already loaded page, not full app cold start.',
     retainedView: 'Full native page.data JSON, including DevTools __webviewId__; report median/min/max because native page metadata varies across instances.',
-    startup: 'AppService readiness is a tooling cost on its own port per attempt; every failed attempt stays in attempts and is never counted as a sample.',
+    startup: 'One startup on the requested port; failure preserves its window and evidence for diagnosis and is never counted as a sample.',
     validation: 'Every step checks independent business fixture, full page JSON/range, each rendered WXML dataset/fixed height and HIGH/LOW branches, spacers, subscriptions, callback fence and independent replay of actual patches.',
     boundaries: 'Fixed-height rows and explicit viewport policy; no public API changes, device memory, physical clicks, calibrated thresholds or TSX.',
   },
@@ -38,36 +38,28 @@ try {
   const evidence = await prepareWeChatProject(root, run, buildWindowProject);
   Object.assign(result, { projectEvidence: evidence, hashes: evidence.buildInputs, bundleHashes: evidence.bundleHashes });
   console.log(`Window project: ${evidence.project}\nRun: ${run.id}`);
-  assert(Number.isInteger(launchAttempts) && launchAttempts > 0, 'WECHAT_WINDOW_ATTEMPTS must be a positive integer');
+  assert(launchAttempts === 1, 'WECHAT_WINDOW_ATTEMPTS must be 1; diagnose the first failure before another launch');
   const reconnect = process.env.WECHAT_CONNECT === '1';
   const firstPort = Number(process.env.WECHAT_WINDOW_PORT ?? 9496);
-  const budget = reconnect ? 1 : launchAttempts;
-  assert(Number.isInteger(firstPort) && firstPort > 0 && firstPort + budget - 1 <= 65535,
-    'Window attempt ports must fit in 1..65535');
+  assert(Number.isInteger(firstPort) && firstPort > 0 && firstPort <= 65535,
+    'Automation port must fit in 1..65535');
+  const record = { attempt: 1, port: firstPort, state: 'running' };
+  result.attempts.push(record);
+  await save(false);
+  const started = Date.now();
   let launched;
-  for (let attempt = 1; attempt <= budget; attempt++) {
-    const port = firstPort + attempt - 1;
-    const record = { attempt, port, state: 'running' };
-    result.attempts.push(record);
+  try {
+    launched = await launchOrConnectWeChat({ project: evidence.project, port: firstPort, reconnect,
+      timeout: 120000, probeTimeout: 15000 }, { buildId: evidence.buildId });
+    mini = launched.mini;
+    await verifyWeChatBuild(mini, evidence.buildId, bounded);
+    Object.assign(record, { state: 'passed', ms: Date.now() - started, method: launched.method });
+    launched.attempt = 1;
+  } catch (error) {
+    mini?.disconnect(); mini = undefined;
+    Object.assign(record, { state: 'failed', ms: Date.now() - started, error: error.stack ?? String(error) });
     await save(false);
-    const started = Date.now();
-    try {
-      const connected = await launchOrConnectWeChat({ project: evidence.project, port, reconnect,
-        timeout: 120000, probeTimeout: 15000 }, { buildId: evidence.buildId });
-      mini = connected.mini;
-      await verifyWeChatBuild(mini, evidence.buildId, bounded);
-      Object.assign(record, { state: 'passed', ms: Date.now() - started, method: connected.method });
-      launched = { ...connected, attempt };
-      break;
-    } catch (error) {
-      mini?.disconnect(); mini = undefined;
-      Object.assign(record, { state: 'failed', ms: Date.now() - started, error: error.stack ?? String(error) });
-      // Close only this new run's project. Reconnect never owns the window.
-      if (!reconnect) record.close = await closeWeChatProject(evidence.project);
-      await save(false);
-      if (attempt === budget) throw new Error(`No AppService answered for ${budget} attempts: ` +
-        result.attempts.map(item => `${item.attempt}@${item.port}: ${item.error.split('\n')[0]}`).join(' | '));
-    }
+    throw error;
   }
   result.launch = { method: launched.method, port: launched.port, attempt: launched.attempt,
     sdkLaunchError: launched.sdkLaunchError ?? null };

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../../../tsx/list.tsx"],
+  "sourcesContent": ["import { For } from 'solid-js';\nimport { createList } from 'solid-mini';\ndeclare const __bench: { count: number; update(value: number): void };\n\nexport default function List() {\n  const rows = createList(Array.from({ length: __bench.count }, (_, id) => ({ id, value: id })),\n    { key: 'id', fields: ['value'] });\n  __bench.update = value => rows.update(Math.floor(__bench.count / 2), { value });\n  return <view><For each={rows.rows()}>{row => <text class=\"row\" data-id={row.id} data-value={row.value}>{row.value}</text>}</For></view>;\n}\n"],
+  "mappings": "yiBAAAA,EAAoB,mCACpBC,EAA2B,mCAGb,SAAPC,GAAO,CACZ,IAAMC,KAAO,cAAW,MAAM,KAAK,CAAE,OAAQ,QAAQ,KAAK,EAAI,CAACC,EAAGC,KAAQ,CAAE,GAAAA,EAAI,MAAOA,CAAE,EAAG,EAC1F,CAAE,IAAK,KAAM,OAAQ,CAAC,OAAO,CAAC,CAAE,EAClC,eAAQ,OAASC,GAASH,EAAK,OAAO,KAAK,MAAM,QAAQ,MAAQ,CAAC,EAAG,CAAE,MAAAG,CAAK,CAAE,KAC9E,EAAAC,UAAA,oBAAA,CAAA,EAAA,CAAA,EAAA,8BAAc,MAAG,mBAAOJ,EAAK,KAAI,yBAAKK,MAAM,EAAAD,UAAA,oBAAA,QAA4BC,EAAI,UAAgBA,EAAI,sBAAQA,EAAI,YAC9G",
+  "names": ["import_solid_js", "import_solid_mini", "List", "rows", "_", "id", "value", "__sm_template", "row"]
+}

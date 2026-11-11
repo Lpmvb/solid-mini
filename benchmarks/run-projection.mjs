@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { initialState, mutate } from './shared/workloads.mjs';
-import { completeRun, hashDrift, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
+import { completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const bench = path.join(root, 'benchmarks');
@@ -125,15 +125,6 @@ if (process.argv[2] === '--worker') {
   // Capture inputs before compilation and refuse a result if any input or
   // measured artifact changed during the run.
   const hashes = await hashFiles(root, sourceFiles);
-  const baselines = [];
-  for (const file of ['benchmarks/results/node.json', 'benchmarks/results/projection.json']) {
-    const baselineHashes = await hashFiles(root, [file]);
-    const previous = JSON.parse(await readFile(path.join(root, file)));
-    const current = await hashFiles(root, Object.keys(previous.hashes));
-    const drift = hashDrift(previous.hashes, current);
-    baselines.push({ file, sha256: baselineHashes[file], generatedAt: previous.generatedAt, drift });
-    console.log(`Archived baseline ${file}: ${drift.length} changed inputs; this run records current inputs separately.`);
-  }
   await reserveRun(run);
   const banner = 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };';
   for (const framework of frameworks) {
@@ -210,10 +201,9 @@ if (process.argv[2] === '--worker') {
   });
   assert.deepEqual(await hashFiles(root, sourceFiles), hashes, 'Inputs unchanged from before build through measurement');
   assert.deepEqual(await hashFiles(root, bundleFiles), bundleHashes, 'Measured bundles unchanged');
-  await verifyHashes(root, Object.fromEntries(baselines.map(baseline => [baseline.file, baseline.sha256])));
   const version = async name => JSON.parse(await readFile(path.join(root, 'node_modules', name, 'package.json'))).version;
   const result = { schemaVersion: 1, generatedAt: new Date().toISOString(), layer: 'Node logic + standardized JSON mock; no WeChat renderer',
-    runId: run.id, baselines,
+    runId: run.id,
     environment: { node: process.version, cpu: os.cpus()[0].model, platform: process.platform, architecture: process.arch, os: os.release() },
     versions: { signals: await version('@solidjs/signals'), vueMini: await version('@vue-mini/core'), vueReactivity: await version('@vue/reactivity'), esbuild: await version('esbuild') },
     methodology: { independentProcessesPerFramework: 3, warmupRoundsPerProcess: 3, samplesPerProcess: 5,
@@ -227,7 +217,7 @@ if (process.argv[2] === '--worker') {
       columns: 'Alternative view contract: static metadata and amounts arrays; reconstruct all original fields for host/view verification; Node model only, not WeChat template verification',
       fixtureSetup: 'Initial fixture installation including subscriptions, JSON mock and common barrier; not complete app startup',
       heldCallbacks: 'Counts, bytes, peak and correctness only; elapsed samples recorded for diagnostics, excluded from speed ranking',
-      provenance: 'Source hashes captured before build and checked after measurement; measured bundle hashes also checked; archived node/projection baselines recorded as drift, never asserted equal',
+      provenance: 'Source hashes captured before build and checked after measurement; measured bundle hashes also checked',
       noOutlierRemoval: true, inheritsArchivedRanking: false }, hashes, bundleHashes, summary, workers };
   let report = '# 显式字段投影实验\n\n这是独立实验原型，不是公开运行时的新排名。生产构建，每格为 15 个样本的中位数 ms，来自 3 个独立进程，各预热 3 轮、采样 5 轮；顺序轮转，保留全部样本。Node 逻辑层与 JSON 模拟桥接，没有微信渲染数据。\n\n';
   report += '| 场景 | Native 整字段 | Vue Mini | 当前 Solid | 整页 store 投影 | 独立行 store 投影 | Solid 数值列 | Native 数值列 | Native 路径 | Native 路径 + 合并 |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n';
@@ -257,8 +247,6 @@ if (process.argv[2] === '--worker') {
   }
   const count = workers.reduce((n, w) => n + w.results.length, 0);
   report += `\n所有 ${count} 个采样的最终 host 状态及仅重放 setData 的独立 view 状态校验通过。构建前记录当前源码哈希，测量后核验源码与产物均未改变。旧报告保持原样；本次复测不继承旧排名。\n\n`;
-  report += '归档对照的输入漂移（详情及前后哈希见 JSON 的 `baselines`）：\n\n';
-  for (const baseline of baselines) report += `- ${baseline.file}：${baseline.drift.map(item => item.file).join('、') || '无漂移'}。\n`;
   report += `环境：${result.environment.cpu} / ${process.version} / ${process.platform}-${process.arch}。版本：Solid core ${result.versions.signals}；Vue Mini ${result.versions.vueMini} / Vue reactivity ${result.versions.vueReactivity}。\n\n`;
   report += '同轮突发以响应式稳定后的最终状态为完成标准，Native 逐次提交的版本保留更多中间状态；加入 Native 路径 + 合并组明确这一策略差异。亚毫秒差距受调度、GC、栅栏开销影响，不能作普遍排名。p10/p90、原始样本和源码哈希见 [projection.json](projection.json)。复跑：`npm run benchmark:projection`。\n';
   await writeFile(path.join(run.results, 'projection.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });

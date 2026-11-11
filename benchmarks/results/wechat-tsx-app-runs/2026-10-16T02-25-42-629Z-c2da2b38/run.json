@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T02-25-42-629Z-c2da2b38",
+  "startedAt": "2026-10-16T02:25:42.634Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 4\n\n    at verifyTsxNativeSnapshot (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-tsx-native.mjs:36:12)\n    at readTsxNativeSnapshot (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-tsx-native.mjs:91:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async native (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:125:22)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:222:3",
+  "finishedAt": "2026-10-16T02:25:44.056Z"
+}

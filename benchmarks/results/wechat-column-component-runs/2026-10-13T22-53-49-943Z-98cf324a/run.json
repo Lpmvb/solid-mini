@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-13T22-53-49-943Z-98cf324a",
+  "startedAt": "2026-10-13T22:53:49.944Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Component WXML count\n\n0 !== 100\n\n    at checkPageComponentSample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-component.mjs:141:10)\n    at checkComponentSample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-component.mjs:113:7)\n    at accept (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:59:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:71:9",
+  "finishedAt": "2026-10-13T22:54:34.848Z"
+}

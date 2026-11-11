@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { initialState, mutate } from './shared/workloads.mjs';
-import { archivedBaselines, completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
+import { completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const bench = path.join(root, 'benchmarks');
@@ -108,7 +108,6 @@ if (process.argv[2] === '--worker') {
   console.log(JSON.stringify(await worker(process.argv[3])));
 } else {
   const hashes = await hashFiles(root, sourceFiles);
-  const baselines = await archivedBaselines(root, ['benchmarks/results/node.json']);
   await reserveRun(run);
   const banner = 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };';
   for (const framework of frameworks) {
@@ -160,9 +159,8 @@ if (process.argv[2] === '--worker') {
   });
   await verifyHashes(root, hashes);
   await verifyHashes(root, bundleHashes);
-  await verifyHashes(root, Object.fromEntries(baselines.map(b => [b.file, b.sha256])));
   const version = async name => JSON.parse(await readFile(path.join(root, 'node_modules', name, 'package.json'))).version;
-  const result = { runId: run.id, baselines, bundleHashes, schemaVersion: 1, generatedAt: new Date().toISOString(), layer: 'Node logic + standardized JSON mock; no WeChat renderer',
+  const result = { runId: run.id, bundleHashes, schemaVersion: 1, generatedAt: new Date().toISOString(), layer: 'Node logic + standardized JSON mock; no WeChat renderer',
     environment: { node: process.version, cpu: os.cpus()[0].model, platform: process.platform, architecture: process.arch, os: os.release() },
     versions: { signals: await version('@solidjs/signals'), vueMini: await version('@vue-mini/core'), vueReactivity: await version('@vue/reactivity') },
     methodology: { independentProcessesPerFramework: 3, warmupRoundsPerProcess: 3, samplesPerProcess: 5,
@@ -188,7 +186,7 @@ if (process.argv[2] === '--worker') {
     report += `| ${framework} | ${f.calls} | ${f.bytes} | ${f.peak} | 通过 / 通过 |\n`;
   }
   const count = workers.reduce((n, w) => n + w.results.length, 0);
-  report += `\n所有 ${count} 个采样的最终 host 状态及仅重放 setData 的独立 view 状态校验通过，防止原生直接改 this.data 掩盖补丁错误。本次输入与产物前后哈希一致；归档的漂移记录在 JSON 的 baselines 中，本次复测不继承旧排名。原有 node.json/costs.json 未覆盖。\n\n`;
+  report += `\n所有 ${count} 个采样的最终 host 状态及仅重放 setData 的独立 view 状态校验通过，防止原生直接改 this.data 掩盖补丁错误。本次输入与产物前后哈希一致；本次复测不继承旧排名。\n\n`;
   report += `环境：${result.environment.cpu} / ${process.version} / ${process.platform}-${process.arch}。版本：Solid core ${result.versions.signals}；Vue Mini ${result.versions.vueMini} / Vue reactivity ${result.versions.vueReactivity}。\n\n`;
   report += '亚毫秒的差距易受调度、GC、栅栏开销影响，不能作普遍排名。p10/p90、原始样本和源码哈希见 [scaling.json](scaling.json)。复跑：`npm run benchmark:scaling`。\n';
   await writeFile(path.join(run.results, 'scaling.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });

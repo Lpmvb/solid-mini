@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T13-04-59-105Z-3fd9bde5",
+  "startedAt": "2026-10-16T13:04:59.109Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Exact reviewed bridge closure registry: on\n\n0 !== 1\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-consumers.mjs:119:12\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+  "finishedAt": "2026-10-16T13:05:11.686Z"
+}

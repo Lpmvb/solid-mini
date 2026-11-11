@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T00-12-17-889Z-1e7d31d0",
+  "startedAt": "2026-10-15T00:12:17.893Z",
+  "state": "failed",
+  "error": "Error: AppService __nativeIdentityScan timed out after 300000 ms; job d69409c6-1a62-4348-9647-7618ef7a533c retained for diagnosis\n    at callLongRunning (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-long-call.mjs:46:9)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-component-native-identity.mjs:61:17",
+  "finishedAt": "2026-10-15T00:23:08.101Z"
+}

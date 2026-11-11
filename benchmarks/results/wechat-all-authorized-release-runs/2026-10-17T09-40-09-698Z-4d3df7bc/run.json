@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-17T09-40-09-698Z-4d3df7bc",
+  "startedAt": "2026-10-17T09:40:09.701Z",
+  "state": "failed",
+  "error": "SystemError [ERR_FS_CP_EEXIST]: Target already exists: cp returned EEXIST (/Users/lpmvb/ai-code/solid-mini/benchmarks/results/wechat-all-authorized-release-runs/2026-10-17T09-40-09-698Z-4d3df7bc/projects/139 already exists) /Users/lpmvb/ai-code/solid-mini/benchmarks/results/wechat-all-authorized-release-runs/2026-10-17T09-40-09-698Z-4d3df7bc/projects/139\n    at onDir (node:internal/fs/cp/cp:306:11)\n    at getStatsForCopy (node:internal/fs/cp/cp:199:12)\n    at async file:///private/tmp/solid-mini-close-all.mjs:30:3",
+  "finishedAt": "2026-10-17T09:40:09.935Z"
+}

@@ -3,6 +3,10 @@ import { utf8Bytes } from './shared/text-bytes.mjs';
 export const windowRowHeight = 32;
 
 export function installWindowPage(register, arm, options = {}) {
+  const settleBudgetMs = options.settleBudgetMs ?? 45000;
+  if (!Number.isFinite(settleBudgetMs) || settleBudgetMs <= 0) {
+    throw new TypeError('settleBudgetMs must be a positive number of milliseconds');
+  }
   const originalPage = Page;
   Page = definition => {
     const load = definition.onLoad, ready = definition.onReady;
@@ -49,7 +53,9 @@ export function installWindowPage(register, arm, options = {}) {
         const calls = t.calls, events = t.scrollEvents.length;
         await new Promise(resolve => setTimeout(() => wx.nextTick(resolve), 0));
         quiet = !t.pending && calls === t.calls && events === t.scrollEvents.length ? quiet + 1 : 0;
-        if (t.now() - started > 45000) throw new Error('Window callback barrier timed out');
+        if (t.now() - started > settleBudgetMs) {
+          throw new Error(`Window callback barrier timed out after ${settleBudgetMs} ms`);
+        }
       }
     };
     definition.windowMeasure = async function(operation, install = false) {

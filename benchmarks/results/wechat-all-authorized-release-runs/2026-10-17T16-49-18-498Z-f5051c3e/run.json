@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-17T16-49-18-498Z-f5051c3e",
+  "startedAt": "2026-10-17T16:49:18.499Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Only close the owned rerun relay\n+ actual - expected\n\n+ '/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-page-template-cost/2026-10-17T16-47-24-378Z-f3ea5138/project'\n- '/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-page-template-cost/2026-10-17T16-47-28-619Z-c6aa37da/project'\n\n    at file:///private/tmp/solid-mini-close-benchmark-relay.mjs:36:90",
+  "finishedAt": "2026-10-17T16:49:18.592Z"
+}

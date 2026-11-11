@@ -11,7 +11,7 @@ import { completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './sh
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = runPaths(root, 'size');
 await reserveRun(run);
-const bootstrap = await hashFiles(root, ['src/index.ts', 'src/runtime.ts', 'src/list.ts', 'src/json.ts',
+const bootstrap = await hashFiles(root, ['src/index.ts', 'src/runtime.ts', 'src/list.ts', 'src/list-binding.ts', 'src/json.ts',
   'src/bridge.ts', 'package.json', 'package-lock.json', 'benchmarks/run-size.mjs',
   'benchmarks/shared/size.mjs', 'benchmarks/tests/size.test.mjs', 'benchmarks/shared/evidence.mjs']);
 const builds = await Promise.all(sizeProfiles.map(profile => buildSizeProfile(root, profile)));

@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T03-47-23-081Z-6233cdde",
+  "startedAt": "2026-10-16T03:47:23.083Z",
+  "state": "failed",
+  "error": "Error: ENOENT: no such file or directory, open '/Users/lpmvb/ai-code/solid-mini/benchmarks/results/inspector-child-list-audit-runs/2026-10-16T03-47-26-054Z-placeholder/audit.json'\n    at async open (node:internal/fs/promises:1345:25)\n    at async readFile (node:internal/fs/promises:2003:14)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/evidence.mjs:99:39\n    at async Promise.all (index 1)\n    at async hashFiles (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/evidence.mjs:98:29)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-inspector-attributes.mjs:16:19",
+  "finishedAt": "2026-10-16T03:47:23.084Z"
+}

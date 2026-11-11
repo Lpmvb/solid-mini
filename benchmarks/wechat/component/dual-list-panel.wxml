@@ -1,0 +1,3 @@
+<view>{{title}}</view>
+<list-rows id="primary" rows="{{items}}" visible="{{visible}}" />
+<list-rows id="mirror" rows="{{mirror}}" visible="{{visible}}" mirrored="{{true}}" />

@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T06-37-53-593Z-4bd8c2bb",
+  "startedAt": "2026-10-15T06:37:53.597Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Requested engine must actually run\n+ actual - expected\n\n+ 'exparser'\n- 'glass-easel'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat-component-engine.mjs:35:10",
+  "finishedAt": "2026-10-15T06:38:10.900Z"
+}

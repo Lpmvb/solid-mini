@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T01-02-43-364Z-c2185e0c",
+  "startedAt": "2026-10-15T01:02:43.369Z",
+  "state": "failed",
+  "error": "Error: AssertionError [ERR_ASSERTION]: Two real query callbacks must precede injected cancellation\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-native-identity-cleanup.mjs:73:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-native-identity-cleanup.mjs:135:21",
+  "finishedAt": "2026-10-15T01:02:54.297Z"
+}

@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "coupon-card": "/components/solid-tsx/index",
+    "sm-internal-node": "./index.recursive/index"
+  }
+}

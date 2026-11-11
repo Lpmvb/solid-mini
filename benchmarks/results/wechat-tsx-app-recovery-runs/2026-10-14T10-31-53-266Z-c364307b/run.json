@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-14T10-31-53-266Z-c364307b",
+  "startedAt": "2026-10-14T10:31:53.268Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Benchmark inputs or bundles changed during measurement\n+ actual - expected\n\n  {\n    'benchmarks/shared/evidence.mjs': '0b863bf2474d01cfceedd0e9ab55a117c6b8e204d35c164551e793ab2a03bb54',\n    'benchmarks/shared/wechat-launch.mjs': '1961fc33b04091bbab0529050db92c668c93a15c0e4862e8adec720f3690ca49',\n+   'benchmarks/verify-wechat-tsx-app.mjs': '0bc5fc2ef0efd0fe5512a4ef9adc7d1cee2547f4571ec47114dc7d65baf2e282',\n-   'benchmarks/verify-wechat-tsx-app.mjs': 'f24b6eec7ccfe1a810f5c00c4e70eb094b7ccf13a68aa12091fec09ee3b436f7',\n    'benchmarks/wechat-appservice.mjs': 'c410b60fb0a896e9221a19936496bc873b0d6d1503548885f895c2c2c02b5ca6',\n    'compiler/app.mjs': 'ab301e3aaafd27317f4aa09f45d8934ca0b68804d44e7e6801d270f2b2c947c4',\n    'compiler/index.mjs': '823f87e8cdd57cd6342efe12cde149eb93e1acc72c4926123c5d2f8b5308fb8f',\n    'compiler/runtime-entry.ts': 'c9a5e18c61a3cc85f1ef4dd9bef4ba82aa1147879e75a98246538656aef14006',\n    'examples/tsx-app/project.config.json': '0b26bc8f302a5e5b23a67ffdb7f0c67146ae33f1a6344129469a611589b4d2b4',\n\n    at verifyHashes (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/evidence.mjs:109:10)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/recover-wechat-tsx-app.mjs:30:3",
+  "finishedAt": "2026-10-14T10:31:53.282Z"
+}

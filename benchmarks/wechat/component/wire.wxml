@@ -1,0 +1,18 @@
+<block wx:if="{{scalar}}">
+  <view class="window-row"
+    data-id="{{meta.id}}" data-type="{{meta.type}}" data-city="{{meta.city}}" data-limit="{{meta.limit}}"
+    data-amount="{{amount}}" data-valid="{{meta.valid}}" data-date="{{meta.date}}">
+    <text>{{meta.id}} / {{meta.type}} / {{meta.city}} / {{meta.limit}} / {{amount}} / {{meta.valid}} / {{meta.date}}</text>
+    <text wx:if="{{amount >= 20}}" class="window-high" data-id="{{meta.id}}" data-amount="{{amount}}">HIGH</text>
+    <text wx:else class="window-low" data-id="{{meta.id}}" data-amount="{{amount}}">LOW</text>
+  </view>
+</block>
+<block wx:else>
+  <view class="window-row"
+    data-id="{{hot.id}}" data-type="{{meta.type}}" data-city="{{meta.city}}" data-limit="{{meta.limit}}"
+    data-amount="{{hot.amount}}" data-valid="{{meta.valid}}" data-date="{{meta.date}}">
+    <text>{{hot.id}} / {{meta.type}} / {{meta.city}} / {{meta.limit}} / {{hot.amount}} / {{meta.valid}} / {{meta.date}}</text>
+    <text wx:if="{{hot.amount >= 20}}" class="window-high" data-id="{{hot.id}}" data-amount="{{hot.amount}}">HIGH</text>
+    <text wx:else class="window-low" data-id="{{hot.id}}" data-amount="{{hot.amount}}">LOW</text>
+  </view>
+</block>

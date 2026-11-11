@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { coupons } from './shared/workloads.mjs';
-import { archivedBaselines, completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
+import { completeRun, hashFiles, reserveRun, runPaths, verifyHashes } from './shared/evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const workerMode = process.argv[2] === '--worker';
@@ -119,7 +119,6 @@ if (workerMode) {
 } else {
   await reserveRun(run);
   const hashes = await hashFiles(root, files);
-  const baselines = await archivedBaselines(root, ['benchmarks/results/density.json']);
   for (const arm of arms) {
     await build({
       bundle: true, minify: true, platform: 'neutral', conditions: ['default'], target: 'es2020',
@@ -160,7 +159,6 @@ if (workerMode) {
     return { ...scenario, arms: measured };
   });
   await verifyHashes(root, { ...hashes, ...bundleHashes });
-  await verifyHashes(root, Object.fromEntries(baselines.map(b => [b.file, b.sha256])));
   // Preserve the exact measured bundles, so cleaning .generated leaves replayable evidence.
   const artifacts = {};
   for (const arm of arms) {
@@ -180,7 +178,7 @@ if (workerMode) {
       input: 'Same seven scalar fields, uniform prefix updates. Prototype requires its explicit write entry; public API additionally supports reactive accessors and nested JSON.',
       sparseWork: 'Prototype visits only touched keys; whole work reads the entire table but builds no child paths or per-row effects',
       noOutlierRemoval: true },
-    hashes, bundleHashes: artifacts, generatedBundleHashes: bundleHashes, baselines, summary, workers,
+    hashes, bundleHashes: artifacts, generatedBundleHashes: bundleHashes, summary, workers,
   };
   const cell = a => `${a.medianMs.toFixed(3)} / ${a.bytes}`;
   const rows = summary.map(row => `| ${row.n} / ${row.count} | ${arms.map(a => cell(row.arms[a.name])).join(' | ')} |`);
@@ -203,7 +201,7 @@ ${setups.join('\n')}
 
 每个采样均断言：原型 sparse 访问 k 行、比较 7k 字段，whole 访问 7N 字段且不构造子路径；相同形状的原型/公开补丁字节完全相等。whole 仍要生成整表，不消除 O(N) 读取和传输。源码中的成本模型仅可显式注入，测试用系数不能作为本原型或微信的校准；实际字段大小与微信 WXML/callback 成本仍需下一项验证。
 
-这里只测 Node 逻辑层及 JSON mock。旧 density 报告未改写，引用输入的漂移见 JSON baselines。原始样本、p10/p90、计数与哈希见 [batch-list.json](batch-list.json)，本目录保留实际 bundle。复跑：npm run benchmark:batch。
+这里只测 Node 逻辑层及 JSON mock。原始样本、p10/p90、计数与哈希见 [batch-list.json](batch-list.json)，本目录保留实际 bundle。复跑：npm run benchmark:batch。
 `;
   await writeFile(path.join(run.results, 'batch-list.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   await writeFile(path.join(run.results, 'README.md'), text, { flag: 'wx' });

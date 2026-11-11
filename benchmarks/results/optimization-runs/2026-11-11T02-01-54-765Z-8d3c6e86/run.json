@@ -1,0 +1,8 @@
+{
+  "runId": "2026-11-11T02-01-54-765Z-8d3c6e86",
+  "startedAt": "2026-11-11T02:01:54.769Z",
+  "state": "failed",
+  "error": "Error: ENOENT: no such file or directory, open '/Users/lpmvb/ai-code/solid-mini/benchmarks/results/baseline/node.json'",
+  "exitCode": 1,
+  "finishedAt": "2026-11-11T02:01:54.770Z"
+}

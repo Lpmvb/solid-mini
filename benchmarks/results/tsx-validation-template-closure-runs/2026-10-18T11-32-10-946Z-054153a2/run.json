@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-18T11-32-10-946Z-054153a2",
+  "startedAt": "2026-10-18T11:32:10.948Z",
+  "state": "failed",
+  "error": "TypeError: Cannot read properties of undefined (reading 'capacity')\n    at file:///private/tmp/solid-mini-validation-template-closure.mjs:26:192",
+  "finishedAt": "2026-10-18T11:32:11.169Z"
+}

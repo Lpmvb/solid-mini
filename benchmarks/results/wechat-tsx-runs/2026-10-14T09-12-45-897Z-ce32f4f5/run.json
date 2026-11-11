@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-14T09-12-45-897Z-ce32f4f5",
+  "startedAt": "2026-10-14T09:12:45.899Z",
+  "state": "failed",
+  "error": "TypeError: Cannot read properties of undefined (reading 'dataset')\n    at verifyTasks (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/tsx-tasks.mjs:44:34)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx.mjs:99:5",
+  "finishedAt": "2026-10-14T09:13:00.275Z"
+}

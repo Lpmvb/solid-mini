@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-16T02-23-40-192Z-f1e4e93d",
+  "startedAt": "2026-10-16T02:23:40.195Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: {\"columnNumber\":77,\"exception\":{\"className\":\"ReferenceError\",\"description\":\"ReferenceError: getApp is not defined\\n    at <anonymous>:2:78\\n    at <anonymous>:16:94\",\"objectId\":\"-8868454656657381258.13.2\",\"subtype\":\"error\",\"type\":\"object\"},\"exceptionId\":2,\"lineNumber\":1,\"scriptId\":\"526\",\"stackTrace\":{\"callFrames\":[{\"columnNumber\":77,\"functionName\":\"\",\"lineNumber\":1,\"scriptId\":\"526\",\"url\":\"\"},{\"columnNumber\":93,\"functionName\":\"\",\"lineNumber\":15,\"scriptId\":\"526\",\"url\":\"\"}]},\"text\":\"Uncaught\"}\n    at evaluate (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-tsx-native.mjs:10:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async readTsxNativeSnapshot (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-tsx-native.mjs:58:19)\n    at async native (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:125:22)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:206:3",
+  "finishedAt": "2026-10-16T02:23:40.459Z"
+}

@@ -1,0 +1,93 @@
+{
+  "state": "passed",
+  "rounds": [
+    {
+      "directory": "benchmarks/results/device-lab-prepare-runs/2026-10-19T01-43-43-459Z-46b64acf",
+      "buildId": "9cd5565f-3d79-4204-9ffa-fe32b9f4dc64",
+      "manifestSha256": "aeb2f3446e42451f4de1f05daee853eec8cc4af6fa2afbaa1feb3b24ce5f1563"
+    },
+    {
+      "directory": "benchmarks/results/device-lab-prepare-runs/2026-10-19T01-51-07-244Z-d55c4f95",
+      "buildId": "60dde87e-8046-4064-b79e-5967ed3ba422",
+      "manifestSha256": "79d862161e4339987b2a0a9326de6754ff688b0606e96a461fd915679509774e"
+    }
+  ],
+  "stableInputs": [
+    "src/binding.ts",
+    "src/bridge.ts",
+    "src/index.ts",
+    "src/json.ts",
+    "src/jsx-runtime.ts",
+    "src/list-binding.ts",
+    "src/list.ts",
+    "src/renderer.ts",
+    "src/runtime.ts",
+    "compiler/app.mjs",
+    "compiler/cli.mjs",
+    "compiler/config-worker.mjs",
+    "compiler/config.mjs",
+    "compiler/index.mjs",
+    "compiler/runtime-entry.ts",
+    "compiler/runtime-usage.mjs",
+    "benchmarks/device-lab/app.ts",
+    "benchmarks/device-lab/native-list.js",
+    "examples/tsx-workbench/src/TaskCard.tsx",
+    "examples/tsx-workbench/src/app.ts",
+    "examples/tsx-workbench/src/app.wxss",
+    "examples/tsx-workbench/src/detail.tsx",
+    "examples/tsx-workbench/src/home.tsx",
+    "examples/tsx-workbench/src/native.d.ts",
+    "examples/tsx-workbench/src/progress.tsx",
+    "examples/tsx-workbench/src/progress.wxss",
+    "examples/tsx-workbench/src/workspace.ts",
+    "package-lock.json"
+  ],
+  "performance": {
+    "create-100": {
+      "defaultIdentityNativeMs": 33.357333333335546,
+      "defaultIdentityTsxMs": 30.16277777777375,
+      "stableIdNativeMs": 35.600222222221795,
+      "stableIdTsxMs": 36.15088888888891,
+      "defaultIdentityRatio": 0.9042322860871698,
+      "stableIdRatio": 1.0154680682392871,
+      "tsxMeanReductionPercent": -19.852651354702665
+    },
+    "update-100": {
+      "defaultIdentityNativeMs": 17.259629629629973,
+      "defaultIdentityTsxMs": 39.1023703703659,
+      "stableIdNativeMs": 16.805888888889395,
+      "stableIdTsxMs": 24.539962962958572,
+      "defaultIdentityRatio": 2.265539366107719,
+      "stableIdRatio": 1.4602002384522654,
+      "tsxMeanReductionPercent": 37.241750997386035
+    },
+    "create-1000": {
+      "defaultIdentityNativeMs": 84.79811111110737,
+      "defaultIdentityTsxMs": 116.99155555554898,
+      "stableIdNativeMs": 90.35155555555664,
+      "stableIdTsxMs": 124.35022222222567,
+      "defaultIdentityRatio": 1.3796481315752411,
+      "stableIdRatio": 1.3762930970874478,
+      "tsxMeanReductionPercent": -6.289912662271346
+    },
+    "update-1000": {
+      "defaultIdentityNativeMs": 34.22488888888687,
+      "defaultIdentityTsxMs": 179.37200000000357,
+      "stableIdNativeMs": 36.84559259259381,
+      "stableIdTsxMs": 59.512555555559324,
+      "defaultIdentityRatio": 5.240981222242835,
+      "stableIdRatio": 1.6151879062876495,
+      "tsxMeanReductionPercent": 66.8217137816615
+    },
+    "clear-0": {
+      "defaultIdentityNativeMs": 20.615944444445226,
+      "defaultIdentityTsxMs": 42.559333333328446,
+      "stableIdNativeMs": 18.018277777778167,
+      "stableIdTsxMs": 45.562333333331885,
+      "defaultIdentityRatio": 2.064389213310849,
+      "stableIdRatio": 2.5286730449634667,
+      "tsxMeanReductionPercent": -7.0560315794509165
+    }
+  },
+  "limits": "Sequential previews on one device; production/runtime/native fixture hashes match. Default For identity changes versus stable row.id are an application choice, not a compiler/runtime optimization. Whole-process memory cannot prove leak absence."
+}

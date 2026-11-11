@@ -1,0 +1,102 @@
+{
+  "state": "passed",
+  "scope": "Two concrete deeper Branch/For/Show fixtures, sixteen extra wrappers for b and eight for c. Not arbitrary depth, slot/style equivalence, physical input or performance.",
+  "runs": [
+    {
+      "directory": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundaries-runs/2026-10-18T13-55-02-672Z-40dba922",
+      "engine": "exparser",
+      "depths": [
+        {
+          "step": 0,
+          "b": 17,
+          "c": 9
+        },
+        {
+          "step": 1,
+          "b": 17,
+          "c": 9
+        },
+        {
+          "step": 2,
+          "c": 9,
+          "b": 17
+        },
+        {
+          "step": 3,
+          "c": 9,
+          "b": 17
+        },
+        {
+          "step": 4,
+          "c": 9
+        },
+        {
+          "step": 5,
+          "c": 9
+        },
+        {
+          "step": 6
+        },
+        {
+          "step": 7,
+          "c": 9
+        }
+      ],
+      "inputs": {
+        "probe.mjs": "a2ba5ad9efab4562338b4cb19d1ee4cedefad60dbdf2604c315c3d037b95db01",
+        "probe.json": "5c80da7092f41af01561cbd8d0212f78e66491f83a8b1422efc38b2706f601b7",
+        "run.json": "186ba9922cac17a3e11b986bd7f37c316da901bbe82ea968d4f7c9c371751c1c"
+      }
+    },
+    {
+      "directory": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundaries-runs/2026-10-18T13-56-40-452Z-d81c667d",
+      "engine": "glass-easel",
+      "depths": [
+        {
+          "step": 0,
+          "b": 17,
+          "c": 9
+        },
+        {
+          "step": 1,
+          "b": 17,
+          "c": 9
+        },
+        {
+          "step": 2,
+          "c": 9,
+          "b": 17
+        },
+        {
+          "step": 3,
+          "c": 9,
+          "b": 17
+        },
+        {
+          "step": 4,
+          "c": 9
+        },
+        {
+          "step": 5,
+          "c": 9
+        },
+        {
+          "step": 6
+        },
+        {
+          "step": 7,
+          "c": 9
+        }
+      ],
+      "inputs": {
+        "probe.mjs": "a2ba5ad9efab4562338b4cb19d1ee4cedefad60dbdf2604c315c3d037b95db01",
+        "probe.json": "f7ce99353e07d7a6fcad67ddf24ae5caaa1c560a43c8c6a88943edfdfce6f22f",
+        "run.json": "fa423f47ab6ef2a783b85b61a55e891ca91ecca87f9300ff37d7974ece8d57a7"
+      }
+    }
+  ],
+  "baseAudit": {
+    "directory": "/Users/lpmvb/ai-code/solid-mini/benchmarks/results/tsx-template-boundaries-audit-runs/2026-10-18T13-59-04-253Z-b75d9bc8",
+    "state": "passed"
+  }
+}

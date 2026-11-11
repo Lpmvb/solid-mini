@@ -1,0 +1,11 @@
+{
+  "runId": "2026-10-14T01-59-09-574Z-99b9cb38",
+  "startedAt": "2026-10-14T01:59:09.590Z",
+  "state": "complete",
+  "scope": "invalid-path-capture",
+  "rootCauseResolved": false,
+  "triggerIdentified": true,
+  "diagnostic": "filterFactory captures undefined miniprogramRoot; current and compiler roots later miniprogram/",
+  "invalidEarlierOptionsTrace": true,
+  "finishedAt": "2026-10-14T01:59:09.596Z"
+}

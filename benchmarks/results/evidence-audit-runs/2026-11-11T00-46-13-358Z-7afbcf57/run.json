@@ -1,0 +1,7 @@
+{
+  "runId": "2026-11-11T00-46-13-358Z-7afbcf57",
+  "startedAt": "2026-11-11T00:46:13.361Z",
+  "state": "failed",
+  "error": "TypeError: (report.screenshots ?? []).map is not a function\n    at auditReport (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-evidence.mjs:54:83)\n    at async auditInventory (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-evidence.mjs:101:25)\n    at async main (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-evidence.mjs:114:31)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-evidence.mjs:149:57",
+  "finishedAt": "2026-11-11T00:46:13.808Z"
+}

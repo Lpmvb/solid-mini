@@ -1,0 +1,1887 @@
+{
+  "runId": "2026-11-11T00-48-05-511Z-0d09193a",
+  "generatedAt": "2026-11-11T00:48:18.713Z",
+  "hashes": {
+    "src/index.ts": "06595741b84b3c2133482da6b7c28078649f76d3593817f9bddb92d645afb103",
+    "src/runtime.ts": "e72d8d840223b912bcff0afef5965f9caeba0ca9f8572f318e80027f7e369b7a",
+    "src/list.ts": "845e4f823a5582b58f398793d7862a415e4ff62281961889f8240d68419bd735",
+    "src/bridge.ts": "1ca3a231d62220a9f92d76f7d6cfa2f6a89be76be49d1e11250bbff5c862b291",
+    "src/json.ts": "0968e59260c47b27068ad169fadf18696f44c30ed380a6eccb5d9b5a29e4ae15",
+    "package.json": "d87ac2db4e3e82cf9c766bd8f1eee88ff97a5e41317840f8f2776f0234d4029e",
+    "package-lock.json": "a93495a634a9a7cd4f456123e9eb7bae3f00897ff3b69fe04b5cd26ff6ec49d5",
+    "benchmarks/run-resources.mjs": "ee9aa785df7604e5353b56ed963c94afebda4560c434a832f88cd0d5a571c8a3",
+    "benchmarks/experimental/column-list.mjs": "96424517676b38edd1c16f9e582bcf3d7aebc61b2f8f70664bd0983ebafe3a59",
+    "benchmarks/shared/text-bytes.mjs": "6a22297a2af2e0e5bff71e8c05b091159d9dbcf1c417c67dbd4b732204a509e2",
+    "benchmarks/shared/column-view.mjs": "db452a845c333fc71de4f8d23282877ab64deb0385acbf067d89fd8a49a9225a",
+    "benchmarks/tests/column-list.test.mjs": "64d7f05540f28dd2c5e68295f0b38b270d46d47bce887fb456de814604015ad4",
+    "benchmarks/tests/column-view.test.mjs": "56d5ceaa7df27eed86bc4741da1ff8fa1a352aa95de4273639f0f2b7b99f85b3",
+    "tests/resources.test.mjs": "f35e56fda972ad61351cb64c0fbbbdbc831b0b763e9d094b6534a79c12a4c5e8",
+    "benchmarks/shared/workloads.mjs": "2f63233081aee1b5045944b2573ac9f36a246414f97de733fa237b600062746f",
+    "benchmarks/shared/evidence.mjs": "32410c97c556acea10fa1e6d2f9a6c453126a0a21311ae984564711826a66ae2"
+  },
+  "bundleHashes": {
+    "benchmarks/results/resources-runs/2026-11-11T00-48-05-511Z-0d09193a/runtime.cjs": "d10270263a2257a74987ef7cf26c1c94fcd80c5c6be9b47b4b0557ce876132cf"
+  },
+  "generatedBundleHashes": {
+    "benchmarks/.generated/resources/2026-11-11T00-48-05-511Z-0d09193a/runtime.cjs": "d10270263a2257a74987ef7cf26c1c94fcd80c5c6be9b47b4b0557ce876132cf"
+  },
+  "environment": {
+    "node": "v26.13.0",
+    "cpu": "Apple M2",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "layer": "Production Node; JSON clone/callback mock, explicit V8 GC, no WXML or application startup",
+  "methodology": {
+    "samplesPerCell": 15,
+    "independentProcesses": 3,
+    "warmupsPerProcess": 3,
+    "initialization": "onLoad includes deterministic fixture creation, binding installation, JSON transport and callback. sync return and callback completion measured separately.",
+    "heap": "Three GC/turn pairs per observation; heapUsed includes model, bridge, subscriptions and mock host JSON data. Report raw signed deltas; no guessed memory budget.",
+    "cycles": "30 mounts/unmounts per process per size, cleanup exactly once, WeakRefs observe host collection",
+    "modelDifferences": "Column prototype owns split metadata/amount and explicit writes; public createList owns reactive row stores. One production bundle shares signals across all arms.",
+    "columnCollection": "WeakRefs observe 30 disposed column model handles as well as 30 hosts per process/size",
+    "limits": "Heap is V8 retained heap, not device RSS or graphics memory. Finite runs cannot prove absence of every leak.",
+    "noOutlierRemoval": true
+  },
+  "workers": [
+    {
+      "processRun": 0,
+      "mode": "data",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.14849999999999852,
+              "completedMs": 0.2865409999999997,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.14254199999999884,
+              "completedMs": 0.2990830000000031,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.14479199999999537,
+              "completedMs": 0.2843339999999941,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.1231250000000017,
+              "completedMs": 0.3025830000000056,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.11783300000000452,
+              "completedMs": 0.24237500000000267,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6375752,
+            "mounted": 6542176,
+            "released": 6479504,
+            "mountedDelta": 166424,
+            "releasedDelta": 103752,
+            "after10": 6494400,
+            "after20": 6517208,
+            "after30": 6517360
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 0.7032919999999905,
+              "completedMs": 1.45774999999999,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.7293749999999903,
+              "completedMs": 1.501374999999996,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.7006250000000023,
+              "completedMs": 1.5126669999999933,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6018340000000109,
+              "completedMs": 1.3434170000000023,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6146659999999997,
+              "completedMs": 1.3230410000000035,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 6720256,
+            "mounted": 7373152,
+            "released": 6721552,
+            "mountedDelta": 652896,
+            "releasedDelta": 1296,
+            "after10": 6718760,
+            "after20": 6719488,
+            "after30": 6720432
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 1.4294999999999902,
+              "completedMs": 5.197666999999996,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.4262920000000179,
+              "completedMs": 5.301042000000024,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.5555840000000103,
+              "completedMs": 5.501500000000021,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.8044999999999902,
+              "completedMs": 6.808415999999994,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 2.911457999999982,
+              "completedMs": 6.619,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 7545488,
+            "mounted": 10798576,
+            "released": 7545488,
+            "mountedDelta": 3253088,
+            "releasedDelta": 0,
+            "after10": 7550928,
+            "after20": 7737456,
+            "after30": 7555352
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "mode": "create-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.2565829999999991,
+              "completedMs": 0.7923329999999993,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.21379199999999798,
+              "completedMs": 0.7812920000000005,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.25770800000000094,
+              "completedMs": 0.8703750000000028,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.23287499999999994,
+              "completedMs": 0.6534580000000005,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.19200000000000017,
+              "completedMs": 0.5707090000000008,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6706512,
+            "mounted": 7191968,
+            "released": 6735680,
+            "mountedDelta": 485456,
+            "releasedDelta": 29168,
+            "after10": 6747960,
+            "after20": 6775080,
+            "after30": 6775768
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 2.9107500000000073,
+              "completedMs": 10.47595800000002,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.96875,
+              "completedMs": 5.374583000000001,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.7381249999999966,
+              "completedMs": 6.275790999999998,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.4640409999999804,
+              "completedMs": 5.894790999999998,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 2.608208000000019,
+              "completedMs": 8.976917000000014,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 7222408,
+            "mounted": 11711864,
+            "released": 7210096,
+            "mountedDelta": 4489456,
+            "releasedDelta": -12312,
+            "after10": 7289680,
+            "after20": 7225736,
+            "after30": 7233848
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 5.508000000000038,
+              "completedMs": 28.06925000000001,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 5.387833999999998,
+              "completedMs": 32.864417,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 5.374916999999982,
+              "completedMs": 31.304834000000028,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 4.274082999999905,
+              "completedMs": 28.34837499999992,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 7.016374999999925,
+              "completedMs": 28.43679199999997,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 8842648,
+            "mounted": 31570808,
+            "released": 8831848,
+            "mountedDelta": 22728160,
+            "releasedDelta": -10800,
+            "after10": 8851776,
+            "after20": 7685952,
+            "after30": 7690832
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "mode": "bind-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.09987499999999727,
+              "completedMs": 0.5062079999999938,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.10625000000000284,
+              "completedMs": 0.5358330000000038,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.1080830000000006,
+              "completedMs": 0.5427080000000046,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.09387499999999704,
+              "completedMs": 0.4073749999999947,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.10345800000000338,
+              "completedMs": 0.3775420000000054,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6567320,
+            "mounted": 6827032,
+            "released": 6601136,
+            "mountedDelta": 259712,
+            "releasedDelta": 33816,
+            "after10": 6614840,
+            "after20": 6643808,
+            "after30": 6644008
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 0.5685000000000002,
+              "completedMs": 3.096041999999997,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5929579999999959,
+              "completedMs": 2.858708000000007,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.531374999999997,
+              "completedMs": 3.081541999999999,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5348329999999919,
+              "completedMs": 3.3140829999999966,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5409999999999968,
+              "completedMs": 3.013791999999995,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 6858696,
+            "mounted": 8820280,
+            "released": 6846288,
+            "mountedDelta": 1961584,
+            "releasedDelta": -12408,
+            "after10": 6874736,
+            "after20": 6884912,
+            "after30": 6882744
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 0.7201249999999959,
+              "completedMs": 12.12545799999998,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.7294999999999732,
+              "completedMs": 11.829958999999974,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.6734589999999798,
+              "completedMs": 11.12008400000002,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.7000409999999988,
+              "completedMs": 10.404041000000007,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.6947499999999991,
+              "completedMs": 10.268124999999998,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 7714168,
+            "mounted": 17720616,
+            "released": 7683416,
+            "mountedDelta": 10006448,
+            "releasedDelta": -30752,
+            "after10": 7712680,
+            "after20": 7723136,
+            "after30": 7720496
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 0,
+      "mode": "column-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.2894579999999962,
+              "completedMs": 0.4373329999999953,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.2162919999999957,
+              "completedMs": 0.3809169999999966,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.23695800000000133,
+              "completedMs": 0.36870799999999804,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.19200000000000017,
+              "completedMs": 0.35233299999999446,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.21095799999999798,
+              "completedMs": 0.37895799999999724,
+              "bytes": 9718
+            }
+          ],
+          "heap": {
+            "baseline": 6390984,
+            "mounted": 6483000,
+            "released": 6442720,
+            "mountedDelta": 92016,
+            "releasedDelta": 51736,
+            "after10": 6458976,
+            "after20": 6460456,
+            "after30": 6458680
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 1.6587499999999977,
+              "completedMs": 2.445750000000004,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.9988749999999982,
+              "completedMs": 2.813041999999996,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.626374999999996,
+              "completedMs": 2.4160830000000004,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.6274169999999941,
+              "completedMs": 2.4636669999999867,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.7530419999999935,
+              "completedMs": 2.5,
+              "bytes": 97791
+            }
+          ],
+          "heap": {
+            "baseline": 6652176,
+            "mounted": 7037928,
+            "released": 6647552,
+            "mountedDelta": 385752,
+            "releasedDelta": -4624,
+            "after10": 6880016,
+            "after20": 6649536,
+            "after30": 6651728
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 11.907332999999994,
+              "completedMs": 16.99058299999996,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 8.897582999999997,
+              "completedMs": 13.474790999999982,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 7.201874999999973,
+              "completedMs": 11.91474999999997,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 5.666832999999997,
+              "completedMs": 9.833750000000009,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 7.388500000000022,
+              "completedMs": 11.323915999999997,
+              "bytes": 492901
+            }
+          ],
+          "heap": {
+            "baseline": 7413200,
+            "mounted": 9428048,
+            "released": 7411584,
+            "mountedDelta": 2014848,
+            "releasedDelta": -1616,
+            "after10": 7418096,
+            "after20": 7414880,
+            "after30": 7422912
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "mode": "column-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.24537500000000279,
+              "completedMs": 0.379209000000003,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.21529200000000515,
+              "completedMs": 0.37129200000000395,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.23308399999999807,
+              "completedMs": 0.3596250000000012,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.20187500000000114,
+              "completedMs": 0.37570799999999593,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.24570800000000048,
+              "completedMs": 0.566082999999999,
+              "bytes": 9718
+            }
+          ],
+          "heap": {
+            "baseline": 6391056,
+            "mounted": 6483072,
+            "released": 6442792,
+            "mountedDelta": 92016,
+            "releasedDelta": 51736,
+            "after10": 6459048,
+            "after20": 6460528,
+            "after30": 6458752
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 1.6945419999999984,
+              "completedMs": 2.424834000000004,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 2.164332999999999,
+              "completedMs": 2.9959580000000017,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.5848749999999967,
+              "completedMs": 2.376625000000004,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.5507500000000078,
+              "completedMs": 2.381083000000004,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.9380419999999958,
+              "completedMs": 2.7034170000000017,
+              "bytes": 97791
+            }
+          ],
+          "heap": {
+            "baseline": 6652248,
+            "mounted": 7038000,
+            "released": 6647624,
+            "mountedDelta": 385752,
+            "releasedDelta": -4624,
+            "after10": 6880088,
+            "after20": 6649608,
+            "after30": 6651800
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 11.150708000000009,
+              "completedMs": 16.04841600000003,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 8.543875000000014,
+              "completedMs": 12.881916999999987,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 6.324999999999989,
+              "completedMs": 10.41895900000003,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 5.911707999999976,
+              "completedMs": 9.536707999999976,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 6.110416999999984,
+              "completedMs": 9.927624999999978,
+              "bytes": 492901
+            }
+          ],
+          "heap": {
+            "baseline": 7413032,
+            "mounted": 9429424,
+            "released": 7411656,
+            "mountedDelta": 2016392,
+            "releasedDelta": -1376,
+            "after10": 7419256,
+            "after20": 7414664,
+            "after30": 7422696
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "mode": "bind-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.0988749999999996,
+              "completedMs": 0.6709159999999983,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.10387499999999505,
+              "completedMs": 0.5229999999999961,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.10508399999999796,
+              "completedMs": 0.5384169999999955,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.10549999999999926,
+              "completedMs": 0.4232499999999959,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.09937499999999488,
+              "completedMs": 0.3577499999999958,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6566816,
+            "mounted": 6813376,
+            "released": 6601136,
+            "mountedDelta": 246560,
+            "releasedDelta": 34320,
+            "after10": 6614840,
+            "after20": 6643864,
+            "after30": 6644008
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 0.6094580000000036,
+              "completedMs": 3.312083000000001,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5877499999999998,
+              "completedMs": 3.533040999999997,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6147920000000084,
+              "completedMs": 3.1477919999999955,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5295830000000024,
+              "completedMs": 3.210374999999999,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6305830000000014,
+              "completedMs": 5.474916000000007,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 6858696,
+            "mounted": 8820280,
+            "released": 6846288,
+            "mountedDelta": 1961584,
+            "releasedDelta": -12408,
+            "after10": 6875024,
+            "after20": 6884928,
+            "after30": 6882744
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 0.7063340000000267,
+              "completedMs": 12.069416999999987,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.7331250000000296,
+              "completedMs": 12.67370900000003,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.7197500000000332,
+              "completedMs": 12.24591700000002,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.7309579999999869,
+              "completedMs": 10.567625000000021,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.1370000000000005,
+              "completedMs": 21.361959000000013,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 7714288,
+            "mounted": 17719160,
+            "released": 7683536,
+            "mountedDelta": 10004872,
+            "releasedDelta": -30752,
+            "after10": 7712968,
+            "after20": 7723424,
+            "after30": 7721048
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "mode": "create-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.3519159999999957,
+              "completedMs": 0.9160409999999999,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.23725000000000307,
+              "completedMs": 0.9070830000000001,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.28104199999999935,
+              "completedMs": 0.9537089999999964,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.23520800000000008,
+              "completedMs": 0.6635000000000062,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.18341700000000571,
+              "completedMs": 0.632667000000005,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6706512,
+            "mounted": 7191968,
+            "released": 6735680,
+            "mountedDelta": 485456,
+            "releasedDelta": 29168,
+            "after10": 6747960,
+            "after20": 6775136,
+            "after30": 6775768
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 1.8932499999999948,
+              "completedMs": 6.164458999999994,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.9677499999999952,
+              "completedMs": 7.313000000000017,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.6752919999999847,
+              "completedMs": 6.720624999999984,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.7362500000000125,
+              "completedMs": 6.039208000000002,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 2.871834000000007,
+              "completedMs": 10.269791999999995,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 7222504,
+            "mounted": 11711952,
+            "released": 7210184,
+            "mountedDelta": 4489448,
+            "releasedDelta": -12320,
+            "after10": 7289624,
+            "after20": 7225736,
+            "after30": 7233680
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 6.122250000000008,
+              "completedMs": 28.65387499999997,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 5.076584000000025,
+              "completedMs": 33.62983399999996,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 5.894792000000052,
+              "completedMs": 34.400750000000016,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 7.990584000000013,
+              "completedMs": 30.394249999999943,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 4.94054200000005,
+              "completedMs": 26.610667000000035,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 8842440,
+            "mounted": 31570104,
+            "released": 8831272,
+            "mountedDelta": 22727664,
+            "releasedDelta": -11168,
+            "after10": 8851584,
+            "after20": 7684400,
+            "after30": 7690888
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 1,
+      "mode": "data",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.16562499999999858,
+              "completedMs": 0.3205829999999992,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.12754199999999827,
+              "completedMs": 0.2645419999999987,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.10754200000000225,
+              "completedMs": 0.22100000000000364,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.12529200000000174,
+              "completedMs": 0.24654200000000515,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.10279200000000088,
+              "completedMs": 0.2154999999999987,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6375752,
+            "mounted": 6542176,
+            "released": 6479504,
+            "mountedDelta": 166424,
+            "releasedDelta": 103752,
+            "after10": 6494400,
+            "after20": 6517040,
+            "after30": 6517360
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 0.6970419999999962,
+              "completedMs": 1.4427919999999972,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.7109159999999974,
+              "completedMs": 1.47841600000001,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6282499999999942,
+              "completedMs": 1.3754579999999947,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5933330000000012,
+              "completedMs": 1.3398329999999987,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6094169999999934,
+              "completedMs": 1.330083000000002,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 6720256,
+            "mounted": 7373152,
+            "released": 6721552,
+            "mountedDelta": 652896,
+            "releasedDelta": 1296,
+            "after10": 6718760,
+            "after20": 6719488,
+            "after30": 6720432
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 1.468291999999991,
+              "completedMs": 5.065832999999998,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.386792000000014,
+              "completedMs": 4.9823749999999905,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.4085000000000036,
+              "completedMs": 5.037916999999993,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.4021669999999915,
+              "completedMs": 5.792249999999996,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 3.2544579999999996,
+              "completedMs": 7.24116699999999,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 7545488,
+            "mounted": 10798576,
+            "released": 7545488,
+            "mountedDelta": 3253088,
+            "releasedDelta": 0,
+            "after10": 7550928,
+            "after20": 7553536,
+            "after30": 7555352
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "mode": "data",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.13941699999999457,
+              "completedMs": 0.26483399999999335,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.14587500000000375,
+              "completedMs": 0.29120900000000205,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.122166,
+              "completedMs": 0.2378750000000025,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.2694580000000002,
+              "completedMs": 0.49141600000000096,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.13216699999999548,
+              "completedMs": 0.2615419999999986,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6375752,
+            "mounted": 6542176,
+            "released": 6479504,
+            "mountedDelta": 166424,
+            "releasedDelta": 103752,
+            "after10": 6494400,
+            "after20": 6517208,
+            "after30": 6517360
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 0.6889160000000061,
+              "completedMs": 1.455207999999999,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.7368330000000043,
+              "completedMs": 1.543999999999997,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6438340000000125,
+              "completedMs": 1.4008340000000032,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6001660000000015,
+              "completedMs": 1.33779100000001,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6015409999999974,
+              "completedMs": 1.3245000000000005,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 6720256,
+            "mounted": 7373152,
+            "released": 6721552,
+            "mountedDelta": 652896,
+            "releasedDelta": 1296,
+            "after10": 6718760,
+            "after20": 6719488,
+            "after30": 6720432
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 1.3491249999999866,
+              "completedMs": 5.0207499999999925,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.3695840000000032,
+              "completedMs": 5.018958999999995,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.4434579999999926,
+              "completedMs": 5.227833000000004,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 1.4067919999999958,
+              "completedMs": 5.319792000000007,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 2.3309580000000096,
+              "completedMs": 6.020125000000007,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 7545488,
+            "mounted": 10798576,
+            "released": 7545488,
+            "mountedDelta": 3253088,
+            "releasedDelta": 0,
+            "after10": 7550928,
+            "after20": 7555032,
+            "after30": 7555352
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "mode": "create-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.2709159999999997,
+              "completedMs": 0.7944579999999988,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.24704200000000043,
+              "completedMs": 0.8307920000000024,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.2570840000000061,
+              "completedMs": 0.8909170000000017,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.228749999999998,
+              "completedMs": 0.6503329999999963,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.22799999999999443,
+              "completedMs": 0.6287919999999971,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6706440,
+            "mounted": 7191968,
+            "released": 6735680,
+            "mountedDelta": 485528,
+            "releasedDelta": 29240,
+            "after10": 6747960,
+            "after20": 6775080,
+            "after30": 6775768
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 2.423833000000002,
+              "completedMs": 10.32495800000001,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.873625000000004,
+              "completedMs": 5.239167000000009,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.8233340000000169,
+              "completedMs": 6.630209000000008,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 2.5295409999999947,
+              "completedMs": 10.648832999999996,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 1.7702079999999967,
+              "completedMs": 5.569916000000006,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 7091432,
+            "mounted": 11581144,
+            "released": 7079376,
+            "mountedDelta": 4489712,
+            "releasedDelta": -12056,
+            "after10": 7289624,
+            "after20": 7225808,
+            "after30": 7233608
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 5.467957999999953,
+              "completedMs": 27.254790999999955,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 5.753791999999976,
+              "completedMs": 32.41779199999996,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 5.640250000000037,
+              "completedMs": 29.88762500000007,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 4.406624999999963,
+              "completedMs": 29.85329200000001,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 7.6378330000000005,
+              "completedMs": 28.300166999999988,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 8842704,
+            "mounted": 31570440,
+            "released": 8831608,
+            "mountedDelta": 22727736,
+            "releasedDelta": -11096,
+            "after10": 8851744,
+            "after20": 7684520,
+            "after30": 7690800
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "mode": "bind-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.11845800000000395,
+              "completedMs": 0.7474160000000012,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.1202079999999981,
+              "completedMs": 0.7385829999999984,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.11699999999999733,
+              "completedMs": 0.8064589999999967,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.09433399999999637,
+              "completedMs": 0.4762089999999972,
+              "bytes": 10599
+            },
+            {
+              "synchronousMs": 0.08558299999999974,
+              "completedMs": 0.3329170000000019,
+              "bytes": 10599
+            }
+          ],
+          "heap": {
+            "baseline": 6564752,
+            "mounted": 6801960,
+            "released": 6601304,
+            "mountedDelta": 237208,
+            "releasedDelta": 36552,
+            "after10": 6615008,
+            "after20": 6643864,
+            "after30": 6644008
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 0.6034160000000099,
+              "completedMs": 3.0823330000000055,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.6071250000000106,
+              "completedMs": 3.0614160000000084,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5612090000000052,
+              "completedMs": 3.4215839999999957,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5485419999999976,
+              "completedMs": 3.5382079999999974,
+              "bytes": 106772
+            },
+            {
+              "synchronousMs": 0.5359579999999937,
+              "completedMs": 3.259874999999994,
+              "bytes": 106772
+            }
+          ],
+          "heap": {
+            "baseline": 6858696,
+            "mounted": 8820280,
+            "released": 6846288,
+            "mountedDelta": 1961584,
+            "releasedDelta": -12408,
+            "after10": 6874736,
+            "after20": 6884912,
+            "after30": 6882744
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 0.7094170000000304,
+              "completedMs": 12.968458999999996,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.7399159999999938,
+              "completedMs": 12.229083000000003,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.6998330000000124,
+              "completedMs": 11.56450000000001,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.6836660000000165,
+              "completedMs": 10.399916000000019,
+              "bytes": 537882
+            },
+            {
+              "synchronousMs": 0.7193750000000136,
+              "completedMs": 10.083416999999997,
+              "bytes": 537882
+            }
+          ],
+          "heap": {
+            "baseline": 7714152,
+            "mounted": 17719160,
+            "released": 7683464,
+            "mountedDelta": 10005008,
+            "releasedDelta": -30688,
+            "after10": 7712584,
+            "after20": 7723208,
+            "after30": 7716424
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": null
+        }
+      ]
+    },
+    {
+      "processRun": 2,
+      "mode": "column-list",
+      "results": [
+        {
+          "n": 100,
+          "samples": [
+            {
+              "synchronousMs": 0.2582079999999962,
+              "completedMs": 0.3960000000000008,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.21179099999999806,
+              "completedMs": 0.3480829999999955,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.24816700000000225,
+              "completedMs": 0.3865000000000052,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.23483300000000185,
+              "completedMs": 0.4297910000000016,
+              "bytes": 9718
+            },
+            {
+              "synchronousMs": 0.22329100000000324,
+              "completedMs": 0.39979100000000045,
+              "bytes": 9718
+            }
+          ],
+          "heap": {
+            "baseline": 6390984,
+            "mounted": 6483000,
+            "released": 6442720,
+            "mountedDelta": 92016,
+            "releasedDelta": 51736,
+            "after10": 6458976,
+            "after20": 6460456,
+            "after30": 6458680
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        },
+        {
+          "n": 1000,
+          "samples": [
+            {
+              "synchronousMs": 1.7658330000000007,
+              "completedMs": 2.566208000000003,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.8466669999999965,
+              "completedMs": 2.6935000000000002,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.897874999999999,
+              "completedMs": 2.8623330000000067,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.5270829999999904,
+              "completedMs": 2.3688750000000027,
+              "bytes": 97791
+            },
+            {
+              "synchronousMs": 1.8388340000000056,
+              "completedMs": 2.633375000000001,
+              "bytes": 97791
+            }
+          ],
+          "heap": {
+            "baseline": 6652416,
+            "mounted": 7037928,
+            "released": 6647552,
+            "mountedDelta": 385512,
+            "releasedDelta": -4864,
+            "after10": 6880016,
+            "after20": 6649536,
+            "after30": 6651728
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        },
+        {
+          "n": 5000,
+          "samples": [
+            {
+              "synchronousMs": 12.318708999999956,
+              "completedMs": 17.983499999999992,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 8.803124999999966,
+              "completedMs": 13.791165999999976,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 7.1618330000000014,
+              "completedMs": 11.983542,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 7.034917000000007,
+              "completedMs": 11.501292000000035,
+              "bytes": 492901
+            },
+            {
+              "synchronousMs": 5.933749999999975,
+              "completedMs": 10.059166000000005,
+              "bytes": 492901
+            }
+          ],
+          "heap": {
+            "baseline": 7412960,
+            "mounted": 9428048,
+            "released": 7411584,
+            "mountedDelta": 2015088,
+            "releasedDelta": -1376,
+            "after10": 7417808,
+            "after20": 7426288,
+            "after30": 7422912
+          },
+          "cycles": 30,
+          "cleanups": 30,
+          "collectedHosts": 30,
+          "collectedModels": 30
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "n": 100,
+      "mode": "data",
+      "synchronousMs": 0.13216699999999548,
+      "completedMs": 0.26483399999999335,
+      "bytes": 10599,
+      "mountedHeapDelta": 166424,
+      "releasedHeapDelta": 103752,
+      "after10Delta": 118648,
+      "after20Delta": 141456,
+      "after30Delta": 141608,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 100,
+      "mode": "create-list",
+      "synchronousMs": 0.23725000000000307,
+      "completedMs": 0.7923329999999993,
+      "bytes": 10599,
+      "mountedHeapDelta": 485456,
+      "releasedHeapDelta": 29168,
+      "after10Delta": 41448,
+      "after20Delta": 68624,
+      "after30Delta": 69256,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 100,
+      "mode": "bind-list",
+      "synchronousMs": 0.10387499999999505,
+      "completedMs": 0.5229999999999961,
+      "bytes": 10599,
+      "mountedHeapDelta": 246560,
+      "releasedHeapDelta": 34320,
+      "after10Delta": 48024,
+      "after20Delta": 77048,
+      "after30Delta": 77192,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 100,
+      "mode": "column-list",
+      "synchronousMs": 0.23308399999999807,
+      "completedMs": 0.379209000000003,
+      "bytes": 9718,
+      "mountedHeapDelta": 92016,
+      "releasedHeapDelta": 51736,
+      "after10Delta": 67992,
+      "after20Delta": 69472,
+      "after30Delta": 67696,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": 90
+    },
+    {
+      "n": 1000,
+      "mode": "data",
+      "synchronousMs": 0.6438340000000125,
+      "completedMs": 1.4008340000000032,
+      "bytes": 106772,
+      "mountedHeapDelta": 652896,
+      "releasedHeapDelta": 1296,
+      "after10Delta": -1496,
+      "after20Delta": -768,
+      "after30Delta": 176,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 1000,
+      "mode": "create-list",
+      "synchronousMs": 1.8932499999999948,
+      "completedMs": 6.630209000000008,
+      "bytes": 106772,
+      "mountedHeapDelta": 4489456,
+      "releasedHeapDelta": -12312,
+      "after10Delta": 67272,
+      "after20Delta": 3328,
+      "after30Delta": 11440,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 1000,
+      "mode": "bind-list",
+      "synchronousMs": 0.5685000000000002,
+      "completedMs": 3.210374999999999,
+      "bytes": 106772,
+      "mountedHeapDelta": 1961584,
+      "releasedHeapDelta": -12408,
+      "after10Delta": 16040,
+      "after20Delta": 26216,
+      "after30Delta": 24048,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 1000,
+      "mode": "column-list",
+      "synchronousMs": 1.7530419999999935,
+      "completedMs": 2.5,
+      "bytes": 97791,
+      "mountedHeapDelta": 385752,
+      "releasedHeapDelta": -4624,
+      "after10Delta": 227840,
+      "after20Delta": -2640,
+      "after30Delta": -448,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": 90
+    },
+    {
+      "n": 5000,
+      "mode": "data",
+      "synchronousMs": 1.4294999999999902,
+      "completedMs": 5.301042000000024,
+      "bytes": 537882,
+      "mountedHeapDelta": 3253088,
+      "releasedHeapDelta": 0,
+      "after10Delta": 5440,
+      "after20Delta": 9544,
+      "after30Delta": 9864,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 5000,
+      "mode": "create-list",
+      "synchronousMs": 5.508000000000038,
+      "completedMs": 29.85329200000001,
+      "bytes": 537882,
+      "mountedHeapDelta": 22727736,
+      "releasedHeapDelta": -11096,
+      "after10Delta": 9128,
+      "after20Delta": -1158040,
+      "after30Delta": -1151816,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 5000,
+      "mode": "bind-list",
+      "synchronousMs": 0.7193750000000136,
+      "completedMs": 11.829958999999974,
+      "bytes": 537882,
+      "mountedHeapDelta": 10005008,
+      "releasedHeapDelta": -30752,
+      "after10Delta": -1488,
+      "after20Delta": 9056,
+      "after30Delta": 6328,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": null
+    },
+    {
+      "n": 5000,
+      "mode": "column-list",
+      "synchronousMs": 7.201874999999973,
+      "completedMs": 11.91474999999997,
+      "bytes": 492901,
+      "mountedHeapDelta": 2015088,
+      "releasedHeapDelta": -1376,
+      "after10Delta": 4896,
+      "after20Delta": 1680,
+      "after30Delta": 9712,
+      "cycles": 90,
+      "collectedHosts": 90,
+      "collectedModels": 90
+    }
+  ]
+}

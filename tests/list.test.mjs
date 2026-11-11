@@ -1,3 +1,4 @@
+import { notifyObservers } from './native-observers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bindList, createList, createStore, createSignal, definePage, defineComponent, flush } from '../dist/index.js';
@@ -328,10 +329,10 @@ test('component property lists follow replacement and stop on detached', () => {
   p.instance.properties = { source: fixture() };
   native.lifetimes.attached.call(p.instance); flush();
   p.instance.properties.source = [fixture()[1]];
-  native.observers['**'].call(p.instance); flush();
+  notifyObservers(native, p.instance, ['source']); flush();
   assert.deepEqual(p.view.items, [fixture()[1]]);
   native.lifetimes.detached.call(p.instance);
-  p.instance.properties.source = []; native.observers['**'].call(p.instance); flush();
+  p.instance.properties.source = []; notifyObservers(native, p.instance, ['source']); flush();
   assert.equal(p.patches.length, 2);
 });
 

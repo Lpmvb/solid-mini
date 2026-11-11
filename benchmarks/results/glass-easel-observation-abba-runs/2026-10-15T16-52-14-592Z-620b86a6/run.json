@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-15T16-52-14-592Z-620b86a6",
+  "startedAt": "2026-10-15T16:52:14.594Z",
+  "state": "failed",
+  "error": "Error: Failed connecting to ws://127.0.0.1:9531, check if target project window is opened with automation enabled\n    at Launcher.connectTool (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Launcher.js:1:3020)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Launcher.connect (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Launcher.js:1:2600)\n    at async Automator.connect (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Automator.js:1:1352)\n    at async bounded (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-appservice.mjs:6:12)\n    at async launchOrConnectWeChat (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-launch.mjs:90:18)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-glass-easel-observation-abba.mjs:119:22",
+  "finishedAt": "2026-10-15T16:52:17.014Z"
+}

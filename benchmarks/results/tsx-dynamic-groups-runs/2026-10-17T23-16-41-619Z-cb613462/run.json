@@ -1,0 +1,7 @@
+{
+  "runId": "2026-10-17T23-16-41-619Z-cb613462",
+  "startedAt": "2026-10-17T23:16:41.621Z",
+  "state": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'exparser'\n- 'glass-easel'\n\n    at check (file:///private/tmp/solid-mini-probe-tsx-groups.mjs:39:120)\n    at async file:///private/tmp/solid-mini-probe-tsx-groups.mjs:42:16",
+  "finishedAt": "2026-10-17T23:16:56.497Z"
+}
