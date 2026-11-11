@@ -25,7 +25,7 @@
   - 原生spread首次出现时才用同一TS6 checker按实际源路径推导有限键，包含导入类型与union可选键；不新增运行时依赖。开放属性集合无法转换为静态WXML，明确报错，运行时额外键同样拒绝。
 - **esbuild 服务应用、示例与基准打包。** buildApp 将所有 TSX 页面/原生组件和可选 App 入口连接到同一 `vendor/solid-mini.js`，防止不同响应式引擎破坏 owner/context；先编译入口再按最终 CJS 实际导出集合构建 vendor，namespace 逃逸/动态索引保守回退全量；watch 使用 Node 内容哈希轮询与 Worker 配置重载，不增加运行时依赖。单页 buildPage 仍可独立使用，但各自构建不会自动共享 vendor。库的发布构建由 TypeScript 完成，分包与业务共享模块提取尚未实现。详见 [README](../../README.md) 与 [基准入口](../../benchmarks/README.md)。
 - **两套构建都要过测试。** `npm test` 先构建，再用 `--conditions=development` 跑一遍测试，最后不带该条件再跑一遍同一批测试文件；两种构建下行为必须一致。`npm run check` 在此基础上补类型检查、示例构建与无 DOM 冒烟验证。
-  - 证据：[package.json](../../package.json) 的 `test` / `check`；2026-11-11 `npm run check` 开发与默认两遍各 151 项（旧桥接 65、TSX/Solid 2 86），附 JSX 类型与示例构建。实验套件 `npm run benchmark:projection:verify` 每遍 410 项，其中 19 项依赖 2026-10-20 已删除的 inspector 录制而失败，见 [work-plan](work-plan.md)。
+  - 证据：[package.json](../../package.json) 的 `test` / `check`；2026-11-11 `npm run check` 开发与默认两遍各 151 项（旧桥接 65、TSX/Solid 2 86），附 JSX 类型与示例构建。实验套件 `npm run benchmark:projection:verify` 每遍 261 项全部通过（inspector 候选及其 149 项测试已整体删除）。
 - **Vue Mini 只在基准里当对照。** 它是 `devDependencies` 中的比较对象，不是运行时依赖，也不参与库的发布产物。
 
 ## 尚未引入，且不要顺手引入

@@ -8,9 +8,9 @@
 
 完整保留最新四组正式 TSX/WXML/Vue/Native 对比、两轮安卓实测，以及这两份当前报告直接引用的审计/准备/检查运行，共 16 个运行目录。保留集与清理范围见 [cleanup.json](results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/cleanup.json)，删除清单记录路径、大小、SHA-256（符号链接记录目标），不保存被删除的内容。[当前保留数据核对](results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/verification.json)只验证当前数据完整性与正式基准模型，不表示重跑了微信模拟器、真机或旧诊断。
 
-本次授权覆盖历史失败材料；保留旧报告不等于问题已解决。输入丢字/预览闪退仍暂停，TSX 性能差距及 Inspector 等遗留问题仍按[工作计划](../.agents/docs/work-plan.md#当前剩余工作的优先级)处理。需要旧诊断数据时须新建运行重新采集，不修改旧运行状态来补造缺失记录。
+本次授权覆盖历史失败材料；保留旧报告不等于问题已解决。输入丢字/预览闪退仍暂停，TSX 性能差距等遗留问题仍按[工作计划](../.agents/docs/work-plan.md#当前剩余工作的优先级)处理。需要旧诊断数据时须新建运行重新采集，不修改旧运行状态来补造缺失记录。
 
-部分 `benchmarks/tests/inspector-*.test.mjs` 直接依赖旧录制/SDK源码，因此全量 `benchmark:projection:verify` 目前需要重新采集匹配材料；没有将这些测试跳过后宣称全量通过。长期回归应改用专用、版本化的最小夹具，避免与可清理的测量目录耦合。独立 `benchmark:evidence` 不依赖这些历史录制。
+依赖旧录制/SDK源码的 `benchmarks/tests/inspector-*.test.mjs` 已随 inspector 诊断候选于 2026-11-11 删除（见下文），`benchmark:projection:verify` 两种条件各 261 项全部通过。这不是把失败测试标成通过：被测代码与测试一并移除。独立 `benchmark:evidence` 不依赖历史录制。
 
 此前 2026-10-19 从约 23 GiB 精简至 8.2 GiB，记录见 [prune.json](results/benchmark-prune-runs/2026-10-19T14-53-06-02671553/prune.json)。当时的 1,041 份报告哈希/6 个去重链接核对描述当时状态；后续历史数据删除后不可再直接重跑那份历史验证脚本。
 
@@ -27,14 +27,6 @@
 安卓设备列表与工作台的独立入口：`node benchmarks/prepare-device-lab.mjs`（加`--keyed`按id保留行），封签后CLI preview并扫码；确认设备buildId，再用`device-lab-server.mjs`与`run-device-lab.mjs`采样。`analyze-device-lab.mjs <结果目录>`核对原始回执/源码/产物/原生列表验证与进程内存归属；`compare-device-lab.mjs <默认身份目录> <按id目录>`核对运行时与原生夹具哈希一致。[设备报告与限制](results/tsx-workbench-android-performance.md)。独立debug预览夹具，不拼入上游模拟器协议，输入测试按用户要求暂停。
 
 2026-10-18当前：[标量文字编译优化与TSX/WXML调查](results/tsx-optimization-investigation.md)。当前相邻动态组修正与标量文字编译优化已完成四组三轮正式复测：564条记录、576动态与12静态核对，异常/恢复0；创建1000行、整表更新、大列表追加的TSX/WXML分别为1.22/1.47/1.31倍，尚未全面同速。两次独立同载荷A/B中，整表更新减少7.6%和5.9%，创建和最大追加无一致收益。[当前四组正式报告](results/upstream-tsx.md)及独立审计通过；46项原生值域、13执行产物等价、公开检查各101项、兼容各440项通过。相邻动态组双引擎各18步已验收，WXS/block阴性诊断各保留；不把诊断收益推广至所有场景。PC13的288正式样本仅覆盖原观察开关false。[剩余任务按优先级](../.agents/docs/work-plan.md#当前剩余工作的优先级)。
-
-当前公开运行时/PC13组合的入口与边界见[组合记录](results/high-priority-followup.md#公开运行时与pc13组合)：`probe-inspector-consumers.mjs`追加`--public-runtime --native-ib-readiness --ib-service`，业务使用公开data/createList与JSON字符串RPC，独立审计重放原生补丁并逐步关联提交。9572原失败保持failed，修正在9573在线72项及完整审计通过；此诊断不代表默认SDK性能修复、TSX或真实输入。
-
-轻量候选独立验收追加`--bounded-route`：每轮先核对完整SDK/preload/WAWebview与六个原生回调引用，移除绑定诊断后安装固定统计候选。三轮各25项，未知形状放到末尾主动验证停用、六引用恢复及后续正常publish；常规消费者期间不保留逐消息事件/载荷，完整auditor仍验证所有业务补丁、callback和行投影。当前9575轻量75项及独立审计通过，9574原失败已按明确授权归档释放。离线入口`node benchmarks/replay-inspector-pc13-route.mjs <analysis.json>`仅重放真实回调源码，当前114次，不是实际SDK实例或性能证据。
-
-原生录制回放轻量组合入口：`node benchmarks/probe-inspector-record-replay.mjs <port> <analysis.json> --input-candidate --bounded-route`；`audit-inspector-input-candidate.mjs <probe.json>`独立核对原记录、业务任务前缀、原生callback/DOM、三份源码、新六槽绑定和全程路由状态。9576已通过；仍非物理输入、完整IDE、公开运行时输入或性能结果。
-
-双页生命周期入口：`probe-inspector-route-lifecycle.mjs <port> <analysis.json>`，离线封签追加`--prepare-only`，读取回执project后可用`WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<project>`启动新工程。协议要求调用方在导航前显式恢复，新文档重新获取三份源码与六槽绑定。9577所有权测试夹具首轮失败，未执行跨页；已归档并按单窗口明确授权释放。新9578完成真实双页、每页六槽新绑定及所有权丢失检查，并经独立审计；成功夹具已释放。`audit-inspector-route-lifecycle.mjs <probe.json>`只接受完整两页成功与只读原PID复核。成功后可用`release-audited-inspector-route-lifecycle.mjs <audit.json>`复核并释放该自有成功夹具，必须等两个视图实际退出且其他非devtools目标/URL/PID不变。
 
 
 复用 Vue Mini 官方链接 benchmark 的优惠券字段、双列表结构和操作，使用固定数据及相同 WXML/WXSS 对比 **Native 全列表基线、Vue Mini 1.2.16、Solid Mini 0.1.0 + Solid 2 core RC.14**。来源与原始计时边界见 [upstream.md](upstream.md)，第三方材料许可见 [NOTICE.md](NOTICE.md)。
@@ -54,51 +46,9 @@ TSX 第四组已完成正式运行器`--tsx`与独立审计：[四组对比报�
 
 查询挂起时，当前版本会独立取消临时包装并归档已完成部分；清理 RPC 失败另记，不重发原操作。旧 2026-10-15 扩大轮在补此机制前已超时，其 job/临时包装仍保留；不要直接在该现场继续运行新探针。`capture-component-query-stall.mjs <probe.json>` 在 Query.in 提前终止，捕获真实宿主而不发视图查询，其数据不能替代缺失的查询返回。审计该旧失败需显式 `--stall-capture=<捕获目录>`；当前输入已变化时，另用 `--archived-inputs=<保存旧 inputs 的审计目录>`，只验证旧封存来源并列明当前漂移，不把历史样本改成新版本验证。完整路径见 [本轮报告](results/high-priority-followup.md)。
 
-## inspector 子节点诊断候选
+## inspector 诊断候选（已删除）
 
-`node benchmarks/probe-wechat-inspector-child-list.mjs <空闲端口> --candidate --enable-inspector` 新建显式glass-easel的平铺列表诊断工程，执行100/1000/5000行各14步，记录真实开关、通知/枚举工作量和原始任务。`--candidate` 仅在自有内存中替换子节点回调；省略它运行原实现。`--enable-inspector` 明确允许开启原先关闭的DOM观察，Exparser原开关保持不变；不能预设新工程默认开或关。成功恢复自有方法、观察器及原开关，失败保留现场，不重发业务或重开工程。它不修改SDK安装包、公开运行时或默认引擎。
-
-复用只接受已完成且已独立审计、最终清空并恢复的自有工程：追加 `--reuse <成功probe.json> --audit <该运行audit.json>`，端口仍为原端口。工程路径直接从成功记录派生，不再手写 `.generated` 路径；实际构建、目标、PID、空视图及产物必须一致，不执行CLI开窗、导航或重建。复用保留之前的执行历史。
-
-追加 `--verify-messages` 使用独立全子节点遍历核对真实SDK插入/删除消息，逐条保存实际及预期节点/前驱ID；该oracle重新引入全遍历成本，其耗时不得参与性能比较。业务归档审计为 `node benchmarks/audit-inspector-child-list.mjs <probe.json>`；三轮比较和消息审计为 `node benchmarks/audit-inspector-child-list-comparison.mjs <候选probe> <候选audit> <原实现probe> <原实现audit> <消息probe> <消息audit>`。完整来源与范围见 [三轮报告](results/high-priority-followup.md#inspector-子节点遍历候选与真实消息核对)：每轮42项、24436条消息核对通过，结构步骤仍慢，不代表默认环境稳定性能已修复。
-
-离线算法工作量入口 `node benchmarks/probe-inspector-child-work.mjs <已捕获capture.json>` 先核对外部SDK源码大小和SHA-256，提取真实方法后执行18组确定性重放。完整SDK留仓库外，仓库保存必要方法及来源哈希；合成通知不代替实际频率、完整CDP格式化或模拟器耗时。
-
-追加 `--profile-attributes` 保留全部通知并统计属性回调与同步消息分发，保存实际CDP种子/属性载荷；不可与 `--verify-messages` 混跑。再显式追加 `--filter-attributes` 才跳过与已知CDP属性状态相同的消息，真实变化和未知节点仍转发。它改变调试事件流，仅供自有场景诊断，不修改SDK安装包或业务，也不代表长期缓存/全部调试器语义已验证。成功后恢复自有方法。
-
-属性缓存v2按实际节点对象保存值，并用弱引用索引防止数字ID复用及SDK提前删除映射；子树移除、文档读取/重置和模式变化会撤销信任，过期或读期间发生修改的文档不会重新填入缓存。`--exercise-cache-lifecycle`（需要 `--profile-attributes`）仅在已核对的空场景追加真实inspector重置、文档刷新、composed/原模式切换及并发文档读取，随后按原业务协议执行42步；不重启应用或用重置代替异步栅栏。完整种子/失效/身份事件由同一属性审计入口独立重放；[实际结果与边界](results/high-priority-followup.md#inspector-属性缓存生命周期与代际验证)。
-
-`--arm` 默认 `flat-local`，另支持 `public-component`、`public-list-component`、`native-value-component`。组件每步归档props原始任务和完整双端原生身份，业务审计另行重建核对。`--exercise-page-lifecycle` 需要组件arm和属性归档，在候选保持启用时追加两类公开组件各100行安装及两次reLaunch，逐项归档和独立属性重放，再运行完整42步；不覆盖导航栈、分包或所有消费者。成功场景换页前仍需原运行及独立审计的精确封签、目标/PID与空页校验；实际导航后允许view更换，但AppService/UI身份必须保持。[组件与跨页证据](results/high-priority-followup.md#inspector-候选的公开组件与跨页验证)。
-
-属性独立重放：`node benchmarks/audit-inspector-attributes.mjs <probe.json> <该轮业务audit.json>`；跨轮比较：`node benchmarks/compare-inspector-attributes.mjs <全消息属性audit.json> <过滤属性audit.json>`。详见[属性通知对照](results/high-priority-followup.md#inspector-重复属性通知的因果对照)：各42项与164781次属性尝试独立核对，5000行结构操作过滤约0.33–0.35秒、恢复分发后约11–12秒；安装/显示仍慢，顺序单样本不是正式稳定性能结论。
-
-`--profile-install` 在5000行install/show期间保存AppService/view/UI六份原始CPU profile；不可与消息oracle混用，采样轮不能参与性能比较。只停止自有成功启动的profiler，已有采样拒绝时不接管。独立调用树分析：`node benchmarks/analyze-inspector-install.mjs <probe.json> <业务audit.json>`。
-
-`--profile-pseudo-replies` 归档当前view的伪元素回复和其他消息的顺序屏障；再显式加 `--batch-pseudo-replies` 才合并opcode79回复。它不缓存/跳过原生查询，保留callback ID、值和顺序，其他消息/附加参数/receiver变化先flush再原样转发。暂不支持带候选跨view导航，成功恢复精确descriptor。审计：`node benchmarks/audit-inspector-pseudo-replies.mjs <probe.json> <业务audit.json> [全回复audit.json]`。实际2万帧→40次发送后首装仍约10秒，[结果与未完成门槛](results/high-priority-followup.md#首装采样与伪元素回复合并)；不是默认性能修复。
-
-`--profile-pseudo-queries` 还需要回复归档，仅观察原始查询的调用、返回和异步完成，保留原Promise/参数/receiver；额外归档view消息的数值操作码，不保存其他消息的完整载荷。查询延迟彼此重叠，不能相加为墙钟或CPU时间。独立分析：`node benchmarks/analyze-inspector-pseudo-queries.mjs <probe.json> <业务audit.json> <回复audit.json> <实际路由capture.json>`。
-
-`--profile-native-styles` 需要查询分段，仅在当前view包装原生 `getComputedStyle` 与已返回伪元素style的 `getPropertyValue`，保留实际对象、参数、receiver和返回值，分别记录同步调用时间；不缓存或跳过样式。每步另在业务任务返回后、render fence与节点快照前读取回复计数边界，操作阶段和整步核对阶段的操作码分别汇总。观察器开销、事件循环等待及inclusive同步计时不能等同独占CPU或稳定收益。成功按精确descriptor恢复，异常保留现场。
-
-`--profile-message-queue` 需要请求/确认计时，保留原消息对象和callback，观察逻辑端push/block/unblock/flush、实际发送/接收与视图重渲染触发。`--profile-view-backend` 再观察实际backend.render到达，不替换传入callback。`analyze-inspector-queue-timing.mjs` 接收运行、业务审计、回复审计、queue入口采集；启用backend观测时还需第五项backend入口采集。独立重放完整入队/发送FIFO，并按未完成生命周期处理回调ID复用；计时为诊断，不能相加重叠区间或跨端时钟求差。
-
-诊断现在逐项标记读取phase，操作边界、逻辑/视图身份以及每次取出的事件先独立归档和封签，再读取下一项；中间I/O发生在该步操作和CPU采样之后，仍会改变后续诊断环境。`capture-inspector-failure.mjs <失败probe.json> <同工程UI中继端口>`仅只读捕获原PID/URL、当前逻辑/视图和pending状态，不能用当前可响应倒推故障时状态。`analyze-inspector-failed-prefix.mjs <失败probe.json>`只独立核对已完成前缀，不把failed提升为42步成功。[当前失败边界与各332项相关回归](results/high-priority-followup.md#视图采样对齐与核对超时)。
-
-`analyze-inspector-dispatch-artifact.mjs <失败probe.json> [app.asar]`只提取指定preload到新的自有目录，前后核对包哈希，用AST核对采样位置并保留必要方法；不执行或修改安装包。[五个位置对应与未命名帧边界](results/high-priority-followup.md#消息分发的安装包对应与未知帧)不能代替真实调度/复制成本的运行时验证。
-
-完整42步[视图分段与420份中间归档](results/high-priority-followup.md#完整视图分段与中间归档验收)已实际通过。中间归档独立核对入口：`audit-inspector-checkpoints.mjs <probe.json> <业务audit.json>`；完整CPU分段入口：`analyze-inspector-operation-phases.mjs <probe.json> <业务audit.json> <队列analysis.json> <CPU analysis.json> <交付analysis.json>`。`capture-inspector-preload-source.mjs <成功probe.json> <业务audit.json> <安装包analysis.json>`仅在已审计空场景请求脚本，默认拒绝后保留unknown；显式`--owned-debugger`只在当次请求证明原域关闭时临时启用，并在finally恢复关闭，不接管已启用或未知状态的调试器。9547实际全文完整包含封签成员，未知帧归因仍开放。当前5000行安装/显示仍8.6/8.4秒，诊断完成不表示稳定性能修复。
-
-`capture-inspector-dispatch-context.mjs <成功probe.json> <业务audit.json> <成功preload capture.json> [--view-sources]`只对已审计空场景临时开启原先已证明关闭的Debugger，取得preload执行上下文、页面/isolated门面形状；可选读取封签CPU中实际documentstart/jsdebug/WAWebview脚本，finally关闭并释放订阅。`probe-inspector-context-bridge.mjs <context capture.json> [本脚本先前清理失败的probe.json]`注册唯一UUID空回调，通过自有条件断点取得内部实际引用，计时前关闭Debugger；仅测合成数据跨桥与本地调用，成功必须精确清理、空页/原PID不变、最终证明Debugger关闭。可选第二参仅回收同构建/PID、原先不存在且由该失败诊断创建的唯一命令，不接受业务失败现场。`audit-inspector-context-bridge.mjs <context capture.json> <bridge probe.json>`离线核对500次校验、交错顺序、汇总与清理，拒绝failed输入。[当前约6.51ms/5000合成条目及边界](results/high-priority-followup.md#执行上下文与跨桥复制微基准)不能替代实际消息成本或稳定业务性能；页面offMessage曾保留测试监听器，必须核对preload实际引用后再精确清理。
-
-`--profile-render-requests` 需要 `--profile-render-acks`，记录原 channel.render 的请求/回调和视图发送同步计时；替换callback身份，仅采样每步前4个来源栈。两端时钟独立，不能相减推断单向IPC。`analyze-inspector-render-requests.mjs` 接收运行、业务审计、回复审计及实际render入口采集，独立重建顺序/并发与测量边界。只读入口脚本 `capture-inspector-render-route.mjs`、`capture-inspector-view-dispatch.mjs`、`capture-inspector-queue-route.mjs` 均接收已完成运行及其业务审计，核对真实空场景、构建和PID；方法文本不证明性能根因。
-
-`probe-wechat-inspector-child-list.mjs`的`--view-listener-source <context capture.json>`须配合`--reuse/--audit`，只接受同构建/目标/PID的已审计空场景，不能跨页。当前请求证明Debugger关闭后，独立UI观察自有条件断点取得service，逐字核对preload，删除临时注册、关闭Debugger再包裹原六个cmd51监听器。保留每个原调用并分别计时，观察有限字段，最多采集一份不超过16MiB JSON的大载荷。成功精确恢复原数组/六原引用并释放句柄；失败保留现场。该选项额外改变监听器身份，队列探针自身不改监听器的范围说明不能覆盖它。`audit-inspector-view-listeners.mjs <probe.json> <业务audit.json>`独立核对顺序、载荷、计时和恢复，导出封签载荷。`probe-inspector-real-payload.mjs <context capture.json> <probe.json> <业务audit.json> <监听器audit.json>`仅以该真实载荷调用唯一新注册空回调与本地空函数，计时前删除临时命令、不调用原消费者；`audit-inspector-real-payload.mjs <real-payload probe.json>`离线审计。[当前结果与限制](results/high-priority-followup.md#真实载荷与逐监听器分段)：7.50MB载荷跨桥空回调337.725ms/次，业务仍约8.8秒，未部署性能修复。
-
-`--bind-view-listeners <静态route analysis.json>`还需监听器采集；只接受已核对完整SHA-256的SDK源码，在首个100行安装中临时观察六个原回调，从可见wrapper帧直接读取event ID/slot/owner，按精确事件绑定。全部自有断点/订阅/全局key移除并关闭Debugger后才继续；首步含暂停，不参与性能对比。`audit-inspector-listener-bindings.mjs <probe.json> <业务audit.json> <监听器audit.json>`的新版协议要求直接事件ID，不接受历史时间区间回退；监听器审计要求所有marker/安装/激活/恢复状态activeCalls为0，按payload分发栈支持对象复用与重入，拒绝缺槽。旧协议的归档审计不因此变成新版验收。
-
-`--route-pc13 <绑定audit.json>`为额外显式候选：必须在本轮重新绑定六个槽位、核对命令值/自动测试表以及IB标志的普通布尔字段，再开启。仅普通对象、精确own-data外层command/data、原dispatcher两项metadata、原receiver/参数数量匹配的PC13跳过五个不处理它的回调；未知外层形状和命令均转发。观测错误及所有权变化立即停止跳过。该边界不保证任意嵌套Proxy、运行中SDK扩展或完整消费者兼容。`rebind-inspector-listener-route.mjs <新context capture.json> <旧静态route analysis.json>`只在完整源码字节一致时复用静态位置，不复用运行时槽位。三轮对照应在冻结全部源码之后，用同构建/PID依次关闭、开启、关闭；`compare-inspector-pc13-route.mjs`依次接收每轮的probe/业务audit/监听器audit/绑定audit，共12个路径，独立拒绝代码、工程、PID、flags或恢复漂移。[实际三轮结果](results/high-priority-followup.md#实际监听器绑定与pc13路由对照)中5000行安装/显示较关闭两轮均值减少18.5%/25.0%；顺序诊断仍不代表稳定默认性能或已部署修复。
-
-`--profile-render-acks` 需要查询/回复分段，另归档opcode9渲染确认的完整callback ID和null/错误字符串；默认同步原样发送。显式添加 `--batch-render-acks` 才在同一微任务中合并确认，最多512个原始调用，未知消息、附加参数和receiver变化仍是顺序屏障；混合opcode79/9只有两类合并均开启才可合并。确认值、条数和顺序均保留，调度时机改变，不能据此声称完整消费者兼容。回复审计器支持同构建/PID/探针源码的确认开关对照及恢复轮，并独立重放每条确认；不同类型发送计数可能重叠，不能相加当总发送次数。
+微信开发者工具 inspector 路由/录制回放的诊断候选（`*inspector*` 脚本、`experimental/inspector-*`、`shared/inspector-*` 及其 31 个测试文件，共 132 个文件）已于 2026-11-11 整体删除：候选从未进入公开运行时或默认配置，未达到启用门槛，所依赖的录制与 SDK 源码捕获已在 2026-10-20 清理，相关窗口均已关闭。历史结论见 [性能对照](results/inspector-route-performance.md) 与 [高优先级跟进](results/high-priority-followup.md)；代码可从提交 `ec2a813` 取回。
 
 ## TSX 首个切片验证
 
@@ -141,26 +91,9 @@ node benchmarks/run-wechat-tsx-performance.mjs \
 
 初始化公平对照用 `node benchmarks/probe-tsx-cost.mjs <before-tsx-run-id> <after-tsx-run-id>`：校验封存产物、相同 WXML/业务夹具/依赖，当前同一 worker，六对进程交替顺序，每侧 96 个正式新 VM；改后另断言叶补丁。[当前对照](results/tsx-cost-runs/2026-10-14T10-41-18-521Z-6e35c9d3/README.md) 与 [四项处理汇总](results/tsx-fixes.md) 保留成本与根因未闭环的边界。离线安装包探针 `node benchmarks/probe-wechat-compiler-artifact.mjs` 执行当前安装包独立模块的 20 项受控案例，不修改工具、不启动项目，不能替代旧故障现场。
 
-`node benchmarks/probe-inspector-consumers.mjs <独立端口> <静态route analysis.json> [--legacy] [--non-ib]`创建原生两行消费者夹具。默认请求显式glass-easel，`--legacy`使用默认exparser；默认十九项，`--non-ib`显式排除五项IB，不代表完整消费者验收。每轮先以确认无处理器的UUID发布消息采集六槽绑定，撤掉自有断点/Debugger后才通过公开`Page.callMethod`驱动原生业务；依次关闭/开启/关闭路由，先归档再断言完整行投影、真实回调和各消费者状态。`audit-inspector-consumers.mjs <probe.json>`独立核对全部投影、转发、三轮结果、所有权及精确恢复，拒绝原私有adapter轮次的叶更新反例。[默认57项与glass诊断适配72项](results/high-priority-followup.md#实际消费者验证与ib就绪缺口)不代表默认启用或稳定性能修复。
-
-`probe-inspector-consumer-callback.mjs <独立端口>`使用公开通道完成无wrapper/断点的原生叶更新控制，再仅读取实际引擎并复核回调；`audit-inspector-consumer-callback.mjs <probe.json>`核对独立控制。`capture-inspector-consumer-surface.mjs <failed probe.json> --dom`仅在精确原PID与工程封签匹配后读取失败DOM、IB Promise状态，`capture-inspector-binding-failure.mjs <failed probe.json> [--logical]`仅读取现有UI观察器闭包及可选逻辑job/源码，不resume、改domain或恢复现场。`audit-inspector-consumer-readiness.mjs <glass只读capture.json> <默认引擎只读capture.json>`离线核对两份控制和实际SDK就绪守卫；不把稍后捕获倒推为失败瞬间。
-
-`release-audited-inspector-consumers.mjs <成功probe.json> <独立audit或最终route comparison.json> <其他健康relay端口>`只释放相应自有成功工程，核对封签、实际build/项目URL/目标/PID，等待确切目标消失，并验证其他项目目标/PID未变。原生callback控制若未保存历史PID，回执明确仅按当前精确身份及即时PID核对。失败工程不关闭或重开。窗口上限必须保留启动失败回执，不能改端口掩盖错误。
-
-`probe-inspector-consumers.mjs ... --native-ib-readiness`仅在完整glass-easel夹具临时接入真实`pageReRender`与已挂载原生BODY，保留原Promise/resolver，结束精确恢复；不能与`--legacy`或`--non-ib`混用。`analyze-inspector-native-readiness.mjs <dispatch context capture.json>`封签源码、提取并受控执行原接收器/事件的成功与异常分支，不代表在线SDK兼容验收。真实诊断适配及PC10/IB已通过原生9566及公开9573各72项和独立审计；不代表默认SDK修复。
-
-`probe-inspector-consumers.mjs ... --ib-service`在完整覆盖中增加五项PC10检查：IB关闭时忽略服务命令，以及开启后的BODY悬停、选择、取消选择、取消悬停。BODY身份由原SDK创建，逐项归档选中/悬停对象、列表和overlay状态，结束恢复初始状态；不能与`--non-ib`混用，可与glass就绪适配组合。每轮24项、三轮72项已在线执行并通过独立审计，临时适配及原状态精确恢复。源码分析器另受控执行原PC10注册守卫和服务分发的6项控制；它们不能代替原SDK DOM高亮、完整IDE交互或录制回放验收。
-
-`--native-ib-readiness`在首个业务检查点显式arm，arm前事件不解除等待；首个真实pageReRender必须落在该步区间，原Promise/resolver结束精确恢复。仅支持首次复用已执行完成且精确恢复的自有夹具（不接受已复用运行作为前驱）：设置`WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_COMPLETED_CONSUMERS=<已完成probe.json> WECHAT_PROJECT_PATH=<同一project>`；核对构建、归档、PID和当前页面，不导航或重开，任务ID连续递增，审计从封签前轮推导基数。失败业务现场不复用。
-
-`probe-inspector-record-replay.mjs <独立端口> <route analysis.json>`创建独立默认引擎tap/input录制夹具，默认保留原SDK。显式追加`--input-candidate`才绑定固定SDK的三方法诊断候选：读取原方法作用域和真实replayer单例，分别校验类全文，在原实例覆盖方法并保存精确descriptor，不新建服务/重复注册。每次保存后拒绝多余业务job/录制命令，严格核对四任务完整patch及真实消息value/detail/路径/目标；恢复需所有异步/blur排空、无错误且所有权不变。9571已完成tap/input各一次录制和回放、第五步排空及全部恢复，132输入/73产物、PID不变、exception=0；`audit-inspector-input-candidate.mjs <success probe.json>`独立核对所有前缀，并只读复核原PID上的原方法、业务和DOM。`release-audited-inspector-input-candidate.mjs <audit.json>`只在成功/恢复/审计及实时身份核对后释放自有夹具；9571已释放，当前14项目。新增绑定/审计8项加既有23项共31项针对性保护；最终相关回归〔已清理〕开发/默认各379/379通过，非完整npm check。[证据与完整边界](results/high-priority-followup.md#录制回放的完成见证与生命周期)。
-
-旧9568/9569/9570失败及反例保持failed，均已分别按用户精确单窗口例外归档释放。`audit-inspector-record-replay.mjs <failed probe.json> <capture.json>`仅审计9569三项前缀/双回放反例；`capture-inspector-input-replay-failure.mjs`只读捕获该类现场。`capture-inspector-input-seed-failure.mjs <failed probe.json>`与`audit-inspector-input-seed.mjs <failed probe.json> <capture.json>`保留并核对9570一次业务/两条input记录，130输入/73产物。归档准备与一次性窗口释放脚本（`prepare-inspector-*-release`、`release-authorized-inspector-*`）在对应窗口关闭后于 2026-11-11 删除。`prepare-inspector-input-candidate.mjs <route analysis.json>`仅生成原始/候选类文本，仍不安装；实际绑定由上面的显式探针完成。其他失败现场保留。完整IDE、物理输入、默认触摸、跨页、PC13/公开运行时组合、稳定性能及默认启用/安全回退仍待验收。
-
 
 `analyze-wechat-window-capacity.mjs <启动失败probe.json> <含targets的只读capture.json>`仅读取ASAR实际索引及两个固定哈希模块，封签15槽定义、空槽异常守卫和当前已捕获的15项目，不关闭或预留槽位。与人工核准的单窗口释放例外分开；旧成功释放入口不扩大为失败窗口清理器。
 
-`node benchmarks/analyze-inspector-record-replay.mjs <dispatch context capture.json>`从固定哈希SDK提取完整原录制器/回放器类，归档并执行9项受控检查：异步录制数据、停止/同实例重启、录制tap回放、早于回放事件的命令回执及错误路径/节点拒绝。使用明确的数据/事件完成见证，不靠等待固定时间推断完成。DOM、事件后端及bridge为测试替身，因此该结果不计入在线消费者覆盖；同实例重启仍保留isStop的结论只适用于本次受控类生命周期，完整IDE是否重建实例尚待验证。
 
 ## 运行
 

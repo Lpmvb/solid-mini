@@ -28,13 +28,9 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
   - 已修（均实际运行通过）：`benchmark:scaling`/`batch`/`density`/`projection`启动即读已删归档基线，删去基线漂移记账与`archivedBaselines`；`benchmark:profile`按字符串注入的`src/runtime.ts`片段已不存在，改为两处注入（tracked读取与帧指纹）；`benchmark:audit`在`screenshots`为对象映射时抛错；`benchmark:compare`默认输入已删，改为必须显式给出两份报告并在占用运行目录前报用法。`audit-upstream-standard.mjs`改读保留的两份`run.json`状态，只做了语法与输入可读核对，**未跑完整审计**（需要一轮新的正式运行）。
   - 记录与文档中256个指向已删证据的链接改为纯文字并标`〔已清理〕`，链接检查现为0损坏；`benchmarks/results`内历史报告未动。
   - 验证：`npm run check`开发/默认各151项通过；`benchmark:projection:verify`410项中仍只有19项inspector测试失败。其余Node端`benchmark:*`入口逐条冒烟通过；需要微信开发者工具的入口未跑。冒烟留下的failed运行（encoding两次、optimization、costs、evidence-audit、wechat-render-summary各一次）是当时命令损坏的记录，保持failed。
-  - **待用户裁决：**inspector实验只能整体保留或整体删除——测试与脚本互相把对方当封签输入哈希（如`prepare-inspector-input-candidate.mjs`哈希`tests/inspector-record-input-sdk.test.mjs`），19项红测依赖的录制已删。其余约100个未被引用的诊断脚本可运行与否未逐个证明，未删。
+  - 用户随后答复“按你的建议来处理”：先把整个工作区提交到分支`audit/2026-11-11-cleanup`（`ec2a813`，此前764个文件未入库），再整体删除inspector诊断候选——132个文件（86个顶层脚本、31个测试、8个shared、6个experimental、1个夹具）和记录`inspector-rollout.md`。理由：从未进入公开运行时或默认配置、未达启用门槛、依赖的录制与SDK源码已删、窗口已关闭、19项测试无法再通过；代码可从`ec2a813`取回。删除后无存活代码引用它们，`benchmark:projection:verify`两种条件各261项全部通过。其余未被引用的非inspector诊断脚本无法逐个证明不可运行，保留。
 
-- 2026-11-11 用户要求全项目审计（损坏/不一致/低效/不再需要）。AI整理，未经人工确认。已修：`benchmarks/tests/size.test.mjs` 全量导出断言拿Node解析的server构建（多出`createDeepProxy`）对比browser产物，改为在`--conditions=browser`子进程取导出；keyed行列表空→空不再重发（[契约](../../tests/tsx-keyed-rows.test.mjs)）；README与[技术栈](technology-stack.md)的测试计数；删除根目录空的`outputs/`。`npm run check`开发/默认各151项通过。**待用户裁决，未动：**
-  - `npm run benchmark:projection:verify` 每遍410项中19项失败：`inspector-cancellable-readiness`、`inspector-record-input`、`inspector-record-input-sdk`、`inspector-route-environment`四个文件及`inspector-input-candidate-audit`的3项读取2026-10-20清理时已删的录制。选项：删这些测试及其工具、改成最小夹具、或标记跳过。
-  - 记录与文档中258个相对链接指向已删证据（gotchas 110、evidence-status 64、work-plan 24、benchmarks/README 14、map 12、inspector-rollout 12、docs/tsx 9……）；`benchmarks/results`内保留报告另有约1700个。清理说明已声明旧链接不保证有效，但未逐条改写。
-  - `benchmarks/`顶层274个脚本中169个既不被package.json也不被其他模块引用，约半数是一次性的inspector/失败取证工具（capture-/release-authorized-/recover-/prepare-inspector-），其输入证据已删。
-  - git：最后一次提交是2026-10-14；`src/renderer.ts`、`src/solid.ts`、`src/binding.ts`、`src/list-binding.ts`、`src/jsx-runtime.ts`、整个`compiler/`、多数`tests/`与`docs/usage.md`等764个文件未入库，1212个已跟踪证据文件的删除未提交。未入库文件丢失后git无法恢复。
+- 2026-11-11 用户要求全项目审计（损坏/不一致/低效/不再需要）。AI整理，未经人工确认。已修：`benchmarks/tests/size.test.mjs` 全量导出断言拿Node解析的server构建（多出`createDeepProxy`）对比browser产物，改为在`--conditions=browser`子进程取导出；keyed行列表空→空不再重发（[契约](../../tests/tsx-keyed-rows.test.mjs)）；README与[技术栈](technology-stack.md)的测试计数；删除根目录空的`outputs/`。`npm run check`开发/默认各151项通过。当时列出的待裁决项的后续（见上一条）：19项失败测试与inspector候选已整体删除；指向已删证据的链接已改为纯文字；未被引用的脚本中可证明不可运行的已删；工作区已提交。**仍开放：**
   - 打包（包仍为private）：`files`不含`src`，而`compiler/runtime-entry.ts`从`../src`打包运行时；`solid-mini/compiler`运行时需要的`esbuild`与`typescript-compiler`列在devDependencies。发布前必须处理。
   - 每个页面/组件产物都带`sm_text`/`sm_list`/`sm_recursive`三个通用模板和一个`<name>.recursive/`内部组件目录，即使该入口不可能用到；重入在运行时判定，静态裁剪需要新的编译期证明。
 
@@ -83,7 +79,7 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 | --- | --- | --- |
 | 高，用户暂停 | 安卓快速输入丢字归因与修复、旧输入预览闪退 | 用户明确“先不用测输入”。24680→260失败保留；恢复后做原生无绑定/原生value-setData/TSX同入口对照、输入与回写顺序及中文组合复验。旧INPUT LAB扫码闪退未定位，简化性能夹具能打开不等于根因证明。[失败证据](../../benchmarks/results/tsx-workbench-android.md)、[夹具边界](../../benchmarks/results/tsx-workbench-android-performance.md) |
 | 高，当前性能任务 | TSX整表更新/全部删除与Vue Mini互有胜负（±3–6 ms）；本轮行为取舍待人工裁决；正式四组复测与真机 | 2026-11-10两轮后模拟器43格中39格快于Vue（见上）。剩余候选：文字位空值规范化约占1000行整表更新的6 ms，按TS类型改单次读取需裁决（类型与数据不符的值会闪一帧）；组件attach/detach的逻辑线程成本仍高于Vue（Node首轮约16对9 ms/1000个）；非keyed或多属性行仍带行包装。待裁决的行为变化：eager根在JS前显示（非法值闪现、抛错后骨架可见）、属性文字位不再支持函数/模板且数组拼接为文字、相等属性不触发props依赖、keyed单属性原生行不再逐行隔离错误（坏行使整表保留上次有效值）且每次变化扫整表。以下为10月旧数字：完整上游模拟器协议创建/整表/大列表仍为同轮WXML的1.20/1.45/1.37倍；独立安卓夹具按id后1000行创建/更新/清空为原生1.38/1.62/2.53倍，默认For身份不对齐已单列。下一步隔离保留身份后模板/投影与卸载成本，保留首帧/key/owner/回退/错误恢复；两类协议不混排。[上游结果](../../benchmarks/results/upstream-tsx.md)、[设备结果](../../benchmarks/results/tsx-workbench-android-performance.md) |
-| 高 | Inspector观察开启及完整IDE中的性能、真实导航自动取消、默认启用与回退 | 当前288正式样本仅覆盖原观察开关false；需独立封签新工程验证开关开启/真实IDE、在途异步任务和文档变化，不把AbortSignal或导航前显式恢复当作自动导航证据。候选继续默认关闭。[启用与回退](inspector-rollout.md) |
+| 高 | Inspector观察开启及完整IDE中的性能、真实导航自动取消、默认启用与回退 | 当前288正式样本仅覆盖原观察开关false；需独立封签新工程验证开关开启/真实IDE、在途异步任务和文档变化，不把AbortSignal或导航前显式恢复当作自动导航证据。候选继续默认关闭。启用与回退〔已清理〕 |
 | 高 | 节点身份候选兼容性与历史错查归因 | 旧exparser随机ID冲突已双端确认；显式单页glass-easel候选完成1053样本、1599校验、52次引擎捕获及1353身份检查。默认SDK分配器未改，旧269→1356仍缺原生ID，不能用新候选通过关闭历史反例。[证据](../../benchmarks/results/high-priority-followup.md#实际路由输入与单页启用) |
 | 高，缺历史证据 | 查询超时、视图退出及剩余内存保留 | 历史结果句柄传输修复与释放约254 MiB已审计；剩余约287 MiB及超时因果、旧订阅dispose/普通RPC恢复、dump与故障PID映射仍缺。旧窗口已全部授权关闭，不能再描述现场存活；从既有封存证据继续分析，不能重建缺失的历史因果。[证据](../../benchmarks/results/high-priority-followup.md#appservice-历史结果句柄与传输修复) |
 | 高，缺原始输入 | 旧path undefined根因 | 仍缺故障时main/raw来源与旧NW包；新版构建成功不能补证历史根因。[当前边界](evidence-status.md#组件首写与编译错误的当前定位) |

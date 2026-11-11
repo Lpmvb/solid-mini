@@ -38,7 +38,7 @@
 
 **一次原生业务不等于一条录制命令。** 9570仅设置内部INPUT并派发一次input，业务job只有一个且补丁/DOM正确；原SDK实际生成两条input记录，均有顶层value，第一条childName=input且eventData为空，第二条含value/cursor。不能丢弃第一条、从第二条补字段或用最终业务值判录制通过；原失败116次轮询超时，现对录制命令数量也在保存快照后立即拒绝，避免重复等待。原9570失败时未stop/replay；不能用该失败反例声称回放已验证。后续9571另封签显式SDK候选，在事件产生处跳过精确拥有的内部层而保留语义事件，已在线验证单次记录/回放与恢复；不是对原始消息去重。[运行与独立审计](../../benchmarks/results/high-priority-followup.md#录制回放的完成见证与生命周期)。
 
-**源码替换的replacement字符串会解释美元符号。** 离线SDK候选使用String.replace(before, after)时，Exparser的`$$`被JS替换语法收成`$`，包装内部节点的反例因此失败；现使用返回原文的callback replacement，仍要求固定源码哈希、锚点唯一及受控执行。候选独立复核还发现fallback延迟blur未执行测试会漏掉不可调用错误，以及closest(wx-input)不能证明最近WX组件；现实际执行所有fallback timer并检查最近组件/精确所有权，不跨其他WX边界。相关保护见[离线候选测试](../../benchmarks/tests/inspector-record-input-sdk.test.mjs)。
+**源码替换的replacement字符串会解释美元符号。** 离线SDK候选使用String.replace(before, after)时，Exparser的`$$`被JS替换语法收成`$`，包装内部节点的反例因此失败；现使用返回原文的callback replacement，仍要求固定源码哈希、锚点唯一及受控执行。候选独立复核还发现fallback延迟blur未执行测试会漏掉不可调用错误，以及closest(wx-input)不能证明最近WX组件；现实际执行所有fallback timer并检查最近组件/精确所有权，不跨其他WX边界。相关保护见离线候选测试〔已清理〕。
 
 **SDK方法恢复必须覆盖在途异步和延迟回调。** 只看到业务job完成不代表replayer已返回或100ms blur已执行。9571显式诊断绑定从各原方法的真实作用域取得不同模块依赖，只借用候选prototype方法而不构造新SDK服务；按实例保存原方法与own descriptor，不改全局prototype。恢复门槛同时要求active/timers/errors为空、方法所有权未变和录制已停止；完成后核对原引用/descriptor/prototype、自有key与句柄释放。不得将离线类文本或测试桩视为真实绑定成功。[原PID成功与独立审计](../../benchmarks/results/high-priority-followup.md#录制回放的完成见证与生命周期)。
 
@@ -58,7 +58,7 @@
 
 **原生dataset与先归档再断言的旧教训必须真正复用。** 本轮再次用glass-easel的HTMLElement.dataset读业务key，误判已正确重排的DOM；项目已有`__wxElement.dataset`读取约定，这属于重复犯错。独立原生夹具现以明确的row class核对顺序，不能把它升级为双端宿主身份验证。早期失败又在校验后才归档，导致失败操作的已drain事件未保存；当前每步先保存operation/DOM/checkpoint/events再断言，事件和发布回调的校验也移到归档之后。旧缺失证据不回填。[实际消费者及失败边界](../../benchmarks/results/high-priority-followup.md#实际消费者验证与ib就绪缺口)。
 
-**发布回调要求主题已注册，dispatcher吞异常不能证明直接调用安全。** 9577所有权探针在原路由已精确恢复后，直接调用保留publisher并传入未注册主题；固定SDK回调对`e[eventName]`直接读length，抛错发生在受控替换命令表之后，现场保持failed，尚未导航。之前绑定消息经过原dispatcher的逐回调try/catch，没有暴露该异常，不能由此推断相同主题可直接调用。所有权检查与PC13语义无关，改用原publisher会忽略的非PC13惰性命令；[精确SDK原回调回归](../../benchmarks/tests/inspector-record-route.test.mjs)同时复现旧错与验证新分支。不要为无关控制目标构造未经原实现验证的消息；只读归档〔已清理〕，未stop/restore/重试失败业务。
+**发布回调要求主题已注册，dispatcher吞异常不能证明直接调用安全。** 9577所有权探针在原路由已精确恢复后，直接调用保留publisher并传入未注册主题；固定SDK回调对`e[eventName]`直接读length，抛错发生在受控替换命令表之后，现场保持failed，尚未导航。之前绑定消息经过原dispatcher的逐回调try/catch，没有暴露该异常，不能由此推断相同主题可直接调用。所有权检查与PC13语义无关，改用原publisher会忽略的非PC13惰性命令；精确SDK原回调回归〔已清理〕同时复现旧错与验证新分支。不要为无关控制目标构造未经原实现验证的消息；只读归档〔已清理〕，未stop/restore/重试失败业务。
 
 **SDK回调被调用不代表异步就绪已完成，断点诊断超时也不代表默认业务故障。** 当前公开业务通道glass-easel的IB PC11控制轮六原回调均执行，状态仍false；只读检查就绪Promise为pending，原SDK仅在旧vdSync SET_DATA_CALLBACK解除等待。默认exparser就绪为fulfilled，但在真实setData期间暂停六槽绑定曾造成callback pending；无wrapper/断点的公开原生控制通过，提前disable仍pending。现在用独立、没有处理器的UUID发布消息完成绑定，精确撤掉诊断后才做真实更新；不再在渲染回调中采集绑定。该协议解决诊断卡住，不证明内部暂停机制。不得手动resolve、伪造确认或重发失败业务；非IB通过不能关闭完整IB失败。当前就绪审计〔已清理〕、[范围](../../benchmarks/results/high-priority-followup.md#实际消费者验证与ib就绪缺口)。
 
@@ -269,7 +269,7 @@
 
 2026-10-16 在监听器 AST 诊断中再次误导入 `typescript`，本地准备阶段失败；已改用现有 `typescript-compiler`。这是重复未查记录，不是新依赖问题。另一次查询猜了不存在的兼容检查脚本名；真实入口是 `benchmarks/check-tsx-compatibility.mjs`。新诊断依赖和入口应先从地图/现有导入及排除归档的 `rg --files` 解析，不重新猜命名。序列化进严格执行环境的函数须保持简单参数列表：`'use strict'` 与默认参数不能共存；此次默认 owner 参数由语法检查发现，改为函数体内补值。
 
-**断点期间回调可以重入，时间区间不能作为唯一调用身份。** 12:30 失败〔已清理〕 在首个100行业务核对通过后，将 SDK 暂停时间匹配到4个重叠原回调区间；不是业务安装失败。此前监听器审计也误假定六槽全局相邻，已改为按同一载荷身份逐槽检查，仍拒绝缺槽、重复、乱序与同载荷重叠。现在从可见包装器调用帧直接读取 `event.id/slot/owner`，时间只作确切事件内的交叉核对；[反例测试](../../benchmarks/tests/inspector-listener-events.test.mjs) 覆盖嵌套同槽与相同计时 tick。失败的9547现场只做了有界只读捕获〔已清理〕，PID未变；不恢复包装器、不复用、不重开，另建独立工程继续。此前12:21成功不能证明旧唯一时间匹配算法总是成立。
+**断点期间回调可以重入，时间区间不能作为唯一调用身份。** 12:30 失败〔已清理〕 在首个100行业务核对通过后，将 SDK 暂停时间匹配到4个重叠原回调区间；不是业务安装失败。此前监听器审计也误假定六槽全局相邻，已改为按同一载荷身份逐槽检查，仍拒绝缺槽、重复、乱序与同载荷重叠。现在从可见包装器调用帧直接读取 `event.id/slot/owner`，时间只作确切事件内的交叉核对；反例测试〔已清理〕 覆盖嵌套同槽与相同计时 tick。失败的9547现场只做了有界只读捕获〔已清理〕，PID未变；不恢复包装器、不复用、不重开，另建独立工程继续。此前12:21成功不能证明旧唯一时间匹配算法总是成立。
 
 载荷对象身份也不是分发身份：同一对象可以连续或嵌套再次分发，审计现在按每个对象的分发栈分组，而非强制一个对象终身只出现六次。wrapper checkpoint/drain/restore 在原回调仍活动时拒绝，离线审计拒绝被切断的六槽组。上述失败捕获实际上观察到原 PID 一致，但旧捕获脚本只要求 PID>0/URL匹配，且按前缀扫描 owner；15秒宿主超时不取消目标执行，不能把该脚本描述成一般性的精确原进程隔离保证。后续失败捕获优先只读进程元数据；需要求值时，先限定原 PID、上下文、精确 owner 及输出上限。
 
@@ -436,7 +436,7 @@
 
 **选择Node版本只前置PATH，不能替换已有工具路径。** 本轮把PATH设为Node/brew/system目录后，封签检查无法spawn rg，尚未运行任何测试；正确形式是Node目录前置现有PATH。失败检查〔已清理〕保留，不能归因代码。文件名也先从rg --files取得，本轮猜测release辅助文件名导致只读sed失败，不得沿猜测继续执行变更。
 
-**取消只作用于自己拥有的等待者。** 9579新IB适配在真实就绪前只排队自有请求，取消不完成原SDK pending Promise；已转交SDK的异步任务不可强制撤回，须排空后关闭模式并精确恢复。pagehide离线契约与AbortSignal在线成功不代表所有小程序导航都自动取消。[协议](inspector-rollout.md#显式环境入口与可取消等待)。
+**取消只作用于自己拥有的等待者。** 9579新IB适配在真实就绪前只排队自有请求，取消不完成原SDK pending Promise；已转交SDK的异步任务不可强制撤回，须排空后关闭模式并精确恢复。pagehide离线契约与AbortSignal在线成功不代表所有小程序导航都自动取消。协议〔已清理〕。
 
 **跨CommonJS包的VM验收必须隔离模块变量。** 体积拆分改变压缩符号后，upstream测试把app.js与页面bundle当同一global脚本执行，页面的var j覆盖了app闭包中的UTF-8统计函数，实际j变成Object.prototype.hasOwnProperty，首个Solid small/add-100随之报错。真实工具按模块加载；不能为迁就错误夹具恢复未使用列表依赖或改业务计时。测试改用独立CommonJS函数作用域，共享原App/Page平台全局，并断言私有符号不泄漏；完整顺序工作负载随即通过。原431项中的1项失败及封签日志〔已清理〕。
 
