@@ -7,7 +7,7 @@ npm run build:tsx-app
 npm run dev:tsx-app
 ```
 
-微信开发者工具导入本目录。`project.config.json` 指向生成的 `miniprogram/`；游客 AppID 可替换为自己的。watch 只负责本地重建，退出用 Ctrl-C；类型检查用 `npm run build:tsx-app`。构建依赖仓库的开发依赖，尚未发布。
+微信开发者工具导入本目录。`project.config.json` 指向生成的 `miniprogram/`；游客 AppID 可替换为自己的。watch 只负责本地重建，退出用 Ctrl-C；类型检查用 `npm run build:tsx-app`。编译器依赖包内的 esbuild 与 typescript-compiler；包仍未发布。
 
 - [home.tsx](src/home.tsx)、[about.tsx](src/about.tsx)：两个普通默认导出函数页面。
 - [counter.tsx](src/counter.tsx)：普通函数实现的原生组件，使用 props、onAttached/onDetached、useInstance().triggerEvent；业务不写 setup/defineComponent。

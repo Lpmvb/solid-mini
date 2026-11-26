@@ -8,7 +8,7 @@
 
 完整保留最新四组正式 TSX/WXML/Vue/Native 对比、两轮安卓实测，以及这两份当前报告直接引用的审计/准备/检查运行，共 16 个运行目录。保留集与清理范围见 [cleanup.json](results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/cleanup.json)，删除清单记录路径、大小、SHA-256（符号链接记录目标），不保存被删除的内容。[当前保留数据核对](results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/verification.json)只验证当前数据完整性与正式基准模型，不表示重跑了微信模拟器、真机或旧诊断。
 
-本次授权覆盖历史失败材料；保留旧报告不等于问题已解决。输入丢字/预览闪退仍暂停，TSX 性能差距等遗留问题仍按[工作计划](../.agents/docs/work-plan.md#当前剩余工作的优先级)处理。需要旧诊断数据时须新建运行重新采集，不修改旧运行状态来补造缺失记录。
+本次授权覆盖历史失败材料；保留旧报告不等于问题已解决。2026-11-26 起[工作计划](../.agents/docs/work-plan.md#尚未完成按优先级)没有剩余排期，输入失败和性能差距仍留在原报告。需要旧诊断数据时须新建运行重新采集，不修改旧运行状态来补造缺失记录。
 
 依赖旧录制/SDK源码的 `benchmarks/tests/inspector-*.test.mjs` 已随 inspector 诊断候选于 2026-11-11 删除（见下文），`benchmark:projection:verify` 两种条件各 261 项全部通过。这不是把失败测试标成通过：被测代码与测试一并移除。独立 `benchmark:evidence` 不依赖历史录制。
 
@@ -26,7 +26,7 @@
 
 安卓设备列表与工作台的独立入口：`node benchmarks/prepare-device-lab.mjs`（加`--keyed`按id保留行），封签后CLI preview并扫码；确认设备buildId，再用`device-lab-server.mjs`与`run-device-lab.mjs`采样。`analyze-device-lab.mjs <结果目录>`核对原始回执/源码/产物/原生列表验证与进程内存归属；`compare-device-lab.mjs <默认身份目录> <按id目录>`核对运行时与原生夹具哈希一致。[设备报告与限制](results/tsx-workbench-android-performance.md)。独立debug预览夹具，不拼入上游模拟器协议，输入测试按用户要求暂停。
 
-2026-10-18当前：[标量文字编译优化与TSX/WXML调查](results/tsx-optimization-investigation.md)。当前相邻动态组修正与标量文字编译优化已完成四组三轮正式复测：564条记录、576动态与12静态核对，异常/恢复0；创建1000行、整表更新、大列表追加的TSX/WXML分别为1.22/1.47/1.31倍，尚未全面同速。两次独立同载荷A/B中，整表更新减少7.6%和5.9%，创建和最大追加无一致收益。[当前四组正式报告](results/upstream-tsx.md)及独立审计通过；46项原生值域、13执行产物等价、公开检查各101项、兼容各440项通过。相邻动态组双引擎各18步已验收，WXS/block阴性诊断各保留；不把诊断收益推广至所有场景。PC13的288正式样本仅覆盖原观察开关false。[剩余任务按优先级](../.agents/docs/work-plan.md#当前剩余工作的优先级)。
+2026-10-18当前：[标量文字编译优化与TSX/WXML调查](results/tsx-optimization-investigation.md)。当前相邻动态组修正与标量文字编译优化已完成四组三轮正式复测：564条记录、576动态与12静态核对，异常/恢复0；创建1000行、整表更新、大列表追加的TSX/WXML分别为1.22/1.47/1.31倍，尚未全面同速。两次独立同载荷A/B中，整表更新减少7.6%和5.9%，创建和最大追加无一致收益。[当前四组正式报告](results/upstream-tsx.md)及独立审计通过；46项原生值域、13执行产物等价、公开检查各101项、兼容各440项通过。相邻动态组双引擎各18步已验收，WXS/block阴性诊断各保留；不把诊断收益推广至所有场景。PC13的288正式样本仅覆盖原观察开关false。[工作队列](../.agents/docs/work-plan.md#尚未完成按优先级)自 2026-11-26 起没有剩余排期。
 
 
 复用 Vue Mini 官方链接 benchmark 的优惠券字段、双列表结构和操作，使用固定数据及相同 WXML/WXSS 对比 **Native 全列表基线、Vue Mini 1.2.16、Solid Mini 0.1.0 + Solid 2 core RC.14**。来源与原始计时边界见 [upstream.md](upstream.md)，第三方材料许可见 [NOTICE.md](NOTICE.md)。

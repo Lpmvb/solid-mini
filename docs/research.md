@@ -2,6 +2,8 @@
 
 核验日期：2026-10-13。第一阶段采用 **Solid 2 响应式 + 原生 WXML/WXSS**；TSX 编译列入第二阶段。
 
+当前仓库钉 `solid-js` / `@solidjs/signals@2.0.4`（2026-11-26）。下文是当时对 RC.14 的调查，不是 2.0.4 的行为说明。
+
 ## 版本与来源
 
 - 固定 `@solidjs/signals@2.0.0-rc.14`。官方发布页列为预发布版本；npm 元数据 `gitHead` 为 `8d23a5a13b23f8bfd5f01ceca5d2a73305d11fd7`。它是 Solid 2 的 RC 响应式核心，仍未正式稳定发布。不要用浮动 `next` 标签保证可复现性。[官方发布](https://github.com/solidjs/solid/releases/tag/solid-js%402.0.0-rc.14)、[固定 npm 发布包](https://registry.npmjs.org/@solidjs/signals/-/signals-2.0.0-rc.14.tgz)

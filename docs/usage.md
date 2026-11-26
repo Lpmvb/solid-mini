@@ -1,10 +1,10 @@
 # solid-mini 使用指南
 
-适用于当前仓库的 `solid-mini@0.1.0` 原型，响应式版本锁定为 `solid-js` / `@solidjs/signals@2.0.0-rc.14`。代码与限制核对于 2026-10-19。
+适用于当前仓库的 `solid-mini@0.1.0` 原型，响应式版本锁定为 `solid-js` / `@solidjs/signals@2.0.4`。用法与限制核对于 2026-10-19，版本钉于 2026-11-26。
 
 solid-mini 用 Solid 管理逻辑与状态，编译出微信原生 WXML/WXSS；没有浏览器 DOM。本文以 **TSX + 普通函数组件** 为主，不需要业务再包一层 `setup`、`definePage`。手写 WXML 的桥接 API 仍可使用，见[手写 WXML](#手写-wxml)。
 
-**当前包是私有、未发布的原型。以下命令在本仓库内执行，不是已经可用的 npm 初始化流程。** 安卓快速输入丢字尚未修复，TSX 大列表也尚未全面达到 WXML/原生性能；详见[当前限制](#当前限制与验收)。
+**当前包是私有、未发布的原型。以下命令在本仓库内执行，不是已经可用的 npm 初始化流程。** 安卓快速输入的失败记录留在原报告，这项排查已经结束。TSX 大列表的已有测量仍只代表当时的运行；详见[当前限制](#当前限制与验收)。
 
 ## 先记住这些编码约定
 
@@ -16,7 +16,7 @@ solid-mini 用 Solid 管理逻辑与状态，编译出微信原生 WXML/WXSS；�
 | 子组件参数 | 在 JSX / memo / handler 内读 `props.value` | 顶层解构或复制会丢失后续更新 |
 | 不可变数组 | `<For each={rows()} keyed={row => row.id}>` | 按业务 id 保留行；该模式的行参数是 accessor，要写 `row().title` |
 | `createList` 行 | `tasks.update(id, task => ({ done: !task.done }))` | 行是只读视图；框架维护行 store，按 key 更新，不直接修改行对象 |
-| 输入事件 | 读 `event.detail.value`，不需要返回值时使用语句块 | 不是 DOM 事件；`target.value` 不适用；快速输入仍须真机验收 |
+| 输入事件 | 读 `event.detail.value`，不需要返回值时使用语句块 | 不是 DOM 事件；`target.value` 不适用。安卓快速输入的失败留在原报告，排查已经结束 |
 | 生命周期与清理 | 在组件函数中同步注册 hooks / `onCleanup` | 不要在 `await`、定时器或点击回调里才注册长期订阅和生命周期 |
 | 标签与样式 | `<view class="card">` + WXSS | 不是 `<div className="card">`；当前 `class` / `style` 为字符串 |
 | 构建 | 多页统一使用一次 `buildApp` / CLI build | 共享同一响应式引擎；不要逐页独立打包出多份 runtime |
@@ -481,16 +481,16 @@ definePage(() => {
 
 事件支持 Tap、LongPress、Input/Change/Confirm/Focus/Blur、TouchStart/Move/End/Cancel、Scroll/ScrollToUpper/ScrollToLower，对应 `on...` 写法。属性使用微信小写/连字符形式，如 `scroll-y`。
 
-当前不支持或尚未完成：
+当前不做，也没有剩余排期：
 
 - SSR/hydration、DOM ref、Solid Web/DOM API，直接写 wx:/bind/catch/capture 指令；原生 spread 的属性名必须在构建时确定。
-- 分包、npm/plugin 原生组件路径、业务公共 chunk、任意配置函数、正式包发布布局；watch 配置支持普通值与 properties 所需的 String/Number/Boolean/Array/Object 构造器。
-- 全部微信页面 hooks、框架级微信渲染完成 nextTick、可直接用于 TSX 的实验列投影/窗口化。
-- 安卓快速输入可靠性及旧 INPUT LAB 预览闪退归因；输入排查当前暂停。
-- TSX 创建/整表更新/清空全面同速，发布环境冷启动/FPS、独立 JS heap 与长时间泄漏结论。
+- npm/plugin 原生组件路径、业务公共 chunk、任意配置函数、正式包发布。watch 配置支持普通值与 properties 所需的 String/Number/Boolean/Array/Object 构造器。分包和 HMR 不做。完整微信 JSX 类型不补。
+- 全部微信页面 hooks、框架级微信渲染完成 nextTick。实验列投影和窗口化不接入 TSX。公开组件剩余成本和 TSX 体积不再排期优化。
+- 安卓快速输入和旧 INPUT LAB 预览闪退的排查已经结束。失败记录留在原报告，没有新的修复运行。开发者工具鼠标/键盘绑定不再排期；显式派发不是真实输入。
+- 正式四组性能封签、发布环境冷启动、FPS 和独立 JS heap 的排期已经结束。已有数字仍只代表原来的测量。节点身份的后续归因不再排期，旧缺 ID 反例保留。递归插槽、样式选择器、原生查询和更深层级不再另做验收。
 
 具体设备环境与测量范围见[安卓性能与内存报告](../benchmarks/results/tsx-workbench-android-performance.md)。已有 debug 预览数据不能等同发布环境结论，也不能把微信整个小程序进程内存算作 Solid 独占内存。
 
 改业务时至少检查：类型检查 → 重新构建 → 微信实际编译 → 原生页面行为。涉及 For 身份、异步竞态、挂卸与输入时，额外检查重排后的编辑状态、旧事件失效、请求乱序与真机快速输入。改框架时运行 `npm run check`；自动事件派发通过不能替代物理点击、键盘和输入法验收。
 
-进一步阅读：[Solid 2 支持与编码差异](solid2-compatibility.md)、[TSX 能力与构建细节](tsx.md)、[多页面示例](../examples/tsx-app/README.md)、[复杂工作台](../examples/tsx-workbench/README.md)、[全部剩余任务](../.agents/docs/work-plan.md#尚未完成按优先级)。
+进一步阅读：[Solid 2 支持与编码差异](solid2-compatibility.md)、[TSX 能力与构建细节](tsx.md)、[多页面示例](../examples/tsx-app/README.md)、[复杂工作台](../examples/tsx-workbench/README.md)、[工作队列](../.agents/docs/work-plan.md#尚未完成按优先级)（2026-11-26 起没有剩余排期）。

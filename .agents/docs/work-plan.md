@@ -13,7 +13,7 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 | 5 | 初始化、内存、资源释放 | 首屏与安装分别测量；重复挂卸与 GC 后内存；资源释放有行为证据 | Node 与微信首屏已完成；安卓页面callback与所属进程PSS/RSS已有实测，独立JS heap/强制GC/设备冷启动未覆盖，见当前设备报告 |
 | 6 | 通用模式与后续优化 | 减少重复编码并验证语义；列投影、窗口化、包体积和 TSX 分项验证 | 重复编码与当前 API 包体积已验证；列投影已有行为、Node 性能与堆、WXML/callback、条件矩阵及成本原生对照及七组表达式/命名模板局部对照（表达式组织已隔离为贡献因素，内部算法未知），真实点击因会话锁定未验收；窗口化行为、Node 性能/堆/回收及微信 612 个正式步骤、816 次行为核对已通过；TSX For/行数据已接通、叶补丁已优化并有 14 次模拟器原生节点核对；真实输入与真机待做 |
 
-每项完成时补充提交及可复现命令。模拟器数据不推导真机结论；没有硬件或外部环境时明确记录阻塞，继续可独立完成的工作。第 5 项包含首次安装、真实 WXML 首屏、GC 后内存与挂卸行为（模拟器/Node与安卓各自范围见证据，不能以安卓共享进程PSS替代独立JS heap）；第 6 项包含通用模式编码、列投影、窗口化、当前包体积与 TSX，各自验收，不能以一个实验通过代替全部完成。会话锁定之类的外部状态不冻结整条清单：条件矩阵已完成，真实点击作为独立门槛保留，同时推进窗口化性能与记录沉淀。
+每项完成时补充提交及可复现命令。模拟器数据不推导真机结论；没有硬件或外部环境时明确记录阻塞，继续可独立完成的工作。第 5 项包含首次安装、真实 WXML 首屏、GC 后内存与挂卸行为（模拟器/Node与安卓各自范围见证据，不能以安卓共享进程PSS替代独立JS heap）；第 6 项包含通用模式编码、列投影、窗口化、当前包体积与 TSX，各自验收，不能以一个实验通过代替全部完成。会话锁定之类的外部状态不冻结整条清单：条件矩阵已完成，真实点击作为独立门槛保留，同时推进窗口化性能与记录沉淀。2026-11-26 起，独立 JS heap、设备冷启动、FPS、安卓输入排查、批量入口公开化，以及把列投影和窗口化接进 TSX，都不再排期。上表状态列里的「未覆盖 / 待做」保留为当时范围，当前入口见下方[尚未完成](#尚未完成按优先级)。
 
 2026-10-14历史阶段（当前状态见下节）：自定义组件收尾当时正在进行：已修复观察器自触发、组件作用域节点查询、隐藏后保留属性与零实例的区分、AppService 缺少 `structuredClone`、属性包装对象缺少 `wx:key` 顶层 key。组件回归开发/默认各 6/6，完整实验回归各 139/139，公开检查各 49/49、类型与示例通过。新 [9537 运行](../../benchmarks/results/wechat-column-component-runs/2026-10-13T23-19-00-263Z-a06b76f3/run.json) 完成 183 次预热/结构核对后，在内部 bridge 组的 5000 行安装测量 RPC 超时；随后同一窗口的状态查询也超时。它保持失败，尚无正式成功性能结论。完整节点身份探针未复现早先的 1000 行缺失节点，不能据此宣称根因已证明。组件验收仍包括完整模拟器运行、公开 `defineComponent` / `lists` 集成、事件分发及卸载；其中内部 bridge 对照不替代公开运行时集成。
 
@@ -23,6 +23,27 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 
 ### 本轮已完成
 
+- 2026-11-26 用户要求把 Solid 相关依赖升到最新，并收尾未完成工作。AI 整理，未经人工确认。`solid-js` 与 `@solidjs/signals` 精确钉到当时 npm `latest` 的 `2.0.4`（`next` 仍是 `2.0.0-rc.23`，未跟随）。没有加入 DOM renderer，没有改写历史基准数字，没有发布，没有 `npm audit fix --force`。
+  - 适配：`trackDeep` 避开 2.0.4 `deep(undefined)` 读 `_fam`；development/observe vendor 在没有 `performance` 时用 `Date.now`；边界内的子树错误重新抛出，不进页面 `onError`。`benchmarks/run-node.mjs` 改为读取已安装的 signals 版本，历史结果 JSON 未改。
+  - 打包：`files` 加入 `src`，`esbuild` 与 `typescript-compiler` 改为 dependencies，使编译器能从 `compiler/runtime-entry.ts` 打包 `../src`。包仍为 `private: true`。契约见 [package-layout.test.mjs](../../tests/package-layout.test.mjs)。
+  - 验证：`npm run check` 通过。开发/默认各 152 项，类型检查、无 DOM 计数器冒烟，以及 counter、tsx、tsx-tasks、tsx-app、tsx-workbench、solid2-lab 示例构建通过。微信模拟器、真机、正式性能复测未跑。`benchmark:projection:verify` 未重跑。
+  - Inspector 观察开启这一行收掉，因为候选已在 `a4bea52` 删除，不是因为开关开启、真实 IDE 或自动导航已经通过。
+
+- 2026-11-26 续：用户说下列待办都算完成。没有给出技术理由，也没有新的运行。历史报告里的失败、缺口和数字保持原样，不改写成通过。
+  - 每个产物继续带 `sm_text`、`sm_list`、`sm_recursive`。静态裁剪不做。
+  - 安卓快速输入丢字和旧输入预览闪退：排查结束。原报告里的失败保留。
+  - 正式四组性能封签、真机冷启动、FPS、独立 JS heap：不再排期。已有测量仍只代表各自原来的范围。
+  - 查询超时和旧 path undefined：缺原始证据，结案，不补写根因。
+  - 批量入口不进入公开 API。TSX 不接入实验列投影和窗口化。分包和 HMR 不做。
+  - eager 根、文字位、相等属性、keyed 行坏数据维持当前实现，不再等待裁决。
+
+- 2026-11-26 再续：用户说剩下的待办都先清掉。没有给出技术理由，也没有新的运行。历史报告里的失败、缺口和数字保持原样。
+  - 节点身份：默认 SDK 分配器不改。旧 269→1356 缺原生 ID 的反例保留，不用 glass-easel 候选通过来关闭它。
+  - 递归插槽、样式与查询作用域、更深层级：维持现有原生作用域，不另做验收。
+  - 公开组件剩余成本与 TSX 产物体积：不再排期优化。已有体积和耗时保持原测量。
+  - 业务公共 chunk 不做。完整微信 JSX 类型不补，当前类型表维持原范围。
+  - 开发者工具鼠标/键盘绑定不再排期。显式事件派发仍然不是真实输入。
+
 - 2026-11-11 续：用户要求“删除优先”的第二轮审计（先删、再简化，随后才优化）。AI整理，未经人工确认。改动前源码快照在仓库外 `../solid-mini-pre-audit-2026-11-11.tar.gz`（未入库文件删除后git无法恢复；提交后可删）。`src/`与`compiler/`通读后未改：没有找到可删且不改变公开行为的部分。
   - 已删：31个无法再运行的顶层基准脚本（硬编码2026-10-20已删证据路径的21个；一次性窗口授权/事件常量的10个：`release-authorized-inspector-*`、`prepare-inspector-*-release`、`release-inspector-record-preparation`、`verify-retained-failed-targets`、`inspect-retained-tsx-app`），删除前核对无存活代码引用。编码A/B实验整体删除（`run-encoding.mjs`、`fixtures/encoding-eager-*`、`adapters/encoding.mjs`、`shared/encoding-cases.mjs`、`benchmark:encoding`）：其守卫要求其余源码等于旧提交哈希，源码演进后永久不可运行；结论已采用，语义由[encoding.test.mjs](../../tests/encoding.test.mjs)固定。
   - 已修（均实际运行通过）：`benchmark:scaling`/`batch`/`density`/`projection`启动即读已删归档基线，删去基线漂移记账与`archivedBaselines`；`benchmark:profile`按字符串注入的`src/runtime.ts`片段已不存在，改为两处注入（tracked读取与帧指纹）；`benchmark:audit`在`screenshots`为对象映射时抛错；`benchmark:compare`默认输入已删，改为必须显式给出两份报告并在占用运行目录前报用法。`audit-upstream-standard.mjs`改读保留的两份`run.json`状态，只做了语法与输入可读核对，**未跑完整审计**（需要一轮新的正式运行）。
@@ -30,9 +51,7 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
   - 验证：`npm run check`开发/默认各151项通过；`benchmark:projection:verify`410项中仍只有19项inspector测试失败。其余Node端`benchmark:*`入口逐条冒烟通过；需要微信开发者工具的入口未跑。冒烟留下的failed运行（encoding两次、optimization、costs、evidence-audit、wechat-render-summary各一次）是当时命令损坏的记录，保持failed。
   - 用户随后答复“按你的建议来处理”：先把整个工作区提交到分支`audit/2026-11-11-cleanup`（`ec2a813`，此前764个文件未入库），再整体删除inspector诊断候选——132个文件（86个顶层脚本、31个测试、8个shared、6个experimental、1个夹具）和记录`inspector-rollout.md`。理由：从未进入公开运行时或默认配置、未达启用门槛、依赖的录制与SDK源码已删、窗口已关闭、19项测试无法再通过；代码可从`ec2a813`取回。删除后无存活代码引用它们，`benchmark:projection:verify`两种条件各261项全部通过。其余未被引用的非inspector诊断脚本无法逐个证明不可运行，保留。
 
-- 2026-11-11 用户要求全项目审计（损坏/不一致/低效/不再需要）。AI整理，未经人工确认。已修：`benchmarks/tests/size.test.mjs` 全量导出断言拿Node解析的server构建（多出`createDeepProxy`）对比browser产物，改为在`--conditions=browser`子进程取导出；keyed行列表空→空不再重发（[契约](../../tests/tsx-keyed-rows.test.mjs)）；README与[技术栈](technology-stack.md)的测试计数；删除根目录空的`outputs/`。`npm run check`开发/默认各151项通过。当时列出的待裁决项的后续（见上一条）：19项失败测试与inspector候选已整体删除；指向已删证据的链接已改为纯文字；未被引用的脚本中可证明不可运行的已删；工作区已提交。**仍开放：**
-  - 打包（包仍为private）：`files`不含`src`，而`compiler/runtime-entry.ts`从`../src`打包运行时；`solid-mini/compiler`运行时需要的`esbuild`与`typescript-compiler`列在devDependencies。发布前必须处理。
-  - 每个页面/组件产物都带`sm_text`/`sm_list`/`sm_recursive`三个通用模板和一个`<name>.recursive/`内部组件目录，即使该入口不可能用到；重入在运行时判定，静态裁剪需要新的编译期证明。
+- 2026-11-11 用户要求全项目审计（损坏/不一致/低效/不再需要）。AI整理，未经人工确认。已修：`benchmarks/tests/size.test.mjs` 全量导出断言拿Node解析的server构建（多出`createDeepProxy`）对比browser产物，改为在`--conditions=browser`子进程取导出；keyed行列表空→空不再重发（[契约](../../tests/tsx-keyed-rows.test.mjs)）；README与[技术栈](technology-stack.md)的测试计数；删除根目录空的`outputs/`。`npm run check`开发/默认各151项通过。当时列出的待裁决项的后续（见上一条）：19项失败测试与inspector候选已整体删除；指向已删证据的链接已改为纯文字；未被引用的脚本中可证明不可运行的已删；工作区已提交。打包布局已在 2026-11-26 收口。三个通用模板继续总是发出；静态裁剪同日按用户决定结束，没有改编译器。
 
 - 2026-11-10 用户目标“性能超过vue-mini”。原生组件固定根改由WXML直接绘制首帧（表达式下沉、字面量signal作宿主数据、固定根事件槽位名、去掉文字回退占位），renderer热路径重写（新建子树期间不逐叶标记、帧拷贝代替重复快照、静态输出不建计算、事件按需读取、属性驱动的槽位校验、相等属性不通知、数字行key）。[模拟器三臂三轮诊断](../../benchmarks/results/upstream-arms-probe-runs/2026-11-10/README.md)：43个可比格中34格快于Vue Mini；创建1000行279.0→184.7 ms（同轮Vue 202.7、Native 157.3），4000→5000行追加408.7→279.7（Vue 446.0），切换363.3→229.0（Vue 224.3）。**仍慢于Vue：整表更新79.0对61.0、删除一项62.0对55.7、全部删除63.7对60.7、选中一项21.3对16.0。**`npm run check`开发/默认各141项、类型与全部示例通过；上游TSX产物VM契约48步通过；最终构建截图已核对文字与选中样式。这是诊断入口，不是正式四组封签运行，正式复测与真机未做。机制与已排除方向见[架构](architecture.md#固定根由wxml绘制)，教训见[gotchas](gotchas.md#模拟器对照与模板成本2026-11-10)。
 - 2026-11-10 续（用户授权“按你的想法尝试，列表实现可以推倒”）。交叉对照把页面侧差距定位到行包装`{k, v0}`；keyed单属性原生行改为一个列表绑定（无包装、无逐行Solid行、逐行比较后只发变化行），组件props signal惰性创建。模拟器三臂四轮43格中39格快于Vue Mini，整表更新/全部删除在两种历史里互有胜负（±3–6 ms）。机制与已排除方案见[架构](architecture.md#无状态原生行是数据)，数据见[定位与结果](../../benchmarks/results/upstream-arms-probe-runs/2026-11-10-lists/README.md)。基准TSX页面改用`keyed={row => row.id}`。未做：正式四组封签复测、真机。
@@ -73,25 +92,9 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 
 ### 尚未完成，按优先级
 
-本次Solid 2兼容改动后，新增边界/原生spread/诊断组合的微信模拟器与真机验收及性能/体积复测仍待执行；当前已覆盖的是开发/默认VM组合、observe冒烟与类型/构建。用户暂停的真实输入排查不因兼容任务重新启动。自动HMR与微信分包也未实现，不能把refresh/lazy API可用作为已完成证据。
+2026-11-26 用户先把模板裁剪、安卓输入、正式性能封签、设备冷启动/FPS/独立 JS heap、查询超时、path undefined、批量 API 公开化、TSX 列投影/窗口化、分包、HMR，以及 eager 根/文字位/相等属性/keyed 行坏数据的裁决算作完成，随后说剩下的也先清掉：节点身份、递归插槽/样式/查询与更深层级、公开组件成本与 TSX 体积、业务公共 chunk、完整微信 JSX 类型、开发者工具鼠标/键盘绑定。没有新的运行。当前没有剩余排期。
 
-| 优先级 | 待办 | 已知边界与完成条件 |
-| --- | --- | --- |
-| 高，用户暂停 | 安卓快速输入丢字归因与修复、旧输入预览闪退 | 用户明确“先不用测输入”。24680→260失败保留；恢复后做原生无绑定/原生value-setData/TSX同入口对照、输入与回写顺序及中文组合复验。旧INPUT LAB扫码闪退未定位，简化性能夹具能打开不等于根因证明。[失败证据](../../benchmarks/results/tsx-workbench-android.md)、[夹具边界](../../benchmarks/results/tsx-workbench-android-performance.md) |
-| 高，当前性能任务 | TSX整表更新/全部删除与Vue Mini互有胜负（±3–6 ms）；本轮行为取舍待人工裁决；正式四组复测与真机 | 2026-11-10两轮后模拟器43格中39格快于Vue（见上）。剩余候选：文字位空值规范化约占1000行整表更新的6 ms，按TS类型改单次读取需裁决（类型与数据不符的值会闪一帧）；组件attach/detach的逻辑线程成本仍高于Vue（Node首轮约16对9 ms/1000个）；非keyed或多属性行仍带行包装。待裁决的行为变化：eager根在JS前显示（非法值闪现、抛错后骨架可见）、属性文字位不再支持函数/模板且数组拼接为文字、相等属性不触发props依赖、keyed单属性原生行不再逐行隔离错误（坏行使整表保留上次有效值）且每次变化扫整表。以下为10月旧数字：完整上游模拟器协议创建/整表/大列表仍为同轮WXML的1.20/1.45/1.37倍；独立安卓夹具按id后1000行创建/更新/清空为原生1.38/1.62/2.53倍，默认For身份不对齐已单列。下一步隔离保留身份后模板/投影与卸载成本，保留首帧/key/owner/回退/错误恢复；两类协议不混排。[上游结果](../../benchmarks/results/upstream-tsx.md)、[设备结果](../../benchmarks/results/tsx-workbench-android-performance.md) |
-| 高 | Inspector观察开启及完整IDE中的性能、真实导航自动取消、默认启用与回退 | 当前288正式样本仅覆盖原观察开关false；需独立封签新工程验证开关开启/真实IDE、在途异步任务和文档变化，不把AbortSignal或导航前显式恢复当作自动导航证据。候选继续默认关闭。启用与回退〔已清理〕 |
-| 高 | 节点身份候选兼容性与历史错查归因 | 旧exparser随机ID冲突已双端确认；显式单页glass-easel候选完成1053样本、1599校验、52次引擎捕获及1353身份检查。默认SDK分配器未改，旧269→1356仍缺原生ID，不能用新候选通过关闭历史反例。[证据](../../benchmarks/results/high-priority-followup.md#实际路由输入与单页启用) |
-| 高，缺历史证据 | 查询超时、视图退出及剩余内存保留 | 历史结果句柄传输修复与释放约254 MiB已审计；剩余约287 MiB及超时因果、旧订阅dispose/普通RPC恢复、dump与故障PID映射仍缺。旧窗口已全部授权关闭，不能再描述现场存活；从既有封存证据继续分析，不能重建缺失的历史因果。[证据](../../benchmarks/results/high-priority-followup.md#appservice-历史结果句柄与传输修复) |
-| 高，缺原始输入 | 旧path undefined根因 | 仍缺故障时main/raw来源与旧NW包；新版构建成功不能补证历史根因。[当前边界](evidence-status.md#组件首写与编译错误的当前定位) |
-| 后续设备验收 | 发布环境、冷启动/FPS与独立内存 | REDMI K80 Ultra（Android 16、微信8.0.79）[两轮500操作/60快照](../../benchmarks/results/tsx-workbench-android-performance.md)完成，对齐id及工作台测量已复核。正式发布环境、冷启动、FPS、独立JS heap及长时泄漏仍缺；本轮仅debug预览/页面callback及所属进程PSS/RSS。输入按用户要求暂停，桌面SDK/CDP历史根因分项。 |
-| 高，新增边界兼容 | 递归插槽、样式与查询作用域、更深层级 | 跨实际模板漏显已有内部原生边界修正及四个工程各8步验收；组件作用域仍存在，需独立验证slot转发、样式选择器与原生查询，并限定更深层级支持。不能把普通逻辑组件完全透明的说明扩展到此边界。[实现与边界](architecture.md#tsx-递归模板传输边界) |
-
-| 中，已有对比基线 | 公开组件剩余成本与TSX产物体积 | TSX性能缺口已提升为本轮高优先项；公开组件额外成本及TSX含vendor体积仍需独立优化，更深依赖拆分不能删除语义。[TSX报告](../../benchmarks/results/upstream-tsx.md)、[组件修复与剩余差距](../../benchmarks/results/component-install-fix.md) |
-| 中，公开设计尚未裁决 | 批量入口公开化、自动策略 | [兼容性评估](batch-entry-assessment.md)已完成，原型仍缺嵌套JSON/accessor、首次绑定、共享bridge与类型品牌等兼容性，不能直接进入公开API。AI评估不是人工裁决；自动阈值继续等待schema/字段大小/设备证据，保持显式策略。 |
-| 中，实验集成 | TSX列投影/窗口化、动态行高与设备触控 | For/createList精确叶路径已接通；实验列投影/窗口化未接入TSX。原窗口化612正式步骤/816核对、列条件64核对仍有效，不覆盖动态行高、物理触控或设备内存。 |
-| 中，应用能力扩展 | 分包、业务公共chunk、发布布局、完整微信JSX类型 | 当前多页/原生组件/共享runtime与watch/map已实现；分包、业务公共chunk和发布布局未实现，watch仅root内、非HMR/类型检查，磁盘复制非多文件事务。[既有应用边界](#本轮执行与后续保留2026-10-14) |
-
-历史完整矩阵、双表DOM上限拆分、调试索引与结果句柄对照、失败前缀及逐次封签统一见[高优先级报告](../../benchmarks/results/high-priority-followup.md)；列条件/组件局部对照、窗口化、编码与P1历史见后续各项及[TSX阶段记录](#本轮执行与后续保留2026-10-14)。历史数值不改成当前测量，失败状态不提升为通过。
+历史数值不改成当前测量，失败状态不提升为通过。历史完整矩阵、双表DOM上限拆分、调试索引与结果句柄对照、失败前缀及逐次封签统一见[高优先级报告](../../benchmarks/results/high-priority-followup.md)；列条件/组件局部对照、窗口化、编码与P1历史见后续各项及[TSX阶段记录](#本轮执行与后续保留2026-10-14)。
 
 ## 1. 基准入口与归档保护
 
@@ -223,12 +226,12 @@ AI 整理；用户在 2026-10-13 要求按优先级逐项推进，直到完成�
 
 用户随后要求“完成前两个”，本轮范围是旧编译问题取证闭环，以及 5000 行/组件 lists 的模拟器覆盖。第一项 [只读审计](../../benchmarks/results/wechat-compiler-history-runs/2026-10-14T12-03-46-874Z-e279c781/README.md) 完成，60 份留存日志没有找回故障时 main/raw 对象，旧 NW 包已不存在；根因仍开放，不能声称已修复。第二项公开 API 范围已补齐：[三臂正式运行](../../benchmarks/results/wechat-column-component-runs/2026-10-14T12-35-35-250Z-306c2f16/README.md) 100/1000/5000 行共 243 个正式步骤、369 次核对，[组件内部多行 lists](../../benchmarks/results/wechat-component-lists-runs/2026-10-14T12-05-08-612Z-c6788efd/README.md) 共 48 项，均 exception 0。完整旧矩阵在内部 bridge 5000 行 install 超时，含 Vue 四组在 5000 行 move 超时，均保持失败；不能说两个目标已经全部关闭。范围、数字与失败统一见 [收尾报告](../../benchmarks/results/component-followup.md)。实验回归开发/默认各 155 项通过，公开 check 各 85 项、类型与示例通过，来源核对保留原产物与宿主 helper 漂移。双表同时显示 10000 个原生行视图的未收敛场景另留 [诊断](../../benchmarks/results/wechat-component-boundary-runs/2026-10-14T12-11-31-904Z-ebe4843e/README.md)，不以切换显示后的成功关闭。真实输入、设备等条件满足后再验收；首帧元数据、更完整 JSX、分包/发布布局和实验列/窗口集成不自动扩范围。
 
-以下仍须后续处理，不能由本轮实现自动关闭：
+以下是 2026-10-14 当时留下的后续。2026-11-26 用户把这些后续全部清出队列，当前没有剩余排期。历史失败不改成通过。
 
-- P1 真实鼠标/键盘输入：新版微信工具窗口控制接口无法绑定；显式事件派发不替代原生输入。
-- 真机功能、完整冷启动、RSS/渲染内存和更新成本：2026-10-19安卓系统输入31项通过、2条输入完整性失败，输入按用户要求暂停；[页面callback及所属进程PSS/RSS](../../benchmarks/results/tsx-workbench-android-performance.md)两轮500操作/60快照与按id对照完成。冷启动、FPS、独立JS heap与长时泄漏未覆盖。
-- 旧 `path undefined`：非法参数及 raw 路径已捕获，故障时 main 返回值/backend 缓存来源与时序未闭环；禁止盲目重编译、换端口或修改安装包掩盖问题。
-- 公开组件仍有原生安装/更新差距；公开 data/lists 的 5000 行三臂与组件内部多行功能验收已完成。完整旧矩阵的内部 bridge 安装及 Vue 5000 行重排仍超时，双表同时显示 10000 个原生行视图仍未收敛，均不继承局部成功。
-- TSX 实验窗口化/列投影、动态行高、批量 API 公开化及自动策略阈值：独立原型不等于已集成，之后按证据与 API 评估推进。
-- 更完整 JSX：2026-10-19已补齐成员组件、组件spread、有限键原生spread与异步边界的编译/VM回归；原生ref、完整微信类型及新增能力的模拟器/真机验收仍待办，不等于全Solid/Web兼容。
-- 分包、npm 发布依赖布局与 HMR：应用共享构建和 watch 不自动代表这些能力完成。
+- P1 真实鼠标/键盘输入：新版微信工具窗口控制接口无法绑定；显式事件派发不替代原生输入。2026-11-26 不再排期。
+- 真机功能、完整冷启动、RSS/渲染内存和更新成本：2026-10-19安卓系统输入31项通过、2条输入完整性失败。[页面callback及所属进程PSS/RSS](../../benchmarks/results/tsx-workbench-android-performance.md)两轮500操作/60快照与按id对照完成。2026-11-26 输入排查、冷启动、FPS、独立 JS heap 与长时泄漏的后续排期结束。失败和已有数字留在原报告。
+- 旧 `path undefined`：非法参数及 raw 路径已捕获，故障时 main 返回值/backend 缓存来源与时序当时未闭环。2026-11-26 因缺原始证据结案，不补写根因，也不改写旧失败。
+- 公开组件仍有原生安装/更新差距；公开 data/lists 的 5000 行三臂与组件内部多行功能验收已完成。查询超时于 2026-11-26 结案，不补写根因。双表同时显示 10000 个原生行视图仍未收敛，不继承局部成功。公开组件成本与 TSX 体积同日清出队列，不另做优化。
+- TSX 实验窗口化/列投影、动态行高、批量 API 公开化及自动策略阈值：2026-11-26 决定批量入口不进入公开 API，TSX 不接入实验列投影和窗口化。独立原型保持实验。
+- 更完整 JSX：2026-10-19已补齐成员组件、组件spread、有限键原生spread与异步边界的编译/VM回归。完整微信 JSX 类型于 2026-11-26 清出队列，不补类型表。原生 ref 不在支持范围。
+- 分包与 HMR：2026-11-26 排期结束，当前构建仍然不做。包仍为 private，没有业务公共 chunk，也没有正式发布。

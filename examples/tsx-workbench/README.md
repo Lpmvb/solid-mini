@@ -53,4 +53,4 @@ node benchmarks/release-tsx-workbench.mjs <verification.json路径>
 
 工具可能在打开下一工程时结束上一工程的自动化端点；此时可添加 `--control=<仍在线的本示例verification.json路径>`，从已核对构建的通道核查旧工程路径/PID。脚本只归档并关闭回执对应的工程；已退出的工程只核查离线状态。
 
-2026-10-19已在REDMI K80 Ultra（Android 16、微信8.0.79）完成ADB系统输入与截图检查：31项视觉断言通过，2条快速输入完整性检查失败，整轮未通过；逐字数字、软键盘中文候选和确认正常，快速输入丢字的根因仍待原生对照定位。见[安卓报告](../../benchmarks/results/tsx-workbench-android.md)。设备性能未测量，系统输入不等于人工物理触摸。这里的建议服务是本地异步示例，模拟器测试会注入乱序结果和错误；这不是线上接口或完整 Solid 兼容性证明。
+2026-10-19已在REDMI K80 Ultra（Android 16、微信8.0.79）完成ADB系统输入与截图检查：31项视觉断言通过，2条快速输入完整性检查失败，整轮未通过；逐字数字、软键盘中文候选和确认正常。快速输入丢字的排查已于 2026-11-26 结束，不补写根因。见[安卓报告](../../benchmarks/results/tsx-workbench-android.md)。列表性能与进程内存见[性能报告](../../benchmarks/results/tsx-workbench-android-performance.md)，冷启动、FPS 和独立 JS heap 不再排期。系统输入不等于人工物理触摸。这里的建议服务是本地异步示例，模拟器测试会注入乱序结果和错误；这不是线上接口或完整 Solid 兼容性证明。

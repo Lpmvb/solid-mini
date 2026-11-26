@@ -416,6 +416,14 @@
 - 仅脚本、注释这类改动（被测源码与 bundle 未变）不动结论；`src/` 变了，旧报告的结论就不再自动继承。
 - 漂移方向不统一，要逐报告看：`node.json` / `projection.json` 的 `src/runtime.ts`（`b93bc878…` → `4aa88f6b…`）与 `src/index.ts`（`55eebe41…` → `3fbe141e…`）已变，另有 harness 漂移；`public-list.json` 已记录的被测源码仍匹配，漂移的是 `package.json` 与 `benchmarks/run-list.mjs`。不要把“已记录的源码匹配”扩写成“整份证据已经是当前复测”。
 
+## Solid 2.0.4 升级时付过的错
+
+AI 记录，未经人工确认。2026-11-26 从 `2.0.0-rc.14` 钉到 `2.0.4` 时，开发条件的测试先失败，原因不在业务夹具。
+
+- **`deep(undefined)` 会抛 `Cannot read properties of undefined (reading '_fam')`。** `value?.[$TARGET]` 缺失时，`undefined !== undefined` 为假，接着就 `walkT`。`null`、数字和普通对象仍会提前返回。页面、列表和 TSX 绑定都走 `trackDeep`，`undefined` 继续编码成 `null`。上游修好之前不要改回直接调用 `deep`。
+- **development/observe 的 client 构建无条件调用 `performance.now`。** 生产 `solid.js` 不调用。微信逻辑层和测试 VM 都没有 `performance`。编译器 banner 在全局缺失时用 `Date.now` 补一个。只改测试 VM、不改 banner，开发者工具里的 development 构建仍会在 lazy 加载时抛 `ReferenceError`。
+- **边界已经接住的计算错误，user effect 的 error arm 仍会执行。** 子树输出如果把错误交给页面 `onError`，`Errored` 的 fallback 能显示，测试里的 `console.error` 也会收到同一份错误。边界内要重新抛出，让上游把错误留在边界里。
+
 ## 运行时约定
 
 **`update(key, patch)` 不能改 key。** 补丁里出现 key 字段会被同步抛错，提示改用 `replace`；列表的结构变化一律走 `replace` / `append` / `remove`。

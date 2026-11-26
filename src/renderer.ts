@@ -1,6 +1,6 @@
-import { createEffect, createMemo, createRoot, deep, flatten, getOwner, onCleanup, runWithOwner, untrack, type Owner } from '@solidjs/signals';
+import { createEffect, createMemo, createRoot, flatten, getOwner, onCleanup, runWithOwner, untrack, type Owner } from '@solidjs/signals';
 import { readsBoundary } from './solid.js';
-import { observeBinding } from './binding.js';
+import { observeBinding, trackDeep } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
 import { snapshot } from './json.js';
 import { captureHostScope, definePage, defineComponent, onAttached, onNativeProps, useInstance, type ComponentOptions, type ComponentProps, type PropertyDeclaration, type MiniEvent, type Query, type RuntimeOptions } from './runtime.js';
@@ -460,7 +460,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                 // binding, so boundaries see their errors; it only reads committed state.
                 let rows: unknown[] | undefined;
                 let byKey = new Map<unknown, unknown>();
-                observeBinding(() => keyedRowsOf(deep(read()), rowKey, byKey), next => {
+                observeBinding(() => keyedRowsOf(trackDeep(read()), rowKey, byKey), next => {
                   if (!mounted) return;
                   let dirty = 0;
                   if (rows && next.rows.length >= rows.length) {
@@ -479,7 +479,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
               }
               let encoded: unknown;
               let sent = false;
-              observeBinding(() => snapshot(deep(read())), next => {
+              observeBinding(() => snapshot(trackDeep(read())), next => {
                 if (!mounted) return;
                 // Scalars compare by value; only containers need their encoding.
                 const text = next !== null && typeof next === 'object' ? JSON.stringify(next) : next;
@@ -634,6 +634,10 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
           if (shared) view(() => {});
           else runWithOwner(node.owner, () => createRoot(view));
         };
+        // Solid 2.0.4 runs a user effect's error arm even when an ancestor
+        // boundary already owns the compute error. Rethrowing keeps it there.
+        const inChildBoundary = readsBoundary();
+        const childError = inChildBoundary ? (error: unknown) => { throw error; } : report;
         if (typeof output === 'function') {
           observeBinding(() => inScope(() => {
             let value: unknown = output;
@@ -644,11 +648,11 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
               value = (value as Read)();
             }
             return check(value);
-          }), apply, report, true);
+          }), apply, childError, true);
         } else {
           // A plain template, text or array never changes: no computation.
           let valid = true;
-          try { check(output); } catch (error) { valid = false; report(error); }
+          try { check(output); } catch (error) { valid = false; childError(error); }
           if (valid) apply(output);
         }
         return disposeAttached;

@@ -55,16 +55,16 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@solidjs/signals": "2.0.0-rc.14",
-    "solid-js": "2.0.0-rc.14"
+    "@solidjs/signals": "2.0.4",
+    "esbuild": "0.28.2",
+    "solid-js": "2.0.4",
+    "typescript-compiler": "npm:typescript@6.0.3"
   },
   "devDependencies": {
     "@types/node": "26.6.5",
     "@vue-mini/core": "1.2.16",
-    "esbuild": "0.28.2",
     "miniprogram-automator": "0.12.1",
-    "typescript": "7.0.2",
-    "typescript-compiler": "npm:typescript@6.0.3"
+    "typescript": "7.0.2"
   },
   "private": true,
   "types": "./dist/index.d.ts",
@@ -85,6 +85,7 @@
   },
   "files": [
     "dist",
+    "src",
     "compiler",
     "README.md",
     "docs"

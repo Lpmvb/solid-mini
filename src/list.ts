@@ -1,9 +1,9 @@
 import {
-  createRoot, createSignal, createStore, deep, getOwner, onCleanup, runWithOwner,
+  createRoot, createSignal, createStore, getOwner, onCleanup, runWithOwner,
   type Accessor,
 } from '@solidjs/signals';
 import type { Bridge, Channel } from './bridge.js';
-import { observeBinding } from './binding.js';
+import { observeBinding, trackDeep } from './binding.js';
 import { createListBinding, type ListBinding } from './list-binding.js';
 import { isPathKey, snapshot, unsafeNames, valueSnapshot, type ValueSnapshot } from './json.js';
 
@@ -147,7 +147,7 @@ function connectDefinition(name: string | (() => string), definition: Definition
   let invalidRows = 0;
   let waitingRows = 0;
   const pathSafe = fields.every(isPathKey);
-  const readFields = (row: object): Values => fields.map(field => valueSnapshot(snapshot(deep((row as Row)[field]))));
+  const readFields = (row: object): Values => fields.map(field => valueSnapshot(snapshot(trackDeep((row as Row)[field]))));
   const object = (values: Values): Row => Object.fromEntries(fields.map((field, i) => [field, values[i].data]));
   const channel: Channel = {
     waiting: () => active && valid && waitingRows > 0,

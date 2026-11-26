@@ -1,7 +1,7 @@
 # 记录地图
 
-- Solid 2 RC.14除SSR/DOM外的核心支持、异步边界与平台差异 → [支持矩阵与示例](../../docs/solid2-compatibility.md)、[架构判断](architecture.md#solid-2-非-dom-核心适配)、[组合回归](../../tests/solid2.test.mjs)、[导出与共享引擎](../../tests/tsx-runtime-usage.test.mjs)。新增能力尚未复测微信模拟器/真机与性能，旧安卓输入问题继续暂停。
-- 可独立导入的Solid 2交互Demo → [solid2-lab运行与操作](../../examples/solid2-lab/README.md)、[页面源码](../../examples/solid2-lab/src/home.tsx)、[四项交互回归](../../tests/solid2-lab.test.mjs)；本地模拟服务展示异步重试、乐观回滚、列表身份、Reveal与lazy，无输入排查，原生验收仍待执行。
+- Solid 2.0.4除SSR/DOM外的核心支持、异步边界与平台差异 → [支持矩阵与示例](../../docs/solid2-compatibility.md)、[架构判断](architecture.md#solid-2-非-dom-核心适配)、[组合回归](../../tests/solid2.test.mjs)、[导出与共享引擎](../../tests/tsx-runtime-usage.test.mjs)。正式性能封签、真机冷启动/FPS/独立 JS heap 和安卓输入排查已结束，历史报告保持原测量。
+- 可独立导入的Solid 2交互Demo → [solid2-lab运行与操作](../../examples/solid2-lab/README.md)、[页面源码](../../examples/solid2-lab/src/home.tsx)、[四项交互回归](../../tests/solid2-lab.test.mjs)；本地模拟服务展示异步重试、乐观回滚、列表身份、Reveal与lazy。输入排查已结束。这个 Demo 没有单独的微信原生验收记录。
 
 本项目位于 `~/ai-code/solid-mini/`，是可独立打开的代码项目（原先从 `~/Documents/Codex/2026-06-16/raft-daemon-pm2-log/` 迁移而来）。记录与代码同根，链接路径都相对本目录。
 
@@ -15,7 +15,7 @@
 
 ## 代码结构
 
-- 面向开发者的中文入门与编码注意事项 → [docs/usage.md](../../docs/usage.md)：仓库内最小项目、Solid 2异步提交与For参数、props/事件读取、输入未修复边界、原生组件注册、异步清理及构建限制；API细节与证据继续链接原有README/TSX文档，不另立实现裁决。
+- 面向开发者的中文入门与编码注意事项 → [docs/usage.md](../../docs/usage.md)：仓库内最小项目、Solid 2异步提交与For参数、props/事件读取、输入排查已结束且失败留在原报告、原生组件注册、异步清理及构建限制；API细节与证据继续链接原有README/TSX文档，不另立实现裁决。
 - 运行时单元与边界（bridge、list、json、runtime 各自负责什么）→ [architecture.md](architecture.md)
 - 公开 API 用法（`definePage` / `defineComponent` / 声明列表 / hooks） → [solid-mini/README.md](../../README.md)
 - Solid 风格 TSX 的写法、构建、能力与剩余边界 → [docs/tsx.md](../../docs/tsx.md)；实现 → [compiler/index.mjs](../../compiler/index.mjs)、[src/renderer.ts](../../src/renderer.ts)；Node 契约 → [tsx.test.mjs](../../tests/tsx.test.mjs)；微信首个切片 → 7 次原生节点核对〔已清理〕
@@ -23,7 +23,7 @@
 - P1 TSX 任务列表、For 签名、单行补丁与验收缺口 → [任务示例](../../examples/tsx-tasks/README.md)、[视觉约定](../../examples/tsx-tasks/DESIGN.md)、[生成产物回归](../../tests/tsx-list.test.mjs)、14 次原生核对〔已清理〕；当前优先级 → [work-plan.md](work-plan.md#当前剩余工作的优先级)
 - TSX 原生组件、多页面共享引擎、watch、原始 map 与诊断 → [应用示例](../../examples/tsx-app/README.md)、[视觉约定](../../examples/tsx-app/DESIGN.md)、[应用契约](../../tests/tsx-app.test.mjs)、[构建边界](architecture.md#tsx-原生组件与应用构建)；当前 完整十项成功〔已清理〕，导航 Promise 教训见 [gotchas](gotchas.md#tsx-编译与验证)
 - 运行时实现 → [src/runtime.ts](../../src/runtime.ts)、[src/binding.ts](../../src/binding.ts)、[src/bridge.ts](../../src/bridge.ts)、[src/list.ts](../../src/list.ts)、[src/json.ts](../../src/json.ts)
-- 复杂 TSX 工作台的表单/递归/Context/原生组件/异步/跨页组合 → [示例与运行](../../examples/tsx-workbench/README.md)、[5 项产物契约](../../tests/tsx-workbench.test.mjs)、[双引擎各31步报告](../../benchmarks/results/tsx-workbench.md)；完整公开检查在设备夹具编译修正后各111项。[安卓系统输入实测](../../benchmarks/results/tsx-workbench-android.md)31项视觉断言通过、2条快速输入完整性检查失败，整轮未通过；丢字归因与修复按用户要求暂停；[设备性能及进程内存](../../benchmarks/results/tsx-workbench-android-performance.md)已有实测，冷启动/FPS/独立JS heap未覆盖。[组合与验证教训](gotchas.md#复杂工作台的组合与验证)。
+- 复杂 TSX 工作台的表单/递归/Context/原生组件/异步/跨页组合 → [示例与运行](../../examples/tsx-workbench/README.md)、[5 项产物契约](../../tests/tsx-workbench.test.mjs)、[双引擎各31步报告](../../benchmarks/results/tsx-workbench.md)；完整公开检查在设备夹具编译修正后各111项。[安卓系统输入实测](../../benchmarks/results/tsx-workbench-android.md)31项视觉断言通过、2条快速输入完整性检查失败，整轮未通过；2026-11-26 输入排查结束，失败保留在原报告。[设备性能及进程内存](../../benchmarks/results/tsx-workbench-android-performance.md)已有实测；冷启动、FPS 和独立 JS heap 不再排期，已有数字仍只代表原来的测量。[组合与验证教训](gotchas.md#复杂工作台的组合与验证)。
 - 回归测试 → [tests/runtime.test.mjs](../../tests/runtime.test.mjs)、[tests/list.test.mjs](../../tests/list.test.mjs)；组件局部首写、挂起与错误隔离 → [tests/component-initial.test.mjs](../../tests/component-initial.test.mjs)
 
 ## 性能与基准
@@ -34,7 +34,7 @@
 
 - 基准体积、历史数据清理及可复核范围 → [当前清理说明](../../benchmarks/README.md#结果体积与历史明细清理)、[2026-10-20清理清单](../../benchmarks/results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/cleanup.json)。8.2G降至约372M；用户明确要求删除历史数据，旧成功/失败/中断明细、源码副本与临时备份已删除；只保留历史简报/运行状态及当前正式基准、安卓报告直接引用的16个完整运行。旧链接不保证有效，历史审计不代表清理后仍可重放，遗留问题不因此关闭。依赖旧录制的部分实验回放需重新采集材料，后续应拆成独立最小夹具。
 
-- 安卓真机列表/复杂工作台性能、挂卸进程内存与输入暂停边界 → [设备报告](../../benchmarks/results/tsx-workbench-android-performance.md)。两轮500操作、60快照、436原生列表核对完成；按id保留行使1000行更新179.37→59.51 ms，同轮原生36.85 ms，仍1.62倍，创建/清空未改善。共享进程PSS/RSS不等于Solid独占内存，输入丢字及旧预览闪退暂停未解决；无属性native空对象WXML已修复，公开check各111项。
+- 安卓真机列表/复杂工作台性能与挂卸进程内存 → [设备报告](../../benchmarks/results/tsx-workbench-android-performance.md)。两轮500操作、60快照、436原生列表核对完成；按id保留行使1000行更新179.37→59.51 ms，同轮原生36.85 ms，仍1.62倍，创建/清空未改善。共享进程PSS/RSS不等于Solid独占内存。输入丢字及旧预览闪退的排查已于 2026-11-26 结束，失败留在原报告；冷启动、FPS 和独立 JS heap 不再排期。无属性native空对象WXML已修复，公开check各111项。
 
 - 当前源码文章收尾及最终窗口状态 → [新工程58元素/文字验收](../../benchmarks/results/tsx-current-static-acceptance-runs/2026-10-18T14-01-23-862Z-3ecaeb1e/acceptance.json)、[最终归档关闭，窗口0](../../benchmarks/results/wechat-all-authorized-release-runs/2026-10-18T14-01-37-561Z-d5596c8f/release.json)；[具体深层递归双引擎验收](../../benchmarks/results/tsx-template-depth-audit-runs/2026-10-18T13-59-04-216Z-4520f9a6/audit.json)，不外推slot/样式/任意深度。
 

@@ -1,6 +1,6 @@
 # Solid 2 支持与平台边界
 
-以仓库精确锁定的 **`solid-js` / `@solidjs/signals@2.0.0-rc.14`** 为准。目标是支持该版本除 SSR、hydration 和 DOM 外的公开核心能力；不承诺尚未发布版本的 API。实现直接使用上游引擎，只为 WXML 的不透明模板记录适配异步和错误边界。
+以仓库精确锁定的 **`solid-js` / `@solidjs/signals@2.0.4`** 为准。目标是支持该版本除 SSR、hydration 和 DOM 外的公开核心能力；不承诺此后版本的 API。实现直接使用上游引擎，只为 WXML 的不透明模板记录适配异步和错误边界。桥接调用 `trackDeep`：2.0.4 的 `deep(undefined)` 会读缺失 target 的 `_fam` 并抛错，`undefined` 仍按 JSON 编码成 `null`。
 
 可运行示例：[Solid 2交互实验室](../examples/solid2-lab/README.md)。执行 `npm run build:solid2-lab` 后导入 `examples/solid2-lab`，交互体验异步重试、乐观回滚、列表身份、Reveal和lazy。
 
@@ -11,7 +11,7 @@
 | signal、memo、effect、store | 上游实现；支持函数形式的派生可写状态、draft setter、异步 memo 与 async iterable |
 | action、optimistic signal/store | 上游实现；已验证立即显示、成功提交、失败回滚与原生绑定联动 |
 | projection、reconcile、deep、snapshot | 上游实现；投影与深层状态可进入现有 JSON 绑定 |
-| owner、root、cleanup、settled、reaction、外部 source | 直接转出上游公开 API；沿用同一响应式引擎；不重写调度器。`createRoot`/`createOwner`/`runWithOwner`/`isDisposed`、`createRenderEffect`/`createTrackedEffect`/`createReaction`、`untrack`、`mapArray`、`flatten` 已在页面里验证行为；`enableExternalSource`、`affects`、`createDeepProxy`、`shareAsyncIterable` 等其余转出项只核对了导出存在 |
+| owner、root、cleanup、settled、reaction、外部 source | 直接转出上游公开 API；沿用同一响应式引擎；不重写调度器。`createRoot`/`createOwner`/`runWithOwner`/`isDisposed`、`createRenderEffect`/`createTrackedEffect`/`createReaction`、`untrack`、`mapArray`、`flatten` 已在页面里验证行为；`enableExternalSource`、`affects`、`markRaw`、`createDeepProxy`、`shareAsyncIterable` 等其余转出项只核对了导出存在 |
 | props 与 Context | getter props、`merge`、`omit`、`children().toArray()`、`<Context value={...}>`、`useContext` |
 | 函数组件与 JSX | 成员组件 `<UI.Label />`、多 children、Fragment、组件 props 展开；Fragment 表达式保持惰性 |
 | 控制流 | Show、For 三种身份模式、Switch/Match、Repeat；使用上游实现 |
@@ -117,9 +117,9 @@ export default {
 ## 排除项与验收状态
 
 - SSR、流式 HTML、hydration、服务端函数/请求上下文、Web renderer 及其 DOM API 不在目标范围。
-- 微信分包、业务公共 chunk、自动 HMR 和正式发布布局属于构建工具待办；`lazy` 和 refresh API 的存在不代表这些工具能力已完成。
+- 微信分包和自动 HMR 不做。`lazy` 和 refresh API 的存在不代表这两项已经实现。业务公共 chunk 和正式发布也没有。
 - JSON 数据、setData 大小、原生标签/属性和生命周期继续受[使用指南](usage.md)约束。`onSettled`、`flush` 不等于微信视图完成。
-- 2026-11-10 性能改造（固定根由 WXML 绘制、keyed 行列表绑定、惰性属性 signal）后的 `npm run check` 通过：无 DOM VM 开发/默认版各 151 项（含[新路径与 Solid 2 能力的组合](../tests/solid2-surface.test.mjs) 5 项）、observe 冒烟、库与 JSX 正负类型、计数器冒烟及五个 TSX 示例构建。这些都是 Node VM 里的验证；尚未进行本次修改后的微信模拟器/真机兼容与性能复测；不能继承旧构建测量。
-- 历史安卓快速输入丢字、旧 INPUT LAB 闪退归因仍暂停；大列表创建/更新/清空与原生的性能差距仍开放。
+- 2026-11-10 性能改造（固定根由 WXML 绘制、keyed 行列表绑定、惰性属性 signal）后的检查是 Node VM。2026-11-26 升到 2.0.4 后 `npm run check` 为开发/默认各 152 项。正式性能封签和真机复测的排期已经结束，旧测量不能改写成这次的结果。
+- 历史安卓快速输入丢字和旧 INPUT LAB 闪退的排查已经结束。原报告里的失败保留。eager 根、文字位、相等属性和 keyed 行坏数据维持当前实现。
 
 复现：`npm run check`。主要证据：[组合契约](../tests/solid2.test.mjs)、[API/共享引擎/诊断构建](../tests/tsx-runtime-usage.test.mjs)、[JSX 类型正反例](../tests/tsx-types.tsx)、[编译约束](../tests/tsx.test.mjs)。

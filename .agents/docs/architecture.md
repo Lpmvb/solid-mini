@@ -65,9 +65,9 @@ renderer对该槽只做一次`deep(each)`读取，再逐行处理：按key取上
 
 每个入口生成`<入口名>.recursive/index.js/json/wxml`，复制本入口模板定义并自注册`sm-internal-node`。相对usingComponents路径上移一级，原生属性别名经native对象传入。helper不创建Solid owner/bridge；绑定事件通过专用`__sm_relay`逐层转交原始事件，原renderer按原事件ID分发；业务同名smrelay事件不作特殊解包。[四个新工程各8步独立原生审计](../../benchmarks/results/tsx-template-boundaries-audit-runs/2026-10-18T13-26-25-379Z-c2b89b82/audit.json)与[四项Node契约](../../tests/tsx-boundaries.test.mjs)覆盖重排状态、叶路径、延迟回调、事件与卸载。
 
-内部组件使用virtualHost/shared，仍有原生组件作用域：id会加前缀，页面查询需要深层选择器；递归slot转发、复杂样式选择器和更深层级仍待独立验收，不能承诺透明边界。helper模板当前逐入口复制，JS未随minify选项压缩；必需文件必须全部计入体积。这是原生呈现兼容修正，不是性能优化。
+内部组件使用virtualHost/shared，仍有原生组件作用域：id会加前缀，页面查询需要深层选择器；递归slot转发、复杂样式选择器和更深层级在 2026-11-26 结束后续验收，不能承诺透明边界。helper模板当前逐入口复制，JS未随minify选项压缩；必需文件必须全部计入体积。这是原生呈现兼容修正，不是性能优化。
 
-后补默认exparser/glass-easel各8步的[具体深层递归审计](../../benchmarks/results/tsx-template-depth-audit-runs/2026-10-18T13-59-04-216Z-4520f9a6/audit.json)通过：b/c额外16/8层包装，对应17/9个实际传输边界，仍保留状态、原生合成事件、重排叶更新与卸载。不外推任意深度，也不关闭slot/样式/查询等价性门槛。
+后补默认exparser/glass-easel各8步的[具体深层递归审计](../../benchmarks/results/tsx-template-depth-audit-runs/2026-10-18T13-59-04-216Z-4520f9a6/audit.json)通过：b/c额外16/8层包装，对应17/9个实际传输边界，仍保留状态、原生合成事件、重排叶更新与卸载。不外推任意深度。这几步不证明 slot、样式或查询等价。
 
 ## TSX 原生组件与应用构建
 
@@ -93,7 +93,7 @@ buildApp 先 canonicalize 源/输出/入口路径，在独立目录编译全部�
 - **属性signal按属性惰性创建，属性相等不算变化。** 属性getter在没有追踪上下文时直接读宿主`properties`；某个属性第一次被追踪读取才创建它自己的signal（此前是整个props对象一个signal，任一属性变化都会让读其他属性的effect重跑，[组合契约](../../tests/solid2-surface.test.mjs)暴露后改为逐属性）。此后父级重设对象属性时，结构相等的数据不写signal（非普通对象、含跨realm对象一律视为已变化）；没有signal的属性每次更新只跑上面的槽位校验。signal表本身也在首次追踪读取时才分配：每实例多两个空对象就让Node里5000个组件的卸载从约9变成17 ms（GC落点），见[陷阱](gotchas.md#模拟器对照与模板成本2026-11-10)。
 - **原生组件的根attach不另建root。** 它与宿主owner同生共死；宿主owner上注册的生命周期hook也不再登记移除回调。
 
-代价与取舍（需要人工裁决的部分已在[工作清单](work-plan.md#当前剩余工作的优先级)列出）：
+代价与取舍（2026-11-26 用户把这些算作完成，维持当前实现，不再等待裁决）：
 
 - eager根在JS运行前就显示。非法文字值会先按WXML原样闪现一帧，再被override盖回上个有效文字；组件函数或用户onAttached抛错时，骨架仍然可见而不是空白。
 - 原生属性文字位不再支持函数/模板值；数组渲染为拼接文字而不是多个文字节点。
@@ -101,19 +101,19 @@ buildApp 先 canonicalize 源/输出/入口路径，在独立目录编译全部�
 
 已排除、不要重试：页面模板全内联、嵌套数据路径、observer的各种形式（通配/不带通配/属性级/空函数体，与完全去掉相差都在3 ms内）、用WXS函数合并文字保护，在模拟器上都没有可分辨收益。每个false的`wx:if`模板占位是真实成本（5个占位约占1000行创建的30 ms）。行包装`{k, v0}`是页面侧差距的来源，keyed单属性行已不再使用它（见[无状态原生行是数据](#无状态原生行是数据)），其余列表仍带包装。
 
-更正：此前记“去掉override判断、简化文字表达式没有收益”是被行包装和噪声盖住的结论。去掉包装后重测，1000行整表更新中文字位的空值规范化（每个文字位读三次属性）约占6 ms，override存在性判断约2 ms（噪声内）。规范化承担“bool/null显示为空”的语义（WXML会把null显示成字面`null`），未改动；按TS类型选单次读取、运行时校验兜底是候选做法，会让类型与数据不符的值闪一帧，需人工裁决。
+更正：此前记“去掉override判断、简化文字表达式没有收益”是被行包装和噪声盖住的结论。去掉包装后重测，1000行整表更新中文字位的空值规范化（每个文字位读三次属性）约占6 ms，override存在性判断约2 ms（噪声内）。规范化承担“bool/null显示为空”的语义（WXML会把null显示成字面`null`）。按TS类型改成单次读取会让类型与数据不符的值闪一帧，不采用。keyed单属性行的坏数据继续让整表保留上次有效值。
 
 ## Solid 2 非 DOM 核心适配
 
-2026-10-19 用户明确要求“完整支持，除了 SSR 和 DOM 相关”。版本范围锁定 RC.14，不新增响应式引擎；[兼容文档](../../docs/solid2-compatibility.md)统一维护矩阵与平台限制。包根转出上游核心 API，ComponentProps 同时支持 Solid 函数组件参数提取与既有原生声明映射；共享 vendor 对所有入口统一重定向边界适配与 attribution/refresh 子路径。development、observe、默认条件互斥选择一套引擎，App 入口和页面规则一致。
+2026-10-19 用户明确要求“完整支持，除了 SSR 和 DOM 相关”。该范围仍在。2026-11-26 精确钉到当时的最新稳定版 `solid-js` / `@solidjs/signals@2.0.4`，不写范围版本，不新增响应式引擎；[兼容文档](../../docs/solid2-compatibility.md)统一维护矩阵与平台限制。包根转出上游核心 API，ComponentProps 同时支持 Solid 函数组件参数提取与既有原生声明映射；共享 vendor 对所有入口统一重定向边界适配与 attribution/refresh 子路径。development、observe、默认条件互斥选择一套引擎，App 入口和页面规则一致。
 
-[solid.ts](../../src/solid.ts)只用上游公开 Context、createComponent 和边界 API，为 Errored/Loading/Reveal 及底层边界的 children 提供 readiness 上下文。WXML 模板记录不属于上游可透视的 accessor/数组；[renderer](../../src/renderer.ts)仅在边界内以惰性 memo 预读绑定、事件类型、native text 和 child 输出，让上游观察 NotReady/error，并按其语义保留旧内容、切 fallback 和控制 Reveal。普通无边界绑定仍采用原来的错误隔离与背压。不能把所有用户绑定改成 render effect 或吞掉挂起来伪造兼容。
+[solid.ts](../../src/solid.ts)只用上游公开 Context、createComponent 和边界 API，为 Errored/Loading/Reveal 及底层边界的 children 提供 readiness 上下文。WXML 模板记录不属于上游可透视的 accessor/数组；[renderer](../../src/renderer.ts)仅在边界内以惰性 memo 预读绑定、事件类型、native text 和 child 输出，让上游观察 NotReady/error，并按其语义保留旧内容、切 fallback 和控制 Reveal。2.0.4 的 user effect 在计算阶段出错后仍会跑 error arm；边界内的子树输出必须重新抛出，页面 `onError` 才不会同时看到这份错误。普通无边界绑定仍采用原来的错误隔离与背压。不能把所有用户绑定改成 render effect 或吞掉挂起来伪造兼容。桥接里的 `deep()` 经过 [trackDeep](../../src/binding.ts)：2.0.4 对 `undefined` 不会提前返回。
 
 attach 对嵌套 accessor 分层 memo：内层边界输出改变不重建外层 JSX 表达式和 owner；每层依赖与清理仍由上游管理。事件 getter 持续观察，闭包指向当前 handler 或空值，挂载 ID 保持稳定；卸载移除 ID。逻辑 children 保留独立项，Fragment 的表达式保持惰性，避免 Switch/Match 看不到候选或 Fragment 固定首值。
 
 原生 spread 需要静态 WXML 属性名：编译器按实际源路径用 TS6 checker 懒推导有限属性并合并 union 键，沿用最近tsconfig的类型路径别名，将实际读取的类型文件、配置及依赖列入构建inputs，生成共享 merge/getter 和已声明属性；开放索引/any/unknown 编译报错。[nativeProps](../../src/renderer.ts)检查额外运行时可枚举键，拒绝类型断言绕过后的静默丢属性。逻辑组件 spread 不受这项原生属性名约束。根模板/For 内联无法静态识别新的表达式形式时沿用通用 renderer，不牺牲正确性强行优化。
 
-证据：[18项组合回归](../../tests/solid2.test.mjs)、[上游导出/去重/裁剪/observe](../../tests/tsx-runtime-usage.test.mjs)、[编译与原生spread](../../tests/tsx.test.mjs)、[正负类型](../../tests/tsx-types.tsx)。本次新增语义未进行微信模拟器/真机复测，也未复测性能；旧测量归属原构建，不推导本次结果。自动 HMR wrapper/传输与分包仍属工具待办。
+证据：[18项组合回归](../../tests/solid2.test.mjs)、[上游导出/去重/裁剪/observe](../../tests/tsx-runtime-usage.test.mjs)、[编译与原生spread](../../tests/tsx.test.mjs)、[正负类型](../../tests/tsx-types.tsx)。旧测量归属原构建。自动 HMR 与分包不做。
 
 ## 生命周期
 

@@ -2,7 +2,7 @@
 
 入门与编码注意事项见 [solid-mini 使用指南](usage.md)，本文保留编译接口、能力边界与验证证据。
 
-已实现页面/原生组件 TSX → JS/WXML/JSON、多页共享 runtime 与 watch，业务默认导出函数组件，响应式 API 从真正的 `solid-js@2.0.0-rc.14` 导入。编译器不使用 Solid Web renderer；逻辑组件通过同一页面 bridge 更新微信命名模板。
+已实现页面/原生组件 TSX → JS/WXML/JSON、多页共享 runtime 与 watch，业务默认导出函数组件，响应式 API 从真正的 `solid-js@2.0.4` 导入。编译器不使用 Solid Web renderer；逻辑组件通过同一页面 bridge 更新微信命名模板。
 
 ## 运行与写法
 
@@ -76,17 +76,17 @@ await buildPage({
 });
 ```
 
-产物为 `index.js`、`index.js.map`、`index.wxml`、`index.json`、`vendor/solid-mini.js`，以及 `index.recursive/index.js`、`index.recursive/index.json`、`index.recursive/index.wxml`。递归helper目录必须随入口一起部署；当前逐入口复制模板定义，helper JS尚未随minify压缩。导入的 TSX 模块共同生成 WXML；一页内 `solid-js`、`solid-mini` 与 renderer 引用同一 vendor。构建显式选择上游 browser/client 条件，避免 Node 默认的 server 入口；这里的 browser 条件不引入 DOM。vendor 的 signals 与 bridge 去重，并提供 Promise 微任务回退。
+产物为 `index.js`、`index.js.map`、`index.wxml`、`index.json`、`vendor/solid-mini.js`，以及 `index.recursive/index.js`、`index.recursive/index.json`、`index.recursive/index.wxml`。递归helper目录必须随入口一起部署；当前逐入口复制模板定义，helper JS尚未随minify压缩。导入的 TSX 模块共同生成 WXML；一页内 `solid-js`、`solid-mini` 与 renderer 引用同一 vendor。构建显式选择上游 browser/client 条件，避免 Node 默认的 server 入口；这里的 browser 条件不引入 DOM。vendor 的 signals 与 bridge 去重，并在宿主没有 `queueMicrotask` 或 `performance` 时提供回退。development/observe 构建会调用 `performance.now`。
 
-这是单页入口，多页应使用 `buildApp`，不能分别调用 `buildPage` 后声称 runtime 已去重。`esbuild` 与 `typescript-compiler` 位于 devDependencies，当前私有仓库需正常安装开发依赖，发布布局未完成。`index.js.map` 已合成转换链并保留原始 TSX sourcesContent，生成表达式与业务方法均有原行号回归；编译错误通过 esbuild location 指向原 TSX 行/列。
+这是单页入口，多页应使用 `buildApp`，不能分别调用 `buildPage` 后声称 runtime 已去重。`esbuild` 与 `typescript-compiler` 是包的 dependencies，编译器从 `src` 打包运行时；包仍为 private，尚未发布。分包与 HMR 不做，当前也没有业务公共 chunk。`index.js.map` 已合成转换链并保留原始 TSX sourcesContent，生成表达式与业务方法均有原行号回归；编译错误通过 esbuild location 指向原 TSX 行/列。
 
 ## 递归组件的原生边界
 
 普通逻辑函数组件保留Solid的owner和状态。当前renderer遇到实际命名模板重入时，会在传输层使用生成的内部原生组件，避免默认exparser漏显；相邻数组组继续展平。重排后叶更新、事件经原生绑定和多层relay、隐藏重建与完整卸载已通过[双引擎及两种默认引擎对照](../benchmarks/results/tsx-template-boundaries-audit-runs/2026-10-18T13-26-25-379Z-c2b89b82/audit.json)。这是具体用例验收，不是任意递归深度证明。
 
-内部组件即使使用virtualHost/shared，仍有原生作用域：节点id可能带组件前缀，页面侧查询需使用深层选择器，例如`#tree >>> .leaf`。递归路径的slot转发、复杂样式选择器和原生查询等价性尚未验收；依赖这些能力的业务应等待对应验证。
+内部组件即使使用virtualHost/shared，仍有原生作用域：节点id可能带组件前缀，页面侧查询需使用深层选择器，例如`#tree >>> .leaf`。递归路径的slot转发、复杂样式选择器和原生查询等价性没有另做验收；2026-11-26 起不再等待这项验证，现有作用域就是当前边界。
 
-后补默认exparser/glass-easel各8步的[具体深层递归审计](../benchmarks/results/tsx-template-depth-audit-runs/2026-10-18T13-59-04-216Z-4520f9a6/audit.json)通过：b/c额外16/8层包装，对应17/9个实际传输边界，仍保留状态、原生合成事件、重排叶更新与卸载。不外推任意深度，也不关闭slot/样式/查询等价性门槛。
+后补默认exparser/glass-easel各8步的[具体深层递归审计](../benchmarks/results/tsx-template-depth-audit-runs/2026-10-18T13-59-04-216Z-4520f9a6/audit.json)通过：b/c额外16/8层包装，对应17/9个实际传输边界，仍保留状态、原生合成事件、重排叶更新与卸载。不外推任意深度。这几步不证明 slot、样式或查询等价。
 
 ## 支持范围
 
@@ -106,7 +106,7 @@ await buildPage({
 
 属性使用微信小写/连字符形式，`class` 和 `style` 当前只提供字符串类型。JSX 类型只覆盖上述标签的基础属性，并非完整微信 typings。事件回调在事件触发时读取当前值，支持替换/移除回调；挂载期间 ID 稳定。原生 spread 支持有限、可推导的属性集合，运行时额外键会报错。`__sm_` 标识符与 `data-sm-*` dataset 为内部保留。
 
-完整版本范围与示例见 [Solid 2 支持说明](solid2-compatibility.md)。SSR/hydration、DOM ref、Web renderer，以及原生 wx:/bind/catch/capture 指令不在支持范围。不要导入 `@solidjs/web` 的 DOM 能力，也不要自行再打包一份响应式引擎。常见 XML 实体及数字字符实体可用；其他命名实体请写成 JavaScript 字符串表达式，编译器会明确拒绝。实验列投影和窗口化尚未接入 TSX，不能继承其性能数字。
+完整版本范围与示例见 [Solid 2 支持说明](solid2-compatibility.md)。SSR/hydration、DOM ref、Web renderer，以及原生 wx:/bind/catch/capture 指令不在支持范围。不要导入 `@solidjs/web` 的 DOM 能力，也不要自行再打包一份响应式引擎。常见 XML 实体及数字字符实体可用；其他命名实体请写成 JavaScript 字符串表达式，编译器会明确拒绝。实验列投影和窗口化不接入 TSX，不能继承其性能数字。
 
 ## 验证证据与下一步
 
@@ -120,7 +120,7 @@ await buildPage({
 
 任务清单最终版本〔已清理〕 通过 14 次原生核对，覆盖统计、单行补丁、增删、倒序保留状态、旧事件失效、Show 重建和空态重新添加；SDK exception 0，完成后恢复原工程并核对身份。截图与产物已封签。首轮标签选择器错误的失败归档保留，修正 verifier 后先重连原封签工程通过；owner 隔离改动后再独立构建上述最终运行。
 
-P1 列表保留现有行数据语义，传输已改为精确叶路径。后续工作台已有双引擎与安卓验收；[安卓报告](../benchmarks/results/tsx-workbench-android.md)保留快速输入失败，输入排查按用户要求暂停。本次新增 Solid 2 兼容能力尚未重跑微信模拟器/真机，不能继承先前构建的原生验收与性能数字。
+P1 列表保留现有行数据语义，传输已改为精确叶路径。后续工作台已有双引擎与安卓验收；[安卓报告](../benchmarks/results/tsx-workbench-android.md)保留快速输入失败，排查已经结束。已有性能数字不能改写成 2.0.4 之后的新测量。
 
 ## 多页面、原生组件与 watch
 

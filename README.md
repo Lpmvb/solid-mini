@@ -2,9 +2,9 @@
 
 使用 **Solid 2 响应式 + 原生 WXML/WXSS** 开发微信小程序的原型，参考 [Vue Mini](https://github.com/vue-mini/vue-mini) 的逻辑层桥接方式。现有桥接 API 之外，已实现 Solid 风格 TSX、原生自定义组件与多页面构建。
 
-当前固定 `solid-js` / `@solidjs/signals@2.0.0-rc.14`，使用同一响应式核心，没有引入 DOM renderer；包尚未发布。TSX 已覆盖函数组件、响应式 props、事件、`<Show>`、`<For>`、原生组件和多页共享引擎；提供 watch、原始 TSX source map 与行列诊断。安卓列表性能和进程内存已有实测；快速输入丢字尚未修复，发布环境等设备验收仍有缺口。版本调研见 [docs/research.md](docs/research.md)，TSX 用法与边界见 [docs/tsx.md](docs/tsx.md)。
+当前固定 `solid-js` / `@solidjs/signals@2.0.4`，使用同一响应式核心，没有引入 DOM renderer；包尚未发布。TSX 已覆盖函数组件、响应式 props、事件、`<Show>`、`<For>`、原生组件和多页共享引擎；提供 watch、原始 TSX source map 与行列诊断。安卓列表性能和进程内存已有实测。输入排查、正式性能封签、冷启动、FPS、独立 JS heap，以及其余待办的后续排期已结束，历史报告保持原测量。版本调研见 [docs/research.md](docs/research.md)，TSX 用法与边界见 [docs/tsx.md](docs/tsx.md)。
 
-**从这里开始：[solid-mini 中文使用指南](docs/usage.md)**，包含可构建的最小 TSX 项目、状态/组件/列表/输入/生命周期/原生组件写法，特别注明 Solid 2 签名、行身份和当前未解决的问题。
+**从这里开始：[solid-mini 中文使用指南](docs/usage.md)**，包含可构建的最小 TSX 项目、状态/组件/列表/输入/生命周期/原生组件写法，特别注明 Solid 2 签名、行身份和当前限制。
 
 ## 运行示例
 
@@ -21,9 +21,9 @@ npm run check
 
 复杂 TSX 示例见 [点滴项目工作台](examples/tsx-workbench/README.md)：任务编辑/筛选、递归子任务、Context、原生组件与插槽、异步竞态和跨页会话。运行 `npm run build:tsx-workbench` 后导入 `examples/tsx-workbench/`；[功能验收报告](benchmarks/results/tsx-workbench.md) 区分自动测试与真实输入缺口。
 
-Solid 2 新能力可运行 [交互实验室](examples/solid2-lab/README.md)：异步加载与错误重试、乐观提交与回滚、列表身份、Reveal顺序和lazy报告。运行 `npm run build:solid2-lab` 后导入 `examples/solid2-lab/`，不需要后端；已覆盖编译产物交互回归，模拟器与真机验收待补。
+Solid 2 新能力可运行 [交互实验室](examples/solid2-lab/README.md)：异步加载与错误重试、乐观提交与回滚、列表身份、Reveal顺序和lazy报告。运行 `npm run build:solid2-lab` 后导入 `examples/solid2-lab/`，不需要后端。已有证据是编译产物交互回归。模拟器和真机的后续验收排期已结束。
 
-旧桥接 API 的示例构建将运行时打包为一份 `vendor/solid-mini.js`，页面和组件使用相对 CommonJS 引用共享它。打包文件提供 Promise 微任务回退；自建打包链时同样要保证 `queueMicrotask` 可用。该脚本仍是示例构建器；TSX 的应用构建与 watch 使用独立的 `solid-mini/compiler`，见下方示例。分包与业务共享模块提取尚未实现。
+旧桥接 API 的示例构建将运行时打包为一份 `vendor/solid-mini.js`，页面和组件使用相对 CommonJS 引用共享它。打包文件提供 Promise 微任务回退；自建打包链时同样要保证 `queueMicrotask` 可用。该脚本仍是示例构建器；TSX 的应用构建与 watch 使用独立的 `solid-mini/compiler`，见下方示例。分包与 HMR 的排期已结束，当前构建仍然不做这两项，也没有业务公共 chunk。
 
 ## 页面
 
@@ -134,7 +134,7 @@ definePage(() => {
 
 ## 响应式和生命周期约定
 
-包根转出锁定的 Solid 2 RC.14 核心 API，包括响应式状态、异步边界、控制流、action/optimistic、projection 与相应类型；SSR/hydration 和 DOM 不在支持范围。标准 API 推荐从 `solid-js` 导入，微信 hooks 从 `solid-mini` 导入。范围、示例与原生限制见 [Solid 2 支持说明](docs/solid2-compatibility.md)。
+包根转出锁定的 Solid 2.0.4 核心 API，包括响应式状态、异步边界、控制流、action/optimistic、projection 与相应类型；SSR/hydration 和 DOM 不在支持范围。标准 API 推荐从 `solid-js` 导入，微信 hooks 从 `solid-mini` 导入。范围、示例与原生限制见 [Solid 2 支持说明](docs/solid2-compatibility.md)。
 
 这套 API 遵循 Solid **2**：
 
@@ -203,7 +203,7 @@ setCount(n => n + 1);
 
 进一步的 [性能边界与框架设计](docs/performance-frontier.md) 用独立实验对比行投影、独立行状态、数值列和具有合并能力的原生基线，并说明哪些优化可由框架封装、哪些需要业务约定。885 个 Node 采样通过最终状态与补丁重放校验；数值列对应微信模板已补齐并验证。这些实验自身仍只支持固定列表，不作为公开 API；不能据此宣称全面超过 Vue Mini 或最佳原生。复跑：`npm run benchmark:projection:verify`、`npm run benchmark:projection`、`npm run benchmark:render`。
 
-其中固定列表的行投影已经收进公开运行时，成为 `createList` / `bindList`：业务声明 key 与展示字段，框架维护行订阅、字段路径补丁、确认缓存、结构回退与清理。紧凑数值列和密集批量入口仍属实验；TSX 已接通公开逐行投影，实验列投影/窗口化仍未接入。
+其中固定列表的行投影已经收进公开运行时，成为 `createList` / `bindList`：业务声明 key 与展示字段，框架维护行订阅、字段路径补丁、确认缓存、结构回退与清理。紧凑数值列和密集批量入口仍属实验，不进入公开 API。TSX 已接通公开逐行投影，不接入实验列投影和窗口化。
 
 ## 声明列表 API 的 Node 对比
 
@@ -246,6 +246,6 @@ export default function Counter() {
 
 支持响应式 props、成员组件、spread、多 children/Fragment、Context、Show/For/Switch/Match/Repeat，以及 Solid 2 异步与错误边界。新增能力的无 DOM 组合回归与历史原生验收分开记录，见 [支持矩阵](docs/solid2-compatibility.md)。任务清单示例运行 `npm run build:tsx-tasks` 后导入 [examples/tsx-tasks/](examples/tsx-tasks/README.md)，其历史构建有 14 次原生节点核对〔已清理〕。
 
-多页面与原生组件运行 `npm run build:tsx-app` 后导入 [examples/tsx-app/](examples/tsx-app/README.md)，`npm run dev:tsx-app` 持续重建。原生组件仍默认导出函数，通过配置声明 properties/usingComponents，支持 triggerEvent、具名/默认 slot、生命周期与样式隔离；全应用共用一个 vendor。支持 development / observe 诊断构建、watch 与原始 TSX source map；分包、自动 HMR 与发布布局仍待做。
+多页面与原生组件运行 `npm run build:tsx-app` 后导入 [examples/tsx-app/](examples/tsx-app/README.md)，`npm run dev:tsx-app` 持续重建。原生组件仍默认导出函数，通过配置声明 properties/usingComponents，支持 triggerEvent、具名/默认 slot、生命周期与样式隔离；全应用共用一个 vendor。支持 development / observe 诊断构建、watch 与原始 TSX source map。分包和自动 HMR 不做；包仍未发布。
 
-历史 [TSX 模拟器测量](benchmarks/results/wechat-tsx-performance-runs/2026-10-14T10-01-06-163Z-9002efe4/README.md) 中，1000 行首次安装到 callback 为 124 ms、91628 B、1 次提交，单行更新 26 ms / 104 B；公开绑定对照为 54 ms、22790 B，单行更新 14 ms / 25 B。后续已有[安卓性能与内存报告](benchmarks/results/tsx-workbench-android-performance.md)，仍未全面达到原生性能。两份历史测量均不能替代本次 Solid 2 兼容修改后的复测。
+历史 [TSX 模拟器测量](benchmarks/results/wechat-tsx-performance-runs/2026-10-14T10-01-06-163Z-9002efe4/README.md) 中，1000 行首次安装到 callback 为 124 ms、91628 B、1 次提交，单行更新 26 ms / 104 B；公开绑定对照为 54 ms、22790 B，单行更新 14 ms / 25 B。后续已有[安卓性能与内存报告](benchmarks/results/tsx-workbench-android-performance.md)。这些历史测量没有全面达到原生性能，也不能改写成后来的版本。正式复测的排期已结束。

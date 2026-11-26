@@ -1,4 +1,13 @@
-import { createEffect, createMemo, untrack } from '@solidjs/signals';
+import { createEffect, createMemo, deep, untrack } from '@solidjs/signals';
+
+/**
+ * `@solidjs/signals` 2.0.4 `deep(undefined)` does not return: the missing
+ * target compares equal to `undefined`, then the walk reads `_fam`. `null`
+ * and every other non-store value still return inside `deep`.
+ */
+export function trackDeep<T>(value: T): T {
+  return value === undefined ? value : deep(value);
+}
 
 /** Component render bindings mount locally; pages keep their deferred effects. */
 export function observeBinding<T>(read: () => T, write: (value: T) => void,

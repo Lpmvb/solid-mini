@@ -575,11 +575,13 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
 /** Single-page build with one shared client runtime, including imported TSX. */
 export async function buildRuntime({ outfile, minify = false, development = false, observe = false, exports: names }) {
   await mkdir(path.dirname(outfile), { recursive: true });
+  // Solid 2.0.4 development/observe builds call performance.now while marking flights.
+  // The WeChat logic layer and the guest VM have no performance global.
   const vendor = await build({
     stdin: { contents: `export ${names ? `{${names.join(',')}}` : '*'} from './compiler/runtime-entry.ts';`, resolveDir: root },
     outfile, bundle: true, format: 'cjs', platform: 'neutral', target: 'es2020',
     conditions: runtimeConditions({ development, observe }), minify, metafile: true,
-    banner: { js: 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };' },
+    banner: { js: 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };\nvar performance = typeof performance === "undefined" ? { now: function() { return Date.now(); } } : performance;' },
   });
   return { file: path.resolve(outfile), inputs: Object.keys(vendor.metafile.inputs).filter(file => file !== '<stdin>') };
 }

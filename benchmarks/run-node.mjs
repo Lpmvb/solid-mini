@@ -59,7 +59,7 @@ const size = Object.fromEntries(['solid','vue'].map(framework => {
 }));
 const result = { runId: run.id, bundleHashes, schemaVersion: 1, generatedAt: new Date().toISOString(), layer: 'Node logic + standardized mock serialization + callback microtasks',
   environment: { node: process.version, platform: process.platform, architecture: process.arch, cpu: os.cpus()[0].model, cpus: os.cpus().length, os: os.release() },
-  versions: { solidMini: '0.1.0', signals: '2.0.0-rc.14', vueMini: '1.2.16', vueReactivity: '3.5.43' },
+  versions: { solidMini: '0.1.0', signals: JSON.parse(readFileSync(path.join(root, 'node_modules/@solidjs/signals/package.json'), 'utf8')).version, vueMini: '1.2.16', vueReactivity: '3.5.43' },
   methodology: { isolatedProcessesPerFramework: 3, warmupRoundsPerProcess: 3, samplesPerProcess: 5, totalSamplesPerCase: 15,
     completion: 'Common setImmediate barrier after reactive and mock callback microtasks; final data deepEqual outside timing',
     payload: 'UTF-8 bytes of actual setData JSON; mock stringify/parse is inside timing',

@@ -1,6 +1,6 @@
-import { createContext, createRoot, createSignal, deep, getContext, getObserver, getOwner, onCleanup,
+import { createContext, createRoot, createSignal, getContext, getObserver, getOwner, onCleanup,
   runWithOwner, setContext, type Accessor } from '@solidjs/signals';
-import { observeBinding } from './binding.js';
+import { observeBinding, trackDeep } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
 import { checkKey, snapshot } from './json.js';
 import { checkList, connectList, type ListBinding } from './list-binding.js';
@@ -91,7 +91,7 @@ function readValue(read: Accessor<unknown>): BindingValue {
   // Public Solid 2 deep() tracks one witness per store record instead of
   // subscribing to every leaf property. Plain values/nested proxies still go
   // through the tracked JSON validation/clone below.
-  return { data: snapshot(deep(read())) };
+  return { data: snapshot(trackDeep(read())) };
 }
 
 function mount(
