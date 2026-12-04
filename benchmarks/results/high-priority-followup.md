@@ -4,7 +4,7 @@
 
 当前完整实验回归：[开发/默认各440/440](tsx-compatibility-checks-runs/2026-10-17T12-13-42-966Z-3953b163/checks.json)通过，包含当前任务增量持久化与审计保护；公开运行时此前完整npm检查各85项、类型与三个TSX示例通过，二者不混计。
 
-2026-10-17当前：9575公开组合、9576录制回放、9578导航前显式恢复双页及9579环境/作用域取消/IB排队请求取消75项均已独立审计。候选仍默认关闭；真实导航自动取消、观察开启的性能及完整IDE未验收。[启用与回退](../../.agents/docs/inspector-rollout.md)。
+2026-10-17当前：9575公开组合、9576录制回放、9578导航前显式恢复双页及9579环境/作用域取消/IB排队请求取消75项均已独立审计。候选仍默认关闭；真实导航自动取消、观察开启的性能及完整IDE未验收。启用与回退。
 
 用户最新明确授权“继续完成 关闭所有”：原15项目含9572/9580已[逐一归档关闭](wechat-all-authorized-release-runs/2026-10-17T09-40-15-440Z-2d4effe4/release.json)，本轮新建工程也在完成后关闭，[最终回执](wechat-all-authorized-release-runs/2026-10-17T12-36-28-559Z-e049114f/release.json)确认当前项目窗口0。归档保留失败状态，不再使用旧窗口保留或满额作为当前阻塞。
 
@@ -12,7 +12,7 @@
 
 [TSX同协议第四组正式报告](upstream-tsx.md)完成564条测量记录、576动态/12静态校验及独立审计，三轮算术平均。前台列表4000→5000行步骤Native/Vue/Solid WXML/Solid TSX为370.7/453.3/452.0/907.0 ms，TSX创建/整表更新/切换仍需优化；9条无提交记录不当作0。Hello World实际minified五文件Solid 46187 B、Vue 23646 B、Native 192 B，TSX六文件含vendor51495 B；[此前同配置重建优化](hello-world-optimization-runs/2026-10-17T08-51-23-888Z-963c4dbd/analysis.json)减少2265 B（4.67%），不推导启动性能。
 
-剩余事项及优先级统一维护在[当前工作计划](../../.agents/docs/work-plan.md#当前剩余工作的优先级)。以下为逐次历史背景，窗口状态和授权以上文为准，历史测量和失败记录不改。
+剩余事项及优先级统一维护在当前工作计划。以下为逐次历史背景，窗口状态和授权以上文为准，历史测量和失败记录不改。
 
 [9572原失败](inspector-consumers-runs/2026-10-17T04-46-42-687Z-e6b5fb53/probe.json)在第一轮dynamic-style调用报`Data bindings accept only plain objects and arrays`，未进入PC13开启轮。原因是自动化RPC行对象来自另一realm，本地测试却先在目标VM内重建，遗漏真实调用边界。标量已更新而rows仍空，不能称零业务或把异常归因PC13。原失败状态、输入和产物不改。
 
@@ -28,7 +28,7 @@
 
 [9548重新独立审计](inspector-child-list-audit-runs/2026-10-17T05-09-55-985Z-dd25505f/audit.json)及[实时复核释放](inspector-consumers-release-runs/2026-10-17T05-10-45-242Z-b5c73468/release.json)通过，全部其他项目目标/URL/PID不变，9572保留；15槽中存在已成功恢复夹具，先前只考虑关闭失败窗口而漏掉它。首轮只读检查在错误隔离上下文读取公共getCurrentPages，未关闭；修正到已验证公共上下文后才释放。
 
-轻量候选已实现固定统计、默认关闭、精确六引用/本次publisher绑定门槛及异常停用恢复；就绪诊断适配拒绝pending恢复及跨文档/所有权错误完成。[当时21项针对性测试与各399项回归](tsx-compatibility-checks-runs/2026-10-17T05-05-01-224Z-30fcef3d/checks.json)、[实际六回调源码102次离线重放](inspector-pc13-route-replay-runs/2026-10-17T05-05-01-224Z-a083c072/replay.json)通过；它们不替代在线轻量消费者、录制/跨页和稳定性能。[晋级方案](../../.agents/docs/inspector-rollout.md)。
+轻量候选已实现固定统计、默认关闭、精确六引用/本次publisher绑定门槛及异常停用恢复；就绪诊断适配拒绝pending恢复及跨文档/所有权错误完成。[当时21项针对性测试与各399项回归](tsx-compatibility-checks-runs/2026-10-17T05-05-01-224Z-30fcef3d/checks.json)、[实际六回调源码102次离线重放](inspector-pc13-route-replay-runs/2026-10-17T05-05-01-224Z-a083c072/replay.json)通过；它们不替代在线轻量消费者、录制/跨页和稳定性能。晋级方案。
 
 轻量候选失败背景：[9574原运行](inspector-consumers-runs/2026-10-17T05-14-17-947Z-f423573d/probe.json)第一轮关闭25项完成，开启轮6项完成，pull-start为第7项已归档但路由持续开启断言失败，不能算完整75项。候选已完成85次跳过后将真实PC3判为未知形状，停用并恢复六原引用，业务仍完成下拉、行投影未变；这既不是原SDK下拉故障，也不是候选在线通过。原因是原生PC2/PC3消息仅有command、无data，而旧离线样例都补了data。新版仅放行这两种已观察无data形状，PC13/未知消息仍保守回退。
 
@@ -199,7 +199,7 @@ JSON 传输修复后的 [十三臂运行](wechat-column-component-runs/2026-10-1
 
 [独立审计](dual-list-identity-audit-runs/2026-10-15T06-22-15-962Z-8bd9962f/audit.json) 重新生成模型与完整协议前缀，核对 645/99、冲突宿主与 DOM、双表 29 项失败前缀、42 项修复见证、编译工厂重放、CPU、流程/控制台、10000 行实际 DOM、调试控制恢复和输入/产物哈希，通过。新诊断脚本均通过语法检查；本轮未改公开运行时，186/186 双条件实验回归仍指上一轮实际执行，未冒充新执行。
 
-本轮验证器的失败也保留：错误读取不存在的 listModel 方法；离线工厂路径漏 `./`；首次额外 DOM 核对漏掉原生子组件的 class 前缀。后者 [失败](dual-list-render-roots-runs/2026-10-15T06-19-25-783Z-775a7c5b/verification.json) 后只读原场景，按真实组件根与 `exparser:info-class-prefix` 核对，没有重新提交业务。教训与 AGENTS.md 的记录边界一并写入 [PCR gotchas](../../.agents/docs/gotchas.md#双表与历史产物验证)，不写入 AGENTS.md。
+本轮验证器的失败也保留：错误读取不存在的 listModel 方法；离线工厂路径漏 `./`；首次额外 DOM 核对漏掉原生子组件的 class 前缀。后者 [失败](dual-list-render-roots-runs/2026-10-15T06-19-25-783Z-775a7c5b/verification.json) 后只读原场景，按真实组件根与 `exparser:info-class-prefix` 核对，没有重新提交业务。教训与 AGENTS.md 的记录边界一并写入 PCR gotchas，不写入 AGENTS.md。
 
 ## 逻辑端 ID 来源与实际引擎选择
 

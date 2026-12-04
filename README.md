@@ -2,7 +2,7 @@
 
 使用 **Solid 2 响应式 + 原生 WXML/WXSS** 开发微信小程序的原型，参考 [Vue Mini](https://github.com/vue-mini/vue-mini) 的逻辑层桥接方式。现有桥接 API 之外，已实现 Solid 风格 TSX、原生自定义组件与多页面构建。
 
-当前固定 `solid-js` / `@solidjs/signals@2.0.4`，使用同一响应式核心，没有引入 DOM renderer；包尚未发布。TSX 已覆盖函数组件、响应式 props、事件、`<Show>`、`<For>`、原生组件和多页共享引擎；提供 watch、原始 TSX source map 与行列诊断。安卓列表性能和进程内存已有实测。输入排查、正式性能封签、冷启动、FPS、独立 JS heap，以及其余待办的后续排期已结束，历史报告保持原测量。版本调研见 [docs/research.md](docs/research.md)，TSX 用法与边界见 [docs/tsx.md](docs/tsx.md)。
+当前固定 `solid-js` / `@solidjs/signals@2.0.4`，使用同一响应式核心，没有引入 DOM renderer；包尚未发布。TSX 已覆盖函数组件、响应式 props、事件、`<Show>`、`<For>`、原生组件和多页共享引擎；提供 watch、原始 TSX source map 与行列诊断。安卓列表性能和进程内存已有实测。输入排查、正式性能封签、冷启动、FPS、独立 JS heap，以及其余待办的后续排期已结束，历史报告保持原测量。TSX 用法与边界见 [docs/tsx.md](docs/tsx.md)。
 
 **从这里开始：[solid-mini 中文使用指南](docs/usage.md)**，包含可构建的最小 TSX 项目、状态/组件/列表/输入/生命周期/原生组件写法，特别注明 Solid 2 签名、行身份和当前限制。
 
@@ -195,13 +195,13 @@ setCount(n => n + 1);
 
 已实现 Native / Vue Mini / Solid Mini 同场景 benchmark，包含双列表、深层更新、局部组件和背压验证。归档优化后的 12 个列表操作场景中，Solid Mini 的 Node 中位数均低于同轮 Vue Mini；标记切换仍略慢。新增 [微信模拟器实测](benchmarks/results/wechat-render/README.md) 单独记录端到端 callback 时间，每场景 3 个样本，不能把 Node 优势直接推广为微信或真机排名。见 [对比结论](docs/benchmark.md)、[优化前后](benchmarks/results/optimization.md)、[完整实测表](benchmarks/results/node.md) 与 [复跑方法](benchmarks/README.md)。
 
-本页表格保留所链接测量的原始数值；运行时、入口与归档的当前关系见 [性能证据现状](.agents/docs/evidence-status.md)。复跑另开运行目录；`npm run benchmark:audit` 可核对输入覆盖与漂移，哈希匹配也不等于重新测量。
+本页表格保留所链接测量的原始数值。复跑另开运行目录；`npm run benchmark:audit` 可核对输入覆盖与漂移，哈希匹配也不等于重新测量。
 
-后续优化从局部变化的必要工作量出发，独立测量订阅/快照、复制、编码与模拟传输；诊断与建议见 [性能模型](docs/performance-model.md)，可用 `npm run benchmark:profile` 复跑。
+后续优化从局部变化的必要工作量出发，独立测量订阅/快照、复制、编码与模拟传输，可用 `npm run benchmark:profile` 复跑。
 
 补测的 [扩展三方对比](benchmarks/results/scaling.md) 包含 100/1000/5000 条单项修改及原生路径补丁参照，使用 `npm run benchmark:scaling` 复跑。路径组仅实现明确位置的单项修改，与三方整列表策略分开记录。
 
-进一步的 [性能边界与框架设计](docs/performance-frontier.md) 用独立实验对比行投影、独立行状态、数值列和具有合并能力的原生基线，并说明哪些优化可由框架封装、哪些需要业务约定。885 个 Node 采样通过最终状态与补丁重放校验；数值列对应微信模板已补齐并验证。这些实验自身仍只支持固定列表，不作为公开 API；不能据此宣称全面超过 Vue Mini 或最佳原生。复跑：`npm run benchmark:projection:verify`、`npm run benchmark:projection`、`npm run benchmark:render`。
+进一步的独立实验对比行投影、独立行状态、数值列和具有合并能力的原生基线，并说明哪些优化可由框架封装、哪些需要业务约定。885 个 Node 采样通过最终状态与补丁重放校验；数值列对应微信模板已补齐并验证。这些实验自身仍只支持固定列表，不作为公开 API；不能据此宣称全面超过 Vue Mini 或最佳原生。复跑：`npm run benchmark:projection:verify`、`npm run benchmark:projection`、`npm run benchmark:render`。
 
 其中固定列表的行投影已经收进公开运行时，成为 `createList` / `bindList`：业务声明 key 与展示字段，框架维护行订阅、字段路径补丁、确认缓存、结构回退与清理。紧凑数值列和密集批量入口仍属实验，不进入公开 API。TSX 已接通公开逐行投影，不接入实验列投影和窗口化。
 

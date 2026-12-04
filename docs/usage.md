@@ -493,4 +493,4 @@ definePage(() => {
 
 改业务时至少检查：类型检查 → 重新构建 → 微信实际编译 → 原生页面行为。涉及 For 身份、异步竞态、挂卸与输入时，额外检查重排后的编辑状态、旧事件失效、请求乱序与真机快速输入。改框架时运行 `npm run check`；自动事件派发通过不能替代物理点击、键盘和输入法验收。
 
-进一步阅读：[Solid 2 支持与编码差异](solid2-compatibility.md)、[TSX 能力与构建细节](tsx.md)、[多页面示例](../examples/tsx-app/README.md)、[复杂工作台](../examples/tsx-workbench/README.md)、[工作队列](../.agents/docs/work-plan.md#尚未完成按优先级)（2026-11-26 起没有剩余排期）。
+进一步阅读：[Solid 2 支持与编码差异](solid2-compatibility.md)、[TSX 能力与构建细节](tsx.md)、[多页面示例](../examples/tsx-app/README.md)、[复杂工作台](../examples/tsx-workbench/README.md)（2026-11-26 起没有剩余排期）。

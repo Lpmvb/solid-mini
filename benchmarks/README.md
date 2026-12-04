@@ -8,7 +8,7 @@
 
 完整保留最新四组正式 TSX/WXML/Vue/Native 对比、两轮安卓实测，以及这两份当前报告直接引用的审计/准备/检查运行，共 16 个运行目录。保留集与清理范围见 [cleanup.json](results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/cleanup.json)，删除清单记录路径、大小、SHA-256（符号链接记录目标），不保存被删除的内容。[当前保留数据核对](results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/verification.json)只验证当前数据完整性与正式基准模型，不表示重跑了微信模拟器、真机或旧诊断。
 
-本次授权覆盖历史失败材料；保留旧报告不等于问题已解决。2026-11-26 起[工作计划](../.agents/docs/work-plan.md#尚未完成按优先级)没有剩余排期，输入失败和性能差距仍留在原报告。需要旧诊断数据时须新建运行重新采集，不修改旧运行状态来补造缺失记录。
+本次授权覆盖历史失败材料；保留旧报告不等于问题已解决。2026-11-26 起工作计划没有剩余排期，输入失败和性能差距仍留在原报告。需要旧诊断数据时须新建运行重新采集，不修改旧运行状态来补造缺失记录。
 
 依赖旧录制/SDK源码的 `benchmarks/tests/inspector-*.test.mjs` 已随 inspector 诊断候选于 2026-11-11 删除（见下文），`benchmark:projection:verify` 两种条件各 261 项全部通过。这不是把失败测试标成通过：被测代码与测试一并移除。独立 `benchmark:evidence` 不依赖历史录制。
 
@@ -26,7 +26,7 @@
 
 安卓设备列表与工作台的独立入口：`node benchmarks/prepare-device-lab.mjs`（加`--keyed`按id保留行），封签后CLI preview并扫码；确认设备buildId，再用`device-lab-server.mjs`与`run-device-lab.mjs`采样。`analyze-device-lab.mjs <结果目录>`核对原始回执/源码/产物/原生列表验证与进程内存归属；`compare-device-lab.mjs <默认身份目录> <按id目录>`核对运行时与原生夹具哈希一致。[设备报告与限制](results/tsx-workbench-android-performance.md)。独立debug预览夹具，不拼入上游模拟器协议，输入测试按用户要求暂停。
 
-2026-10-18当前：[标量文字编译优化与TSX/WXML调查](results/tsx-optimization-investigation.md)。当前相邻动态组修正与标量文字编译优化已完成四组三轮正式复测：564条记录、576动态与12静态核对，异常/恢复0；创建1000行、整表更新、大列表追加的TSX/WXML分别为1.22/1.47/1.31倍，尚未全面同速。两次独立同载荷A/B中，整表更新减少7.6%和5.9%，创建和最大追加无一致收益。[当前四组正式报告](results/upstream-tsx.md)及独立审计通过；46项原生值域、13执行产物等价、公开检查各101项、兼容各440项通过。相邻动态组双引擎各18步已验收，WXS/block阴性诊断各保留；不把诊断收益推广至所有场景。PC13的288正式样本仅覆盖原观察开关false。[工作队列](../.agents/docs/work-plan.md#尚未完成按优先级)自 2026-11-26 起没有剩余排期。
+2026-10-18当前：[标量文字编译优化与TSX/WXML调查](results/tsx-optimization-investigation.md)。当前相邻动态组修正与标量文字编译优化已完成四组三轮正式复测：564条记录、576动态与12静态核对，异常/恢复0；创建1000行、整表更新、大列表追加的TSX/WXML分别为1.22/1.47/1.31倍，尚未全面同速。两次独立同载荷A/B中，整表更新减少7.6%和5.9%，创建和最大追加无一致收益。[当前四组正式报告](results/upstream-tsx.md)及独立审计通过；46项原生值域、13执行产物等价、公开检查各101项、兼容各440项通过。相邻动态组双引擎各18步已验收，WXS/block阴性诊断各保留；不把诊断收益推广至所有场景。PC13的288正式样本仅覆盖原观察开关false。工作队列自 2026-11-26 起没有剩余排期。
 
 
 复用 Vue Mini 官方链接 benchmark 的优惠券字段、双列表结构和操作，使用固定数据及相同 WXML/WXSS 对比 **Native 全列表基线、Vue Mini 1.2.16、Solid Mini 0.1.0 + Solid 2 core RC.14**。来源与原始计时边界见 [upstream.md](upstream.md)，第三方材料许可见 [NOTICE.md](NOTICE.md)。
@@ -152,7 +152,7 @@ WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=/path/to/compiled/proje
 
 列布局局部化入口 `npm run benchmark:columns:layout` 在 `.generated/wechat-column-layout/<run>/project` 构建七组原生页面，结果保存到 `results/wechat-column-layout-runs/<run>/`，默认端口 9510（`WECHAT_COLUMN_LAYOUT_PORT` 可改）。平铺组比较行内热字段、动态下标与命名模板；标量分列组比较动态下标与命名模板；对象分列组比较遍历元数据/遍历热字段对象（两者都保持 `wx:key=id`）。每个数据形状组内 JSON 补丁逐字节一致，范围/隐藏补丁全组一致。100/1000/5000 行、九步、一轮预热与三轮正式样本；各组另在 100 行验证移动、移动后写入、删除、追加、清空，不混入性能汇总。每步检查独立模型、业务视图、真实 WXML 行与 HIGH/LOW 节点、精确补丁 key、独立重放、callback 与计时分段。原生 `__webviewId__` 从业务重放/保留字节中排除，完整宿主 JSON 字节单独报告。全部显式使用 `Date.now`（毫秒分辨率），避开已观察到相邻读取回退的 SDK performance 时钟；不钳制负值。失败保留原始 pendingSample；命名模板不是自定义组件，不推导组件隔离、设备、自动阈值或公开 API。
 
-[七组正式运行](results/wechat-column-layout-runs/2026-10-13T21-34-27-530Z-1d5c3430/README.md) 通过 567 个正式步骤、791 次核对，76 项输入/27 个产物/7 张截图校验，SDK exception 0。5000 行平铺同一数据和 25 B 补丁，行内字段/动态下标为 79/1934 ms；标量分列同一 24 B 补丁，动态下标/命名模板为 1963/728 ms。表达式组织是本轮隔离出的成本贡献因素，不证明内部算法；命名模板仍慢于平铺，自定义组件与框架集成是下一项实验。四次失败均保留，详见 [工作清单](../.agents/docs/work-plan.md#6-通用模式与后续优化进行中)。
+[七组正式运行](results/wechat-column-layout-runs/2026-10-13T21-34-27-530Z-1d5c3430/README.md) 通过 567 个正式步骤、791 次核对，76 项输入/27 个产物/7 张截图校验，SDK exception 0。5000 行平铺同一数据和 25 B 补丁，行内字段/动态下标为 79/1934 ms；标量分列同一 24 B 补丁，动态下标/命名模板为 1963/728 ms。表达式组织是本轮隔离出的成本贡献因素，不证明内部算法；命名模板仍慢于平铺，自定义组件与框架集成是下一项实验。四次失败均保留。
 
 自定义组件入口 `npm run benchmark:columns:component` 在 `.generated/wechat-column-component/<run>/project` 构建封签工程，结果写入 `results/wechat-column-component-runs/<run>/`，默认端口 9515（`WECHAT_COLUMN_COMPONENT_PORT` 可改）。两组页面级基线与十一组逐行组件比较整行对象、热字段对象、标量属性、Solid effect + 内部 bridge、30 行窗口、同 payload 原生同步/微任务首写、Vue Mini、Solid 同步首写实验，以及公开 `defineComponent` 的 data / 单行 bindList 两种用法；100/1000/5000 行、九步、一轮预热与三轮正式样本，预热在每个规模另验五个结构步骤。组件用自身选择器查询真实行及 HIGH/LOW 节点，实例数必须等于实际渲染行数，页面与组件 callback 均收敛后才接受快照。非窗口页面隐藏后保留属性数组而卸载实例，窗口页面同时清空属性。组件页面额外发布 componentRows，仅移除此通道后的同形状补丁与页面基线逐字节比较，完整页面补丁不是同字节控制。加 `--public-components` 只跑同 payload 原生、Vue Mini、公开 data、公开单行 bindList 四组，仍覆盖全部三个规模与相同验收。加 `--public-runtime` 仅测原生、公开 data、公开单行 bindList 三组；它用于独立验收公开运行时，不覆盖被排除的旧实验或 Vue 对照，不能据此关闭它们的失败。公开首帧只在当前组件提交，没有全局 flush；行组件内的单行列表不等于内部多行结构验收。历史公开三组 100/1000 行的 [162 步汇总恢复](results/wechat-component-recovery-runs/2026-10-14T04-17-59-731Z-ef8f7183/README.md) 保持原口径与来源，不升级为新矩阵成功。事件分发、物理输入与设备另行验收。
 
@@ -179,9 +179,9 @@ env -u WECHAT_SKIP_BUILD -u WECHAT_CONNECT \
 
 当前公开组件已采用原生同页提交分组，[修复报告](results/component-install-fix.md) 统一列出原生调用定位、同构建开关因果对照及最新无插桩正式复测；上方 2050 ms 属于旧工具历史，不代表当前源码。1000 行 install 是同页从 100 行替换并扩容，同时更新旧行元数据，不是纯追加或冷启动。
 
-组件诊断均另存运行，不覆盖正式数据：`node benchmarks/probe-component-mixed-updates.mjs` 比较仅更新/仅追加/混合/分阶段，默认三轮；`node benchmarks/build-wechat-component-timing.mjs` 接受 `WECHAT_TIMING_BASE=<已封签工程>`，只在另建工程的 app.js 安装 native 方法计时；`node benchmarks/probe-component-grouping.mjs` 在该计时工程交替开关 100 个旧宿主的能力，再还原。两个测量探针要求 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<匹配封签工程> WECHAT_COLUMN_COMPONENT_PORT=<已有端口>`；它们校验构建身份、完整数据/真实节点/分支/重放/callback 与最终输入、在线和归档哈希。不能在编译失败后借诊断工程或端口重试。SDK 方法可能有 accessor 副作用，group 探针用 descriptor 遮蔽并校验 setData 身份；失败细节见 [gotchas](../.agents/docs/gotchas.md)。
+组件诊断均另存运行，不覆盖正式数据：`node benchmarks/probe-component-mixed-updates.mjs` 比较仅更新/仅追加/混合/分阶段，默认三轮；`node benchmarks/build-wechat-component-timing.mjs` 接受 `WECHAT_TIMING_BASE=<已封签工程>`，只在另建工程的 app.js 安装 native 方法计时；`node benchmarks/probe-component-grouping.mjs` 在该计时工程交替开关 100 个旧宿主的能力，再还原。两个测量探针要求 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<匹配封签工程> WECHAT_COLUMN_COMPONENT_PORT=<已有端口>`；它们校验构建身份、完整数据/真实节点/分支/重放/callback 与最终输入、在线和归档哈希。不能在编译失败后借诊断工程或端口重试。SDK 方法可能有 accessor 副作用，group 探针用 descriptor 遮蔽并校验 setData 身份。
 
-编译只读包探针 `node benchmarks/probe-wechat-compiler-artifact.mjs [app.asar]` 运行实际过滤器、formatter、backend raw 方法、facade 与 main 配置合并，依赖服务用桩，安装包哈希前后核对。它复现给定非法输入，不能证明原启动为何收到该输入；最新 16 项边界与剩余调查见 [PCR 当前定位](../.agents/docs/evidence-status.md#组件首写与编译错误的当前定位)。
+编译只读包探针 `node benchmarks/probe-wechat-compiler-artifact.mjs [app.asar]` 运行实际过滤器、formatter、backend raw 方法、facade 与 main 配置合并，依赖服务用桩，安装包哈希前后核对。它复现给定非法输入，不能证明原启动为何收到该输入。
 
 节点身份诊断入口 `node benchmarks/probe-wechat-column-component-witness.mjs` 写入独立的 `results/wechat-column-component-probe-runs/<run>/witness-probe.json`。它重放完整更新/结构序列，记录实例、节点、缺失与重复身份及隐藏状态，输入和产物封签；只作排障，不作性能结果。此前缺失节点在完整步骤探针中未复现，不能把修复顶层 `wx:key` 当作已证明的根因。
 
@@ -195,7 +195,7 @@ env -u WECHAT_SKIP_BUILD -u WECHAT_CONNECT \
 
 窗口微信入口 `npm run benchmark:window:render` 在 `.generated/wechat-window/<run>/project` 构建封签工程，结果写入 `results/wechat-window-runs/<run>/`，默认起始端口 9496（`WECHAT_WINDOW_PORT` 可改）。启动只尝试一次（`WECHAT_WINDOW_ATTEMPTS` 仅接受 1），失败保留本次窗口和尝试记录，不自动换端口；重连同样不关闭窗口。启动等待不进入性能计时。四组 × 100/1000/5000 行 × 17 步 × 3 正式样本，加一轮预热共 816 次业务模型、范围、真实 WXML dataset/32px 高度、HIGH/LOW 分支、占位高度、订阅数、callback 栅栏和实际补丁重放核对。包含安装、窗口内外更新、显式相邻/跳末尾/十次同步切窗、隐藏/恢复、结构与 key 更新，以及 `wx.pageScrollTo` 驱动并捕获真实 `onPageScroll` 的两个原生滚动场景。程序驱动滚动不是物理触控，key 更新不是点击；固定高度与 30 行窗口是显式业务策略，安装在已加载页面，不是完整应用冷启动。常驻字节取整个原生 page.data，含工具注入的 __webviewId__，报告中位数/min-max并保留原样本；模型、补丁字节和节点数仍严格断言。
 
-[9507 正式成功运行](results/wechat-window-runs/2026-10-13T20-33-16-471Z-d8d6854b/README.md) 完成 612 个正式步骤与 816 次行为核对，SDK exception 0，输入与在线/归档产物前后哈希一致，保留 18 个产物与 16 张截图。5000 行窗口安装 callback 中位数 18 ms / 3273 B，真实节点与绑定均为 30 行；窗口外和隐藏更新 0 提交。此前 9504 完整采样〔已清理〕 在汇总字节断言失败，未执行最终哈希校验；[9505](results/wechat-window-runs/2026-10-13T20-23-47-479Z-6e639c48/run.json) 与 [9506](results/wechat-window-runs/2026-10-13T20-25-48-082Z-428b1caa/run.json) 启动超时，均原样保留失败。一次成功不能证明稳定启动。重连须用 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<封签工程>`，输入变动必须重建。启动诊断命令 `node benchmarks/run-wechat-window-startup-probe.mjs` 只查原生首页与选定页面，`WINDOW_PROBE_ARMS=native-only` 或逗号分隔组名、`WINDOW_PROBE_MINIMAL=1`、`WINDOW_PROBE_SETTINGS_ONLY=1`、`WECHAT_WINDOW_PROBE_PORT` 可配置；结果另写 `wechat-window-startup-probe-runs`，不算性能证据。少量配置缩减后通过不能证明唯一启动根因，详见 [已发生的坑](../.agents/docs/gotchas.md)。
+[9507 正式成功运行](results/wechat-window-runs/2026-10-13T20-33-16-471Z-d8d6854b/README.md) 完成 612 个正式步骤与 816 次行为核对，SDK exception 0，输入与在线/归档产物前后哈希一致，保留 18 个产物与 16 张截图。5000 行窗口安装 callback 中位数 18 ms / 3273 B，真实节点与绑定均为 30 行；窗口外和隐藏更新 0 提交。此前 9504 完整采样〔已清理〕 在汇总字节断言失败，未执行最终哈希校验；[9505](results/wechat-window-runs/2026-10-13T20-23-47-479Z-6e639c48/run.json) 与 [9506](results/wechat-window-runs/2026-10-13T20-25-48-082Z-428b1caa/run.json) 启动超时，均原样保留失败。一次成功不能证明稳定启动。重连须用 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<封签工程>`，输入变动必须重建。启动诊断命令 `node benchmarks/run-wechat-window-startup-probe.mjs` 只查原生首页与选定页面，`WINDOW_PROBE_ARMS=native-only` 或逗号分隔组名、`WINDOW_PROBE_MINIMAL=1`、`WINDOW_PROBE_SETTINGS_ONLY=1`、`WECHAT_WINDOW_PROBE_PORT` 可配置；结果另写 `wechat-window-startup-probe-runs`，不算性能证据。少量配置缩减后通过不能证明唯一启动根因，详见 已发生的坑。
 
 通用绑定编码对照曾由 `npm run benchmark:encoding` 提供（2026-11-11 删除：入口要求除 `src/runtime.ts` 外的被测源码与来源提交哈希一致，源码演进后按其自身守卫不可再运行；语义契约仍由 `tests/encoding.test.mjs` 固定）。它在 `results/encoding-runs/<run>/` 比较相同 harness 下的 eager 与 deferred 运行时：eager 来自 `601ac8b` 父提交的封存源码，夹具哈希和其余被测输入须匹配来源；两组均使用当前固定依赖构建，实际执行并保存归档 bundle。覆盖标量、1000/5000 行、嵌套长字段、背压与 steady，每组每场景三个独立进程各五次正式采样、三轮预热；计时内计数指纹编码，逐样本核对所有写入仍被追踪、单请求在途、最终视图与实际补丁独立重放，跨组读取/提交/字节相同。[正式运行](results/encoding-runs/2026-10-13T20-41-05-247Z-639d492d/README.md) 的 180 个样本通过；5000 行背压 20 次写入编码 20 → 2 次，总耗时 246.58 → 212.24 ms。严格快照仍存在，计数器与 V8/调度噪声未隔离；本测量不覆盖 WXML、设备或列表专用路径。
 
@@ -211,7 +211,7 @@ env -u WECHAT_SKIP_BUILD -u WECHAT_CONNECT \
 - **微信工程封签。** `benchmarks/shared/wechat-evidence.mjs` 先校验构建输入哈希，再往 `miniprogram/app.js` 写一个随机的 `__benchmarkBuild` 标识，并把输入与产物哈希记进工程根目录的 `benchmark-build.json`。连接后 `verifyWeChatBuild()` 断言在跑的 AppService 携带同一个标识；产物快照复制进本次运行目录，构建目录被清掉也不影响后续校验。
 - **后续步骤另开运行。** `openRun()` 只按运行 id 或显式路径读取已有运行，从不创建或修改；真实点击与汇总各自新开 `wechat-ui` / `wechat-render-summary` 运行，并记录它们引用的测量运行 id。
 - **入口回归。** `npm run benchmark:evidence` 跑 `benchmarks/tests/evidence.test.mjs`：运行 id 不可复用、崩溃/半截/完成三种元数据、三个真实进程信号的失败记录（同进程两个未完成运行均收尾，已完成运行保持字节不变）、严格比较的拒绝面、产物快照独立性与错误构建拒绝、五个微信入口失败时不碰归档、重复成功运行彼此隔离（包含密度矩阵）、成功的密度运行只留 `results.json` 不留中途快照、汇总记录源码漂移并拒绝被改动的快照、UI prepare/verify 链。微信控制流测试用 `benchmarks/tests/fixtures/automator.mjs` 这个协议夹具驱动，夹具数据永不归档。
-- **现状核对。** `npm run benchmark:audit` 只读历史报告与各次复跑，保存 `results/evidence-audit-runs/<run>/`：列出输入覆盖、逐键漂移、产物/截图可用性、比较引用及未完成运行。没有哈希的旧文件保留“未知”，不把哈希核对当性能复测。结论与覆盖面见 [性能证据现状](../.agents/docs/evidence-status.md)。
+- **现状核对。** `npm run benchmark:audit` 只读历史报告与各次复跑，保存 `results/evidence-audit-runs/<run>/`：列出输入覆盖、逐键漂移、产物/截图可用性、比较引用及未完成运行。没有哈希的旧文件保留“未知”，不把哈希核对当性能复测。
 
 ## 结果与范围
 
@@ -224,9 +224,9 @@ env -u WECHAT_SKIP_BUILD -u WECHAT_CONNECT \
 - Node 原始结果〔已清理〕：记录环境、精确版本、源码/锁文件哈希、各次时间、setData 次数及 UTF-8 字节。
 - [优化前后对比](results/optimization.md)：优化前的基线原始数据与运行时源码已随 2026-10-20 清理删除，入口不再有默认输入。比较两份报告时显式运行 `node benchmarks/compare-node.mjs <before.json> <after.json>`，写入新的 `results/optimization-runs/<run>/`；环境、依赖、工作负载、adapter、构建与计时规则及调用数/字节都必须可比，不能为通过门槛而放宽检查。`BENCH_RESULTS_DIR` 可指定 Node 报告父目录（相对 `benchmarks/`），其下仍新建运行 id；其他机器需要先建立该机器的基线。
 - 背压验证〔已清理〕：100 条券上连续 20 次单项修改，分别排空响应式队列但扣住原生回调，最后释放并验证最终状态。只比较调用数、数据量及在途数，人为回调延迟不作速度排名。
-- [成本分段诊断](results/costs.md)：独立的控制组/插桩组，定位 `deep`、严格快照、相等性 JSON 与模拟传输成本。每模式 3 个进程 × 5 次采样，源码未修改；不替代排名。下一轮实施建议见 [性能模型](../docs/performance-model.md)。复跑 `npm run benchmark:profile` 写入新的 `results/costs-runs/<run>/`。
+- [成本分段诊断](results/costs.md)：独立的控制组/插桩组，定位 `deep`、严格快照、相等性 JSON 与模拟传输成本。每模式 3 个进程 × 5 次采样，源码未修改；不替代排名。复跑 `npm run benchmark:profile` 写入新的 `results/costs-runs/<run>/`。
 - [扩展三方对比](results/scaling.md)：单项修改扩展到 100/1000/5000 条，同一 Node 计时口径比较 Native、Vue Mini、Solid Mini，并单列预先知道位置的 Native 路径补丁。每项 15 个样本，420 个采样通过最终状态和独立 view 补丁重放校验；原始样本、分位数和哈希见 scaling.json〔已清理〕。该脚本只构建独立的 Node 产物，不写微信项目配置或覆盖原有排名。复跑 `npm run benchmark:scaling` 写入新的 `results/scaling-runs/<run>/`：它只断言“本次测量期间输入与产物未变”；归档对照 `results/node.json` 已清理，2026-11-11 起不再记录对它的漂移。
-- [行投影与数值列实验](results/projection.md)：九组对比，885 个 Node 采样；固定列表的行投影使用相同的七字段校验，比较整页 store 与独立行 store，并增加 Solid/Native 数值列和 Native 路径合并基线。构建前后源码与产物哈希核验；每样本校验最终 host 和实际补丁独立重放。数值列改变视图数据契约，后续已补齐微信模板；实验不支持结构更新、不导出为公开运行时。`benchmark:projection:verify` 同时跑投影、生命周期与归档保护测试，两种条件各一遍。本轮两个 adapter 生命周期源码哈希不同于旧 Node 归档，保留旧数据，不覆盖为新哈希结果。复跑不再改写本报告：`npm run benchmark:projection` 只断言“本次测量期间输入与产物未变”（归档对照已清理，2026-11-11 起不再记录 `baselines` 漂移），结果写入新的 `results/projection-runs/<run>/`。职责边界见 [性能边界与框架设计](../docs/performance-frontier.md)。
+- [行投影与数值列实验](results/projection.md)：九组对比，885 个 Node 采样；固定列表的行投影使用相同的七字段校验，比较整页 store 与独立行 store，并增加 Solid/Native 数值列和 Native 路径合并基线。构建前后源码与产物哈希核验；每样本校验最终 host 和实际补丁独立重放。数值列改变视图数据契约，后续已补齐微信模板；实验不支持结构更新、不导出为公开运行时。`benchmark:projection:verify` 同时跑投影、生命周期与归档保护测试，两种条件各一遍。本轮两个 adapter 生命周期源码哈希不同于旧 Node 归档，保留旧数据，不覆盖为新哈希结果。复跑不再改写本报告：`npm run benchmark:projection` 只断言“本次测量期间输入与产物未变”（归档对照已清理，2026-11-11 起不再记录 `baselines` 漂移），结果写入新的 `results/projection-runs/<run>/`。
 - [列表密集更新交叉点](results/density.md)：公开列表 API 三种提交策略（逐行 `createList.update()`、`createList.replace()`、`bindList` 整表回退）在 100/1000/5000 条 × 1/10%/50%/100% 密度下的中位数、字节与 `setData` 次数，每格 15 样本、3 个独立进程，逐样本重放实际补丁校验独立视图。结论：交叉点落在约 10% 与 50% 之间；`replace()` 在稳定 key 下与逐行更新发出同一稀疏补丁、只多付成本；只有 `bindList` 行身份变化会发整表补丁，字节代价随表长线性增长。该报告结论段曾手写数值，已附勘误；复跑 `npm run benchmark:density` 写入新的 `results/density-runs/<run>/`，不覆盖归档。未测微信渲染与真机。
 - [公开列表 API 对比](results/public-list.md)：与三方对比相同的场景、采样和哈希口径，单独测量公开的 `createList` / `bindList`（声明 key 与展示字段，框架维护行订阅与字段路径补丁），并保留 Native 路径合并参照。100/1000/5000 条改单项的中位数为 0.049/0.095/0.149 ms、每次 24–25 B；1000 条改全部、追加、删除、清空仍整表回退，初始化订阅成本单列。全部为 Node 逻辑层与模拟 callback，未覆盖微信渲染、真机和内存。复跑 `npm run benchmark:list` 写入新的 `results/public-list-runs/<run>/`，不改写本报告（含下面的哈希漂移说明）。
 - [声明列表微信模拟器验证](results/wechat-list/README.md)：独立工程 `.generated/wechat-list`，只含 `native` 全量对照与 `solid-list` 两页，不改动归档的九组渲染证据。逐步对照业务模型并查询真实 WXML 节点（七字段、金额、选中、数量、分支、正宽高），另在 AppService 内逐字记录每次页面级 `setData` 的 key。1000 行改单项 17 (17–18) ms / 24 B 对 native 80 (67–132) ms / 106772 B；1000 行改全部 99 (85–108) ms / 25639 B 对 native 84 (67–88) ms。每格 3 个样本、单一模拟器，未测真机。`npm run benchmark:list:render` 复跑。
@@ -241,7 +241,7 @@ Node 包含响应式调度、快照、真实 JSON stringify/parse 和模拟 setD
 
 ## 当前实现的含义
 
-定向诊断：构建后运行 `node benchmarks/probe-component-observers.mjs`，对照全局/属性子树监听的读取次数、提交、同引用更新和卸载，归档到 `results/component-observers-runs/`，不测原生耗时。`node benchmarks/probe-wechat-compiler-artifact.mjs [app.asar绝对路径]` 只读实际安装包，在隔离 VM 对照四种根路径输入并封签包哈希，归档到 `results/wechat-compiler-artifact-runs/`；不修改工具、不证明真实启动时缺根对象的来源。服务恢复及当前验收见 [PCR](../.agents/docs/evidence-status.md#组件首写与编译错误的当前定位)。
+定向诊断：构建后运行 `node benchmarks/probe-component-observers.mjs`，对照全局/属性子树监听的读取次数、提交、同引用更新和卸载，归档到 `results/component-observers-runs/`，不测原生耗时。`node benchmarks/probe-wechat-compiler-artifact.mjs [app.asar绝对路径]` 只读实际安装包，在隔离 VM 对照四种根路径输入并封签包哈希，归档到 `results/wechat-compiler-artifact-runs/`；不修改工具、不证明真实启动时缺根对象的来源。
 
 安装历史诊断：`WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=已封签工程绝对路径 WECHAT_COLUMN_COMPONENT_PORT=已有端口 node benchmarks/probe-component-install-history.mjs`，只连接既有工具，不启动或重建。默认三组、三轮，比较新页面、先清空、已有 100 行再替换扩到 1000、完整 100 行操作后扩容；每一步均核对模型、真实 WXML/分支、补丁重放及 callback 栅栏，结束核对输入与在线/归档产物。可用逗号列表 `WECHAT_HISTORY_ARMS` / `WECHAT_HISTORY_CASES` 选择受控组；另有 `append-unchanged` 保留前 100 行数据的纯追加对照。结果写入 `results/component-install-history-runs/`，是诊断而非运行时优化前后对比。正式 runner 的 1000 行 install 会替换前 100 行元数据（fixture 种子含 count），不能写作冷启动或纯追加；全局 flush 组仅作实验，不可移入公开运行时。
 

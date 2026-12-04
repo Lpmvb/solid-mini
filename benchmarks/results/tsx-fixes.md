@@ -32,4 +32,4 @@ node benchmarks/probe-wechat-compiler-artifact.mjs
 
 旧错误的实参 `[undefined, '@babel/']` 已捕获，但缺根从哪里进入当时的 main/backend 边界尚无现场记录。旧堆栈是 NW 的 package.nw/core.wxvpkg，当前为 Electron app.asar，新版顺利运行或缓存保护不证明旧版已修复。当前普通缺根/配置读失败均补空串，只有注入非法 truthy 非字符串根才能在该 merge 复现 undefined，不能把注入当原始事实。下一次保留原失败窗口、原构建和端口，捕获 main 返回值、backend 缓存代次/来源、filter 捕获对象与时间；不通过盲目重开、换端口或修改工具制造“已恢复”。
 
-真实输入和手机验收仍受已有环境约束；首帧元数据压缩、5000 行和组件 lists 模拟器覆盖、实验列/窗口集成及发布布局各自仍在 [PCR 待办](../../.agents/docs/work-plan.md#本轮执行与后续保留2026-10-14)。
+真实输入和手机验收仍受已有环境约束；首帧元数据压缩、5000 行和组件 lists 模拟器覆盖、实验列/窗口集成及发布布局各自仍在 PCR 待办。

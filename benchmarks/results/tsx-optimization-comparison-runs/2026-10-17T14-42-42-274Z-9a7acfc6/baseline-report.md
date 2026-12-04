@@ -82,4 +82,4 @@ Hello World同一esbuild配置下的minified业务文件合计：Native 192 B、
 
 [此前通过的四组基线](upstream-tsx-runs/2026-10-17T10-02-42-278Z-2be10fb8/results.json)保留为历史测量，本报告已切换为上述新一轮数据。
 
-[剩余待办按优先级](../../.agents/docs/work-plan.md#当前剩余工作的优先级)。本报告为AI整理，未经人工vouch；历史编译、身份和内存反例保持各自失败状态。
+剩余待办按优先级。本报告为AI整理，未经人工vouch；历史编译、身份和内存反例保持各自失败状态。

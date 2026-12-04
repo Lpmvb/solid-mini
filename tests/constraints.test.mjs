@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { createRequire } from 'node:module';
+import { buildComponent } from '../compiler/index.mjs';
 
 const require = createRequire(import.meta.url);
 const root = new URL('../', import.meta.url);
@@ -68,4 +72,26 @@ test('deep walks go through trackDeep, and the vendor defines performance.now', 
     assert.deepEqual(calls, [], file);
   }
   assert.match(read('compiler/index.mjs'), /typeof performance === "undefined" \? \{ now: function\(\) \{ return Date\.now\(\); \} \}/);
+});
+
+test('a fixed native root with a literal signal paints before JavaScript', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'solid-mini-eager-'));
+  try {
+    const entry = path.join(directory, 'entry.tsx');
+    await writeFile(entry, `import { createSignal } from 'solid-js';
+export default function Native() {
+  const [selected] = createSignal(false);
+  return <view class={selected() ? 'selected' : ''} />;
+}
+`);
+    const built = await buildComponent({ entry, outdir: path.join(directory, 'out') });
+    const js = await readFile(built.javascript, 'utf8');
+    const wxml = await readFile(built.wxml, 'utf8');
+    assert.match(js, /"eager": true/);
+    const rootLine = wxml.trim().split('\n').at(-1);
+    assert.equal(rootLine.includes('__sm.r'), false);
+    assert.equal(rootLine.startsWith('<view '), true);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

@@ -1,6 +1,6 @@
 # 公开列表 API 的 Node 对比
 
-> 历史测量归档：正文数值绑定当次输入与环境，不随复跑更新。源码漂移、覆盖面和新入口见 [性能证据现状](../../.agents/docs/evidence-status.md)；复跑另开运行目录。
+> 历史测量归档：正文数值绑定当次输入与环境，不随复跑更新。复跑另开运行目录。
 
 生成于 2026-10-13T06:46:23.377Z。环境 Apple M2 / v24.21.0。
 
@@ -34,4 +34,4 @@ Production Node + actual JSON serialization/parsing + callback mock; no WeChat r
 
 上表对应本文件所链接的历史测量，不随复跑更新。新的测量写入 `public-list-runs/<run>/`；源码相同也不能把历史耗时重新标记为当前复测。
 
-> 哈希漂移说明（2026-10-13 核对，非测量结果）：本报告记录的 14 个输入哈希键中，当前有两项失配：`package.json`（新增检查和基准脚本）与 `benchmarks/run-list.mjs`（隔离运行目录、记录漂移和运行状态）。其余 12 个已记录输入哈希一致，包括 `src/`、adapter、工作负载与锁文件。这份说明只描述已记录的覆盖面，不代替新 runner 的测量与校验；原始数值和哈希未改写。各次复跑的 `baselines` 独立保存完整逐键漂移，详见 [.agents/docs/gotchas.md](../../.agents/docs/gotchas.md)。
+> 哈希漂移说明（2026-10-13 核对，非测量结果）：本报告记录的 14 个输入哈希键中，当前有两项失配：`package.json`（新增检查和基准脚本）与 `benchmarks/run-list.mjs`（隔离运行目录、记录漂移和运行状态）。其余 12 个已记录输入哈希一致，包括 `src/`、adapter、工作负载与锁文件。这份说明只描述已记录的覆盖面，不代替新 runner 的测量与校验；原始数值和哈希未改写。各次复跑的 `baselines` 独立保存完整逐键漂移。

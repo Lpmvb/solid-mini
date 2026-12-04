@@ -3,8 +3,8 @@
 // The batch entry is the declared write path: callers name the rows and fields that
 // changed, and the list picks a strategy from that metadata -- before it projects rows
 // or builds child paths. A dense batch therefore never pays the per-row patch-building
-// cost that `createList()` pays for every changed row (see docs/performance-frontier.md
-// item 3): it sends one whole-table payload instead of a path per changed field.
+// cost that `createList()` pays for every changed row: it sends one whole-table
+// payload instead of a path per changed field.
 // Validating the named fields still reads exactly those fields; the decision itself
 // reads no row data.
 import { onSettled, runWithOwner } from '@solidjs/signals';

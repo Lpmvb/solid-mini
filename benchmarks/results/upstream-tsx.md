@@ -50,6 +50,6 @@ Hello World全部必需文件：Native 192 B、Vue 23646 B、Solid WXML 46187 B�
 
 ## 剩余工作
 
-最高优先级仍是TSX创建、密集更新及大列表相对WXML的差距；本轮未获得新的可合入性能优化。生成脚本采样说明模板额外工作，但不能把全部差距归因于单个表达式；禁用校验、拆分分支、回退条件传参和空override候选均未采用。递归slot/样式/查询与更深层级验收、helper/vendor体积、Inspector/历史身份/path/内存及设备仍见[优先级清单](../../.agents/docs/work-plan.md#当前剩余工作的优先级)。
+最高优先级仍是TSX创建、密集更新及大列表相对WXML的差距；本轮未获得新的可合入性能优化。生成脚本采样说明模板额外工作，但不能把全部差距归因于单个表达式；禁用校验、拆分分支、回退条件传参和空override候选均未采用。递归slot/样式/查询与更深层级验收、helper/vendor体积、Inspector/历史身份/path/内存及设备仍见优先级清单。
 
 本报告为AI整理，未经人工vouch。递归修正前的[报告副本](tsx-template-boundary-formal-runs/2026-10-18T13-28-03-865Z-df8659b9/previous-upstream-tsx.md)和各原始运行保持不变。

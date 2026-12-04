@@ -61,4 +61,4 @@
 - 四场景入口：[probe-component-mixed-updates.mjs](../probe-component-mixed-updates.mjs)，要求 `WECHAT_CONNECT=1 WECHAT_SKIP_BUILD=1 WECHAT_PROJECT_PATH=<匹配封签工程> WECHAT_COLUMN_COMPONENT_PORT=9573`。默认三轮，`WECHAT_MIXED_ROUNDS` 可为 1–3。
 - 原生计时工程：[build-wechat-component-timing.mjs](../build-wechat-component-timing.mjs)，以 `WECHAT_TIMING_BASE=<已封签工程>` 另建诊断，仅替换 app.js，不修改原工程或工具安装包。
 - 同构建开关：[probe-component-grouping.mjs](../probe-component-grouping.mjs)，使用上述连接参数与计时工程，开关 100 个旧宿主后必还原。诊断结束已另行关闭计时工程并在原 9573 端口打开未插桩的修复候选；这不是编译错误恢复。
-- 未解决的 `path undefined` 来源与排查优先级统一见 [PCR 当前定位](../../.agents/docs/evidence-status.md#组件首写与编译错误的当前定位)；不得借性能通过关闭该问题。
+- 未解决的 `path undefined` 来源与排查优先级统一见 PCR 当前定位；不得借性能通过关闭该问题。

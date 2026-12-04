@@ -172,7 +172,7 @@ await buildApp({
 
 每个原生组件有独立 props、owner、bridge 和本地状态，导入的逻辑函数组件仍共享它的宿主。用户 onAttached 成功后提交组件首帧；onAttached 中的普通业务 signal 写入在随后 Solid settle 可见。抛错取消首帧，detached 清理订阅与 handler；不使用全局 flush。
 
-根元素只用到原生属性和字面量初值的 signal 时，组件没有首帧：WXML 直接读属性绘制，例如 ``class={`coupon ${selected() ? 'selected' : ''} ${props.info.valid ? '' : 'invalid'}`}`` 会编译成 WXML 表达式，`selected` 的值作为宿主数据发送。可下沉的写法是字面量、模板字符串、三元、`!`、`===`/`!==`/`&&`/`||`/`+`/`-`/`*`、`props.a.b` 成员链，以及入口函数顶层 `const [x] = createSignal(字面量)` 的 `x()`（仅根元素所在模板）；其它表达式照常由 JS 计算并发送。这类组件在 JS 运行前就已显示，setup 或 onAttached 抛错时骨架仍可见；属性文字位只接受文字或文字数组（数组显示为拼接文字）。属性内容相等的重复更新不会触发依赖 props 的计算。实现与取舍见[架构记录](../.agents/docs/architecture.md#固定根由wxml绘制)。子组件 triggerEvent 经过微信原生事件绑定到父 JSX handler。
+根元素只用到原生属性和字面量初值的 signal 时，组件没有首帧：WXML 直接读属性绘制，例如 ``class={`coupon ${selected() ? 'selected' : ''} ${props.info.valid ? '' : 'invalid'}`}`` 会编译成 WXML 表达式，`selected` 的值作为宿主数据发送。可下沉的写法是字面量、模板字符串、三元、`!`、`===`/`!==`/`&&`/`||`/`+`/`-`/`*`、`props.a.b` 成员链，以及入口函数顶层 `const [x] = createSignal(字面量)` 的 `x()`（仅根元素所在模板）；其它表达式照常由 JS 计算并发送。这类组件在 JS 运行前就已显示，setup 或 onAttached 抛错时骨架仍可见；属性文字位只接受文字或文字数组（数组显示为拼接文字）。属性内容相等的重复更新不会触发依赖 props 的计算。子组件 triggerEvent 经过微信原生事件绑定到父 JSX handler。
 
 buildApp 支持 appEntry、应用/入口 style 和 JSON config；只有一份 vendor，普通业务模块仍按入口打包。编译完所有入口后，按最终 CJS 中实际保留的 runtime 引用构建导出集合，包含 App 入口；按符号解析，避免同名局部变量污染。namespace 逃逸或动态索引无法静态确定时保留全量导出，flush 始终保留给宿主集成。直接 buildRuntime 默认全量；两个独立应用构建必须字节一致。路由、引用与输出范围被检查，真实路径统一后才判断注册。编译在临时目录完成，失败保留旧产物；所有权清单拒绝覆盖手改文件，仅删除自身旧产物，不承诺磁盘复制失败的多文件事务。
 
@@ -202,4 +202,4 @@ CLI 为 `node compiler/cli.mjs build|watch <config.mjs>`。也可调用 `watchAp
 
 [上一轮](../benchmarks/results/wechat-tsx-performance-runs/2026-10-14T10-01-06-163Z-9002efe4/README.md) TSX 为 124 ms 首次 callback、26 ms / 104 B 单行更新；当前叶补丁字节减少约 30%，这两轮小幅 callback 变化不能排除环境波动。更早首屏重复整表问题的 [204 ms / 183210 B / 2 次](../benchmarks/results/wechat-tsx-performance-runs/2026-10-14T09-54-04-977Z-652c44a2/README.md) 仍保留；当前首屏为一次完整根快照。首帧模板元数据尚未扁平化，TSX 仍比手写原生数据更大。WXML 见证含 RPC 查询等待；暖页面安装不覆盖完整应用冷加载、真机或设备内存。
 
-两页一组件生产示例总计 **64257 B**（排除 map），共享 runtime **121649 → 54667 B（约减少 55%）**，gzip 20343 B。按最终入口实际使用集合裁剪，未知 namespace 使用回退全量，不靠删除公开能力压体积。分项见 tsx.json〔已清理〕，两次独立应用构建字节一致；gzip 只是参考，不是微信上传包。当前四项处理与旧编译问题边界见 [汇总](../benchmarks/results/tsx-fixes.md)，后续见 [PCR 待办](../.agents/docs/work-plan.md#本轮执行与后续保留2026-10-14)。
+两页一组件生产示例总计 **64257 B**（排除 map），共享 runtime **121649 → 54667 B（约减少 55%）**，gzip 20343 B。按最终入口实际使用集合裁剪，未知 namespace 使用回退全量，不靠删除公开能力压体积。分项见 tsx.json〔已清理〕，两次独立应用构建字节一致；gzip 只是参考，不是微信上传包。当前四项处理与旧编译问题边界见 [汇总](../benchmarks/results/tsx-fixes.md)。
