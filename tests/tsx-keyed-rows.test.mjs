@@ -24,6 +24,9 @@ test('a keyed single-attribute native row compiles to a list binding keyed by it
   assert.match(wxml, /<block wx:for="\{\{v0\}\}" wx:key="id"><view info="\{\{item\}\}"><\/view><\/block>/);
   // A second attribute needs a row record: that list keeps its Solid rows.
   assert.match(wxml, /<block wx:for="\{\{c0\.items\}\}" wx:key="k"><view info="\{\{item\.v0\}\}" class="two"><\/view><\/block>/);
+  // A text child is not the stateless attribute shape, so it keeps a Solid row.
+  assert.match(wxml, /<view><template is="\{\{c0\.t\}\}" data="\{\{\.\.\.c0\}\}"\/><\/view>/);
+  assert.doesNotMatch(wxml, /wx:for="\{\{v\d+\}\}" wx:key="id"><view>\{\{item/);
   const g = tsxGuest(output); g.flush();
   assert.deepEqual(rows(g), [{ id: 1, label: 'a' }]);
   assert.deepEqual(g.errors, []);

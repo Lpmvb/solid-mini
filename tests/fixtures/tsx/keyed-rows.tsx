@@ -9,5 +9,6 @@ export default function Page() {
   return <view id="list">
     <For each={rows()} keyed={row => row.id}>{row => <view info={row()} />}</For>
     <For each={plain()} keyed={row => row.id}>{row => <view info={row()} class="two" />}</For>
+    <For each={plain()} keyed={row => row.id}>{row => <view>{row().label}</view>}</For>
   </view>;
 }
