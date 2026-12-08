@@ -61,7 +61,6 @@
     "typescript-compiler": "npm:typescript@6.0.3"
   },
   "devDependencies": {
-    "@types/node": "26.6.5",
     "@vue-mini/core": "1.2.16",
     "miniprogram-automator": "0.12.1",
     "typescript": "7.0.2"

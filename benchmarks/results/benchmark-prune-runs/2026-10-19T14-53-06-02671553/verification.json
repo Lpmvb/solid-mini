@@ -1,8 +1,0 @@
-{
-  "state": "passed",
-  "scope": "Offline retained report hashes, audit aliases, current formal samples/means, archived bundle/screenshot hashes and full-view model replay. No live source/build/SDK or phone validation.",
-  "protectedReportHashes": 1041,
-  "duplicateAliases": 6,
-  "currentSamples": 564,
-  "currentChecksReplayed": 576
-}

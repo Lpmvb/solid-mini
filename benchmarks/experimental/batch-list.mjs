@@ -8,22 +8,14 @@
 // Validating the named fields still reads exactly those fields; the decision itself
 // reads no row data.
 import { onSettled, runWithOwner } from '@solidjs/signals';
+import { utf8Bytes } from '../shared/text-bytes.mjs';
 
 const unsafeNames = new Set(['__proto__', 'prototype', 'constructor']);
 const isName = name => typeof name === 'string' && /^[A-Za-z_$][\w$]*$/.test(name) && !unsafeNames.has(name);
 const isKey = value => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
 const encode = value => JSON.stringify(value);
 export const DEFAULT_NAME = 'listData';
-
-// No Node Buffer dependency: this prototype can also be bundled for AppService.
-export function utf8Bytes(text) {
-  let bytes = 0;
-  for (const char of text) {
-    const point = char.codePointAt(0);
-    bytes += point <= 0x7f ? 1 : point <= 0x7ff ? 2 : point <= 0xffff ? 3 : 4;
-  }
-  return bytes;
-}
+export { utf8Bytes };
 
 function plain(value) {
   if (!value || typeof value !== 'object') return false;

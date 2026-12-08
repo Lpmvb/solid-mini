@@ -1,1 +1,0 @@
-"use strict";var e=require("../vendor/solid-mini.js");(0,e.definePage)(()=>{let t=(0,e.createList)(Array.from({length:__bench.count},(n,r)=>({id:r,value:r})),{key:"id",fields:["value"]});return __bench.update=n=>t.update(Math.floor(__bench.count/2),{value:n}),{lists:{rows:t}}});
