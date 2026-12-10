@@ -98,7 +98,7 @@ definePage(() => {
   let nextId = 2;
 
   return {
-    lists: { items: todos },
+    data: { items: todos },
     methods: {
       add() {
         const id = nextId++;
@@ -115,7 +115,7 @@ definePage(() => {
 });
 ```
 
-`lists` 的键就是 WXML 中的数据名，按普通数组使用：
+`data` 里的列表名就是 WXML 中的数据名，按普通数组使用：
 
 ```xml
 <view wx:for="{{items}}" wx:key="id">
@@ -130,7 +130,7 @@ definePage(() => {
 - 追加、删除、清空、重排、替换先整列表回退，后续单行修改重新回到字段补丁。结构提交会让旧子路径的确认缓存失效，避免用过期下标确认新列表。
 - 行 effect 报错时停止参与补丁并上报 `onError`；原生提交失败会失效子路径确认缓存，下一次用整列表修复。反向更新、迟到 callback、卸载清理与普通 `data` 共用同一个桥接，一次最多一个在途请求。
 
-`data` 与 `lists` 可以同时使用，同一轮 flush 的初始数据合并为一次 `setData`。绑定名、`lists` 名、方法名和组件 property 之间不允许重名。
+列表和普通字段都放在 `data` 里，同一轮 flush 的初始数据合并为一次 `setData`。绑定名、方法名和组件 property 之间不允许重名。
 
 ## 响应式和生命周期约定
 
@@ -149,7 +149,7 @@ setCount(n => n + 1);
 
 `createStore` 使用 draft setter：`setStore(draft => { draft.user.name = '新名字'; })`。传递 `data: { user: () => store.user }` 即可跟踪深层变化；各 binding 独立追踪，store 使用 Solid 的 `deep()` 获取追踪式快照，再完成 JSON 校验和复制。没有共同依赖的 binding 不会因其他字段更新而重读。
 
-组件在 `attached` 内合并提交当前已提交状态的首帧，包含 `data` 与 `lists`，只初始化当前实例，不调用全局 `flush()`。`onAttached` 中的 signal/store 写入仍遵循 Solid 的微任务提交规则，随后合并更新；挂起的数据等就绪后提交，绑定错误通过 `onError` 报告。后续更新与页面初始化继续等待 settle，同一实例最多一个在途 `setData`；同步首写不代表微信视图已完成渲染。
+组件在 `attached` 内合并提交当前已提交状态的首帧，包含普通字段和声明列表，只初始化当前实例，不调用全局 `flush()`。`onAttached` 中的 signal/store 写入仍遵循 Solid 的微任务提交规则，随后合并更新；挂起的数据等就绪后提交，绑定错误通过 `onError` 报告。后续更新与页面初始化继续等待 settle，同一实例最多一个在途 `setData`；同步首写不代表微信视图已完成渲染。
 
 可用 hooks：
 
@@ -183,7 +183,7 @@ setCount(n => n + 1);
 
 1. 严格 TypeScript 类型检查、声明文件生成，以及 `tests/list-types.ts` 的列表 API 正向与负向类型用例。
 2. 当前 151 个使用真实 Solid 2 的 Node 测试，开发与默认构建各跑一遍：65 项运行时/列表/组件/编码/资源测试，以及 86 项 TSX 编译、props/Context、条件/列表挂卸、keyed 行、原生组件、Solid 2 边界与异步、应用/watch/source map、事件与背压回归；包含确定性随机操作重放。
-3. 示例类型检查与原生 JS/WXML/JSON/WXSS 构建；示例首页使用 `createList` 与 `lists` 声明。
+3. 示例类型检查与原生 JS/WXML/JSON/WXSS 构建；示例首页把 `createList` 放在 `data` 里。
 4. 无 DOM、无原生 queueMicrotask 的 VM 冒烟测试，加载实际 CommonJS 产物并操作页面、组件和声明列表。
 5. TSX 示例与 JSX 正负类型用例检查，生成 JS/WXML/JSON；TSX 回归加载实际生成产物，在无 DOM 的 VM 中运行。
 

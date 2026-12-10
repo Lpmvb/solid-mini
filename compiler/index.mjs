@@ -386,7 +386,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       const name = `${prefix}_${templates.length}`;
       const position = templates.length;
       templates.push('');
-      const bindings = [], events = [], children = [], nativeText = [], nativeLists = [], nativeAttrs = [], keyedRows = [];
+      const bindings = [], events = [], children = [], nativeText = [], nativeLists = [], nativeAttrs = [], keyedRows = [], scalarLists = [];
       const state = rootJsx && nodes[0].pos === rootJsx.pos && nodes[0].end === rootJsx.end ? new Map() : undefined;
       const child = (value, inline) => {
         const slot = `c${children.length}`;
@@ -433,6 +433,45 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           || eventNames.has(name) || /^on[A-Z]/.test(name)) return;
         return { key: key.body.name.text, each };
       }
+      /** `<For each={rows}>{row => <text>{row.amount}</text>}</For>` is one text column, not a component per row. */
+      function textColumn(node) {
+        if (!ts.isJsxElement(node)) return;
+        const opening = node.openingElement;
+        if (!nativeForNames.has(opening.tagName.getText(file))) return;
+        let each;
+        for (const attr of opening.attributes.properties) {
+          if (!ts.isJsxAttribute(attr)) return;
+          const name = attr.name.getText(file);
+          if (name === 'each') {
+            if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) return;
+            each = attr.initializer.expression;
+          } else if (name === 'keyed') {
+            const value = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
+            if (!value || value.kind !== ts.SyntaxKind.TrueKeyword) return;
+          } else return;
+        }
+        if (!each) return;
+        const content = meaningfulChildren(node);
+        const callback = content.length === 1 && ts.isJsxExpression(content[0]) && content[0].expression;
+        if (!callback || !ts.isArrowFunction(callback) || callback.parameters.length !== 1
+          || callback.parameters[0].dotDotDotToken || !ts.isIdentifier(callback.parameters[0].name)) return;
+        let body = callback.body;
+        while (ts.isParenthesizedExpression(body)) body = body.expression;
+        if (!ts.isJsxElement(body) || body.openingElement.tagName.getText(file) !== 'text') return;
+        const attrs = [];
+        for (const attr of body.openingElement.attributes.properties) {
+          if (!ts.isJsxAttribute(attr) || !attr.initializer || !ts.isStringLiteral(attr.initializer)) return;
+          const name = attr.name.getText(file);
+          if (eventNames.has(name) || name.startsWith('on') || name.startsWith('wx-') || name === 'wx:for') return;
+          if (!/^[a-z][a-z0-9-]*$/.test(name)) return;
+          const value = literal(attr.initializer);
+          if (value.includes('{{')) return;
+          attrs.push(`${name}="${xml(value)}"`);
+        }
+        const inner = meaningfulChildren(body);
+        if (inner.length !== 1 || !ts.isJsxExpression(inner[0]) || !inner[0].expression) return;
+        return { each, param: callback.parameters[0].name.text, expr: inner[0].expression, attrs };
+      }
       function emit(node) {
         if (ts.isJsxText(node)) {
           // JSX's newline indentation is formatting; same-line spaces survive.
@@ -456,6 +495,29 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         const opening = ts.isJsxElement(node) ? node.openingElement : node;
         const tag = opening.tagName.getText(file);
         if (isComponent(opening.tagName)) {
+          const column = textColumn(node);
+          if (column) {
+            const slot = `v${bindings.length}`;
+            const list = id('__sm_list');
+            const mapped = f.createCallExpression(f.createPropertyAccessExpression(list, 'map'), undefined, [
+              f.createArrowFunction(undefined, undefined, [
+                f.createParameterDeclaration(undefined, undefined, id(column.param)),
+              ], undefined, f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), expression(column.expr)),
+            ]);
+            bindings.push([slot, f.createArrowFunction(undefined, undefined, [], undefined,
+              f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+                f.createVariableStatement(undefined, f.createVariableDeclarationList([
+                  f.createVariableDeclaration(list, undefined, undefined, expression(column.each)),
+                ], ts.NodeFlags.Const)),
+                f.createReturnStatement(f.createConditionalExpression(
+                  f.createCallExpression(f.createPropertyAccessExpression(id('Array'), 'isArray'), undefined, [list]),
+                  f.createToken(ts.SyntaxKind.QuestionToken), mapped,
+                  f.createToken(ts.SyntaxKind.ColonToken), f.createArrayLiteralExpression())),
+              ], true))]);
+            scalarLists.push([slot, f.createTrue()]);
+            const attrs = column.attrs.length ? ` ${column.attrs.join(' ')}` : '';
+            return `<text wx:for="{{${slot}}}" wx:for-item="item"${attrs}>{{item}}</text>`;
+          }
           const value = logicalComponent(node);
           const inline = nativeForBody(node, value);
           if (inline?.key !== undefined) {
@@ -542,8 +604,8 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       templates[position] = `<template name="${name}">${body}</template>`;
       if (state) eager = !bindings.length && !children.length && !propDeclarations.length;
       const optional = [object(nativeText), object(nativeLists), object(nativeAttrs),
-        object([...state ?? []].map(([key, accessor]) => [key, id(accessor)])), object(keyedRows)];
-      const used = [nativeText.length, nativeLists.length, nativeAttrs.length, state?.size, keyedRows.length].findLastIndex(Boolean) + 1;
+        object([...state ?? []].map(([key, accessor]) => [key, id(accessor)])), object(keyedRows), object(scalarLists)];
+      const used = [nativeText.length, nativeLists.length, nativeAttrs.length, state?.size, keyedRows.length, scalarLists.length].findLastIndex(Boolean) + 1;
       const value = f.createCallExpression(id('__sm_template'), undefined,
         [str(name), object(bindings), object(events), object(children), ...optional.slice(0, used)]);
       return propDeclarations.length ? f.createCallExpression(arrow(f.createBlock([

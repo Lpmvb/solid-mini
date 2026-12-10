@@ -273,3 +273,38 @@ export default function Page() {
   g.unload(); tap(initial[0].e0); assert.deepEqual(plain(g.state.taps), ['b', 'a']);
   assert.deepEqual(g.errors, []);
 });
+
+test('a plain text column compiles to one wx:for and patches changed indexes', async () => {
+  const entry = path.join(directory, 'column.tsx');
+  await writeFile(entry, `import { For, createStore } from 'solid-js';
+export default function Page() {
+  const [rows, setRows] = createStore([{ id: 1, amount: 0 }, { id: 2, amount: 4 }]);
+  Object.assign(globalThis.__test, {
+    one: () => setRows(draft => { draft[1].amount = 9; }),
+    all: () => setRows(draft => { for (const row of draft) row.amount++; }),
+    grow: () => setRows(draft => { draft.push({ id: 3, amount: 1 }); }),
+  });
+  return <view>
+    <For each={rows}>{row => <text class="n">{row.amount}</text>}</For>
+    <For each={rows} fallback={<text>none</text>}>{row => <text>{row.amount}</text>}</For>
+  </view>;
+}`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'column'),
+    development: process.execArgv.includes('--conditions=development') });
+  const wxml = await readFile(output.wxml, 'utf8');
+  assert.match(wxml, /<text wx:for="\{\{v0\}\}" wx:for-item="item" class="n">\{\{item\}\}<\/text>/);
+  assert.equal([...wxml.matchAll(/wx:for-item="item"/g)].length, 1);
+  assert.match(wxml, /<text>none<\/text>/);
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [0, 4]);
+  const start = g.patches.length;
+  g.call('one'); g.flush();
+  assert.equal(g.patches.length, start + 1);
+  assert.equal(g.patches.at(-1)['__sm.v0[1]'], 9);
+  g.call('all'); g.flush();
+  assert.deepEqual(g.patches.at(-1)['__sm.v0'], [1, 10]);
+  g.call('grow'); g.flush();
+  assert.deepEqual(g.patches.at(-1)['__sm.v0'], [1, 10, 1]);
+  g.unload();
+  assert.deepEqual(g.errors, []);
+});

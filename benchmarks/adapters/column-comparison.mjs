@@ -69,7 +69,7 @@ export function registerPage(arm) {
     const [read, setRows] = createSignal([]);
     let current = [], keys = [];
     return {
-      lists: { listData: list ?? bindList(read, schema) },
+      data: { listData: list ?? bindList(read, schema) },
       methods: {
         tapBenchmark(key) {
           if (!keys.includes(key)) return false;

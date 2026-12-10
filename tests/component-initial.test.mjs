@@ -36,7 +36,7 @@ test('component mounts one local frame after attached without flushing other own
     const empty = createList([], fields);
     onCleanup(() => { cleanup++; });
     onAttached(() => { instance.change(); list.update(2, { amount: 22 }); });
-    return { data: { title }, lists: { items: list, empty }, methods: { change: () => setTitle('attached') } };
+    return { data: { title, items: list, empty }, methods: { change: () => setTitle('attached') } };
   } });
   const c = host();
   component.lifetimes.attached.call(c.instance);
@@ -143,7 +143,7 @@ test('initial list backpressure merges structure and data, and detach cancels sa
     list = createList(rows(), fields);
     const [flag, setFlag] = createSignal(false);
     onCleanup(() => { cleanup++; });
-    return { data: { flag }, lists: { items: list }, methods: { toggle: () => setFlag(value => !value) } };
+    return { data: { flag, items: list }, methods: { toggle: () => setFlag(value => !value) } };
   } });
   const c = host(); component.lifetimes.attached.call(c.instance);
   const toggle = c.instance.toggle;
@@ -165,7 +165,7 @@ test('invalid initial data and rows report errors and recover without poisoning 
   defineComponent({ onError: error => errors.push(error), setup() {
     const [value, write] = createSignal(NaN); setValue = write;
     const [amount, change] = createSignal(Infinity); setAmount = change;
-    return { data: { value }, lists: { items: bindList(() => [{ id: 1, get amount() { return amount(); } }], fields) } };
+    return { data: { value, items: bindList(() => [{ id: 1, get amount() { return amount(); } }], fields) } };
   } });
   const c = host(); component.lifetimes.attached.call(c.instance); flush();
   assert.equal(errors.length, 2); assert.equal(c.patches.length, 0);
@@ -203,7 +203,7 @@ test('failed initial native frame retries all channels on a later update and ign
   defineComponent({ onError: error => errors.push(error), setup() {
     list = createList(rows(), fields);
     const [count, write] = createSignal(0); setCount = write;
-    return { data: { count }, lists: { items: list } };
+    return { data: { count, items: list } };
   } });
   const c = host(); const send = c.instance.setData;
   c.instance.setData = function (patch, done) {

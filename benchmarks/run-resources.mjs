@@ -62,11 +62,11 @@ async function worker(mode) {
       api.onCleanup(() => { cleanups++; });
       const rows = coupons(n);
       if (mode === 'create-list') return {
-        lists: { listData: api.createList(rows, { key: 'id', fields: ['type', 'city', 'limit', 'amount', 'valid', 'date'] }) },
+        data: { listData: api.createList(rows, { key: 'id', fields: ['type', 'city', 'limit', 'amount', 'valid', 'date'] }) },
       };
       const [read] = api.createSignal(rows);
       if (mode === 'bind-list') return {
-        lists: { listData: api.bindList(read, { key: 'id', fields: ['type', 'city', 'limit', 'amount', 'valid', 'date'] }) },
+        data: { listData: api.bindList(read, { key: 'id', fields: ['type', 'city', 'limit', 'amount', 'valid', 'date'] }) },
       };
       return { data: { listData: read } };
     }, { onError(error) { throw error; } });

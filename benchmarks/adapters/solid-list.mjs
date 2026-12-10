@@ -9,7 +9,7 @@ export function registerPage() {
     const listData2 = createList([], schema);
     const [show2, setShow2] = createSignal(false);
     let nextId = 0;
-    return { lists: { listData, listData2 }, data: { show2 }, methods: {
+    return { data: { show2, listData, listData2 }, methods: {
       resetBenchmark(value) {
         listData.replace(value.listData); listData2.replace(value.listData2);
         nextId = value.listData.length; setShow2(value.show2);

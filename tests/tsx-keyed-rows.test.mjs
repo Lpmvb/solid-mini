@@ -79,6 +79,15 @@ test('invalid rows are reported and the host keeps the last valid list', () => {
   assert.deepEqual(step(g, () => g.call('set', [a, { id: 2, label: 'b' }])), ['__sm.v0[1]']);
 });
 
+test('a store field edit sends that row, not the rest of the list', () => {
+  const g = tsxGuest(output); g.flush();
+  const keys = step(g, () => g.call('bump'));
+  assert.equal(keys.length, 1);
+  assert.match(keys[0], /\[\d+\]$/);
+  assert.equal(g.patches.at(-1)[keys[0]].label, 'b');
+  assert.deepEqual(g.errors, []);
+});
+
 test('a failed request resends its rows and unload stops updates', () => {
   const g = tsxGuest(output); g.flush();
   const a = { id: 1, label: 'a' }, b = { id: 2, label: 'b' };

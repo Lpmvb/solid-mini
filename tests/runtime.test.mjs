@@ -20,7 +20,18 @@ function host({ delayed = false, properties } = {}) {
     ...(properties ? { properties } : {}),
     setData(patch, done) {
       patches.push(JSON.parse(JSON.stringify(patch)));
-      Object.assign(this.data, patch);
+      for (const [key, value] of Object.entries(patch)) {
+        const parts = key.split(/\.|\[|\]/).filter(Boolean);
+        let target = this.data;
+        for (let i = 0; i < parts.length - 1; i++) {
+          const part = parts[i];
+          if (target[part] == null || typeof target[part] !== 'object') {
+            target[part] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+          }
+          target = target[part];
+        }
+        target[parts[parts.length - 1]] = value;
+      }
       if (delayed) callbacks.push(done);
       else done?.();
     },
@@ -96,6 +107,21 @@ test('unchanged top-level bindings are omitted', () => {
   p.unload();
 });
 
+test('a store array edit sends the changed field path', () => {
+  let setRows;
+  const p = page(() => {
+    const [rows, write] = createStore([{ id: 1, amount: 10 }, { id: 2, amount: 20 }]);
+    setRows = write;
+    return { data: { rows: () => rows } };
+  });
+  p.load(); flush();
+  setRows(draft => { draft[0].amount = 11; }); flush();
+  assert.deepEqual(p.patches[1], { 'rows[0].amount': 11 });
+  setRows(draft => { draft.push({ id: 3, amount: 30 }); }); flush();
+  assert.deepEqual(p.patches[2], { rows: [{ id: 1, amount: 11 }, { id: 2, amount: 20 }, { id: 3, amount: 30 }] });
+  p.unload();
+});
+
 test('nested store mutation is tracked and previous snapshots remain immutable', () => {
   let mutate;
   const p = page(() => {
@@ -104,9 +130,9 @@ test('nested store mutation is tracked and previous snapshots remain immutable',
     return { data: { profile: () => profile } };
   });
   p.load(); flush();
-  const first = p.instance.data.profile;
+  const first = structuredClone(p.instance.data.profile);
   mutate(); flush();
-  assert.deepEqual(p.patches[1], { profile: { user: { name: 'B' }, tags: ['x', 'y'] } });
+  assert.deepEqual(p.patches[1], { 'profile.user.name': 'B', 'profile.tags': ['x', 'y'] });
   assert.equal(first.user.name, 'A');
   p.unload();
 });
@@ -402,7 +428,7 @@ test('store additions, deletions, array structure and nested accessors stay reac
   mutate(); setName('B'); flush();
   assert.deepEqual(p.patches[1], { rows: [{ id: 1, value: 2 }, { id: 2, value: 3 }], info: { name: 'B', added: null } });
   assert.deepEqual(JSON.parse(JSON.stringify(firstRows)), [{ id: 1, value: null }]);
-  setName('C'); flush(); assert.deepEqual(p.patches[2], { info: { name: 'C', added: null } });
+  setName('C'); flush(); assert.deepEqual(p.patches[2], { 'info.name': 'C' });
   p.unload();
 });
 
@@ -416,11 +442,11 @@ test('plain objects containing nested stores and dynamic dependencies stay react
     return { data: { wrapped: () => ({ selected: useLeft() ? left : right }) } };
   });
   p.load(); flush(); update('left', 1); flush();
-  assert.deepEqual(p.patches[1], { wrapped: { selected: { count: 1 } } });
+  assert.deepEqual(p.patches[1], { 'wrapped.selected.count': 1 });
   select(false); flush(); update('left', 2); flush();
   assert.equal(p.patches.length, 3);
   update('right', 11); flush();
-  assert.deepEqual(p.patches[3], { wrapped: { selected: { count: 11 } } });
+  assert.deepEqual(p.patches[3], { 'wrapped.selected.count': 11 });
   p.unload();
 });
 

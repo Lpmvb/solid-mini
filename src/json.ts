@@ -6,11 +6,13 @@ export function checkKey(key: string): void {
 }
 
 /** Copy in the tracked compute phase; never retain mutable inputs as sent data. */
-export function snapshot(value: unknown, seen = new Set<object>()): unknown {
+export function snapshot(value: unknown, seen?: Set<object>): unknown {
   if (value === undefined || value === null) return null;
   if (typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value !== 'object') throw new TypeError('Data bindings must contain JSON values');
+  // Scalars return before this allocation. A Set per number dominated list updates.
+  if (!seen) seen = new Set();
   if (seen.has(value)) throw new TypeError('Circular data binding');
   const proto = Object.getPrototypeOf(value);
   if (!Array.isArray(value) && proto !== Object.prototype && proto !== null) {

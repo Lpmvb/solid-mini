@@ -41,7 +41,7 @@ defineComponent({
     const value = () => props.row ??
       { ...props.meta, amount: props.scalar ? props.amount : props.hot?.amount };
     return lists
-      ? { data: { revision: () => 0 }, lists: { items: bindList(() => [value()],
+      ? { data: { revision: () => 0, items: bindList(() => [value()],
           { key: 'id', fields: ['id', 'type', 'city', 'limit', 'amount', 'valid', 'date'] }) } }
       : { data: { revision: () => 0, value } };
   },

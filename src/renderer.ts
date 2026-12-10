@@ -85,6 +85,34 @@ function keyedRowsOf(value: unknown, rowKey: string, sent?: Map<unknown, unknown
   }
   return { rows, byKey };
 }
+/** A text column is already one array of display values. Keep a number or string array as-is. */
+function scalarColumn(value: unknown): unknown[] {
+  if (value == null || value === false) return [];
+  if (!Array.isArray(value)) throw new TypeError('A text list needs an array');
+  for (let i = 0; i < value.length; i++) {
+    const item = value[i];
+    if (typeof item === 'string') continue;
+    if (typeof item === 'number') {
+      if (!Number.isFinite(item)) throw new TypeError('Data bindings must contain JSON values');
+      continue;
+    }
+    if (item == null || typeof item === 'boolean') return scalarColumnNormalized(value);
+    throw new TypeError('Native property text must be text or arrays of text');
+  }
+  return value;
+}
+function scalarColumnNormalized(value: unknown[]): unknown[] {
+  const rows = new Array(value.length);
+  for (let i = 0; i < value.length; i++) {
+    const item = value[i];
+    if (item != null && !['string', 'number', 'boolean'].includes(typeof item)) {
+      throw new TypeError('Native property text must be text or arrays of text');
+    }
+    if (typeof item === 'number' && !Number.isFinite(item)) throw new TypeError('Data bindings must contain JSON values');
+    rows[i] = textValue(item);
+  }
+  return rows;
+}
 function validateChildren(value: unknown): void {
   if (Array.isArray(value)) { value.forEach(validateChildren); return; }
   if (value && typeof value === 'object' && marker in value) return;
@@ -105,6 +133,8 @@ export interface Template {
   readonly nativeLists: Record<string, string>;
   /** Bindings whose value is a list of rows WXML keys by this field of each row. */
   readonly keyedRows: Record<string, string>;
+  /** Bindings whose value is one column of text, rendered with wx:for. */
+  readonly scalarLists: Record<string, boolean>;
   readonly nativeAttrs: Record<string, Read>;
   readonly state: Record<string, Read>;
 }
@@ -115,7 +145,8 @@ export interface NativeRoot { data?: Record<string, unknown>; eager?: boolean }
 export function template(name: string, bindings: Record<string, Read>,
   events: Record<string, EventRead>, children: Record<string, Read>,
   nativeText: Record<string, Read> = {}, nativeLists: Record<string, string> = {},
-  nativeAttrs: Record<string, Read> = {}, state: Record<string, Read> = {}, keyedRows: Record<string, string> = {}): Template | Read<Template> {
+  nativeAttrs: Record<string, Read> = {}, state: Record<string, Read> = {}, keyedRows: Record<string, string> = {},
+  scalarLists: Record<string, boolean> = {}): Template | Read<Template> {
   const boundary = readsBoundary();
   if (boundary) {
     children = Object.fromEntries(Object.entries(children).map(([slot, read]) => {
@@ -123,13 +154,14 @@ export function template(name: string, bindings: Record<string, Read>,
       return [slot, () => value];
     }));
   }
-  const node: Template = { [marker]: true, name, owner: getOwner(), bindings, events, children, nativeText, nativeLists, nativeAttrs, state, keyedRows };
+  const node: Template = { [marker]: true, name, owner: getOwner(), bindings, events, children, nativeText, nativeLists, nativeAttrs, state, keyedRows, scalarLists };
   if (!boundary) return node;
   // Solid's boundaries resolve accessors, but cannot see through opaque WXML
   // records. Read their lazy slots before exposing the record to the host.
   return createMemo(() => {
     for (const slot in bindings) {
       if (slot in keyedRows) keyedRowsOf(bindings[slot]!(), keyedRows[slot]!);
+      else if (slot in scalarLists) scalarColumn(bindings[slot]!());
       else snapshot(bindings[slot]!());
     }
     for (const read of Object.values(events)) {
@@ -453,11 +485,8 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
               const read = node.bindings[slot]!;
               const rowKey = node.keyedRows[slot];
               if (rowKey !== undefined) {
-                // A list of stateless native rows is data, not components: one
-                // deep read, then only the rows whose content changed are copied
-                // and sent. Unchanged rows keep their sent snapshot.
-                // Validation and copying happen in the tracked read, like every other
-                // binding, so boundaries see their errors; it only reads committed state.
+                // One read of the whole list. Bulk edits stay one pass; unchanged rows
+                // keep the snapshot already sent.
                 let rows: unknown[] | undefined;
                 let byKey = new Map<unknown, unknown>();
                 observeBinding(() => keyedRowsOf(trackDeep(read()), rowKey, byKey), next => {
@@ -467,13 +496,36 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                     for (let i = 0; i < next.rows.length; i++) if (rows[i] !== next.rows[i]) dirty++;
                     if (!dirty) { byKey = next.byKey; return; }
                   }
-                  // Kept rows stay in place: send the changed and appended ones by index.
                   const grown = dirty > 0 && dirty < next.rows.length;
                   if (grown) for (let i = 0; i < next.rows.length; i++) if (rows![i] !== next.rows[i]) mark(`.${slot}[${i}]`);
                   rows = next.rows;
                   byKey = next.byKey;
                   record[slot] = rows;
                   if (!grown) mark('.' + slot);
+                }, bindingError, true);
+                continue;
+              }
+              if (node.scalarLists[slot]) {
+                let previous: unknown[] | undefined;
+                observeBinding(() => scalarColumn(read()), next => {
+                  if (!mounted) return;
+                  if (previous && previous.length === next.length) {
+                    let dirty = 0;
+                    for (let i = 0; i < next.length; i++) if (previous[i] !== next[i]) dirty++;
+                    if (!dirty) return;
+                    record[slot] = next;
+                    if (dirty < next.length) {
+                      for (let i = 0; i < next.length; i++) if (previous[i] !== next[i]) mark(`.${slot}[${i}]`);
+                      previous = next;
+                      return;
+                    }
+                    previous = next;
+                    mark('.' + slot);
+                    return;
+                  }
+                  previous = next;
+                  record[slot] = next;
+                  mark('.' + slot);
                 }, bindingError, true);
                 continue;
               }

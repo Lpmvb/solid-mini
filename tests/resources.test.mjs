@@ -18,7 +18,7 @@ for (const kind of ['page', 'component']) {
         sources.push(write);
         return { id, get amount() { metrics.reads++; return amount(); } };
       });
-      return { lists: { items: bindList(() => rows, { key: 'id', fields: ['amount'] }) },
+      return { data: { items: bindList(() => rows, { key: 'id', fields: ['amount'] }) },
         methods: { advance() { sources[sources.length - 1](100); } } };
     };
     if (kind === 'page') {

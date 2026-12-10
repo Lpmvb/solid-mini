@@ -49,7 +49,7 @@ test('declared lists and data share initial commit and sparse batched updates', 
   const p = page(() => {
     list = createList(fixture(), options);
     const [title, write] = createSignal('before'); setTitle = write;
-    return { lists: { items: list }, data: { title } };
+    return { data: { title, items: list } };
   });
   flush();
   assert.deepEqual(p.patches, [{ title: 'before', items: fixture() }]);
@@ -67,7 +67,7 @@ test('new row subscriptions settle before a structural frame and scalar are subm
   const p = page(() => {
     list = createList(fixture(), options);
     const [flag, set] = createSignal(false); setFlag = set;
-    return { lists: { items: list }, data: { flag } };
+    return { data: { flag, items: list } };
   });
   flush();
   list.append({ id: 3, amount: 30, label: 'C' });
@@ -87,7 +87,7 @@ test('one row update reads only its declared fields, with no full source rescan'
     });
     write = stores[500].setValue;
     const rows = stores.map(item => item.row);
-    return { lists: { items: bindList(() => { sourceReads++; return rows; }, { key: 'id', fields: ['amount'] }) } };
+    return { data: { items: bindList(() => { sourceReads++; return rows; }, { key: 'id', fields: ['amount'] }) } };
   });
   flush(); assert.equal(sourceReads, 1); assert.ok(reads.every(value => value === 1));
   write(9); flush();
@@ -101,7 +101,7 @@ test('nested declared fields track deeply and sent snapshots remain immutable', 
   let write;
   const p = page(() => {
     const [state, set] = createStore({ rows: [{ id: 1, info: { tags: ['A'] }, private: 1 }] }); write = set;
-    return { lists: { items: bindList(() => state.rows, { key: 'id', fields: ['info'] }) } };
+    return { data: { items: bindList(() => state.rows, { key: 'id', fields: ['info'] }) } };
   });
   flush();
   write(draft => { draft.rows[0].private++; }); flush(); assert.equal(p.patches.length, 1);
@@ -113,7 +113,7 @@ test('nested declared fields track deeply and sent snapshots remain immutable', 
 
 test('initial in-flight list retains changes and reversions until acknowledgment', () => {
   let list;
-  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+  const p = page(() => ({ data: { items: list = createList(fixture(), options) } }), true);
   flush();
   list.update(1, { amount: 11 }); flush();
   list.update(1, { amount: 10 }); list.update(2, { amount: 22 }); flush();
@@ -127,7 +127,7 @@ test('initial in-flight list retains changes and reversions until acknowledgment
 
 test('append, delete, truncate and reorder supersede pending child paths', () => {
   let list;
-  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+  const p = page(() => ({ data: { items: list = createList(fixture(), options) } }), true);
   flush();
   list.update(1, { amount: 11 }); flush();
   list.append({ id: 3, amount: 30, label: 'C' }); list.update(3, { amount: 31 }); flush();
@@ -148,7 +148,7 @@ test('append, delete, truncate and reorder supersede pending child paths', () =>
 
 test('a child request in flight cannot acknowledge a later structural revision', () => {
   let list;
-  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+  const p = page(() => ({ data: { items: list = createList(fixture(), options) } }), true);
   flush(); p.release();
   list.update(1, { amount: 11 }); flush();
   const oldDone = p.callbacks.shift();
@@ -165,7 +165,7 @@ test('a child request in flight cannot acknowledge a later structural revision',
 test('same-key replacement reuses subscriptions and new objects stay input-isolated', () => {
   let list;
   const input = fixture();
-  const p = page(() => ({ lists: { items: list = createList(input, options) } }));
+  const p = page(() => ({ data: { items: list = createList(input, options) } }));
   flush();
   const row = list.rows()[0];
   input[0].amount = 999;
@@ -183,7 +183,7 @@ test('external same-key row replacement subscribes the new row and disposes the 
     const [newRow, writeNew] = createStore({ ...fixture()[0], amount: 100 }); newWrite = writeNew;
     const [rows, setRows] = createSignal([oldRow]);
     replace = () => setRows([newRow]);
-    return { lists: { items: bindList(rows, options) } };
+    return { data: { items: bindList(rows, options) } };
   });
   flush();
   replace(); flush();
@@ -200,7 +200,7 @@ test('failed native write repairs latest full state and ignores failed callbacks
   const p = page(() => {
     list = createList(fixture(), options);
     const [flag, set] = createSignal(false); setFlag = set;
-    return { lists: { items: list }, data: { flag } };
+    return { data: { flag, items: list } };
   }, true);
   flush(); p.release();
   const original = p.instance.setData;
@@ -226,7 +226,7 @@ test('failed initial list retries on an unrelated scalar change', () => {
   let set;
   const p = page(() => {
     const [flag, write] = createSignal(false); set = write;
-    return { lists: { items: createList(fixture(), options) }, data: { flag } };
+    return { data: { flag, items: createList(fixture(), options) } };
   });
   const original = p.instance.setData;
   p.instance.setData = () => { throw Error('offline'); };
@@ -239,7 +239,7 @@ test('duplicate keys in external lists use full-list fallback and recover sparse
   let write;
   const p = page(() => {
     const [rows, set] = createStore([{ id: 1, amount: 10 }, { id: 1, amount: 20 }]); write = set;
-    return { lists: { items: bindList(() => rows, { key: 'id', fields: ['amount'] }) } };
+    return { data: { items: bindList(() => rows, { key: 'id', fields: ['amount'] }) } };
   });
   flush(); write(draft => { draft[1].amount = 21; }); flush();
   assert.deepEqual(p.patches[1], { items: [{ id: 1, amount: 10 }, { id: 1, amount: 21 }] });
@@ -253,7 +253,7 @@ test('non-path field names remain literal fields through full-list fallback', ()
   let write;
   const p = page(() => {
     const [rows, set] = createStore([{ id: 1, 'a.b': 2 }]); write = set;
-    return { lists: { items: bindList(() => rows, { key: 'id', fields: ['a.b'] }) } };
+    return { data: { items: bindList(() => rows, { key: 'id', fields: ['a.b'] }) } };
   });
   flush(); write(draft => { draft[0]['a.b'] = 3; }); flush();
   assert.deepEqual(p.patches[1], { items: [{ id: 1, 'a.b': 3 }] }); p.unload();
@@ -262,7 +262,7 @@ test('non-path field names remain literal fields through full-list fallback', ()
 test('helper rejects ambiguous keys and invalid patches without corrupting pending state', () => {
   assert.throws(() => createList([{ id: 1 }, { id: 1 }], { key: 'id', fields: [] }), /Duplicate/);
   let list;
-  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }));
+  const p = page(() => ({ data: { items: list = createList(fixture(), options) } }));
   flush();
   list.update(1, { amount: 11 });
   assert.throws(() => list.update(1, { id: 7, amount: 99 }), /cannot change/);
@@ -281,7 +281,7 @@ test('invalid row stalls a structural frame, while independent bindings update a
   const p = page(() => {
     const [rows, set] = createStore([{ id: 1, amount: Infinity }]); write = set;
     const [flag, setValue] = createSignal(false); setFlag = setValue;
-    return { lists: { items: bindList(() => rows, { key: 'id', fields: ['amount'] }) }, data: { flag } };
+    return { data: { flag, items: bindList(() => rows, { key: 'id', fields: ['amount'] }) } };
   });
   flush(); assert.equal(p.errors.length, 1); assert.deepEqual(p.patches, [{ flag: false }]);
   write(draft => { draft[0].amount = 1; }); flush();
@@ -294,18 +294,17 @@ test('invalid row stalls a structural frame, while independent bindings update a
 
 test('configuration rejects collisions, unsafe fields and forged declarations', () => {
   for (const setup of [
-    () => ({ lists: { items: {} } }),
-    () => ({ lists: { 'items[0]': createList([], options) } }),
-    () => ({ lists: { items: createList([], options) }, data: { items: () => [] } }),
-    () => ({ lists: { items: createList([], options) }, methods: { items() {} } }),
-    () => ({ lists: { items: bindList(() => [], { key: 'id', fields: ['__proto__'] }) } }),
+    () => ({ data: { items: {} } }),
+    () => ({ data: { 'items[0]': createList([], options) } }),
+    () => ({ data: { items: createList([], options) }, methods: { items() {} } }),
+    () => ({ data: { items: bindList(() => [], { key: 'id', fields: ['__proto__'] }) } }),
   ]) assert.throws(() => page(setup), TypeError);
   assert.throws(() => createList(Array(2), options), /rows must be objects/);
 });
 
 test('unmount cancels row subscriptions and old callbacks across reopen of same host', () => {
   let list;
-  const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+  const p = page(() => ({ data: { items: list = createList(fixture(), options) } }), true);
   flush(); const previous = list; const oldDone = p.callbacks.shift();
   previous.update(1, { amount: 11 }); flush(); p.unload();
   p.native.onLoad.call(p.instance, {}); flush();
@@ -317,13 +316,13 @@ test('unmount cancels row subscriptions and old callbacks across reopen of same 
 });
 
 test('unmount before initial flush emits nothing', () => {
-  const p = page(() => ({ lists: { items: createList(fixture(), options) } }));
+  const p = page(() => ({ data: { items: createList(fixture(), options) } }));
   p.unload(); flush(); assert.deepEqual(p.patches, []);
 });
 
 test('component property lists follow replacement and stop on detached', () => {
   defineComponent({ properties: { source: Array }, setup(props) {
-    return { lists: { items: bindList(() => props.source, options) } };
+    return { data: { items: bindList(() => props.source, options) } };
   } });
   const native = definition, p = host();
   p.instance.properties = { source: fixture() };
@@ -340,7 +339,7 @@ test('deterministic mixed updates replay correctly through delayed acknowledgmen
   for (const seed of [1, 17, 12345]) {
     let list, randomState = seed, nextId = 3, expected = fixture();
     const random = max => { randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0; return randomState % max; };
-    const p = page(() => ({ lists: { items: list = createList(fixture(), options) } }), true);
+    const p = page(() => ({ data: { items: list = createList(fixture(), options) } }), true);
     flush();
     for (let step = 0; step < 160; step++) {
       const operation = random(5);

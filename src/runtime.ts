@@ -2,8 +2,8 @@ import { createContext, createRoot, createSignal, getContext, getObserver, getOw
   runWithOwner, setContext, type Accessor } from '@solidjs/signals';
 import { observeBinding, trackDeep } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
-import { checkKey, snapshot } from './json.js';
-import { checkList, connectList, type ListBinding } from './list-binding.js';
+import { checkKey, isPathKey, snapshot } from './json.js';
+import { connectList, isList, type ListBinding } from './list-binding.js';
 
 export type MiniEvent<D = unknown> = {
   type: string;
@@ -12,13 +12,12 @@ export type MiniEvent<D = unknown> = {
   target?: { dataset: Record<string, unknown> };
 };
 export type Query = Record<string, string | undefined>;
-export type DataSources = Record<string, Accessor<unknown>>;
+/** An accessor is ordinary data. A createList or bindList value is a declared list. */
+export type DataSources = Record<string, Accessor<unknown> | ListBinding>;
 export type Methods = Record<string, (...args: any[]) => unknown>;
 export interface Bindings {
-  /** Explicit accessors: a function here is data, never an event handler. */
+  /** Accessors and declared lists. A function is data, never an event handler. */
   data?: DataSources;
-  /** Optional declared lists with framework-owned row subscriptions and patches. */
-  lists?: Record<string, ListBinding>;
   methods?: Methods;
 }
 export interface MiniInstance {
@@ -58,9 +57,8 @@ const reservedMethods = new Set([
   'triggerEvent', 'selectComponent', 'selectAllComponents', 'getPageId', 'groupSetData', 'animate', 'clearAnimation',
 ]);
 
-type BindingValue = { data: unknown; encoded?: string };
+type BindingValue = { data: unknown };
 const isScalar = (data: unknown) => data === null || typeof data !== 'object';
-const encoded = (value: BindingValue): string => value.encoded ??= JSON.stringify(value.data);
 
 const isContainer = (value: unknown): value is Record<string, unknown> => {
   if (value === null || typeof value !== 'object') return false;
@@ -85,6 +83,37 @@ function copyData(value: unknown): unknown {
   const result: Record<string, unknown> = {};
   for (const key of Object.keys(value)) result[key] = copyData(value[key]);
   return result;
+}
+
+const sameScalar = (a: unknown, b: unknown) => Object.is(a, b) || (a === 0 && b === 0);
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+/** Field edits become `rows[i].amount`. A length change, a new or removed key, or an unsafe key replaces that parent. */
+function diffInto(path: string, prev: unknown, next: unknown, patch: Record<string, unknown>): void {
+  if (prev === next || (sameScalar(prev, next) && (prev === null || typeof prev !== 'object'))) return;
+  if (Array.isArray(prev) || Array.isArray(next)) {
+    if (!Array.isArray(prev) || !Array.isArray(next) || prev.length !== next.length) {
+      patch[path] = next;
+      return;
+    }
+    for (let i = 0; i < next.length; i++) diffInto(`${path}[${i}]`, prev[i], next[i], patch);
+    return;
+  }
+  if (!isPlainObject(prev) || !isPlainObject(next)) {
+    patch[path] = next;
+    return;
+  }
+  const prevKeys = Object.keys(prev);
+  const nextKeys = Object.keys(next);
+  if (prevKeys.length !== nextKeys.length
+    || nextKeys.some(key => !isPathKey(key) || !Object.prototype.hasOwnProperty.call(prev, key))) {
+    patch[path] = next;
+    return;
+  }
+  for (const key of nextKeys) diffInto(`${path}.${key}`, prev[key], next[key], patch);
 }
 
 function readValue(read: Accessor<unknown>): BindingValue {
@@ -143,23 +172,18 @@ function mount(
       currentScope = scope;
       try { bindings = setup(); }
       finally { currentScope = previous; }
-      const sources = bindings?.data ?? {};
-      const lists = bindings?.lists ?? {};
-      for (const [key, read] of Object.entries(sources)) {
+      const reads: Record<string, Accessor<unknown>> = {};
+      const lists: Record<string, ListBinding> = {};
+      for (const [key, value] of Object.entries(bindings?.data ?? {})) {
         checkKey(key);
-        if (typeof read !== 'function') throw new TypeError(`data.${key} must be an accessor`);
         if (host.properties && key in host.properties) throw new TypeError(`Data shadows property: ${key}`);
-      }
-      for (const [key, list] of Object.entries(lists)) {
-        checkKey(key);
-        checkList(list);
-        if (key in sources || (host.properties && key in host.properties)) {
-          throw new TypeError(`List shadows an existing binding or property: ${key}`);
-        }
+        if (isList(value)) lists[key] = value;
+        else if (typeof value === 'function') reads[key] = value;
+        else throw new TypeError(`data.${key} must be an accessor`);
       }
       for (const [key, method] of Object.entries(bindings?.methods ?? {})) {
         checkKey(key);
-        if (reservedMethods.has(key) || key in sources || key in lists || key in host) {
+        if (reservedMethods.has(key) || key in reads || key in lists || key in host) {
           throw new TypeError(`Method shadows an existing binding or native member: ${key}`);
         }
         if (typeof method !== 'function') throw new TypeError(`methods.${key} must be a function`);
@@ -171,25 +195,36 @@ function mount(
         Object.defineProperty(host, key, { value: installed, configurable: true, writable: true });
       }
       const owner = getOwner();
-      if (!Object.keys(sources).length && !Object.keys(lists).length) return;
+      if (!Object.keys(reads).length && !Object.keys(lists).length) return;
       const bridge = sync = createBridge(host, report);
       connectBindings = () => runWithOwner(owner, () => {
-        for (const [key, read] of Object.entries(sources)) {
+        for (const [key, read] of Object.entries(reads)) {
           let latest: BindingValue;
           let acknowledged: BindingValue | undefined;
           const channel: Channel = {
             prepare() {
               const sent = latest;
-              if (acknowledged) {
-                if (isScalar(sent.data)) {
-                  if (sent.data === acknowledged.data) return;
-                } else if (!isScalar(acknowledged.data) && encoded(sent) === encoded(acknowledged)) return;
+              const previous = acknowledged?.data;
+              if (previous === undefined) {
+                return {
+                  patch: { [key]: sent.data },
+                  acknowledge() { acknowledged = sent; },
+                  failed() { acknowledged = undefined; },
+                };
               }
-              // Stable snapshots are validated in the tracked phase. Encode only
-              // the frame being prepared, so backpressure can discard intermediates.
-              if (!isScalar(sent.data)) encoded(sent);
+              if (isScalar(sent.data) || isScalar(previous)) {
+                if (isScalar(sent.data) && isScalar(previous) && sameScalar(sent.data, previous)) return;
+                return {
+                  patch: { [key]: sent.data },
+                  acknowledge() { acknowledged = sent; },
+                  failed() { acknowledged = undefined; },
+                };
+              }
+              const patch: Record<string, unknown> = {};
+              diffInto(key, previous, sent.data, patch);
+              if (!Object.keys(patch).length) return;
               return {
-                patch: { [key]: sent.data },
+                patch,
                 acknowledge() { acknowledged = sent; },
                 failed() { acknowledged = undefined; },
               };

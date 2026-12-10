@@ -12,8 +12,7 @@ export function registerPage() {
     const listData2 = createList([], { key: 'id', fields });
     const [show2, setShow2] = createSignal(false);
     return {
-      lists: { listData, listData2 },
-      data: { show2 },
+      data: { show2, listData, listData2 },
       methods: {
         resetBenchmark(value) {
           listData.replace(value.listData);

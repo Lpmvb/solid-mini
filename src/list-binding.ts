@@ -14,8 +14,12 @@ export function createListBinding(connect: Connector): ListBinding {
   return binding;
 }
 
+export function isList(value: unknown): value is ListBinding {
+  return !!value && typeof value === 'object' && listBrand in value && connectors.has(value as ListBinding);
+}
+
 export function checkList(binding: ListBinding): void {
-  if (!connectors.has(binding)) throw new TypeError('lists bindings must come from createList or bindList');
+  if (!isList(binding)) throw new TypeError('List bindings must come from createList or bindList');
 }
 
 export function connectList(name: string | (() => string), binding: ListBinding, bridge: Bridge,

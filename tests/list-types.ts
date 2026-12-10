@@ -8,7 +8,7 @@ list.append({ id: 1, amount: 10, info: { label: 'A' } });
 list.update(1, row => ({ amount: row.amount + 1 }));
 list.replace([]);
 bindList(list.rows, { key: 'id', fields: ['amount'] });
-definePage(() => ({ lists: { coupons: list } }));
+definePage(() => ({ data: { coupons: list } }));
 // @ts-expect-error key type is numeric
 list.update('1', { amount: 2 });
 // @ts-expect-error keys are changed only by replace
@@ -21,5 +21,5 @@ bindList(list.rows, { key: 'id', fields: ['missing'] });
 list.rows().push({ id: 1, amount: 1, info: { label: 'A' } });
 // @ts-expect-error nested readonly fields
 list.rows()[0].info.label = 'B';
-// @ts-expect-error ordinary accessors and declared lists have distinct bindings
-definePage(() => ({ data: { coupons: list } }));
+// @ts-expect-error data values are accessors or declared lists
+definePage(() => ({ data: { coupons: { id: 1 } } }));

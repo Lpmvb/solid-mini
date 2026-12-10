@@ -4,7 +4,7 @@ const schema = { key: 'id', fields: ['type', 'city', 'limit', 'amount', 'valid',
 export function registerPage() {
   definePage(() => {
     const listData = createList([], schema);
-    return { lists: { listData }, methods: {
+    return { data: { listData }, methods: {
       resetBenchmark(value) { listData.replace(value.listData); },
       applyBenchmark(operation) {
         if (operation.type !== 'dense') throw new Error(`Unknown operation: ${operation.type}`);

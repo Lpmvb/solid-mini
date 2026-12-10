@@ -462,7 +462,7 @@ definePage(() => {
 <button bindtap="increment">增加</button>
 ```
 
-`data` 每项都必须是 accessor，常量也要写 `() => value`；事件放 `methods`。声明列表用 `lists: { items: tasks }`，WXML 通过 `wx:for="{{items}}" wx:key="id"` 使用。data/list/method/property 名不能冲突，方法不能覆盖原生成员。
+`data` 里，普通值必须是 accessor，常量也要写 `() => value`；`createList` / `bindList` 直接放在同一个 `data` 里。事件放 `methods`。列表在 WXML 里通过 `wx:for="{{items}}" wx:key="id"` 使用。绑定名、方法名和 property 名不能冲突，方法不能覆盖原生成员。
 
 这一路径的构建仍参考现有[计数器构建](../scripts/build-example.mjs)与 [README API](../README.md#页面)；**TSX 的 buildApp 不是现成的任意 WXML 源码复制构建器**。
 

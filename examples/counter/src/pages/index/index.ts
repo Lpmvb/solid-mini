@@ -13,8 +13,7 @@ definePage(query => {
   onShow(() => { setVisits(n => n + 1); });
 
   return {
-    data: { count, double, step, visits },
-    lists: { items: todos },
+    data: { count, double, step, visits, items: todos },
     methods: {
       increment() { setCount(n => n + 1); },
       reset() { setCount(0); },

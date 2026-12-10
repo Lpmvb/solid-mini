@@ -6,7 +6,7 @@ export function registerPage() {
   definePage(() => {
     const [rows, setRows] = createSignal([]);
     let current = [];
-    return { lists: { listData: bindList(rows, schema) }, methods: {
+    return { data: { listData: bindList(rows, schema) }, methods: {
       resetBenchmark(value) { current = value.listData.map(row => ({ ...row })); setRows(current); },
       applyBenchmark(operation) {
         if (operation.type !== 'dense') throw new Error(`Unknown operation: ${operation.type}`);
