@@ -1,8 +1,0 @@
-{
-  "pages": ["pages/index/index"],
-  "window": {
-    "navigationBarTitleText": "Solid Mini",
-    "navigationBarBackgroundColor": "#f6f8fa",
-    "navigationBarTextStyle": "black"
-  }
-}

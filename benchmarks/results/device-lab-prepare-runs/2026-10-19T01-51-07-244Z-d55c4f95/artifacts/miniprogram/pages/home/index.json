@@ -1,6 +1,0 @@
-{
-  "usingComponents": {
-    "progress-card": "/components/progress/index",
-    "sm-internal-node": "./index.recursive/index"
-  }
-}

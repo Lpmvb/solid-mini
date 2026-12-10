@@ -4,7 +4,7 @@
 
 2026-10-20 用户进一步要求“历史数据删掉吧”，删除已被当前轮次替代的原始数据，包括旧成功/失败/中断快照、旧视图核对、历史源码/构建副本及临时目录备份，不再为这些数据打包备份。历史目录只保留简短 Markdown 报告和根级 `run.json`；原运行状态不改写，报告中的原始文件链接可能已经失效，不能再声称完整重放旧轮次。
 
-清理删除 79,574 个文件/链接，普通文件内容约 7.64 GiB；`du -sh benchmarks` 从 8.2G 降至约 372M（包括目录占用），结果目录约 368M。当前正式基准的完整数据占约 318 MiB，是保留内容的主要部分。
+清理删除 79,574 个文件/链接，普通文件内容约 7.64 GiB；`du -sh benchmarks` 从 8.2G 降至约 372M（包括目录占用），结果目录约 368M。当时正式基准的完整数据约占 318 MiB。2026-12-10 又删掉了那次四组正式运行里的 `checks/` 原始逐样本载荷（约 258 MiB、576 个文件）；该运行的汇总表、`run.json`、截图和其余归档说明仍在。GitHub 上早先提交里的 `results.json`（58 MB）和 `startup.json`（52 MB）不在当前文件里，仍留在历史提交中。
 
 完整保留最新四组正式 TSX/WXML/Vue/Native 对比、两轮安卓实测，以及这两份当前报告直接引用的审计/准备/检查运行，共 16 个运行目录。保留集与清理范围见 [cleanup.json](results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/cleanup.json)，删除清单记录路径、大小、SHA-256（符号链接记录目标），不保存被删除的内容。[当前保留数据核对](results/benchmark-history-cleanup-runs/2026-10-20T08-36-00Z/verification.json)只验证当前数据完整性与正式基准模型，不表示重跑了微信模拟器、真机或旧诊断。
 
@@ -12,11 +12,11 @@
 
 依赖旧录制/SDK源码的 `benchmarks/tests/inspector-*.test.mjs` 已随 inspector 诊断候选于 2026-11-11 删除（见下文），`benchmark:projection:verify` 两种条件各 261 项全部通过。这不是把失败测试标成通过：被测代码与测试一并移除。独立 `benchmark:evidence` 不依赖历史录制。
 
-此前 2026-10-19 从约 23 GiB 精简至 8.2 GiB，记录见 [prune.json](results/benchmark-prune-runs/2026-10-19T14-53-06-02671553/prune.json)。当时的 1,041 份报告哈希/6 个去重链接核对描述当时状态；后续历史数据删除后不可再直接重跑那份历史验证脚本。
+此前 2026-10-19 从约 23 GiB 精简至 8.2 GiB。当时的 1,041 份报告哈希/6 个去重链接核对描述当时状态；后续历史数据删除后不可再直接重跑那份历史验证脚本。该次删除清单 `prune.json` 已于 2026-12-10 去掉。
 
 ## 临时产物清理与恢复
 
-2026-10-19 已移除 `.generated/`、`wechat-test/`、`wechat/miniprogram/` 和 6 份成功运行的重复 `progress.json`，原清理清单见 [cleanup.json](results/benchmark-cleanup-runs/2026-10-19T12-33-17-86016839/cleanup.json)。当时保存的 `temporary-workspaces.tar.gz` 已在 2026-10-20 的历史数据清理中删除，不能再从它恢复临时 SDK 捕获或旧脚本。
+2026-10-19 已移除 `.generated/`、`wechat-test/`、`wechat/miniprogram/` 和 6 份成功运行的重复 `progress.json`。当时保存的 `temporary-workspaces.tar.gz` 已在 2026-10-20 的历史数据清理中删除，不能再从它恢复临时 SDK 捕获或旧脚本。该次清理清单已于 2026-12-10 去掉。
 
 新测量继续使用仓库中的原入口重新构建；旧运行中的工程绝对路径属于历史记录，不保证可直接重连。`.generated/` 也可能包含唯一材料，日常清理仍不能仅凭忽略目录名就将其视作可重建缓存；本轮删除由用户明确的历史数据清理授权覆盖。
 

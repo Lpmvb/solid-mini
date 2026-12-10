@@ -1,2 +1,0 @@
-<view>组件计数：{{value}}</view>
-<button bindtap="increment">{{hint}}</button>
