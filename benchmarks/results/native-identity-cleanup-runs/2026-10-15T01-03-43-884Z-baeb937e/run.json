@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T01-03-43-884Z-baeb937e",
-  "startedAt": "2026-10-15T01:03:43.887Z",
-  "state": "failed",
-  "error": "Error: AssertionError [ERR_ASSERTION]: Live view must deliver callbacks for the controlled withheld-resolution test\n\n0 !== 2\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-native-identity-cleanup.mjs:93:10\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-native-identity-cleanup.mjs:141:21",
-  "finishedAt": "2026-10-15T01:03:54.877Z"
-}

@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T06-59-30-705Z-f12e8434",
-  "startedAt": "2026-10-15T06:59:30.709Z",
-  "state": "failed",
-  "error": "Error: AssertionError [ERR_ASSERTION]: Observe one actual navigator call\n\n0 !== 1\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/capture-wechat-route-input.mjs:108:12\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/capture-wechat-route-input.mjs:133:72",
-  "finishedAt": "2026-10-15T06:59:34.891Z"
-}

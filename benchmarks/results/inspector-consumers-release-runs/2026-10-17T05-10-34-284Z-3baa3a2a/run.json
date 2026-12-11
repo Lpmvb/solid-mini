@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-17T05-10-34-284Z-3baa3a2a",
-  "startedAt": "2026-10-17T05:10:34.289Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: {\"columnNumber\":63,\"exception\":{\"className\":\"ReferenceError\",\"description\":\"ReferenceError: getCurrentPages is not defined\\n    at <anonymous>:2:64\\n    at <anonymous>:6:103\",\"objectId\":\"-8152809125054055681.17.2\",\"subtype\":\"error\",\"type\":\"object\"},\"exceptionId\":1,\"lineNumber\":1,\"scriptId\":\"22698\",\"stackTrace\":{\"callFrames\":[{\"columnNumber\":63,\"functionName\":\"\",\"lineNumber\":1,\"scriptId\":\"22698\",\"url\":\"\"},{\"columnNumber\":102,\"functionName\":\"\",\"lineNumber\":5,\"scriptId\":\"22698\",\"url\":\"\"}]},\"text\":\"Uncaught\"}\n    at evaluate (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/release-audited-inspector-consumers.mjs:85:7)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/release-audited-inspector-consumers.mjs:87:22",
-  "finishedAt": "2026-10-17T05:10:34.979Z"
-}

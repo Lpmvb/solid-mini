@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T02-18-12-500Z-c13b469b",
-  "startedAt": "2026-10-16T02:18:12.503Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: {\"columnNumber\":35,\"exception\":{\"className\":\"TypeError\",\"description\":\"TypeError: Cannot read properties of undefined (reading '_inspectee')\\n    at <anonymous>:1:36\\n    at <anonymous>:2:85\",\"objectId\":\"-8868454656657381258.8.2\",\"subtype\":\"error\",\"type\":\"object\"},\"exceptionId\":1,\"lineNumber\":0,\"scriptId\":\"206\",\"stackTrace\":{\"callFrames\":[{\"columnNumber\":35,\"functionName\":\"\",\"lineNumber\":0,\"scriptId\":\"206\",\"url\":\"\"},{\"columnNumber\":84,\"functionName\":\"\",\"lineNumber\":1,\"scriptId\":\"206\",\"url\":\"\"}]},\"text\":\"Uncaught\"}\n    at evaluate (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-component-engine-transport.mjs:55:5)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-component-engine-transport.mjs:66:21",
-  "finishedAt": "2026-10-16T02:18:12.753Z"
-}

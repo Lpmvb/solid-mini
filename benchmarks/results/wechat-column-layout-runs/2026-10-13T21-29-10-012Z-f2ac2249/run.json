@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-13T21-29-10-012Z-f2ac2249",
-  "startedAt": "2026-10-13T21:29:10.014Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Independent wire replay\n+ actual - expected\n\n  {\n-   __webviewId__: 2,\n    listData: [\n      {\n        amount: 19,\n        city: '北京',\n        date: '2020-8-2',\n\n    at checkLayoutSample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-column-layout.mjs:145:10)\n    at accept (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-layout.mjs:55:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-layout.mjs:66:9",
-  "finishedAt": "2026-10-13T21:29:29.952Z"
-}

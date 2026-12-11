@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T11-51-19-820Z-ff497b31",
-  "startedAt": "2026-10-16T11:51:19.828Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'failed'\n- 'complete'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-inspector-context-bridge.mjs:17:45",
-  "finishedAt": "2026-10-16T11:51:19.835Z"
-}

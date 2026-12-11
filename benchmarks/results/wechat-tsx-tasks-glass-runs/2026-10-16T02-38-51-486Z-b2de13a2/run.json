@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T02-38-51-486Z-b2de13a2",
-  "startedAt": "2026-10-16T02:38:51.491Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(patches.some(patch => Object.keys(patch).some(key => /\\.items\\[0\\]\\.node$/.test(key))))\n\n    at verifyTasks (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/tsx-tasks.mjs:57:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-tasks-glass.mjs:74:3",
-  "finishedAt": "2026-10-16T02:39:04.602Z"
-}

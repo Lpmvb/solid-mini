@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T16-46-29-033Z-d8940e42",
-  "startedAt": "2026-10-15T16:46:29.035Z",
-  "state": "failed",
-  "error": "Error: Failed to launch wechat web devTools, please make sure http port is open\n    at Launcher.launch (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Launcher.js:1:2457)\n    at async Automator.launch (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Automator.js:1:1406)\n    at async bounded (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-appservice.mjs:6:12)\n    at async launchOrConnectWeChat (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-launch.mjs:95:12)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-glass-easel-observation-abba.mjs:114:22",
-  "finishedAt": "2026-10-15T16:48:12.561Z"
-}

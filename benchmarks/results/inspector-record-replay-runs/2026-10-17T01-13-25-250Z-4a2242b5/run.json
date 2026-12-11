@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-17T01-13-25-250Z-4a2242b5",
-  "startedAt": "2026-10-17T01:13:25.252Z",
-  "state": "failed",
-  "error": "Error: Native recording/replay incomplete: record-tap\n    at wait (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-record-replay.mjs:126:11)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-record-replay.mjs:138:5",
-  "finishedAt": "2026-10-17T01:13:56.142Z"
-}

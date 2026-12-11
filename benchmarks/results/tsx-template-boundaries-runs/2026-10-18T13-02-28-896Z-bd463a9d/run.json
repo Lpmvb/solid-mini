@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-18T13-02-28-896Z-bd463a9d",
-  "startedAt": "2026-10-18T13:02:28.898Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'a:0',\n-   'b:0',\n-   'c:0'\n- ]\n\n    at check (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-tsx-boundaries.mjs:48:198)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-tsx-boundaries.mjs:51:16",
-  "finishedAt": "2026-10-18T13:02:43.992Z"
-}

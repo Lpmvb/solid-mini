@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-14T09-46-10-794Z-ec3c6ad6",
-  "startedAt": "2026-10-14T09:46:10.796Z",
-  "state": "failed",
-  "error": "Error: ENOENT: no such file or directory, open '/Users/lpmvb/ai-code/solid-mini/<stdin>'\n    at async open (node:internal/fs/promises:1345:25)\n    at async readFile (node:internal/fs/promises:1996:14)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/evidence.mjs:99:39\n    at async Promise.all (index 42)\n    at async hashFiles (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/evidence.mjs:98:29)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:36:28",
-  "finishedAt": "2026-10-14T09:46:10.966Z"
-}

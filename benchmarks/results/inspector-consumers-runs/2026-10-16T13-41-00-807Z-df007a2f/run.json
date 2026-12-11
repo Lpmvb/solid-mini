@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T13-41-00-807Z-df007a2f",
-  "startedAt": "2026-10-16T13:41:00.811Z",
-  "state": "failed",
-  "error": "Error: Native setData callback pending for submitted job 0\n    at apply (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-consumers.mjs:187:11)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-consumers.mjs:207:28",
-  "finishedAt": "2026-10-16T13:41:30.521Z"
-}

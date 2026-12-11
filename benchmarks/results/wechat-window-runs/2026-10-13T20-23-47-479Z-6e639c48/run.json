@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-13T20-23-47-479Z-6e639c48",
-  "startedAt": "2026-10-13T20:23:47.481Z",
-  "state": "failed",
-  "error": "Error: Probe via CLI timed out after 10000 ms\n    at Timeout.<anonymous> (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-appservice.mjs:7:39)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)",
-  "finishedAt": "2026-10-13T20:24:47.137Z"
-}

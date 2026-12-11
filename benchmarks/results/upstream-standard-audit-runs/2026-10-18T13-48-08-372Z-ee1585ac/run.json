@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-18T13-48-08-372Z-ee1585ac",
-  "startedAt": "2026-10-18T13:48:08.386Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /tests 6\\b/. Input:\n\n'✔ protocol preserves upstream histories, background creation, and local selection setup (0.65875ms)\\n' +\n  '✔ summary uses all three arithmetic samples and does not turn missing callbacks into zero (0.295ms)\\n' +\n  '✔ target callback timer remains distinct from the all-component completion barrier (31.391291ms)\\n' +\n  '✔ sealed upstream project executes every sequential page workload with identical data and native whole-array patches (4252.176667ms)\\n' +\n  '✔ engine experiments opt in globally and reject unknown engines before creating a project (100.615917ms)\\n' +\n  '✔ WXML article conversion preserves inline whitespace without changing JSX or attributes (22.587917ms)\\n' +\n  '✔ TSX upstream fixture preserves all sequential histories, visible props, local selection and disposal (3390.776875ms)\\n' +\n  'ℹ tests 7\\n' +\n  'ℹ suites 0\\n' +\n  'ℹ pass 7\\n' +\n  'ℹ fail 0\\n' +\n  'ℹ cancelled 0\\n' +\n  'ℹ skipped 0\\n' +\n  'ℹ todo 0\\n' +\n  'ℹ duration_ms 8020.69775\\n'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-upstream-standard.mjs:122:55",
-  "finishedAt": "2026-10-18T13:48:11.220Z"
-}

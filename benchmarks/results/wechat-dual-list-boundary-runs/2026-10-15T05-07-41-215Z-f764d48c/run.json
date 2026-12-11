@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T05-07-41-215Z-f764d48c",
-  "startedAt": "2026-10-15T05:07:41.222Z",
-  "state": "failed",
-  "error": "Error: Error: Uncaught Error: List panel native callback barrier timed out\n    at Connection.onMessage (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Connection.js:1:985)\n    at Transport.emit (node:events:514:28)\n    at WebSocket.<anonymous> (/Users/lpmvb/ai-code/solid-mini/node_modules/miniprogram-automator/out/Transport.js:1:220)\n    at WebSocket.onMessage (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/event-target.js:120:16)\n    at WebSocket.emit (node:events:514:28)\n    at Receiver.receiverOnMessage (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/websocket.js:807:20)\n    at Receiver.emit (node:events:514:28)\n    at Receiver.dataMessage (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/receiver.js:448:14)\n    at Receiver.getData (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/receiver.js:377:17)\n    at Receiver.startLoop (/Users/lpmvb/ai-code/solid-mini/node_modules/ws/lib/receiver.js:158:22)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat-dual-list-boundary.mjs:168:72",
-  "finishedAt": "2026-10-15T05:07:54.207Z"
-}

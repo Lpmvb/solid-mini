@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-18T02-26-33-484Z-8fb7945f",
-  "startedAt": "2026-10-18T02:26:33.485Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ 0\n- -0\n\n    at file:///private/tmp/solid-mini-scalar-guard-values.mjs:39:41",
-  "finishedAt": "2026-10-18T02:26:35.084Z"
-}

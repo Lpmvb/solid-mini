@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-18T12-29-34-902Z-61ec4d9d",
-  "startedAt": "2026-10-18T12:29:34.904Z",
-  "state": "failed",
-  "error": "TypeError: openWeChatProject is not a function\n    at file:///private/tmp/solid-mini-static-dom.mjs:13:13",
-  "finishedAt": "2026-10-18T12:29:34.957Z"
-}

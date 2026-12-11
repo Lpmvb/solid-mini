@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-17T00-54-36-395Z-a3d6c76c",
-  "startedAt": "2026-10-17T00:54:36.403Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: leaf-style: complete row projection\n+ actual - expected\n\n  [\n    {\n+     color: 'rgb(0, 0, 0)',\n-     color: 'rgb(170, 187, 204)',\n      height: '43px',\n+     key: '',\n-     key: 'a',\n      text: 'changed'\n    },\n-   {\n-     color: 'rgb(17, 34, 51)',\n-     height: '37px',\n-     key: 'b',\n-     text: 'beta'\n-   }\n  ]\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-inspector-consumers.mjs:167:14",
-  "finishedAt": "2026-10-17T00:54:36.446Z"
-}

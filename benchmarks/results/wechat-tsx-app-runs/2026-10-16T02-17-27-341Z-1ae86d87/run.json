@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T02-17-27-341Z-1ae86d87",
-  "startedAt": "2026-10-16T02:17:27.344Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Page CSS crossed isolated component boundary\n+ actual - expected\n\n+ undefined\n- 'rgb(255, 255, 255)'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:164:10",
-  "finishedAt": "2026-10-16T02:17:27.424Z"
-}

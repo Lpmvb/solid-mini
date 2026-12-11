@@ -8,7 +8,7 @@ import { createListBinding, type ListBinding } from './list-binding.js';
 import { isPathKey, snapshot, unsafeNames, type ValueSnapshot } from './json.js';
 
 export type { ListBinding } from './list-binding.js';
-export { checkList, connectList } from './list-binding.js';
+export { connectList } from './list-binding.js';
 
 export type ListKey = string | number;
 type ReadonlyRow<T> = T extends object ? { readonly [P in keyof T]: ReadonlyRow<T[P]> } : T;

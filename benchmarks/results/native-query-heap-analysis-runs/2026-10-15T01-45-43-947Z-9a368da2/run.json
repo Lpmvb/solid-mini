@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T01-45-43-947Z-9a368da2",
-  "startedAt": "2026-10-15T01:45:43.959Z",
-  "state": "failed",
-  "error": "Error: AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(strings.length > 1000)\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/analyze-native-query-heap.mjs:63:34\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/analyze-native-query-heap.mjs:113:70",
-  "finishedAt": "2026-10-15T01:45:49.525Z"
-}

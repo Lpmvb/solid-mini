@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-17T09-56-09-572Z-c2b6d3f4",
-  "startedAt": "2026-10-17T09:56:09.579Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'running'\n- 'failed'\n\n    at file:///private/tmp/solid-mini-interrupt-performance.mjs:4:659",
-  "finishedAt": "2026-10-17T09:56:10.961Z"
-}

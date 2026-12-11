@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T02-23-19-602Z-52bab305",
-  "startedAt": "2026-10-16T02:23:19.606Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(evidence.toolingDrift.every(file => mutable.includes(file)))\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx-app.mjs:62:5",
-  "finishedAt": "2026-10-16T02:23:19.613Z"
-}

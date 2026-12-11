@@ -37,6 +37,3 @@ export function snapshot(value: unknown, seen?: Set<object>): unknown {
 }
 
 export type ValueSnapshot = { data: unknown; encoded: string };
-export function valueSnapshot(data: unknown): ValueSnapshot {
-  return { data, encoded: JSON.stringify(data) };
-}

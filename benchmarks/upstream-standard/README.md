@@ -55,7 +55,7 @@ it does not delete sandbox files, alter the workload, or add capture time to the
 
 ## Separate TSX comparison
 
-`node benchmarks/prepare-upstream-tsx.mjs` builds and seals four arms without opening WeChat.
+`npm run benchmark:upstream -- --tsx ...` builds and seals the TSX comparison arms (see package scripts).
 Its production-artifact VM check replays all seven histories (48 checks including the two selection setups),
 compares every rendered coupon prop in order against the independent oracle, and checks local selection/disposal.
 Mock callbacks and manually mounted selection components do not establish real WXML layout, navigation or performance.

@@ -1,8 +1,0 @@
-{
-  "runId": "2026-10-17T04-55-35-811Z-0b1aef5f",
-  "startedAt": "2026-10-17T04:55:35.816Z",
-  "state": "failed",
-  "error": "Error: Missing full check evidence\n    at file:///Users/lpmvb/ai-code/solid-mini/[eval1]:14:71",
-  "exitCode": 1,
-  "finishedAt": "2026-10-17T04:55:35.863Z"
-}

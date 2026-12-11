@@ -1,8 +1,0 @@
-{
-  "runId": "2026-11-11T00-45-39-388Z-4348ddae",
-  "startedAt": "2026-11-11T00:45:39.391Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Benchmark inputs or bundles changed during measurement\n+ actual - expected\n\n  {\n+   'package-lock.json': 'a93495a634a9a7cd4f456123e9eb7bae3f00897ff3b69fe04b5cd26ff6ec49d5',\n+   'src/bridge.ts': '1ca3a231d62220a9f92d76f7d6cfa2f6a89be76be49d1e11250bbff5c862b291',\n+   'src/index.ts': '06595741b84b3c2133482da6b7c28078649f76d3593817f9bddb92d645afb103',\n-   'package-lock.json': 'd705c5eb842f4c205a360eb1cfc7217f7713c75fb1769f5fc186c01ca84fb8b3',\n-   'src/bridge.ts': '4f0eef81d847af1043b6b0f2e9a953aa2b3e4e98449ee7400e702ef56caf0bec',\n-   'src/index.ts': '3fbe141efa6134c06b0cf0dc6fea96aa3ab681e8c9b815d800d5742d284f71e3',\n    'src/json.ts': '0968e59260c47b27068ad169fadf18696f44c30ed380a6eccb5d9b5a29e4ae15',\n+   'src/list.ts': '845e4f823a5582b58f398793d7862a415e4ff62281961889f8240d68419bd735'\n-   'src/list.ts': '7eea714da0a139e3438dccbfd999954dec3737c518a676d347ac74da53891981'\n  }\n\n    at verifyHashes (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/evidence.mjs:98:10)\n    at async eagerSource (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-encoding.mjs:47:3)\n    at async buildArms (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-encoding.mjs:52:34)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-encoding.mjs:180:22",
-  "exitCode": 1,
-  "finishedAt": "2026-11-11T00:45:39.392Z"
-}
