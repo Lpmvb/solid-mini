@@ -232,3 +232,40 @@ test('separate imported TSX modules share one client runtime and contribute WXML
   assert.match(js, /vendor\/solid-mini\.js/);
   assert.doesNotMatch(js, /function createSignal/);
 });
+
+test('static and columnar pages omit unused recursive helpers and built-in templates', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'solid-mini-templates-'));
+  try {
+    const staticEntry = path.join(directory, 'static.tsx');
+    await writeFile(staticEntry, 'export default () => <view><text>static</text></view>');
+    const staticOutput = await buildPage({ entry: staticEntry, outdir: path.join(directory, 'static'),
+      development: process.execArgv.includes('--conditions=development') });
+    const staticWxml = await readFile(staticOutput.wxml, 'utf8');
+    assert.doesNotMatch(staticWxml, /name="sm_(?:text|list|recursive)"|sm-internal-node/);
+    assert.equal(Object.hasOwn(JSON.parse(await readFile(path.join(directory, 'static/index.json'), 'utf8'))
+      .usingComponents, 'sm-internal-node'), false);
+    await assert.rejects(readFile(path.join(directory, 'static/index.recursive/index.wxml')), { code: 'ENOENT' });
+
+    const columnEntry = path.join(directory, 'column.tsx');
+    await writeFile(columnEntry, `import { For } from 'solid-js';
+export default function Page() {
+  return <view><For each={[{ id: 1, amount: 2 }]}>{row => <text data-id={row.id}>{row.amount}</text>}</For></view>;
+}`);
+    const columnOutput = await buildPage({ entry: columnEntry, outdir: path.join(directory, 'column'),
+      development: process.execArgv.includes('--conditions=development') });
+    assert.doesNotMatch(await readFile(columnOutput.wxml, 'utf8'), /name="sm_(?:text|list|recursive)"|sm-internal-node/);
+    await assert.rejects(readFile(path.join(directory, 'column/index.recursive/index.wxml')), { code: 'ENOENT' });
+
+    const recursiveOutput = await buildPage({ entry: fileURLToPath(new URL('./fixtures/tsx/boundaries.tsx', import.meta.url)),
+      outdir: path.join(directory, 'recursive'), development: process.execArgv.includes('--conditions=development') });
+    assert.match(await readFile(recursiveOutput.wxml, 'utf8'), /<template name="sm_recursive"><sm-internal-node/);
+    assert.equal(JSON.parse(await readFile(path.join(directory, 'recursive/index.json'), 'utf8'))
+      .usingComponents['sm-internal-node'], './index.recursive/index');
+    assert.match(await readFile(path.join(directory, 'recursive/index.recursive/index.wxml'), 'utf8'), /sm-internal-node/);
+    const g = tsxGuest(recursiveOutput); g.flush();
+    assert.equal(g.text('value-b'), 'b:0');
+    g.unload(); assert.deepEqual(g.errors, []);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

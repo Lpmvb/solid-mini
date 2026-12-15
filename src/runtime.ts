@@ -352,20 +352,26 @@ export interface ComponentOptions<P extends Record<string, PropertyDeclaration>>
 /** Native property observers feed a signal; setup runs once per attached instance. */
 export function defineComponent<P extends Record<string, PropertyDeclaration> = {}>(options: ComponentOptions<P>): void {
   if (typeof Component !== 'function') throw new Error('WeChat Component global is unavailable');
-  const declarations = options.properties ?? {};
+  const declarations = (options.properties ?? {}) as Record<string, PropertyDeclaration>;
   const propertyNames = Object.keys(declarations);
   for (const key of propertyNames) checkKey(key);
+  const isScalarProperty = (declaration: PropertyDeclaration | undefined): boolean => {
+    const types = declaration && typeof declaration === 'object'
+      ? [declaration.type, ...(declaration.optionalTypes ?? [])] : [declaration];
+    return types.length > 0 && types.every(type => type === String || type === Number || type === Boolean);
+  };
+  const scalarProperties = new Set(propertyNames.filter(key => isScalarProperty(declarations[key])));
+  const observe = function (this: MiniInstance) {
+    const state = states.get(this);
+    state?.updateProps?.(this.properties!);
+  };
   Component({
     data: { ...options.data },
     properties: declarations,
     options: options.options,
-    // Include nested property writes without observing our own data/list frames.
-    observers: propertyNames.length ? {
-      [propertyNames.map(key => `${key}.**`).join(',')](this: MiniInstance) {
-        const state = states.get(this);
-        state?.updateProps?.(this.properties!);
-      },
-    } : {},
+    // Scalar properties only need their top-level path; containers keep deep wildcards.
+    observers: propertyNames.length ? Object.fromEntries(propertyNames.map(key =>
+      [scalarProperties.has(key) ? key : `${key}.**`, observe])) : {},
     lifetimes: {
       attached(this: MiniInstance) {
         let props: ComponentProps<P>;
@@ -396,8 +402,13 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
             runWithOwner(null, () => {
               for (const key in signals) {
                 // Native re-sets object properties on every parent update; equal data is not a change.
-                if (sameData(next[key], seen[key])) continue;
-                seen[key] = copyData(next[key]);
+                if (scalarProperties.has(key)) {
+                  if (Object.is(next[key], seen[key])) continue;
+                  seen[key] = next[key];
+                } else {
+                  if (sameData(next[key], seen[key])) continue;
+                  seen[key] = copyData(next[key]);
+                }
                 signals![key]![1]({ value: next[key] });
               }
               if (listeners) for (const listener of listeners) listener();

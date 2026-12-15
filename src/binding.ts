@@ -1,4 +1,4 @@
-import { createEffect, createMemo, deep, untrack } from '@solidjs/signals';
+import { createEffect, deep } from '@solidjs/signals';
 
 /**
  * `@solidjs/signals` 2.0.4 `deep(undefined)` does not return: the missing
@@ -16,10 +16,6 @@ export function observeBinding<T>(read: () => T, write: (value: T) => void,
     createEffect(read, { effect: write, error: report });
     return;
   }
-  // Cache the tracked read for the local first frame and the queued effect.
-  // Keep Solid's effect error arm: it handles suspension and unwraps upstream
-  // errors, neither of which a render-effect catch-all can safely reproduce.
-  const value = createMemo(read);
   let applied = false;
   let previous: T;
   const apply = (next: T) => {
@@ -28,9 +24,13 @@ export function observeBinding<T>(read: () => T, write: (value: T) => void,
     previous = next;
     write(next);
   };
-  createEffect(value, { effect: apply, error: report });
-  let initial: T;
-  try { initial = untrack(value); }
-  catch { return; } // The effect owns pending values and error delivery.
-  apply(initial);
+  // The first compute runs synchronously on effect creation. Keep its value for
+  // the local first frame while the effect itself owns suspension and errors.
+  let hasInitial = false, initial: T;
+  createEffect(() => {
+    const next = read();
+    if (!hasInitial) { hasInitial = true; initial = next; }
+    return next;
+  }, { effect: apply, error: report });
+  if (hasInitial) apply(initial!);
 }

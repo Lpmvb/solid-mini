@@ -503,3 +503,41 @@ test('recomputed structurally identical JSON does not submit another native upda
   assert.equal(reads, 3); assert.equal(p.patches.length, 1);
   p.unload();
 });
+
+test('component observers watch scalars at the top level and containers deeply', () => {
+  let reads = 0;
+  defineComponent({
+    properties: {
+      count: Number,
+      label: { type: String, optionalTypes: [Number] },
+      info: { type: Object, optionalTypes: [String] },
+      entries: Array,
+      any: { type: null },
+    },
+    setup: props => ({ data: { value: () => {
+      reads++;
+      return [props.count, props.label, props.info.amount, props.entries[0], props.any];
+    } } }),
+  });
+  const native = componentDefinition;
+  assert.deepEqual(Object.keys(native.observers).sort(), ['any.**', 'count', 'entries.**', 'info.**', 'label']);
+  const { instance } = host({ properties: { count: 1, label: 2, info: { amount: 3 }, entries: [4], any: 5 } });
+  native.lifetimes.attached.call(instance); flush();
+  assert.deepEqual(instance.data.value, [1, 2, 3, 4, 5]);
+  instance.properties.count = 10;
+  notifyObservers(native, instance, ['count']); flush();
+  assert.equal(instance.data.value[0], 10);
+  const before = reads;
+  notifyObservers(native, instance, ['count.nested']); flush();
+  assert.equal(reads, before, 'A nested path does not notify a scalar property');
+  instance.properties.info.amount = 30;
+  notifyObservers(native, instance, ['info.amount']); flush();
+  assert.equal(instance.data.value[2], 30);
+  instance.properties.entries[0] = 40;
+  notifyObservers(native, instance, ['entries[0]']); flush();
+  assert.equal(instance.data.value[3], 40);
+  instance.properties.label = 20;
+  notifyObservers(native, instance, ['label']); flush();
+  assert.equal(instance.data.value[1], 20);
+  native.lifetimes.detached.call(instance);
+});

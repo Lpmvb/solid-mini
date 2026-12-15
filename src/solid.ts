@@ -5,20 +5,29 @@ import {
 } from 'solid-js';
 import {
   createErrorBoundary as solidErrorBoundary, createLoadingBoundary as solidLoadingBoundary,
-  createRevealOrder as solidRevealOrder,
+  createRevealOrder as solidRevealOrder, onCleanup,
 } from '@solidjs/signals';
 
 const BoundaryRead = createContext(false);
-// Until some boundary exists, no owner can be inside one: skip the context walk.
-let boundaries = false;
-export const readsBoundary = () => boundaries && useContext(BoundaryRead);
+// No owner can be inside a boundary while none is mounted: skip the context walk.
+let activeBoundaries = 0;
+export const readsBoundary = () => activeBoundaries > 0 && useContext(BoundaryRead);
+export const activeBoundaryCount = () => activeBoundaries;
 
 function boundaryChildren<T>(read: () => T): T {
-  boundaries = true;
-  return createComponent(BoundaryRead, {
-    value: true,
-    get children() { return read() as Element; },
-  }) as T;
+  activeBoundaries++;
+  let released = false;
+  const release = () => { if (!released) { released = true; activeBoundaries--; } };
+  try {
+    onCleanup(release);
+    return createComponent(BoundaryRead, {
+      value: true,
+      get children() { return read() as Element; },
+    }) as T;
+  } catch (error) {
+    release();
+    throw error;
+  }
 }
 
 function adapt<P extends { children?: unknown }>(component: (props: P) => Element, props: P): Element {
