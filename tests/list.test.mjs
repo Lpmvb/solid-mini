@@ -2,6 +2,8 @@ import { notifyObservers } from './native-observers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bindList, createList, createStore, createSignal, definePage, defineComponent, flush, createRoot, createMemo, createEffect } from '../dist/index.js';
+import { createBridge } from '../dist/bridge.js';
+import { connectList } from '../dist/list.js';
 
 let definition;
 globalThis.Page = value => { definition = value; };
@@ -121,6 +123,59 @@ test('append to a confirmed list sends only tail indexes and heals after backpre
   list.append(row8); flush();
   assert.deepEqual(p.patches.at(-1), { 'items[7]': row8 });
   p.release(); p.unload();
+});
+
+test('a prepare failure or unacknowledged setData does not advance list acknowledgements', () => {
+  const patches = [], callbacks = [], errors = [], data = {};
+  const host = { data, setData(patch, done) {
+    const copy = clone(patch);
+    patches.push(copy);
+    apply(data, copy);
+    callbacks.push(done);
+  } };
+  const bridge = createBridge(host, error => errors.push(error));
+  const list = createList(fixture(), options);
+  let listChannel, arm = false, thrower;
+  const proxy = { submit(channel) {
+    listChannel = channel;
+    bridge.submit(channel);
+    if (arm) { arm = false; bridge.submit(thrower); }
+  } };
+  const dispose = createRoot(root => {
+    connectList('items', list, proxy, error => errors.push(error));
+    return root;
+  });
+  flush(); callbacks.shift()(); flush();
+  assert.equal(patches.length, 1);
+  let fired = false;
+  thrower = { prepare() { if (fired) return; fired = true; throw new Error('other prepare failed'); } };
+  arm = true;
+  list.update(1, { amount: 11 });
+  assert.throws(() => flush(), /other prepare failed/);
+  assert.equal(patches.length, 1, 'the frame was never sent');
+  assert.equal(data.items[0].amount, 10);
+  // The failed frame must not count as acknowledged: reverting to the native
+  // value needs no patch, which fails if acknowledgement advanced to 11.
+  list.update(1, { amount: 10 });
+  flush();
+  assert.equal(patches.length, 1, 'acknowledgement did not advance to the unsent value');
+  list.update(1, { amount: 13 });
+  flush();
+  assert.deepEqual(patches.at(-1), { 'items[0].amount': 13 });
+  callbacks.shift()(); flush();
+  // An unacknowledged setData holds the next update until its callback releases it.
+  list.update(1, { amount: 14 });
+  flush();
+  assert.deepEqual(patches.at(-1), { 'items[0].amount': 14 });
+  list.update(1, { amount: 15 });
+  flush();
+  assert.equal(patches.length, 3, 'the in-flight frame holds the next update');
+  callbacks.shift()(); flush();
+  assert.deepEqual(patches.at(-1), { 'items[0].amount': 15 });
+  callbacks.shift()(); flush();
+  assert.equal(data.items[0].amount, 15);
+  assert.deepEqual(errors, []);
+  dispose(); bridge.stop();
 });
 
 test('one row update reads only its declared fields, with no full source rescan', () => {

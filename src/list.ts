@@ -589,6 +589,17 @@ function connectDefinition(name: string | (() => string), definition: Definition
     for (let i = 0; i < fields.length; i++) row[fields[i]!] = values[i];
     return row;
   };
+  const sentTriples = (): unknown[] => [];
+  const recordAck = (sent: unknown[], entry: Entry): void => {
+    sent.push(entry, entry.values, entry.encoded);
+  };
+  const commitAck = (sent: unknown[]): void => {
+    for (let i = 0; i < sent.length; i += 3) {
+      const entry = sent[i] as Entry;
+      entry.ackValues = sent[i + 1] as unknown[];
+      entry.ackEncoded = sent[i + 2] as (string | undefined)[] | undefined;
+    }
+  };
   const differs = (entry: Entry, index: number): boolean => {
     const next = entry.values![index];
     const ack = entry.ackValues;
@@ -620,17 +631,17 @@ function connectDefinition(name: string | (() => string), definition: Definition
           && entries.every(entry => entry.values)
           && entries.slice(0, from).every(entry => entry.ackValues !== undefined)) {
           const patch: Record<string, unknown> = Object.create(null);
+          const sent = sentTriples();
           for (let i = from; i < entries.length; i++) {
             const entry = entries[i]!;
             patch[`${path}[${i}]`] = object(entry.values!);
-            entry.ackValues = entry.values;
-            entry.ackEncoded = entry.encoded;
+            recordAck(sent, entry);
           }
           appendFrom = -1; appendVersion = -1;
           dirty.clear();
           return {
             patch,
-            acknowledge() { acknowledgedVersion = sentVersion; },
+            acknowledge() { commitAck(sent); acknowledgedVersion = sentVersion; },
             failed() { acknowledgedVersion = -1; },
           };
         }
@@ -638,16 +649,12 @@ function connectDefinition(name: string | (() => string), definition: Definition
         const data = fallback
           ? fallback.map(ack => object(ack.values))
           : entries.map(entry => object(entry.values!));
-        if (!fallback) {
-          for (const entry of entries) {
-            entry.ackValues = entry.values;
-            entry.ackEncoded = entry.encoded;
-          }
-        }
+        const sent = sentTriples();
+        if (!fallback) for (const entry of entries) recordAck(sent, entry);
         dirty.clear();
         return {
           patch: { [path]: data },
-          acknowledge() { acknowledgedVersion = sentVersion; },
+          acknowledge() { commitAck(sent); acknowledgedVersion = sentVersion; },
           failed() { acknowledgedVersion = -1; },
         };
       }
@@ -671,21 +678,19 @@ function connectDefinition(name: string | (() => string), definition: Definition
           const wholeBytes = path.length + entries.length * rowBytes;
           if (changed && keyBytes > wholeBytes) {
             const table = entries.map(entry => object(entry.values!));
-            for (const entry of entries) {
-              entry.ackValues = entry.values;
-              entry.ackEncoded = entry.encoded;
-            }
+            const sent = sentTriples();
+            for (const entry of entries) recordAck(sent, entry);
             dirty.clear();
             return {
               patch: { [path]: table },
-              acknowledge() {},
+              acknowledge() { commitAck(sent); },
               failed() { acknowledgedVersion = -1; },
             };
           }
         }
       }
       const patch: Record<string, unknown> = Object.create(null);
-      let sent = 0;
+      const sent = sentTriples();
       for (const entry of dirty) {
         if (!entry.values) continue;
         let touched = false;
@@ -694,17 +699,13 @@ function connectDefinition(name: string | (() => string), definition: Definition
           patch[`${path}[${entry.index}].${fields[i]}`] = entry.values[i];
           touched = true;
         }
-        if (touched) {
-          entry.ackValues = entry.values;
-          entry.ackEncoded = entry.encoded;
-          sent++;
-        }
+        if (touched) recordAck(sent, entry);
       }
       dirty.clear();
-      if (!sent) return;
+      if (!sent.length) return;
       return {
         patch,
-        acknowledge() {},
+        acknowledge() { commitAck(sent); },
         // Native might have applied data before throwing. A full retry repairs it.
         failed() { acknowledgedVersion = -1; },
       };

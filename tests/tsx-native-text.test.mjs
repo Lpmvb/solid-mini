@@ -268,6 +268,10 @@ export default function Page() {
   assert.match(wxml, /wx:for="\{\{v0\}\}" wx:for-item="item" wx:for-index="index" wx:key="\*this"/);
   assert.match(wxml, /data-sm-idx="\{\{index\}\}"/);
   assert.match(wxml, /bindtap="__sm_event"/);
+  const button = wxml.match(/<button\b[^>]*>/)?.[0];
+  assert(button, 'Missing columnar row button');
+  assert.equal((button.match(/data-sm-idx="\{\{index\}\}"/g) ?? []).length, 1,
+    'A single row element emits data-sm-idx once even with several events');
   assert.doesNotMatch(wxml, /<template name="sm_list">/);
   assert.doesNotMatch(wxml, /item\.e\d/);
   const g = tsxGuest(output); g.flush();

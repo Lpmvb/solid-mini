@@ -623,6 +623,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           const tag = childOpening.tagName.getText(file);
           if (!nativeTags.has(tag) || isComponent(childOpening.tagName)) { failed = true; return undefined; }
           const attrs = [];
+          let hasRowIdx = false;
           for (const attr of childOpening.attributes.properties) {
             if (!ts.isJsxAttribute(attr)) { failed = true; return undefined; }
             const key = attr.name.getText(file);
@@ -652,7 +653,9 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
                   f.createToken(ts.SyntaxKind.ColonToken), f.createCallExpression(handler, undefined, [ev]))),
               ], true));
               localEvents.push([slot, arrow(factory)]);
-              attrs.push(`data-sm-${type}="{{${slot}}}"`, 'data-sm-idx="{{index}}"', `bind${type}="__sm_event"`);
+              attrs.push(`data-sm-${type}="{{${slot}}}"`);
+              if (!hasRowIdx) { attrs.push('data-sm-idx="{{index}}"'); hasRowIdx = true; }
+              attrs.push(`bind${type}="__sm_event"`);
               continue;
             }
             if (key.startsWith('on') || key.startsWith('wx-') || key.startsWith('data-sm-') || /^(bind|catch|capture-)/.test(key)
