@@ -419,6 +419,38 @@ test('rows() enumerates like a readonly array and changes identity when the stru
   assert.equal(updates, baseline + 3);
 });
 
+test('a saved rows() view keeps its length and elements after later structure edits', () => {
+  const list = createList(fixture(), options);
+  const prev = list.rows();
+  const first = prev[0];
+  const second = prev[1];
+  list.append({ id: 3, amount: 30, label: 'C' });
+  flush();
+  assert.equal(prev.length, 2);
+  assert.equal(prev[0], first);
+  assert.equal(prev[1], second);
+  assert.equal(prev[0].id, 1);
+  assert.equal(prev[1].amount, 20);
+  assert.equal(list.rows().length, 3);
+  assert.notEqual(list.rows(), prev);
+  list.remove(2);
+  flush();
+  assert.equal(prev.length, 2);
+  assert.equal(prev[0], first);
+  assert.equal(prev[1], second);
+  assert.equal(list.rows().length, 2);
+  assert.equal(list.rows()[0].id, 1);
+  assert.notEqual(list.rows(), prev);
+  list.replace([{ id: 9, amount: 1, label: 'Z' }]);
+  flush();
+  assert.equal(prev.length, 2);
+  assert.equal(prev[0].id, 1);
+  assert.equal(prev[1].id, 2);
+  assert.equal(list.rows().length, 1);
+  assert.equal(list.rows()[0].id, 9);
+  assert.notEqual(list.rows(), prev);
+});
+
 test('unmount before initial flush emits nothing', () => {
   const p = page(() => ({ data: { items: createList(fixture(), options) } }));
   p.unload(); flush(); assert.deepEqual(p.patches, []);

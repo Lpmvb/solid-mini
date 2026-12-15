@@ -401,38 +401,40 @@ export function createList<T extends object, K extends keyof T & string>(
   byKey = new Map(records.map(record => [record.key, record]));
   project();
   definition.source = () => { version(); return committedView; };
-  function rowIndex(key: unknown): number | undefined {
+  function rowIndex(rows: readonly RecordState[], key: unknown): number | undefined {
     if (typeof key !== 'string') return;
     const index = Number(key);
-    if (Number.isInteger(index) && index >= 0 && index < records.length && String(index) === key) return index;
+    if (Number.isInteger(index) && index >= 0 && index < rows.length && String(index) === key) return index;
   }
   function rows() {
     version();
-    // A new proxy per structural edit. Row proxies stay lazy and stable across reads.
+    // A new proxy per structural edit. It keeps the records array from this
+    // edit, so a caller who stored the previous view does not see later appends.
     if (!proxyView) {
+      const snap = records;
       proxyView = new Proxy([] as T[], {
         get(target, key, receiver) {
-          if (key === 'length') return records.length;
-          const index = rowIndex(key);
-          if (index !== undefined) return ensureProxy(records[index]!);
+          if (key === 'length') return snap.length;
+          const index = rowIndex(snap, key);
+          if (index !== undefined) return ensureProxy(snap[index]!);
           return Reflect.get(target, key, receiver);
         },
         has(_target, key) {
           if (key === 'length') return true;
-          return rowIndex(key) !== undefined;
+          return rowIndex(snap, key) !== undefined;
         },
         ownKeys() {
           const keys = ['length'];
-          for (let i = 0; i < records.length; i++) keys.push(String(i));
+          for (let i = 0; i < snap.length; i++) keys.push(String(i));
           return keys;
         },
         getOwnPropertyDescriptor(_target, key) {
           if (key === 'length') {
-            return { value: records.length, writable: true, enumerable: false, configurable: false };
+            return { value: snap.length, writable: true, enumerable: false, configurable: false };
           }
-          const index = rowIndex(key);
+          const index = rowIndex(snap, key);
           if (index === undefined) return;
-          return { value: ensureProxy(records[index]!), writable: false, enumerable: true, configurable: true };
+          return { value: ensureProxy(snap[index]!), writable: false, enumerable: true, configurable: true };
         },
         set() { return false; },
         defineProperty() { return false; },
