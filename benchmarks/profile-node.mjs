@@ -118,8 +118,8 @@ if (process.argv[2] === '--worker') {
   const source = await readFile(runtimeFile, 'utf8');
   // Both sites must exist exactly once: the tracked read, and the frame fingerprint.
   const edits = [
-    ['return { data: snapshot(deep(read())) };', `const phase = (globalThis as any).__solidMiniPhase;
-  const raw = phase('dependencySnapshot', () => deep(read()));
+    ['return { data: snapshot(trackDeep(read())) };', `const phase = (globalThis as any).__solidMiniPhase;
+  const raw = phase('dependencySnapshot', () => trackDeep(read()));
   return { data: phase('validationClone', () => snapshot(raw)) };`],
     ['value.encoded ??= JSON.stringify(value.data);',
       `value.encoded ??= (globalThis as any).__solidMiniPhase('equalityJSON', () => JSON.stringify(value.data));`],

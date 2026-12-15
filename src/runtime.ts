@@ -57,7 +57,7 @@ const reservedMethods = new Set([
   'triggerEvent', 'selectComponent', 'selectAllComponents', 'getPageId', 'groupSetData', 'animate', 'clearAnimation',
 ]);
 
-type BindingValue = { data: unknown };
+type BindingValue = { data: unknown; encoded?: string };
 const isScalar = (data: unknown) => data === null || typeof data !== 'object';
 
 const isContainer = (value: unknown): value is Record<string, unknown> => {
@@ -99,7 +99,11 @@ function diffInto(path: string, prev: unknown, next: unknown, patch: Record<stri
       patch[path] = next;
       return;
     }
-    for (let i = 0; i < next.length; i++) diffInto(`${path}[${i}]`, prev[i], next[i], patch);
+    for (let i = 0; i < next.length; i++) {
+      const left = prev[i], right = next[i];
+      if (left === right || (sameScalar(left, right) && (left === null || typeof left !== 'object'))) continue;
+      diffInto(`${path}[${i}]`, left, right, patch);
+    }
     return;
   }
   if (!isPlainObject(prev) || !isPlainObject(next)) {
@@ -113,14 +117,19 @@ function diffInto(path: string, prev: unknown, next: unknown, patch: Record<stri
     patch[path] = next;
     return;
   }
-  for (const key of nextKeys) diffInto(`${path}.${key}`, prev[key], next[key], patch);
+  for (const key of nextKeys) {
+    const left = prev[key], right = next[key];
+    if (left === right || (sameScalar(left, right) && (left === null || typeof left !== 'object'))) continue;
+    diffInto(`${path}.${key}`, left, right, patch);
+  }
 }
 
-function readValue(read: Accessor<unknown>): BindingValue {
+function readValue(read: Accessor<unknown>, prev?: unknown): BindingValue {
   // Public Solid 2 deep() tracks one witness per store record instead of
   // subscribing to every leaf property. Plain values/nested proxies still go
-  // through the tracked JSON validation/clone below.
-  return { data: snapshot(trackDeep(read())) };
+  // through the tracked JSON validation/clone below. Unchanged subtrees keep
+  // the acknowledged snapshot's references.
+  return { data: snapshot(trackDeep(read()), undefined, prev) };
 }
 
 function mount(
@@ -203,34 +212,32 @@ function mount(
           let acknowledged: BindingValue | undefined;
           const channel: Channel = {
             prepare() {
-              const sent = latest;
+              const value = latest;
               const previous = acknowledged?.data;
-              if (previous === undefined) {
-                return {
-                  patch: { [key]: sent.data },
-                  acknowledge() { acknowledged = sent; },
-                  failed() { acknowledged = undefined; },
-                };
+              if (previous === value.data) return;
+              // Encode only the object frame being prepared. Arrays diff by child;
+              // fingerprinting a whole list repeated the payload JSON.
+              if (value.data !== null && typeof value.data === 'object' && !Array.isArray(value.data)) {
+                value.encoded ??= JSON.stringify(value.data);
               }
-              if (isScalar(sent.data) || isScalar(previous)) {
-                if (isScalar(sent.data) && isScalar(previous) && sameScalar(sent.data, previous)) return;
-                return {
-                  patch: { [key]: sent.data },
-                  acknowledge() { acknowledged = sent; },
-                  failed() { acknowledged = undefined; },
-                };
-              }
-              const patch: Record<string, unknown> = {};
-              diffInto(key, previous, sent.data, patch);
-              if (!Object.keys(patch).length) return;
-              return {
+              const finish = (patch: Record<string, unknown>) => ({
                 patch,
-                acknowledge() { acknowledged = sent; },
+                acknowledge() { acknowledged = value; },
                 failed() { acknowledged = undefined; },
-              };
+              });
+              if (previous === undefined) return finish({ [key]: value.data });
+              if (isScalar(value.data) || isScalar(previous)) {
+                if (isScalar(value.data) && isScalar(previous) && sameScalar(value.data, previous)) return;
+                return finish({ [key]: value.data });
+              }
+              if (value.encoded !== undefined && acknowledged!.encoded === value.encoded) return;
+              const patch: Record<string, unknown> = {};
+              diffInto(key, previous, value.data, patch);
+              if (!Object.keys(patch).length) return;
+              return finish(patch);
             },
           };
-          observeBinding(() => readValue(read), value => { latest = value; bridge.submit(channel); },
+          observeBinding(() => readValue(read, acknowledged?.data), value => { latest = value; bridge.submit(channel); },
             report, kind === 'component');
         }
         for (const [key, list] of Object.entries(lists)) connectList(key, list, bridge, report, kind === 'component');

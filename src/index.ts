@@ -13,3 +13,5 @@ export type ComponentProps<T extends ValidComponent | Record<string, PropertyDec
 export type { ComponentProps as SolidComponentProps } from 'solid-js';
 export { bindList, createList } from './list.js';
 export type { ListKey, ListOptions, ListBinding, ListState } from './list.js';
+export { createWindowList, bindVirtualWindow, visibleRange, VirtualFor } from './window.js';
+export type { WindowDeclaration, WindowOptions, WindowStats, WindowRange, VirtualWindow } from './window.js';

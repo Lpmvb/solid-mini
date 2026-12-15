@@ -5,7 +5,7 @@ import {
 import type { Bridge, Channel } from './bridge.js';
 import { observeBinding, trackDeep } from './binding.js';
 import { createListBinding, type ListBinding } from './list-binding.js';
-import { isPathKey, snapshot, unsafeNames, type ValueSnapshot } from './json.js';
+import { isPathKey, snapshot, unsafeNames } from './json.js';
 
 export type { ListBinding } from './list-binding.js';
 export { connectList } from './list-binding.js';
@@ -21,19 +21,30 @@ export interface ListState<T extends object, K extends keyof T & string> extends
   rows: Accessor<readonly ReadonlyRow<T>[]>;
   /** Functional patches compose even before Solid flushes. Keys cannot change. */
   update(key: T[K] & ListKey, patch: Partial<Omit<T, K>> | ((row: ReadonlyRow<T>) => Partial<Omit<T, K>>)): boolean;
+  /** One pass over every row. A returned patch is applied; `undefined` skips that row. */
+  updateAll(patch: (row: ReadonlyRow<T>, index: number) => Partial<Omit<T, K>> | void): void;
+  /** Current rows without subscribing. */
+  peekRows(): readonly ReadonlyRow<T>[];
+  /**
+   * Tracks list edits. `null` means the whole list changed; otherwise the indexes
+   * written since the previous read. The read clears the set.
+   */
+  takeChanges(): number[] | null;
+  /** Alias of `updateAll`: one loop, one dirty tick, no per-row lookup. */
+  batchUpdate(patch: (row: ReadonlyRow<T>, index: number) => Partial<Omit<T, K>> | void): void;
   replace(rows: readonly T[]): void;
   append(...rows: T[]): void;
   remove(key: T[K] & ListKey): boolean;
 }
 type Row = Record<string, unknown>;
 type FieldSlot = { read: Accessor<unknown>; write: (value: unknown) => void };
-interface RowChange { full: boolean; delta: Row; mirror: Row; committed: Row; signals: Map<string, FieldSlot> }
+interface RowChange { full: boolean; delta: Row; mirror: Row; committed: Row; signals?: Map<string, FieldSlot> }
 interface OwnedRows {
-  pending: Map<object, RowChange>;
   tick: Accessor<number>;
   arm: { current: boolean };
   connected: boolean;
-  wake(row: object, change: RowChange): void;
+  pull(visit: (row: object, change: RowChange) => void): void;
+  requeue(row: object): void;
 }
 interface Definition {
   source: Accessor<readonly object[]>;
@@ -44,9 +55,22 @@ interface Definition {
 }
 const definitions = new WeakMap<ListBinding, Definition>();
 const rawRows = new WeakMap<object, Row>();
+const signalsByRow = new WeakMap<object, Map<string, FieldSlot>>();
 const scalarOf = (value: unknown): boolean => value === null || value === undefined
   || typeof value === 'string' || typeof value === 'boolean'
   || (typeof value === 'number' && Number.isFinite(value));
+const sameScalar = (a: unknown, b: unknown) => Object.is(a, b) || (a === 0 && b === 0);
+const strictRowWrites = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV === 'development';
+function jsonField(value: unknown): unknown {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new TypeError('Data bindings must contain JSON values');
+    return value;
+  }
+  if (typeof value === 'object') return snapshot(value);
+  throw new TypeError('Data bindings must contain JSON values');
+}
 
 function isolate(row: Row): Row {
   const copy: Row = {};
@@ -56,43 +80,12 @@ function isolate(row: Row): Row {
   }
   return copy;
 }
-/** Reads come from the row. A write is kept aside, so a read-only patch does not clone the row. */
-function patchView(mirror: Row): Row {
-  let copy: Row | undefined;
+/** Default builds hand the mirror over directly. Development rejects writes instead of allocating a proxy per row. */
+function rowView(mirror: Row): ReadonlyRow<object> {
+  if (!strictRowWrites) return mirror as ReadonlyRow<object>;
   return new Proxy(mirror, {
-    get(target, key) {
-      if (copy && typeof key === 'string' && Object.prototype.hasOwnProperty.call(copy, key)) return copy[key];
-      return target[key as keyof Row];
-    },
-    set(_target, key, value) {
-      if (typeof key !== 'string') return false;
-      copy ??= {};
-      copy[key] = value;
-      return true;
-    },
-    ownKeys(target) {
-      return copy ? [...new Set([...Reflect.ownKeys(target), ...Reflect.ownKeys(copy)])] : Reflect.ownKeys(target);
-    },
-    getOwnPropertyDescriptor(target, key) {
-      if (copy && typeof key === 'string' && Object.prototype.hasOwnProperty.call(copy, key)) {
-        return { configurable: true, enumerable: true, writable: true, value: copy[key] };
-      }
-      const desc = Reflect.getOwnPropertyDescriptor(target, key);
-      if (desc && !desc.configurable) desc.configurable = true;
-      return desc;
-    },
-  }) as Row;
-}
-function copyPatch(value: object): Row {
-  const proto = Object.getPrototypeOf(value);
-  if (proto !== Object.prototype && proto !== null) return snapshot(value) as Row;
-  const delta: Row = {};
-  for (const key of Object.keys(value)) {
-    if (unsafeNames.has(key)) throw new TypeError(`Unsafe data key: ${key}`);
-    const item = (value as Row)[key];
-    delta[key] = scalarOf(item) ? item ?? null : snapshot(item);
-  }
-  return delta;
+    set() { throw new TypeError('List row is readonly in update; return a patch'); },
+  }) as ReadonlyRow<object>;
 }
 function trackRow(committed: Row): { proxy: Row; signals: Map<string, FieldSlot> } {
   const signals = new Map<string, FieldSlot>();
@@ -112,26 +105,28 @@ function trackRow(committed: Row): { proxy: Row; signals: Map<string, FieldSlot>
     set() { return true; },
   }) as Row;
   rawRows.set(proxy, committed);
+  signalsByRow.set(committed, signals);
   return { proxy, signals };
 }
 function publishChange(change: RowChange) {
-  const { full, delta, mirror, committed, signals } = change;
+  const { full, delta, mirror, committed } = change;
+  const signals = signalsByRow.get(committed);
   if (full) {
     for (const key of Object.keys(committed)) if (!Object.prototype.hasOwnProperty.call(mirror, key)) {
       delete committed[key];
-      signals.get(key)?.write(undefined);
+      signals?.get(key)?.write(undefined);
     }
     for (const key of Object.keys(mirror)) {
       if (Object.is(committed[key], mirror[key])) continue;
       committed[key] = mirror[key];
-      signals.get(key)?.write(mirror[key]);
+      signals?.get(key)?.write(mirror[key]);
     }
     return;
   }
   for (const key of Object.keys(delta)) {
     if (Object.is(committed[key], delta[key])) continue;
     committed[key] = delta[key];
-    signals.get(key)?.write(delta[key]);
+    signals?.get(key)?.write(delta[key]);
   }
 }
 
@@ -166,55 +161,187 @@ export function bindList<T extends object, K extends keyof T & string>(
 export function createList<T extends object, K extends keyof T & string>(
   initial: readonly T[], options: ListOptions<T, K>,
 ): ListState<T, K> {
-  type RecordState = { key: ListKey; row: T; mirror: Row; committed: Row; signals: Map<string, FieldSlot> };
+  type Slot = RowChange & { queued: boolean; applying: boolean };
+  type RecordState = { key: ListKey; index: number; mirror: Row; committed: Row; slot?: Slot; proxy?: T };
   let records: RecordState[] = [];
   let byKey = new Map<ListKey, RecordState>();
+  const byCommitted = new WeakMap<object, RecordState>();
   const binding = bindList<T, K>(() => [], options);
   const definition = definitions.get(binding)!;
   const keyField = definition.key;
-  const pending = new Map<object, RowChange>();
+  let queue: RecordState[] = [];
+  let queueSpare: RecordState[] = [];
   const arm = { current: false };
   const [tick, setTick] = createSignal(0);
+  const scratchKeys: string[] = [];
+  const scratchVals: unknown[] = [];
+  let scratchDepth = 0;
+  function slotOf(record: RecordState): Slot {
+    return record.slot ??= {
+      full: false, delta: {}, mirror: record.mirror, committed: record.committed, queued: false, applying: false,
+    };
+  }
+  function enqueue(record: RecordState, full: boolean) {
+    const slot = slotOf(record);
+    if (slot.applying) {
+      slot.delta = {};
+      slot.full = full;
+    } else if (!slot.queued) {
+      if (slot.delta !== slot.mirror) for (const name in slot.delta) delete slot.delta[name];
+      else slot.delta = {};
+      slot.full = full;
+    } else if (full) slot.full = true;
+    if (!slot.queued) { slot.queued = true; queue.push(record); }
+    if (!arm.current) { arm.current = true; setTick(n => n + 1); }
+  }
   const ownedRows: OwnedRows = {
-    pending, tick, arm, connected: false,
-    wake(row, change) {
-      const prev = pending.get(row);
-      if (!prev || change.full) pending.set(row, change.full ? { ...change, delta: change.mirror } : change);
-      else Object.assign(prev.delta, change.delta);
-      if (!arm.current) { arm.current = true; setTick(n => n + 1); }
+    tick, arm, connected: false,
+    pull(visit) {
+      const batch = queue;
+      queue = queueSpare;
+      queueSpare = batch;
+      arm.current = false;
+      for (const record of batch) {
+        const slot = record.slot!;
+        const change: RowChange = { full: slot.full, delta: slot.delta, mirror: slot.mirror, committed: slot.committed };
+        slot.queued = false;
+        slot.applying = true;
+        visit(record.committed, change);
+        slot.applying = false;
+      }
+      batch.length = 0;
+    },
+    requeue(row) {
+      const record = byCommitted.get(row);
+      const slot = record?.slot;
+      if (!record || !slot || slot.queued) return;
+      slot.queued = true;
+      queue.push(record);
     },
   };
   definition.ownedRows = ownedRows;
   if (getOwner()) createEffect(tick, {
     effect() {
-      arm.current = false;
       if (ownedRows.connected) return;
-      for (const change of pending.values()) publishChange(change);
-      pending.clear();
+      ownedRows.pull((_row, change) => { publishChange(change); });
     },
     error(error) { throw error; },
   });
-  function checked(values: readonly T[], existing = new Set<ListKey>()) {
+  function checked(values: readonly T[], occupied?: { has(key: ListKey): boolean }) {
     if (!Array.isArray(values)) throw new TypeError('List source must be an array');
+    const batch = new Set<ListKey>();
     return Array.from(values, value => {
       const row = snapshot(value) as T;
       const key = rowKey(row, keyField);
-      if (existing.has(key)) throw new TypeError(`Duplicate list key: ${String(key)}`);
-      existing.add(key);
+      if (batch.has(key) || occupied?.has(key)) throw new TypeError(`Duplicate list key: ${String(key)}`);
+      batch.add(key);
       return { key, row };
     });
   }
   function make(key: ListKey, value: T): RecordState {
     const mirror = value as unknown as Row;
     const committed = isolate(mirror);
-    const { proxy, signals } = trackRow(committed);
-    return { key, row: proxy as T, mirror, committed, signals };
+    const record: RecordState = { key, index: 0, mirror, committed };
+    byCommitted.set(committed, record);
+    return record;
+  }
+  function ensureProxy(record: RecordState): T {
+    if (!record.proxy) {
+      const tracked = trackRow(record.committed);
+      record.proxy = tracked.proxy as T;
+    }
+    return record.proxy;
   }
   function syncMirror(mirror: Row, row: Row) {
     for (const name of Object.keys(mirror)) if (!Object.prototype.hasOwnProperty.call(row, name)) delete mirror[name];
     for (const name of Object.keys(row)) mirror[name] = row[name];
   }
-  function publish() { setRows(Object.freeze(records.map(record => record.row))); }
+  let committedView: readonly T[] = [];
+  let mirrorView: readonly T[] = [];
+  let proxyView: readonly T[] | undefined;
+  let proxies = false;
+  function project() {
+    for (let i = 0; i < records.length; i++) records[i]!.index = i;
+    committedView = Object.freeze(records.map(record => record.committed as unknown as T));
+    mirrorView = Object.freeze(records.map(record => record.mirror as unknown as T));
+    if (proxies) proxyView = Object.freeze(records.map(record => ensureProxy(record)));
+  }
+  const [version, setVersion] = createSignal(0);
+  const [revision, setRevision] = createSignal(0);
+  let changedIndexes: number[] | null = null;
+  function publish() {
+    project();
+    changedIndexes = null;
+    setVersion(n => n + 1);
+    setRevision(n => n + 1);
+  }
+  function noteIndex(index: number) {
+    if (changedIndexes) changedIndexes.push(index);
+    setRevision(n => n + 1);
+  }
+  function readPatch(value: object) {
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null) {
+      const copied = snapshot(value) as Row;
+      for (const name of Object.keys(copied)) { scratchKeys.push(name); scratchVals.push(copied[name]); }
+      return;
+    }
+    for (const name of Object.keys(value)) {
+      if (unsafeNames.has(name)) throw new TypeError(`Unsafe data key: ${name}`);
+      const item = (value as Row)[name];
+      let stored: unknown;
+      if (item === undefined || item === null) stored = null;
+      else if (typeof item === 'string' || typeof item === 'boolean') stored = item;
+      else if (typeof item === 'number') {
+        if (!Number.isFinite(item)) throw new TypeError('Data bindings must contain JSON values');
+        stored = item;
+      } else if (typeof item === 'object') stored = snapshot(item);
+      else throw new TypeError('Data bindings must contain JSON values');
+      scratchKeys.push(name);
+      scratchVals.push(stored);
+    }
+  }
+  function writePatch(record: RecordState, value: object) {
+    // Re-entrant updates (a patch that writes another row) get a private buffer.
+    const keys = scratchDepth ? [] as string[] : scratchKeys;
+    const vals = scratchDepth ? [] as unknown[] : scratchVals;
+    scratchDepth++;
+    try {
+      if (keys === scratchKeys) readPatch(value);
+      else {
+        readPatch(value);
+        keys.push(...scratchKeys);
+        vals.push(...scratchVals);
+        scratchKeys.length = 0;
+        scratchVals.length = 0;
+      }
+      for (let i = 0; i < keys.length; i++) {
+        if (keys[i] === keyField && vals[i] !== record.key) throw new TypeError('List update cannot change its key; use replace');
+      }
+      const slot = slotOf(record);
+      if (slot.applying) {
+        slot.delta = {};
+        slot.full = false;
+        if (!slot.queued) { slot.queued = true; queue.push(record); }
+      } else if (!slot.queued) {
+        for (const name in slot.delta) delete slot.delta[name];
+        slot.full = false;
+        slot.queued = true;
+        queue.push(record);
+      }
+      for (let i = 0; i < keys.length; i++) {
+        const name = keys[i]!, stored = vals[i];
+        record.mirror[name] = stored;
+        slot.delta[name] = stored;
+      }
+      if (!arm.current) { arm.current = true; setTick(n => n + 1); }
+      noteIndex(record.index);
+    } finally {
+      scratchKeys.length = 0;
+      scratchVals.length = 0;
+      scratchDepth--;
+    }
+  }
   function replace(values: readonly T[]) {
     // Validate everything before changing membership.
     const incoming = checked(values);
@@ -223,9 +350,7 @@ export function createList<T extends object, K extends keyof T & string>(
       if (!byKey.has(next[i].key)) return;
       const record = next[i];
       syncMirror(record.mirror, row as unknown as Row);
-      ownedRows.wake(record.row, {
-        full: true, delta: record.mirror, mirror: record.mirror, committed: record.committed, signals: record.signals,
-      });
+      enqueue(record, true);
     });
     records = next;
     byKey = new Map(next.map(record => [record.key, record]));
@@ -233,29 +358,48 @@ export function createList<T extends object, K extends keyof T & string>(
   }
   records = checked(initial).map(({ key, row }) => make(key, row));
   byKey = new Map(records.map(record => [record.key, record]));
-  const [rows, setRows] = createSignal<readonly T[]>(Object.freeze(records.map(record => record.row)));
-  definition.source = rows;
+  project();
+  definition.source = () => { version(); return committedView; };
+  function rows() {
+    version();
+    if (getObserver()) {
+      if (!proxies) { proxies = true; proxyView = Object.freeze(records.map(record => ensureProxy(record))); }
+      return proxyView!;
+    }
+    return proxyView ?? committedView;
+  }
+  function updateAll(patch: (row: ReadonlyRow<T>, index: number) => Partial<Omit<T, K>> | void) {
+    for (let i = 0; i < records.length; i++) {
+      const record = records[i]!;
+      const value = patch(rowView(record.mirror) as ReadonlyRow<T>, i);
+      if (value == null) continue;
+      if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError('List update must return an object patch');
+      writePatch(record, value);
+    }
+  }
   return Object.assign(binding, {
     rows: rows as unknown as Accessor<readonly ReadonlyRow<T>[]>,
     update(key: T[K] & ListKey, patch: Partial<Omit<T, K>> | ((row: ReadonlyRow<T>) => Partial<Omit<T, K>>)) {
       const record = byKey.get(key);
       if (!record) return false;
-      // A functional patch sees pending writes. Validate the patch before changing the row.
-      const value = typeof patch === 'function' ? patch(patchView(record.mirror) as ReadonlyRow<T>) : patch;
+      // A functional patch sees pending writes on the mirror. Validate before committing them.
+      const value = typeof patch === 'function' ? patch(rowView(record.mirror) as ReadonlyRow<T>) : patch;
       if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('List update must return an object patch');
-      const delta = copyPatch(value);
-      if (Object.prototype.hasOwnProperty.call(delta, keyField) && delta[keyField] !== key) {
-        throw new TypeError('List update cannot change its key; use replace');
-      }
-      Object.assign(record.mirror, delta);
-      ownedRows.wake(record.row, {
-        full: false, delta, mirror: record.mirror, committed: record.committed, signals: record.signals,
-      });
+      writePatch(record, value);
       return true;
+    },
+    updateAll,
+    batchUpdate: updateAll,
+    peekRows: () => mirrorView as readonly ReadonlyRow<T>[],
+    takeChanges() {
+      revision();
+      const dirty = changedIndexes;
+      changedIndexes = [];
+      return dirty;
     },
     replace,
     append(...values: T[]) {
-      const incoming = checked(values, new Set(byKey.keys())).map(({ key, row }) => make(key, row));
+      const incoming = checked(values, byKey).map(({ key, row }) => make(key, row));
       if (!incoming.length) return;
       records = records.concat(incoming);
       for (const record of incoming) byKey.set(record.key, record);
@@ -275,15 +419,18 @@ function connectDefinition(name: string | (() => string), definition: Definition
   immediate = false): void {
   const { source, key, fields } = definition;
   const owner = getOwner();
-  type Values = ValueSnapshot[];
-  type Entry = { row: object; key: ListKey; index: number; initial: boolean; values?: Values; dispose(): void };
+  type Ack = { values: unknown[]; encoded?: (string | undefined)[] };
+  type Entry = {
+    row: object; key: ListKey; index: number; initial: boolean;
+    values?: unknown[]; encoded?: (string | undefined)[]; dispose(): void;
+  };
   let entries: Entry[] = [];
   let byKey = new Map<ListKey, Entry>();
   let dirty = new Set<Entry>();
   let version = 0;
   let acknowledgedVersion = -1;
-  let acknowledged = new Map<Entry, Values>();
-  let fallback: Values[] | undefined;
+  let acknowledged = new Map<Entry, Ack>();
+  let fallback: Ack[] | undefined;
   let valid = true;
   let active = true;
   let invalidRows = 0;
@@ -293,31 +440,47 @@ function connectDefinition(name: string | (() => string), definition: Definition
   if (ownedRows) ownedRows.connected = true;
   const byRow = new WeakMap<object, Entry>();
   const fieldAt = new Map(fields.map((field, index) => [field, index]));
-  const nullValue: ValueSnapshot = { data: null, encoded: '' };
-  // Scalars compare by value. Objects still use their JSON text.
-  const packValue = (value: unknown): ValueSnapshot => {
-    if (value === undefined || value === null) return nullValue;
-    if (typeof value === 'string' || typeof value === 'boolean') return { data: value, encoded: '' };
-    if (typeof value === 'number' && Number.isFinite(value)) return { data: value, encoded: '' };
-    const data = snapshot(value);
-    return { data, encoded: JSON.stringify(data) };
-  };
-  const changedValue = (next: ValueSnapshot, prev: ValueSnapshot | undefined): boolean => {
-    if (!prev || next.encoded !== prev.encoded) return true;
-    if (next.encoded !== '') return false;
-    return !(Object.is(next.data, prev.data) || (next.data === 0 && prev.data === 0));
-  };
-  const packRow = (row: object): Values => {
-    const values = new Array<ValueSnapshot>(fields.length);
+  const remember = (entry: Entry): Ack => ({ values: entry.values!, encoded: entry.encoded });
+  const packRow = (row: object): Ack => {
+    const values = new Array<unknown>(fields.length);
+    let encoded: (string | undefined)[] | undefined;
     const source = rawRows.get(row) ?? (row as Row);
-    for (let i = 0; i < fields.length; i++) values[i] = packValue(source[fields[i]!]);
-    return values;
+    for (let i = 0; i < fields.length; i++) {
+      const data = jsonField(source[fields[i]!]);
+      values[i] = data;
+      if (data !== null && typeof data === 'object') {
+        encoded ??= new Array(fields.length);
+        encoded[i] = JSON.stringify(data);
+      }
+    }
+    return { values, encoded };
   };
-  const readFields = (row: object): Values => fields.map(field => packValue(trackDeep((row as Row)[field])));
-  const object = (values: Values): Row => {
+  const readFields = (row: object): Ack => {
+    const values = new Array<unknown>(fields.length);
+    let encoded: (string | undefined)[] | undefined;
+    for (let i = 0; i < fields.length; i++) {
+      const data = jsonField(trackDeep((row as Row)[fields[i]!]));
+      values[i] = data;
+      if (data !== null && typeof data === 'object') {
+        encoded ??= new Array(fields.length);
+        encoded[i] = JSON.stringify(data);
+      }
+    }
+    return { values, encoded };
+  };
+  const object = (values: unknown[]): Row => {
     const row: Row = {};
-    for (let i = 0; i < fields.length; i++) row[fields[i]!] = values[i].data;
+    for (let i = 0; i < fields.length; i++) row[fields[i]!] = values[i];
     return row;
+  };
+  const differs = (entry: Entry, index: number, before: Ack | undefined): boolean => {
+    const next = entry.values![index];
+    if (!before) return true;
+    const prev = before.values[index];
+    const nextObj = next !== null && typeof next === 'object';
+    const prevObj = prev !== null && typeof prev === 'object';
+    if (!nextObj && !prevObj) return !sameScalar(next, prev);
+    return (nextObj ? entry.encoded?.[index] : undefined) !== (prevObj ? before.encoded?.[index] : undefined);
   };
   const channel: Channel = {
     waiting: () => active && valid && waitingRows > 0,
@@ -327,8 +490,8 @@ function connectDefinition(name: string | (() => string), definition: Definition
       if (version !== acknowledgedVersion) {
         if (invalidRows) return;
         const sentVersion = version;
-        const sent = entries.map(entry => [entry, entry.values!] as const);
-        const data = (fallback ?? sent.map(([, values]) => values)).map(object);
+        const sent = entries.map(entry => [entry, remember(entry)] as const);
+        const data = (fallback ?? sent.map(([, ack]) => ack)).map(ack => object(ack.values));
         dirty.clear();
         return {
           patch: { [path]: data },
@@ -337,63 +500,94 @@ function connectDefinition(name: string | (() => string), definition: Definition
         };
       }
       const patch: Record<string, unknown> = Object.create(null);
-      const sent = new Map<Entry, Values>();
+      const sent = new Map<Entry, Ack>();
+      let keyBytes = 0;
+      let dirtyCount = 0;
       for (const entry of dirty) {
         if (!entry.values) continue;
+        dirtyCount++;
         const before = acknowledged.get(entry);
         for (let i = 0; i < fields.length; i++) {
-          if (changedValue(entry.values[i], before?.[i])) {
-            patch[`${path}[${entry.index}].${fields[i]}`] = entry.values[i].data;
-            sent.set(entry, entry.values);
-          }
+          if (!differs(entry, i, before)) continue;
+          const leaf = `${path}[${entry.index}].${fields[i]}`;
+          patch[leaf] = entry.values[i];
+          keyBytes += leaf.length;
+          sent.set(entry, remember(entry));
         }
       }
       dirty.clear();
       if (!sent.size) return;
+      // Many path keys cost more than one whole-table payload. Small edits stay sparse.
+      if (invalidRows === 0 && dirtyCount > 32 && entries.length > 0 && entries.every(entry => entry.values)) {
+        const rowBytes = JSON.stringify(object(entries[0]!.values!)).length + 1;
+        const wholeBytes = path.length + entries.length * rowBytes;
+        if (keyBytes > wholeBytes && (dirtyCount * 2 >= entries.length || keyBytes > wholeBytes)) {
+          const table = entries.map(entry => object(entry.values!));
+          const all = entries.map(entry => [entry, remember(entry)] as const);
+          return {
+            patch: { [path]: table },
+            acknowledge() { for (const [entry, ack] of all) acknowledged.set(entry, ack); },
+            failed() { acknowledgedVersion = -1; },
+          };
+        }
+      }
       return {
         patch,
-        acknowledge() { for (const [entry, values] of sent) acknowledged.set(entry, values); },
+        acknowledge() { for (const [entry, ack] of sent) acknowledged.set(entry, ack); },
         // Native might have applied data before throwing. A full retry repairs it.
         failed() { acknowledgedVersion = -1; },
       };
     },
   };
   function applyDelta(entry: Entry, change: RowChange): boolean {
-    const current = entry.values;
-    if (!current) return false;
-    let values = current;
+    if (!entry.values) return false;
     let touched = false;
-    const writeAt = (index: number, value: unknown) => {
-      const next = packValue(value);
-      if (!changedValue(next, values[index])) return;
-      if (!touched) { values = current.slice(); touched = true; }
-      values[index] = next;
+    let values = entry.values;
+    let encoded = entry.encoded;
+    const writeField = (index: number, raw: unknown): void => {
+      const data = jsonField(raw);
+      const prev = values[index];
+      const nextObj = data !== null && typeof data === 'object';
+      const prevObj = prev !== null && typeof prev === 'object';
+      let text: string | undefined;
+      if (nextObj || prevObj) {
+        text = nextObj ? JSON.stringify(data) : undefined;
+        if (text === (prevObj ? encoded?.[index] : undefined)) return;
+      } else if (sameScalar(prev, data)) return;
+      // A frame already remembered this array. Copy before the write so acknowledgement keeps the sent baseline.
+      if (!touched) {
+        values = values.slice();
+        encoded = encoded?.slice();
+        touched = true;
+      }
+      values[index] = data;
+      if (nextObj || encoded) {
+        encoded ??= new Array(fields.length);
+        encoded[index] = text;
+      }
     };
-    if (change.full) for (let i = 0; i < fields.length; i++) writeAt(i, change.mirror[fields[i]!]);
+    if (change.full) for (let i = 0; i < fields.length; i++) writeField(i, change.mirror[fields[i]!]);
     else for (const field of Object.keys(change.delta)) {
       const index = fieldAt.get(field);
-      if (index !== undefined) writeAt(index, change.delta[field]);
+      if (index !== undefined) writeField(index, change.delta[field]);
     }
+    if (touched) { entry.values = values; entry.encoded = encoded; }
     if (!touched) return false;
-    entry.values = values;
     dirty.add(entry);
     return true;
   }
   function applyPending(final: boolean): boolean {
-    if (!ownedRows?.pending.size) return false;
-    const queued = [...ownedRows.pending];
-    ownedRows.pending.clear();
-    ownedRows.arm.current = false;
+    if (!ownedRows) return false;
     let changed = false;
-    for (const [proxy, change] of queued) {
-      const entry = byRow.get(proxy);
+    ownedRows.pull((row, change) => {
+      const entry = byRow.get(row);
       if (!entry?.values) {
-        if (!final) ownedRows.pending.set(proxy, change);
-        continue;
+        if (!final) ownedRows.requeue(row);
+        return;
       }
       publishChange(change);
       if (applyDelta(entry, change)) changed = true;
-    }
+    });
     return changed;
   }
   let sawStructure = false;
@@ -438,8 +632,9 @@ function connectDefinition(name: string | (() => string), definition: Definition
         let entry = byKey.get(id);
         if (!entry || entry.row !== row) {
           if (ownedRows) {
+            const packed = untrack(() => packRow(row));
             const target: Entry = {
-              row, key: id, index, initial: false, values: untrack(() => packRow(row)),
+              row, key: id, index, initial: false, values: packed.values, encoded: packed.encoded,
               dispose() { byRow.delete(row); },
             };
             byRow.set(row, target);
@@ -451,10 +646,11 @@ function connectDefinition(name: string | (() => string), definition: Definition
             waitingRows++;
             runWithOwner(owner, () => createRoot(dispose => {
               target.dispose = dispose;
-              observeBinding(() => readFields(row), values => {
+              observeBinding(() => readFields(row), packed => {
                 if (target.initial) { target.initial = false; waitingRows--; }
                 if (!target.values) invalidRows--;
-                target.values = values;
+                target.values = packed.values;
+                target.encoded = packed.encoded;
                 dirty.add(target);
                 bridge.submit(channel);
               }, error => {

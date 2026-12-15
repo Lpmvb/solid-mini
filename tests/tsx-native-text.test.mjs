@@ -274,6 +274,59 @@ export default function Page() {
   assert.deepEqual(g.errors, []);
 });
 
+test('clearing a static native list replaces the row array once and can grow again', async () => {
+  const entry = path.join(directory, 'clear.tsx');
+  await writeFile(entry, `import { For } from 'solid-js';
+import { createStore } from 'solid-mini';
+export default function Page() {
+  const [state, set] = createStore({ rows: [{ id: 'a', value: 1 }, { id: 'b', value: 2 }] });
+  Object.assign(globalThis.__test, { taps: [],
+    clear: () => set(s => { s.rows.splice(0, s.rows.length); }),
+    grow: () => set(s => { s.rows.push({ id: 'c', value: 3 }); }),
+  });
+  return <view><For each={state.rows}>{row => <button id={row.id} value={row.value}
+    onTap={() => globalThis.__test.taps.push(row.id)}/>}</For></view>;
+}`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'clear'),
+    development: process.execArgv.includes('--conditions=development') });
+  const g = tsxGuest(output); g.flush();
+  const items = () => g.host.data.__sm.c0.items;
+  assert.equal(items().length, 2);
+  const before = g.patches.length;
+  g.call('clear'); g.flush();
+  assert.equal(g.patches.length, before + 1);
+  assert.deepEqual(items(), []);
+  g.call('grow'); g.flush();
+  assert.equal(items().length, 1);
+  assert.match(JSON.stringify(items()[0]), /"c"/);
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('a multi-field row compiles to parallel columns and patches one cell', async () => {
+  const entry = path.join(directory, 'columns.tsx');
+  await writeFile(entry, `import { For, createStore } from 'solid-js';
+export default function Page() {
+  const [rows, setRows] = createStore([{ id: 1, amount: 0 }, { id: 2, amount: 4 }]);
+  Object.assign(globalThis.__test, { one: () => setRows(draft => { draft[1].amount = 9; }) });
+  return <view><For each={rows}>{row => <text class="n" data-id={row.id}>{row.amount}</text>}</For></view>;
+}`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'columns'),
+    development: process.execArgv.includes('--conditions=development') });
+  const wxml = await readFile(output.wxml, 'utf8');
+  assert.match(wxml, /wx:for="\{\{v0\}\}" wx:for-item="item" wx:for-index="index" wx:key="\*this"/);
+  assert.match(wxml, /data-id="\{\{v0\[index\]\}\}"/);
+  assert.match(wxml, /\{\{v1\[index\]\}\}/);
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [1, 2]);
+  assert.deepEqual(g.host.data.__sm.v1, [0, 4]);
+  g.call('one'); g.flush();
+  assert.equal(g.patches.at(-1)['__sm.v1[1]'], 9);
+  assert.equal(g.patches.at(-1)['__sm.v0[1]'], undefined);
+  g.unload();
+  assert.deepEqual(g.errors, []);
+});
+
 test('a plain text column compiles to one wx:for and patches changed indexes', async () => {
   const entry = path.join(directory, 'column.tsx');
   await writeFile(entry, `import { For, createStore } from 'solid-js';

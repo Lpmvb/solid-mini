@@ -31,10 +31,11 @@ test('backpressure snapshots stay tracked and valid but encode only submitted ob
     assert.equal(encodings, 1);
     callbacks.shift()(); flush();
     assert.equal(encodings, 2);
-    assert.equal(patches[1].payload.value, 20, 'Latest valid stable snapshot is sent');
+    // Field diffs address the changed leaf. The first frame is still the whole object.
+    assert.equal(patches[1]['payload.value'], 20, 'Latest valid stable snapshot is sent');
     assert.equal(patches[0].payload.value, 0, 'In-flight data stays immutable');
     callbacks.shift()(); write(0); flush();
-    assert.equal(patches[2].payload.value, 0, 'Reversion to a previous sent value still submits');
+    assert.equal(patches[2]['payload.value'], 0, 'Reversion to a previous sent value still submits');
   } finally {
     JSON.stringify = stringify;
     definition.onUnload.call(host);

@@ -8,3 +8,4 @@ export {
   onAttached, onDetached, useInstance,
 } from '../src/runtime.js';
 export { createList, bindList } from '../src/list.js';
+export { createWindowList, VirtualFor } from '../src/window.js';

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, rm, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { runtimeUsage } from '../compiler/runtime-usage.mjs';
@@ -19,6 +19,22 @@ test('runtime usage follows resolved symbols and keeps an escaping or computed n
   assert.deepEqual(await read('var s = helper(require("./vendor.js")); s["Show"];'), ['Show', 'flush']);
   assert.equal(await read('var s = helper(require("./vendor.js")); consume(s);'), undefined);
   assert.equal(await read('var s = require("./vendor.js"); s[key];'), undefined);
+});
+
+test('subPackages keep the main page in app.pages and the rest under the package root', async () => {
+  const root = path.join(directory, 'packages');
+  await mkdir(root);
+  await writeFile(path.join(root, 'home.tsx'), `import { createSignal } from 'solid-js';
+    export default function Home() { const [value] = createSignal(1); return <text>{value()}</text>; }`);
+  await writeFile(path.join(root, 'extra.tsx'), `export default function Extra() { return <text>extra</text>; }`);
+  const output = await buildApp({ root, outdir: 'build', pages: {
+    'pages/home/index': { entry: 'home.tsx' },
+    'pkg/pages/extra/index': { entry: 'extra.tsx' },
+  }, app: { pages: ['pages/home/index'], subPackages: [{ root: 'pkg', pages: ['pages/extra/index'] }] } });
+  const app = JSON.parse(await readFile(path.join(output.outdir, 'app.json'), 'utf8'));
+  assert.deepEqual(app.pages, ['pages/home/index']);
+  assert.deepEqual(app.subPackages, [{ root: 'pkg', pages: ['pages/extra/index'] }]);
+  assert.equal(typeof output.entries['pkg/pages/extra/index'].javascript, 'string');
 });
 
 test('application runtime keeps imports from app and pages, prunes unused APIs, and executes when minified', async () => {

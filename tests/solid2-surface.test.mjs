@@ -80,7 +80,30 @@ function nativeGuest(built, properties) {
   };
   // Text slots and the ids of every rendered template.
   const templates = new Map([...built.source.matchAll(/<template name="([^"]+)">([\s\S]*?)<\/template>/g)].map(([, name, body]) => [name, body]));
-  const texts = () => { const found = []; (function walk(value) {
+  const rootMarkup = built.source.replace(/<template\b[^>]*>[\s\S]*?<\/template>/g, '');
+  const readData = pathName => pathName.split('.').reduce((value, key) => value?.[key], host.target.data);
+  // Static Show is native wx:if. Include its ids only while that condition is true.
+  const visibleIds = markup => {
+    const ids = [];
+    const token = /<block wx:if="\{\{([^}]+)\}\}">|<block wx:else>|<\/block>|\sid="([^"]+)"/g;
+    const stack = [true];
+    const branches = [];
+    let match;
+    while ((match = token.exec(markup))) {
+      if (match[0].startsWith('<block wx:if')) {
+        const parent = stack[stack.length - 1];
+        const on = parent && !!readData(match[1].trim());
+        branches.push({ parent, on });
+        stack.push(on);
+      } else if (match[0].startsWith('<block wx:else')) {
+        const branch = branches.pop();
+        stack.push(!!branch && branch.parent && !branch.on);
+      } else if (match[0] === '</block>') stack.pop();
+      else if (match[2] && stack[stack.length - 1]) ids.push('#' + match[2]);
+    }
+    return ids;
+  };
+  const texts = () => { const found = visibleIds(rootMarkup); (function walk(value) {
     if (!value || typeof value !== 'object') return;
     if (value.t === 'sm_text') found.push(String(value.v));
     else if (templates.has(value.t)) found.push(...[...templates.get(value.t).matchAll(/id="([^"]+)"/g)].map(match => '#' + match[1]));
