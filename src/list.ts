@@ -269,6 +269,9 @@ export function createList<T extends object, K extends keyof T & string>(
     for (let i = 0; i < records.length; i++) records[i]!.index = i;
     committedView = Object.freeze(records.map(record => record.committed as unknown as T));
     mirrorView = Object.freeze(records.map(record => record.mirror as unknown as T));
+    // A new array identity is the structural signal. Reusing the proxy would
+    // make createMemo(() => list.rows()) and <For each={list.rows()}> skip the edit.
+    proxyView = undefined;
   }
   const [version, setVersion] = createSignal(0);
   const [revision, setRevision] = createSignal(0);
@@ -398,31 +401,42 @@ export function createList<T extends object, K extends keyof T & string>(
   byKey = new Map(records.map(record => [record.key, record]));
   project();
   definition.source = () => { version(); return committedView; };
+  function rowIndex(key: unknown): number | undefined {
+    if (typeof key !== 'string') return;
+    const index = Number(key);
+    if (Number.isInteger(index) && index >= 0 && index < records.length && String(index) === key) return index;
+  }
   function rows() {
     version();
-    // One stable array. Row proxies are created on access so an untracked read of
-    // one row does not allocate the rest, and a later tracked read sees that same row.
+    // A new proxy per structural edit. Row proxies stay lazy and stable across reads.
     if (!proxyView) {
       proxyView = new Proxy([] as T[], {
         get(target, key, receiver) {
           if (key === 'length') return records.length;
-          if (typeof key === 'string') {
-            const index = Number(key);
-            if (Number.isInteger(index) && index >= 0 && index < records.length && String(index) === key) {
-              return ensureProxy(records[index]!);
-            }
-          }
+          const index = rowIndex(key);
+          if (index !== undefined) return ensureProxy(records[index]!);
           return Reflect.get(target, key, receiver);
         },
         has(_target, key) {
-          return typeof key === 'string' && Number(key) < records.length && String(Number(key)) === key;
+          if (key === 'length') return true;
+          return rowIndex(key) !== undefined;
         },
-        ownKeys() { return Array.from({ length: records.length }, (_, index) => String(index)); },
+        ownKeys() {
+          const keys = ['length'];
+          for (let i = 0; i < records.length; i++) keys.push(String(i));
+          return keys;
+        },
         getOwnPropertyDescriptor(_target, key) {
-          if (typeof key === 'string' && Number(key) < records.length && String(Number(key)) === key) {
-            return { enumerable: true, configurable: true, writable: false };
+          if (key === 'length') {
+            return { value: records.length, writable: true, enumerable: false, configurable: false };
           }
+          const index = rowIndex(key);
+          if (index === undefined) return;
+          return { value: ensureProxy(records[index]!), writable: false, enumerable: true, configurable: true };
         },
+        set() { return false; },
+        defineProperty() { return false; },
+        deleteProperty() { return false; },
       }) as unknown as readonly T[];
     }
     return proxyView;

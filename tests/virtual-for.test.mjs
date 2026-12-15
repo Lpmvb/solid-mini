@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildPage } from '../compiler/index.mjs';
@@ -53,6 +53,31 @@ export default function Page() {
     currentTarget: { dataset: { smScroll: root.e0 } } });
   g.flush();
   assert.equal(g.host.data.__sm.v0.some(row => row[2] === 'away'), true, 'The offscreen edit is present once it scrolls in');
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('VirtualFor text blanks booleans, null and undefined', async () => {
+  const file = path.join(directory, 'bool.tsx');
+  await writeFile(file, `import { createList, VirtualFor } from 'solid-mini';
+export default function Page() {
+  const rows = createList([
+    { id: 1, on: true },
+    { id: 2, on: false },
+    { id: 3, on: null },
+    { id: 4, on: undefined },
+  ], { key: 'id', fields: ['on'] });
+  return <VirtualFor each={rows.rows()} itemHeight={40} height={200}>{row =>
+    <text data-id={row.id}>{row.on}</text>}</VirtualFor>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'bool'),
+    development: process.execArgv.includes('--conditions=development') });
+  const g = tsxGuest(output);
+  g.flush();
+  assert.deepEqual(g.host.data.__sm.v0.map(row => row.at(-1)), ['', '', '', '']);
+  assert.equal(JSON.stringify(g.host.data.__sm.v0).includes('true'), false);
+  assert.equal(JSON.stringify(g.host.data.__sm.v0).includes('false'), false);
   assert.deepEqual(g.errors, []);
   g.unload();
 });

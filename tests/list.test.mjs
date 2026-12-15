@@ -1,7 +1,7 @@
 import { notifyObservers } from './native-observers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bindList, createList, createStore, createSignal, definePage, defineComponent, flush, createRoot, createMemo } from '../dist/index.js';
+import { bindList, createList, createStore, createSignal, definePage, defineComponent, flush, createRoot, createMemo, createEffect } from '../dist/index.js';
 
 let definition;
 globalThis.Page = value => { definition = value; };
@@ -378,6 +378,45 @@ test('rows keep one reference for untracked and tracked reads and a mistaken wri
   flush();
   assert.equal(list.rows()[0].amount, 11);
   assert.equal(list.peekRows()[0].amount, 11);
+});
+
+test('rows() enumerates like a readonly array and changes identity when the structure changes', () => {
+  let list, updates = 0, seen;
+  createRoot(() => {
+    list = createList(fixture(), options);
+    const view = createMemo(() => list.rows());
+    seen = view();
+    createEffect(() => view(), next => { updates++; seen = next; });
+  });
+  flush();
+  assert.deepEqual(Object.keys(list.rows()), ['0', '1']);
+  assert.deepEqual(Object.values(list.rows()).map(row => row.id), [1, 2]);
+  assert.equal(Object.values(list.rows())[0], list.rows()[0]);
+  assert.equal('-1' in list.rows(), false);
+  assert.equal('2' in list.rows(), false);
+  assert.equal('0' in list.rows(), true);
+  assert.throws(() => { list.rows()[0] = list.rows()[1]; });
+  const baseline = updates;
+  const initial = list.rows();
+  list.append({ id: 3, amount: 30, label: 'C' });
+  flush();
+  assert.notEqual(list.rows(), initial);
+  assert.equal(seen, list.rows());
+  assert.equal(seen.length, 3);
+  assert.equal(updates, baseline + 1);
+  const appended = list.rows();
+  list.remove(3);
+  flush();
+  assert.notEqual(list.rows(), appended);
+  assert.equal(seen.length, 2);
+  assert.equal(updates, baseline + 2);
+  const removed = list.rows();
+  list.replace([fixture()[0]]);
+  flush();
+  assert.notEqual(list.rows(), removed);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].id, 1);
+  assert.equal(updates, baseline + 3);
 });
 
 test('unmount before initial flush emits nothing', () => {

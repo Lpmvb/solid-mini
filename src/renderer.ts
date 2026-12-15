@@ -380,22 +380,14 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
       node.children.clear();
     }
     function prunePrefix(prefix: string) {
-      const dot = prefix + '.';
-      const bracket = prefix + '[';
-      const stale: DNode[] = [];
-      for (const [key, node] of nodes) if (key.startsWith(dot) || key.startsWith(bracket)) stale.push(node);
-      stale.sort((a, b) => b.path.length - a.path.length);
-      for (const node of stale) drop(node);
+      const node = nodes.get(prefix);
+      if (!node) return;
+      for (const child of [...node.children.values()]) drop(child);
     }
     function pruneIndexes(prefix: string, count: number) {
-      const stale: DNode[] = [];
-      for (const [key, node] of nodes) {
-        if (!key.startsWith(prefix + '[')) continue;
-        const index = Number(key.slice(prefix.length + 1).split(']')[0]);
-        if (index >= count) stale.push(node);
-      }
-      stale.sort((a, b) => b.path.length - a.path.length);
-      for (const node of stale) drop(node);
+      const node = nodes.get(prefix);
+      if (!node) return;
+      for (const child of [...node.children.values()]) if (child.index >= count) drop(child);
     }
     function markDirty(path: string) {
       const node = link(path);

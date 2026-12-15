@@ -661,12 +661,16 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         while (ts.isParenthesizedExpression(body)) body = body.expression;
         const fields = [];
         const fieldAt = new Map();
-        const fieldOf = expr => {
+        const textFields = new Set();
+        const attrFields = new Set();
+        const fieldOf = (expr, kind) => {
           if (!expr || !ts.isPropertyAccessExpression(expr) || expr.questionDotToken
             || !ts.isIdentifier(expr.expression) || expr.expression.text !== param) return;
           const name = expr.name.text;
           if (!/^[A-Za-z_$][\w$]*$/.test(name) || ['__proto__', 'prototype', 'constructor'].includes(name)) return;
           if (!fieldAt.has(name)) { fieldAt.set(name, fields.length); fields.push(name); }
+          if (kind === 'text') textFields.add(name);
+          else attrFields.add(name);
           return fieldAt.get(name);
         };
         const emitRow = child => {
@@ -677,9 +681,9 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           }
           if (ts.isJsxExpression(child)) {
             if (!child.expression) return '';
-            const index = fieldOf(child.expression);
+            const index = fieldOf(child.expression, 'text');
             if (index === undefined) return;
-            return `{{item[${index + 1}]}}`;
+            return `{{__smvt${index}}}`;
           }
           if (!ts.isJsxElement(child) && !ts.isJsxSelfClosingElement(child)) return;
           const childOpening = ts.isJsxElement(child) ? child.openingElement : child;
@@ -696,9 +700,9 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               attrs.push(`${key}="${xml(value)}"`);
             } else {
               const source = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
-              const index = fieldOf(source);
+              const index = fieldOf(source, 'attr');
               if (index === undefined) return;
-              attrs.push(`${key}="{{item[${index + 1}]}}"`);
+              attrs.push(`${key}="{{__smva${index}}}"`);
             }
           }
           const inner = ts.isJsxElement(child) ? child.children.map(emitRow) : [];
@@ -706,7 +710,14 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           const open = `<${childTag}${attrs.length ? ` ${attrs.join(' ')}` : ''}>`;
           return ts.isJsxSelfClosingElement(child) ? open.replace(/>$/, '/>') : `${open}${inner.join('')}</${childTag}>`;
         };
-        const markup = emitRow(body);
+        const rawMarkup = emitRow(body);
+        const markup = rawMarkup?.replace(/__smvt(\d+)/g, (_, index) => {
+          const slot = `item[${Number(index) + 1}]`;
+          const name = fields[Number(index)];
+          return textFields.has(name) && attrFields.has(name)
+            ? `(${slot} === true || ${slot} === false || ${slot} == null ? '' : ${slot})`
+            : slot;
+        }).replace(/__smva(\d+)/g, (_, index) => `item[${Number(index) + 1}]`);
         if (!markup || !fields.length) fail(node, 'VirtualFor row must be a fixed native tree of row.field reads');
         const keyName = fieldAt.has('id') ? 'id' : fields[0];
         let source = each;
@@ -743,7 +754,16 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               f.createPropertyAssignment('overscan', f.createNumericLiteral(String(overscan))),
             ], true),
             f.createArrowFunction(undefined, undefined, [f.createParameterDeclaration(undefined, undefined, row)], undefined, arrowToken,
-              f.createArrayLiteralExpression([access(keyName), ...fields.map(access)])),
+              f.createArrayLiteralExpression([access(keyName), ...fields.map(name => textFields.has(name) && !attrFields.has(name)
+                ? f.createConditionalExpression(
+                  f.createParenthesizedExpression(f.createBinaryExpression(
+                    f.createBinaryExpression(f.createTypeOfExpression(access(name)), f.createToken(ts.SyntaxKind.EqualsEqualsEqualsToken), str('boolean')),
+                    f.createToken(ts.SyntaxKind.BarBarToken),
+                    f.createBinaryExpression(access(name), f.createToken(ts.SyntaxKind.EqualsEqualsToken), id('null')),
+                  )),
+                  f.createToken(ts.SyntaxKind.QuestionToken), str(''),
+                  f.createToken(ts.SyntaxKind.ColonToken), access(name))
+                : access(name))])),
           ])),
         ], ts.NodeFlags.Const)));
         const rowsSlot = `v${bindings.length}`;
