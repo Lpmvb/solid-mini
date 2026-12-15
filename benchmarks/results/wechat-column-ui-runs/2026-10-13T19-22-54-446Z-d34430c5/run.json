@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-13T19-22-54-446Z-d34430c5",
-  "startedAt": "2026-10-13T19:22:54.449Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Run in an interactive terminal for actual mouse click acknowledgements\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-ui.mjs:32:3",
-  "finishedAt": "2026-10-13T19:22:54.450Z"
-}

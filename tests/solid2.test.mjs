@@ -6,6 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPage } from '../compiler/index.mjs';
 import { tsxGuest } from './helpers/tsx-guest.mjs';
+import { createComponent } from 'solid-js';
+import { createRoot, flush } from '../dist/index.js';
+import { Errored, Loading, activeBoundaryCount, createErrorBoundary, readsBoundary } from '../dist/solid.js';
 
 const temporary = await mkdtemp(path.join(tmpdir(), 'solid-mini-solid2-'));
 const output = await buildPage({ entry: fileURLToPath(new URL('./fixtures/tsx/solid2.tsx', import.meta.url)),
@@ -174,4 +177,42 @@ test('async iterables, refresh/until, pending probes and component settle cleanu
   const uid = g.state.uid; g.unload(); const second = tsxGuest(stateOutput); second.flush();
   assert.notEqual(second.state.uid, undefined); assert.equal(typeof uid, 'string');
   second.unload(); assert.deepEqual(g.errors, []);
+});
+
+test('boundary reference counting returns to zero after unmount and later boundaries still catch errors', () => {
+  assert.equal(activeBoundaryCount(), 0);
+  assert.equal(readsBoundary(), false);
+  let captured;
+  for (const Component of [Errored, Loading]) {
+    const dispose = createRoot(dispose => {
+      const output = createComponent(Component, { fallback: () => 'fallback', get children() { return 'content'; } });
+      if (typeof output === 'function') output();
+      return dispose;
+    });
+    flush();
+    assert.ok(activeBoundaryCount() > 0);
+    dispose(); flush();
+    assert.equal(activeBoundaryCount(), 0);
+  }
+  const dispose = createRoot(dispose => {
+    const output = createErrorBoundary(() => {
+      assert.equal(readsBoundary(), true);
+      throw new Error('later boundary fault');
+    }, error => {
+      captured = String(error());
+      return 'fallback';
+    });
+    assert.equal(typeof output, 'function');
+    return dispose;
+  });
+  flush();
+  assert.equal(captured, 'Error: later boundary fault');
+  assert.ok(activeBoundaryCount() > 0);
+  dispose(); flush();
+  assert.equal(activeBoundaryCount(), 0);
+  assert.equal(readsBoundary(), false);
+  const g = tsxGuest(output); g.flush();
+  g.call('setFault', true); g.flush();
+  assert.equal(g.text('error'), 'Error: broken');
+  g.unload(); assert.deepEqual(g.errors, []);
 });

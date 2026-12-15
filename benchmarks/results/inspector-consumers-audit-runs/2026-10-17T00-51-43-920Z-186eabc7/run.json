@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-17T00-51-43-920Z-186eabc7",
-  "startedAt": "2026-10-17T00:51:43.936Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(ready.signal.at >= a.before.at && ready.signal.at <= a.after.at)\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-inspector-consumers.mjs:137:39",
-  "finishedAt": "2026-10-17T00:51:44.096Z"
-}

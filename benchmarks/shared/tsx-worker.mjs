@@ -44,6 +44,17 @@ for (let sample = -4; sample < 16; sample++) {
   }
   const readValues = () => {
     if (mode !== 'tsx') return host.data.rows.map(row => row.value);
+    const root = host.data.__sm;
+    const tuples = root?.v0;
+    if (Array.isArray(tuples) && Array.isArray(tuples[0])) return tuples.map(item => item[item.length - 1]);
+    if (root && Array.isArray(tuples)) {
+      let values = tuples;
+      for (const key of Object.keys(root)) {
+        if (!/^v\d+$/.test(key) || !Array.isArray(root[key]) || Array.isArray(root[key][0])) continue;
+        values = root[key];
+      }
+      return values;
+    }
     find(host.data.__sm); return list.items.map(item => item.node.c0.v);
   };
   assert.deepEqual(readValues(), Array.from({ length: count }, (_, id) => id));
@@ -57,7 +68,9 @@ for (let sample = -4; sample < 16; sample++) {
     assert.equal(values[0], 0); assert.equal(values.at(-1), count - 1);
     const paths = patches.at(-1);
     assert(paths.length > 0 && paths.length <= (mode === 'tsx' ? 2 : 1), 'Update must remain sparse');
-    if (mode === 'tsx' && expectation === 'leaves') assert(paths.every(key => /\.node\.(v1|c0\.v)$/.test(key)), 'TSX must send changed leaves only');
+    if (mode === 'tsx' && expectation === 'leaves') {
+      assert(paths.every(key => /\.node\.(v1|c0\.v)$/.test(key) || /^__sm\.v\d+\[\d+\]$/.test(key)), 'TSX must send changed leaves or one tuple row');
+    }
   }
   definition.onUnload?.call(host);
   assert.deepEqual(errors, []);

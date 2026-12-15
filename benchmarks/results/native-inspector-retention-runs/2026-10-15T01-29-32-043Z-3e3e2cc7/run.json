@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T01-29-32-043Z-3e3e2cc7",
-  "startedAt": "2026-10-15T01:29:32.046Z",
-  "state": "failed",
-  "error": "Error: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n4999 !== 5000\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-native-inspector-retention.mjs:88:14\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-native-inspector-retention.mjs:113:72",
-  "finishedAt": "2026-10-15T01:29:54.070Z"
-}

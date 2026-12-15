@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-17T14-52-42-208Z-c69e0dad",
-  "startedAt": "2026-10-17T14:52:42.210Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'runtime-usage.mjs',\n+   'compiler/runtime-entry.ts',\n    'app.mjs'\n  ]\n\n    at file:///private/tmp/solid-mini-tsx-guard-audit.mjs:19:9",
-  "finishedAt": "2026-10-17T14:52:42.230Z"
-}

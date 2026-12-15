@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T11-13-45-375Z-c9c21378",
-  "startedAt": "2026-10-15T11:13:45.382Z",
-  "state": "failed",
-  "error": "Error: Error: AppService reLaunch /pages/native-value-component/index timed out after 20000 ms\n    at Timeout.<anonymous> (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-appservice.mjs:7:39)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/capture-wechat-route-input.mjs:134:72",
-  "finishedAt": "2026-10-15T11:14:09.653Z"
-}

@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-14T12-25-33-012Z-bfd17dad",
-  "startedAt": "2026-10-14T12:25:33.015Z",
-  "state": "failed",
-  "error": "Error: AppService windowMeasure timed out after 300000 ms; job fb06b449-403e-4d10-8ed2-4b5fd7cf1f0f retained for diagnosis\n    at callLongRunning (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-long-call.mjs:46:9)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:142:33",
-  "finishedAt": "2026-10-14T12:33:20.035Z"
-}

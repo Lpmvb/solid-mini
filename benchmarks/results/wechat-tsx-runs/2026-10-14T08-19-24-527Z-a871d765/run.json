@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-14T08-19-24-527Z-a871d765",
-  "startedAt": "2026-10-14T08:19:24.536Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Invisible native node step-up\n    at witness (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx.mjs:77:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-wechat-tsx.mjs:90:15",
-  "finishedAt": "2026-10-14T08:19:42.795Z"
-}

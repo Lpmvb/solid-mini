@@ -1,9 +1,6 @@
-import { createContext, createRoot, createSignal, getContext, getObserver, getOwner, onCleanup,
-  runWithOwner, setContext, type Accessor } from '@solidjs/signals';
-import { observeBinding, trackDeep } from './binding.js';
-import { createBridge, type Channel } from './bridge.js';
-import { checkKey, snapshot } from './json.js';
-import { checkList, connectList, type ListBinding } from './list-binding.js';
+import { createContext, createRoot, createSignal, DEV, getContext, getObserver, getOwner, onCleanup,
+  runWithOwner, setContext } from '@solidjs/signals';
+import { checkKey } from './json.js';
 
 export type MiniEvent<D = unknown> = {
   type: string;
@@ -12,29 +9,93 @@ export type MiniEvent<D = unknown> = {
   target?: { dataset: Record<string, unknown> };
 };
 export type Query = Record<string, string | undefined>;
-export type DataSources = Record<string, Accessor<unknown>>;
 export type Methods = Record<string, (...args: any[]) => unknown>;
+export interface PageScrollOption {
+  scrollTop: number;
+}
+export interface ShareAppMessageOption {
+  from: 'button' | 'menu' | (string & {});
+  target?: unknown;
+  webViewUrl?: string;
+}
+export interface ShareAppMessageContent {
+  title?: string;
+  path?: string;
+  imageUrl?: string;
+  promise?: Promise<{ title?: string; path?: string; imageUrl?: string }>;
+}
+export interface ShareTimelineContent {
+  title?: string;
+  query?: string;
+  imageUrl?: string;
+}
+export interface AddToFavoritesOption {
+  webviewUrl?: string;
+}
+export interface AddToFavoritesContent {
+  title?: string;
+  imageUrl?: string;
+  query?: string;
+}
+export interface ResizeOption {
+  size: { windowWidth: number; windowHeight: number };
+}
+export interface TabItemTapOption {
+  index: string;
+  pagePath: string;
+  text: string;
+}
+export interface SaveExitStateResult {
+  data: unknown;
+  expireTimeStamp?: number;
+}
+export interface PageConfig {
+  /** Mount Page.onPageScroll (default false to avoid cross-thread scroll dispatch). */
+  listenPageScroll?: boolean;
+  /** Mount Page.onShareAppMessage (default false to avoid enabling share menu unexpectedly). */
+  canShareToOthers?: boolean;
+  /** Mount Page.onShareTimeline (default false to avoid enabling timeline sharing unexpectedly). */
+  canShareToTimeline?: boolean;
+}
+export type ComponentRelation = Record<string, unknown>;
 export interface Bindings {
-  /** Explicit accessors: a function here is data, never an event handler. */
-  data?: DataSources;
-  /** Optional declared lists with framework-owned row subscriptions and patches. */
-  lists?: Record<string, ListBinding>;
+  /** Native host methods installed on the instance. TSX hosts expose event relays here. */
   methods?: Methods;
 }
-export interface MiniInstance {
+/** Safe native host capabilities bound to the current Page/Component without setData/groupSetData. */
+export interface HostContext {
+  triggerEvent?(name: string, detail?: unknown, options?: { bubbles?: boolean; composed?: boolean; capturePhase?: boolean }): void;
+  createSelectorQuery?(): unknown;
+  createIntersectionObserver?(options?: Record<string, unknown>): unknown;
+  createMediaQueryObserver?(): unknown;
+  selectComponent?(selector: string): unknown;
+  selectAllComponents?(selector: string): unknown[];
+  selectOwnerComponent?(): unknown;
+  getRelationNodes?(relationKey: string): unknown[];
+  getTabBar?(): unknown;
+  getPageId?(): string;
+  animate?(selector: string, keyFrames: Record<string, unknown>[], duration: number, callback?: (() => void) | Record<string, unknown>): void;
+  clearAnimation?(selector: string, options?: Record<string, unknown> | (() => void), callback?: () => void): void;
+  getOpenerEventChannel?(): unknown;
+}
+export interface MiniInstance extends HostContext {
   data: Record<string, unknown>;
   properties?: Record<string, unknown>;
   setData(data: Record<string, unknown>, callback?: () => void): void;
   groupSetData?(callback: () => void): void;
-  getPageId?(): string;
-  triggerEvent?(name: string, detail?: unknown, options?: { bubbles?: boolean; composed?: boolean; capturePhase?: boolean }): void;
 }
-type HookName = 'load' | 'ready' | 'show' | 'hide' | 'unload' | 'attached' | 'detached';
+type HookName =
+  | 'load' | 'ready' | 'show' | 'hide' | 'unload' | 'attached' | 'detached'
+  | 'pullDownRefresh' | 'reachBottom' | 'pageScroll' | 'shareAppMessage' | 'shareTimeline'
+  | 'addToFavorites' | 'resize' | 'tabItemTap' | 'saveExitState' | 'routeDone'
+  | 'move' | 'error';
 type Hook = (...args: any[]) => unknown;
 interface Scope {
   kind: 'page' | 'component';
   host: MiniInstance;
   hooks: Map<HookName, Hook[]>;
+  pageConfig?: PageConfig;
+  safeContext?: HostContext;
   /** Renderer checks that follow a native property change without a computation. */
   props?: Set<() => void>;
   /** The host's root owner; set once setup starts. */
@@ -46,7 +107,7 @@ interface State {
   updateProps?: (props: Record<string, unknown>) => void;
 }
 export interface RuntimeOptions {
-  /** Receives asynchronous binding / setData errors. Default: console.error. */
+  /** Receives asynchronous renderer / setData errors. Default: console.error. */
   onError?: (error: unknown) => void;
 }
 let currentScope: Scope | undefined;
@@ -55,12 +116,33 @@ const inheritedScope = () => (getOwner() ? getContext(hostContext) : undefined) 
 const states = new WeakMap<MiniInstance, State>();
 const reservedMethods = new Set([
   'data', 'properties', 'setData', 'onLoad', 'onReady', 'onShow', 'onHide', 'onUnload',
-  'triggerEvent', 'selectComponent', 'selectAllComponents', 'getPageId', 'groupSetData', 'animate', 'clearAnimation',
+  'onPullDownRefresh', 'onReachBottom', 'onPageScroll', 'onShareAppMessage', 'onShareTimeline',
+  'onAddToFavorites', 'onResize', 'onTabItemTap', 'onSaveExitState', 'onRouteDone',
+  'triggerEvent', 'createSelectorQuery', 'createIntersectionObserver', 'createMediaQueryObserver',
+  'selectComponent', 'selectAllComponents', 'selectOwnerComponent', 'getRelationNodes',
+  'getTabBar', 'getPageId', 'groupSetData', 'animate', 'clearAnimation', 'getOpenerEventChannel',
 ]);
-
-type BindingValue = { data: unknown; encoded?: string };
-const isScalar = (data: unknown) => data === null || typeof data !== 'object';
-const encoded = (value: BindingValue): string => value.encoded ??= JSON.stringify(value.data);
+const gatedPageHooks: Partial<Record<HookName, keyof PageConfig>> = {
+  pageScroll: 'listenPageScroll',
+  shareAppMessage: 'canShareToOthers',
+  shareTimeline: 'canShareToTimeline',
+};
+const returnHooks = new Set<HookName>(['shareAppMessage', 'shareTimeline', 'addToFavorites', 'saveExitState']);
+const safeHostMethods = [
+  'triggerEvent',
+  'createSelectorQuery',
+  'createIntersectionObserver',
+  'createMediaQueryObserver',
+  'selectComponent',
+  'selectAllComponents',
+  'selectOwnerComponent',
+  'getRelationNodes',
+  'getTabBar',
+  'getPageId',
+  'animate',
+  'clearAnimation',
+  'getOpenerEventChannel',
+] as const;
 
 const isContainer = (value: unknown): value is Record<string, unknown> => {
   if (value === null || typeof value !== 'object') return false;
@@ -87,28 +169,17 @@ function copyData(value: unknown): unknown {
   return result;
 }
 
-function readValue(read: Accessor<unknown>): BindingValue {
-  // Public Solid 2 deep() tracks one witness per store record instead of
-  // subscribing to every leaf property. Plain values/nested proxies still go
-  // through the tracked JSON validation/clone below.
-  return { data: snapshot(trackDeep(read())) };
-}
-
 function mount(
   host: MiniInstance,
   kind: Scope['kind'],
   setup: () => Bindings | void,
-  options: RuntimeOptions,
   createProps?: () => State['updateProps'],
-): () => void {
+  pageConfig?: PageConfig,
+): void {
   states.get(host)?.dispose();
-  const scope: Scope = { kind, host, hooks: new Map() };
-  const report = options.onError ?? ((error: unknown) => { console.error('[solid-mini]', error); });
-  // TSX hosts return no data sources: their renderer owns its own bridge.
-  let sync: ReturnType<typeof createBridge> | undefined;
+  const scope: Scope = { kind, host, hooks: new Map(), pageConfig };
   let disposeRoot = () => {};
   let updateProps: State['updateProps'];
-  let connectBindings = () => {};
   const methods = new Map<string, { installed: Hook; prior: PropertyDescriptor | undefined }>();
   let disposed = false;
   const state: State = {
@@ -116,7 +187,6 @@ function mount(
     dispose() {
       if (disposed) return;
       disposed = true;
-      sync?.stop();
       try { disposeRoot(); }
       finally {
         // Newest first: removing the last-added member keeps the host's shape fast.
@@ -143,23 +213,9 @@ function mount(
       currentScope = scope;
       try { bindings = setup(); }
       finally { currentScope = previous; }
-      const sources = bindings?.data ?? {};
-      const lists = bindings?.lists ?? {};
-      for (const [key, read] of Object.entries(sources)) {
-        checkKey(key);
-        if (typeof read !== 'function') throw new TypeError(`data.${key} must be an accessor`);
-        if (host.properties && key in host.properties) throw new TypeError(`Data shadows property: ${key}`);
-      }
-      for (const [key, list] of Object.entries(lists)) {
-        checkKey(key);
-        checkList(list);
-        if (key in sources || (host.properties && key in host.properties)) {
-          throw new TypeError(`List shadows an existing binding or property: ${key}`);
-        }
-      }
       for (const [key, method] of Object.entries(bindings?.methods ?? {})) {
         checkKey(key);
-        if (reservedMethods.has(key) || key in sources || key in lists || key in host) {
+        if (reservedMethods.has(key) || key in host) {
           throw new TypeError(`Method shadows an existing binding or native member: ${key}`);
         }
         if (typeof method !== 'function') throw new TypeError(`methods.${key} must be a function`);
@@ -170,47 +226,11 @@ function mount(
         methods.set(key, { installed, prior: Object.getOwnPropertyDescriptor(host, key) });
         Object.defineProperty(host, key, { value: installed, configurable: true, writable: true });
       }
-      const owner = getOwner();
-      if (!Object.keys(sources).length && !Object.keys(lists).length) return;
-      const bridge = sync = createBridge(host, report);
-      connectBindings = () => runWithOwner(owner, () => {
-        for (const [key, read] of Object.entries(sources)) {
-          let latest: BindingValue;
-          let acknowledged: BindingValue | undefined;
-          const channel: Channel = {
-            prepare() {
-              const sent = latest;
-              if (acknowledged) {
-                if (isScalar(sent.data)) {
-                  if (sent.data === acknowledged.data) return;
-                } else if (!isScalar(acknowledged.data) && encoded(sent) === encoded(acknowledged)) return;
-              }
-              // Stable snapshots are validated in the tracked phase. Encode only
-              // the frame being prepared, so backpressure can discard intermediates.
-              if (!isScalar(sent.data)) encoded(sent);
-              return {
-                patch: { [key]: sent.data },
-                acknowledge() { acknowledged = sent; },
-                failed() { acknowledged = undefined; },
-              };
-            },
-          };
-          observeBinding(() => readValue(read), value => { latest = value; bridge.submit(channel); },
-            report, kind === 'component');
-        }
-        for (const [key, list] of Object.entries(lists)) connectList(key, list, bridge, report, kind === 'component');
-      });
-      if (kind === 'page') connectBindings();
     }));
   } catch (error) {
     state.dispose();
     throw error;
   }
-  return () => {
-    if (disposed) return;
-    try { sync?.initialize(connectBindings); }
-    catch (error) { state.dispose(); throw error; }
-  };
 }
 
 function emit(host: MiniInstance, name: HookName, ...args: unknown[]): void {
@@ -220,12 +240,32 @@ function emit(host: MiniInstance, name: HookName, ...args: unknown[]): void {
     runWithOwner(null, () => hook.apply(host, args));
   }
 }
+function emitFirst<T>(host: MiniInstance, name: HookName, fallback: () => T, ...args: unknown[]): T {
+  const list = states.get(host)?.scope.hooks.get(name);
+  if (!list || !list.length) return fallback();
+  const result = runWithOwner(null, () => list[0]!.apply(host, args));
+  return result === undefined ? fallback() : (result as T);
+}
 function hook(name: HookName, callback: Hook, kind?: Scope['kind']): void {
   const scope = inheritedScope();
+  const label = `on${name[0]!.toUpperCase()}${name.slice(1)}`;
   if (!scope || (kind && scope.kind !== kind)) {
-    throw new Error(`on${name[0].toUpperCase()}${name.slice(1)} must be registered synchronously in ${kind ?? 'page/component'} setup`);
+    throw new Error(`${label} must be registered synchronously in ${kind ?? 'page/component'} setup`);
   }
   const list = scope.hooks.get(name) ?? [];
+  if (DEV) {
+    const flag = scope.kind === 'page' ? gatedPageHooks[name] : undefined;
+    if (flag && scope.pageConfig?.[flag] !== true) {
+      console.warn(
+        `[solid-mini] ${label} was registered, but PageConfig.${flag} is not enabled; WeChat will not trigger this hook.`,
+      );
+    }
+    if (returnHooks.has(name) && list.length > 0) {
+      console.warn(
+        `[solid-mini] ${label} was registered more than once on the same page; only the first registered callback's return value will be used.`,
+      );
+    }
+  }
   list.push(callback);
   scope.hooks.set(name, list);
   // Hooks of the host's own owner end with the scope itself.
@@ -258,24 +298,51 @@ export const onReady = (fn: () => unknown): void => hook('ready', fn);
 export const onShow = (fn: () => unknown): void => hook('show', fn);
 export const onHide = (fn: () => unknown): void => hook('hide', fn);
 export const onUnload = (fn: () => unknown): void => hook('unload', fn, 'page');
+export const onPullDownRefresh = (fn: () => unknown): void => hook('pullDownRefresh', fn, 'page');
+export const onReachBottom = (fn: () => unknown): void => hook('reachBottom', fn, 'page');
+export const onPageScroll = (fn: (option: PageScrollOption) => unknown): void => hook('pageScroll', fn, 'page');
+export const onShareAppMessage = (fn: (option: ShareAppMessageOption) => ShareAppMessageContent | void): void => hook('shareAppMessage', fn, 'page');
+export const onShareTimeline = (fn: () => ShareTimelineContent | void): void => hook('shareTimeline', fn, 'page');
+export const onAddToFavorites = (fn: (option: AddToFavoritesOption) => AddToFavoritesContent | void): void => hook('addToFavorites', fn, 'page');
+export const onResize = (fn: (option: ResizeOption) => unknown): void => hook('resize', fn);
+export const onTabItemTap = (fn: (option: TabItemTapOption) => unknown): void => hook('tabItemTap', fn, 'page');
+export const onSaveExitState = (fn: () => SaveExitStateResult | void): void => hook('saveExitState', fn, 'page');
+export const onRouteDone = (fn: () => unknown): void => hook('routeDone', fn);
 export const onAttached = (fn: () => unknown): void => hook('attached', fn, 'component');
 export const onDetached = (fn: () => unknown): void => hook('detached', fn, 'component');
+export const onMove = (fn: () => unknown): void => hook('move', fn, 'component');
+export const onError = (fn: (error: unknown) => unknown): void => hook('error', fn, 'component');
 export function useInstance(): MiniInstance {
   const scope = inheritedScope();
   if (!scope) throw new Error('useInstance must be called synchronously in setup');
   return scope.host;
 }
+/** Returns a safe host context with native methods bound to the host, excluding setData/groupSetData. */
+export function useHostContext(): HostContext {
+  const scope = inheritedScope();
+  if (!scope) throw new Error('useHostContext must be called synchronously in setup');
+  if (scope.safeContext) return scope.safeContext;
+  const host = scope.host as unknown as Record<string, unknown>;
+  const context: Record<string, unknown> = {};
+  for (const key of safeHostMethods) {
+    const member = host[key];
+    if (typeof member === 'function') {
+      context[key] = member.bind(scope.host);
+    }
+  }
+  return (scope.safeContext = Object.freeze(context) as HostContext);
+}
 
 declare const Page: (options: Record<string, unknown>) => unknown;
 declare const Component: (options: Record<string, unknown>) => unknown;
 
-/** Registers a native WeChat Page. No DOM renderer or JSX compiler is needed. */
-export function definePage(setup: (query: Query) => Bindings | void, options: RuntimeOptions = {}): void {
+/** Registers a native WeChat Page host. TSX pages enter through mountPage. */
+export function definePage(setup: (query: Query) => Bindings | void, config: PageConfig = {}): void {
   if (typeof Page !== 'function') throw new Error('WeChat Page global is unavailable');
-  Page({
+  const definition: Record<string, unknown> = {
     data: {},
     onLoad(this: MiniInstance, query: Query) {
-      mount(this, 'page', () => setup(query), options);
+      mount(this, 'page', () => setup(query), undefined, config);
       try { emit(this, 'load', query); }
       catch (error) { states.get(this)?.dispose(); throw error; }
     },
@@ -286,7 +353,34 @@ export function definePage(setup: (query: Query) => Bindings | void, options: Ru
       try { emit(this, 'unload'); }
       finally { states.get(this)?.dispose(); }
     },
-  });
+    onPullDownRefresh(this: MiniInstance) { emit(this, 'pullDownRefresh'); },
+    onReachBottom(this: MiniInstance) { emit(this, 'reachBottom'); },
+    onAddToFavorites(this: MiniInstance, option: AddToFavoritesOption) {
+      return emitFirst(this, 'addToFavorites', () => ({}), option);
+    },
+    onResize(this: MiniInstance, option: ResizeOption) { emit(this, 'resize', option); },
+    onTabItemTap(this: MiniInstance, option: TabItemTapOption) { emit(this, 'tabItemTap', option); },
+    onSaveExitState(this: MiniInstance) {
+      return emitFirst(this, 'saveExitState', () => ({ data: undefined }));
+    },
+    onRouteDone(this: MiniInstance) { emit(this, 'routeDone'); },
+  };
+  if (config.listenPageScroll === true) {
+    definition.onPageScroll = function (this: MiniInstance, option: PageScrollOption) {
+      emit(this, 'pageScroll', option);
+    };
+  }
+  if (config.canShareToOthers === true) {
+    definition.onShareAppMessage = function (this: MiniInstance, option: ShareAppMessageOption) {
+      return emitFirst(this, 'shareAppMessage', () => ({}), option);
+    };
+  }
+  if (config.canShareToTimeline === true) {
+    definition.onShareTimeline = function (this: MiniInstance) {
+      return emitFirst(this, 'shareTimeline', () => ({}));
+    };
+  }
+  Page(definition);
 }
 
 type PropertyType = StringConstructor | NumberConstructor | BooleanConstructor | ArrayConstructor | ObjectConstructor | null;
@@ -302,6 +396,9 @@ export type ComponentProps<P> = { readonly [K in keyof P]: PropertyValue<P[K]> }
 export interface ComponentOptions<P extends Record<string, PropertyDeclaration>> extends RuntimeOptions {
   properties?: P;
   options?: Record<string, unknown>;
+  behaviors?: string[];
+  externalClasses?: string[];
+  relations?: Record<string, ComponentRelation>;
   /** Compiler-declared initial native data. */
   data?: Record<string, unknown>;
   setup: (props: ComponentProps<P>) => Bindings | void;
@@ -310,24 +407,33 @@ export interface ComponentOptions<P extends Record<string, PropertyDeclaration>>
 /** Native property observers feed a signal; setup runs once per attached instance. */
 export function defineComponent<P extends Record<string, PropertyDeclaration> = {}>(options: ComponentOptions<P>): void {
   if (typeof Component !== 'function') throw new Error('WeChat Component global is unavailable');
-  const declarations = options.properties ?? {};
+  const declarations = (options.properties ?? {}) as Record<string, PropertyDeclaration>;
   const propertyNames = Object.keys(declarations);
   for (const key of propertyNames) checkKey(key);
+  const isScalarProperty = (declaration: PropertyDeclaration | undefined): boolean => {
+    const types = declaration && typeof declaration === 'object'
+      ? [declaration.type, ...(declaration.optionalTypes ?? [])] : [declaration];
+    return types.length > 0 && types.every(type => type === String || type === Number || type === Boolean);
+  };
+  const scalarProperties = new Set(propertyNames.filter(key => isScalarProperty(declarations[key])));
+  const observe = function (this: MiniInstance) {
+    const state = states.get(this);
+    state?.updateProps?.(this.properties!);
+  };
   Component({
     data: { ...options.data },
     properties: declarations,
     options: options.options,
-    // Include nested property writes without observing our own data/list frames.
-    observers: propertyNames.length ? {
-      [propertyNames.map(key => `${key}.**`).join(',')](this: MiniInstance) {
-        const state = states.get(this);
-        state?.updateProps?.(this.properties!);
-      },
-    } : {},
+    ...(options.behaviors !== undefined ? { behaviors: options.behaviors } : {}),
+    ...(options.externalClasses !== undefined ? { externalClasses: options.externalClasses } : {}),
+    ...(options.relations !== undefined ? { relations: options.relations } : {}),
+    // Scalar properties only need their top-level path; containers keep deep wildcards.
+    observers: propertyNames.length ? Object.fromEntries(propertyNames.map(key =>
+      [scalarProperties.has(key) ? key : `${key}.**`, observe])) : {},
     lifetimes: {
       attached(this: MiniInstance) {
         let props: ComponentProps<P>;
-        const initialize = mount(this, 'component', () => options.setup(props), options, () => {
+        mount(this, 'component', () => options.setup(props), () => {
           // Most instances only read properties outside tracking (WXML draws them):
           // a property gets its signal, and the equality check that guards it, on
           // its first tracked read. One signal per property keeps dependents of
@@ -354,26 +460,35 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
             runWithOwner(null, () => {
               for (const key in signals) {
                 // Native re-sets object properties on every parent update; equal data is not a change.
-                if (sameData(next[key], seen[key])) continue;
-                seen[key] = copyData(next[key]);
+                if (scalarProperties.has(key)) {
+                  if (Object.is(next[key], seen[key])) continue;
+                  seen[key] = next[key];
+                } else {
+                  if (sameData(next[key], seen[key])) continue;
+                  seen[key] = copyData(next[key]);
+                }
                 signals![key]![1]({ value: next[key] });
               }
               if (listeners) for (const listener of listeners) listener();
             });
           };
         });
-        try { emit(this, 'attached'); initialize(); }
+        try { emit(this, 'attached'); }
         catch (error) { states.get(this)?.dispose(); throw error; }
       },
       ready(this: MiniInstance) { emit(this, 'ready'); },
+      moved(this: MiniInstance) { emit(this, 'move'); },
       detached(this: MiniInstance) {
         try { emit(this, 'detached'); }
         finally { states.get(this)?.dispose(); }
       },
+      error(this: MiniInstance, error: unknown) { emit(this, 'error', error); },
     },
     pageLifetimes: {
       show(this: MiniInstance) { emit(this, 'show'); },
       hide(this: MiniInstance) { emit(this, 'hide'); },
+      resize(this: MiniInstance, option: ResizeOption) { emit(this, 'resize', option); },
+      routeDone(this: MiniInstance) { emit(this, 'routeDone'); },
     },
   });
 }

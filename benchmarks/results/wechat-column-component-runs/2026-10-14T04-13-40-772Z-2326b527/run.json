@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-14T04-13-40-772Z-2326b527",
-  "startedAt": "2026-10-14T04:13:40.775Z",
-  "state": "failed",
-  "error": "TypeError: Cannot read properties of undefined (reading 'shape')\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-component.mjs:283:57\n    at Array.filter (<anonymous>)\n    at checkComponentControls (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-component.mjs:283:29)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:139:5",
-  "finishedAt": "2026-10-14T04:15:29.758Z"
-}

@@ -1,7 +1,0 @@
-{
-  "component": true,
-  "usingComponents": {
-    "probe-input": "/components/probe/index",
-    "sm-internal-node": "./index"
-  }
-}

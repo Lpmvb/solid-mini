@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T12-30-02-298Z-80e13a8b",
-  "startedAt": "2026-10-16T12:30:02.302Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: SDK pause must belong to exactly one original listener call\n\n4 !== 1\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat-inspector-child-list.mjs:687:18\n    at Array.map (<anonymous>)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat-inspector-child-list.mjs:684:52",
-  "finishedAt": "2026-10-16T12:30:04.910Z"
-}

@@ -1,8 +1,10 @@
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { watch } from 'node:fs';
+import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { buildPage, buildRuntime, runtimeConditions, runtimeModules } from './index.mjs';
+import { validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
 const manifestName = '.solid-mini-build.json';
@@ -32,10 +34,49 @@ function validate(config) {
   for (const route of routes) {
     if (!routePattern.test(route) || route.startsWith('vendor/')) throw new Error(`Invalid route: ${route}`);
   }
-  const order = app.pages ?? Object.keys(pages);
-  if (!Array.isArray(order) || new Set(order).size !== order.length || order.length !== Object.keys(pages).length
-    || order.some(route => !Object.hasOwn(pages, route))) throw new Error('app.pages must list every declared page once');
-  if (app.subPackages || app.subpackages) throw new Error('Subpackages are not supported yet');
+  const pageNames = Object.keys(pages);
+  const known = new Set(pageNames);
+  const listed = app.subPackages ?? app.subpackages;
+  let published = { ...app };
+  if (listed) {
+    if (!Array.isArray(listed) || !listed.length) throw new Error('app.subPackages must list at least one package');
+    const packed = new Set();
+    const subPackages = listed.map(group => {
+      if (!group || typeof group !== 'object' || typeof group.root !== 'string'
+        || !/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(group.root)) throw new Error('Invalid subpackage root');
+      if (!Array.isArray(group.pages) || !group.pages.length) throw new Error(`Subpackage ${group.root} needs pages`);
+      const routes = group.pages.map(page => {
+        if (typeof page !== 'string' || !/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(page)) {
+          throw new Error(`Invalid subpackage page: ${page}`);
+        }
+        const route = `${group.root}/${page}`;
+        if (!routePattern.test(route) || !known.has(route)) throw new Error(`Unknown subpackage page: ${route}`);
+        if (packed.has(route)) throw new Error(`Duplicate subpackage page: ${route}`);
+        packed.add(route);
+        return page;
+      });
+      return { ...group, root: group.root, pages: routes };
+    });
+    const main = app.pages ?? pageNames.filter(route => !packed.has(route));
+    if (!Array.isArray(main) || new Set(main).size !== main.length
+      || main.some(route => typeof route !== 'string' || !known.has(route) || packed.has(route))
+      || main.length + packed.size !== pageNames.length) {
+      throw new Error('app.pages and subPackages must list every declared page once');
+    }
+    published = { ...app, pages: main, subPackages };
+    delete published.subpackages;
+  } else {
+    const order = app.pages ?? pageNames;
+    if (!Array.isArray(order) || new Set(order).size !== order.length || order.length !== pageNames.length
+      || order.some(route => !known.has(route))) throw new Error('app.pages must list every declared page once');
+    published = { ...app, pages: order };
+  }
+  for (const [route, entry] of Object.entries(pages)) {
+    validatePageSwitches(entry, `pages[${JSON.stringify(route)}]`);
+  }
+  for (const [route, entry] of Object.entries(components)) {
+    validateComponentNativeOptions(entry, `components[${JSON.stringify(route)}]`);
+  }
   for (const [route, entry] of Object.entries({ ...pages, ...components })) {
     if (!entry || typeof entry.entry !== 'string') throw new Error(`Missing entry: ${route}`);
     const declarations = { ...app.usingComponents, ...entry.config?.usingComponents };
@@ -47,7 +88,7 @@ function validate(config) {
       if (!Object.hasOwn(components, resolved)) throw new Error(`Unknown native component: ${route} -> ${target}`);
     }
   }
-  return { pages, components, app: { ...app, pages: order } };
+  return { pages, components, app: published };
 }
 
 /** Compile in isolation; compilation errors leave the last successful output intact. */
@@ -62,23 +103,31 @@ export async function buildApp(config) {
   const minify = config.minify ?? false, development = config.development ?? false, observe = config.observe ?? false;
   try {
     const runtime = { file: path.join(stage, 'vendor/solid-mini.js'), inputs: [] };
-    const javascript = [];
-    const entries = {};
+    const jobs = [];
     for (const [kind, declarations] of [['page', pages], ['component', components]]) {
       for (const [route, value] of Object.entries(declarations)) {
-        const built = await buildPage({ ...value, entry: path.resolve(root, value.entry),
-          outdir: path.join(stage, path.posix.dirname(route)), name: path.posix.basename(route),
-          kind, runtime, minify, development, observe,
-          config: { ...value.config, usingComponents: { ...app.usingComponents, ...value.config?.usingComponents } } });
-        for (const file of built.inputs) inputs.add(file);
-        javascript.push(built.javascript);
-        entries[route] = { ...built, javascript: path.join(outdir, route + '.js'),
-          wxml: path.join(outdir, route + '.wxml'), runtime: path.join(outdir, 'vendor/solid-mini.js') };
-        if (value.style) {
-          const source = path.resolve(root, value.style); inputs.add(source);
-          await cp(source, path.join(stage, route + '.wxss'));
-        }
+        jobs.push((async () => {
+          const built = await buildPage({ ...value, entry: path.resolve(root, value.entry),
+            outdir: path.join(stage, path.posix.dirname(route)), name: path.posix.basename(route),
+            kind, runtime, minify, development, observe,
+            config: { ...value.config, usingComponents: { ...app.usingComponents, ...value.config?.usingComponents } } });
+          const styleSource = value.style ? path.resolve(root, value.style) : undefined;
+          if (styleSource) await cp(styleSource, path.join(stage, route + '.wxss'));
+          return { route, built, styleSource };
+        })());
       }
+    }
+    const javascript = [];
+    const entries = {};
+    const results = await Promise.allSettled(jobs);
+    const failed = results.find(result => result.status === 'rejected');
+    if (failed) throw failed.reason;
+    for (const { route, built, styleSource } of results.map(result => result.value)) {
+      for (const file of built.inputs) inputs.add(file);
+      if (styleSource) inputs.add(styleSource);
+      javascript.push(built.javascript);
+      entries[route] = { ...built, javascript: path.join(outdir, route + '.js'),
+        wxml: path.join(outdir, route + '.wxml'), runtime: path.join(outdir, 'vendor/solid-mini.js') };
     }
     if (config.appEntry) {
       const entry = path.resolve(root, config.appEntry);
@@ -146,7 +195,10 @@ export async function watchApp(configuration, { interval = 250, onBuild = () => 
           || item.name.startsWith('.solid-mini-build-')) continue;
         if (item.isDirectory()) await scan(filename);
         else if (item.isFile() && /\.(tsx?|[mc]?js|json|wxss)$/.test(item.name)) {
-          hash.update(path.relative(root, filename)); hash.update(await readFile(filename));
+          const info = await stat(filename);
+          hash.update(path.relative(root, filename));
+          hash.update(String(info.mtimeMs));
+          hash.update(String(info.size));
         }
       }
     }
@@ -170,5 +222,20 @@ export async function watchApp(configuration, { interval = 250, onBuild = () => 
   }
   await tick(true);
   const timer = setInterval(() => { void tick(); }, interval);
-  return { async close() { closed = true; clearInterval(timer); await running; } };
+  let watcher;
+  const ignored = new Set(['node_modules', '.git', '.agents']);
+  try {
+    watcher = watch(root, { recursive: true }, (_event, filename) => {
+      if (filename) {
+        const relative = filename.toString();
+        const top = relative.split(path.sep)[0];
+        if (ignored.has(top) || top.startsWith('.solid-mini-build-')) return;
+        const outdir = path.resolve(root, current.outdir ?? 'miniprogram');
+        if (inside(outdir, path.resolve(root, relative))) return;
+      }
+      void tick();
+    });
+  }
+  catch { watcher = undefined; }
+  return { async close() { closed = true; clearInterval(timer); watcher?.close(); await running; } };
 }

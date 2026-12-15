@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-18T02-33-53-915Z-fac68886",
-  "startedAt": "2026-10-18T02:33:53.917Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: close-owned-relay:  {\"archived\":9585,\"target\":1394,\"files\":91}\n{\"directory\":\"/Users/lpmvb/ai-code/solid-mini/benchmarks/results/wechat-all-authorized-release-runs/2026-10-18T02-53-21-052Z-146a7a8b\",\"state\":\"failed\",\"error\":\"AssertionError [ERR_ASSERTION]: Only close the owned rerun relay\\n+ actual - expected\\n\\n+ '/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/tsx-scalar-guard-cost/2026-10-18T02-27-15-573Z-b7b879ac/project'\\n- '/Users/lpmvb/ai-code/solid-mini/benchmarks/.generated/upstream-tsx/2026-10-18T02-34-10-635Z-dfa5cb57/project'\\n\\n    at file:///private/tmp/solid-mini-close-benchmark-relay.mjs:36:90\"}\n\n\n1 !== 0\n\n    at command (file:///private/tmp/solid-mini-scalar-guard-optimization.mjs:18:206)\n    at async file:///private/tmp/solid-mini-scalar-guard-optimization.mjs:42:17",
-  "finishedAt": "2026-10-18T02:53:21.129Z"
-}

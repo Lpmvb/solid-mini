@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../../../../../../examples/tsx-workbench/src/detail.tsx"],
-  "sourcesContent": ["export default function Detail() {\n  const workspace = getApp().workspace;\n  return <view class=\"page\">\n    <text class=\"eyebrow\">PROJECT / OVERVIEW</text>\n    <text class=\"title\">进度，也是积累。</text>\n    <text id=\"detail-summary\">{workspace ? workspace.completed() : 0}/{workspace ? workspace.tasks.rows().length : 0} 已完成</text>\n    <button id=\"back\" onTap={() => wx.navigateBack()}>返回工作台</button>\n  </view>;\n}\n"],
-  "mappings": "ugBAAc,SAAPA,GAAO,CACZ,IAAMC,EAAY,OAAM,EAAG,UAC3B,SAAA,EAAAC,UAAA,oBAAA,CAAA,EAAA,QAI2B,IAAM,GAAG,aAAY,eADnBD,EAAYA,EAAU,UAAS,EAAK,aAAIA,EAAYA,EAAU,MAAM,KAAI,EAAG,OAAS,GAGnH",
-  "names": ["Detail", "workspace", "__sm_template"]
-}

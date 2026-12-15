@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildComponent, buildPage, compileModule } from '../compiler/index.mjs';
+import { projectColumns, projectIndexed } from '../dist/renderer.js';
 import { appGuest } from './helpers/app-guest.mjs';
 import { tsxGuest } from './helpers/tsx-guest.mjs';
 
@@ -95,7 +96,12 @@ test('native root aliases preserve dollar names and generated-slot-like property
   assert.match(root, /\$\$\.value/);
   assert.doesNotMatch(root, /__sm_p_\$info\$(?!:)/);
   assert.match(root, /class="{{__sm\.n0 \? __sm\.n0\.v : \(v0\)}}"/, 'A property named like a slot stays a property');
-  assert.match(wxml, /__sm_p_v0: __sm_p_v0/, 'Nested templates still receive the native scope');
+  const nestedEntry = path.join(directory, 'dollar-nested.tsx');
+  await writeFile(nestedEntry, `import { Show } from 'solid-js';
+export default props => <view><Show when={props.v0}><text>{props.$info$.value}</text></Show></view>`);
+  const nested = await buildComponent({ entry: nestedEntry, outdir: path.join(directory, 'dollar-nested'),
+    properties: { '$info$': Object, '$$': Object, v0: String } });
+  assert.match(await readFile(nested.wxml, 'utf8'), /__sm_p_v0: __sm_p_v0/, 'Nested templates still receive the native scope');
 });
 
 test('scalar native props avoid text projections and all echo writes, including same-object changes', () => {
@@ -239,37 +245,348 @@ export default function Page() {
 });
 
 
-test('flat native rows preserve keys and event owners through reorder, update and removal', async () => {
+test('a multi-field For with onTap compiles to delegated columns and keeps row clicks', async () => {
   const entry = path.join(directory, 'events.tsx');
   await writeFile(entry, `import { For } from 'solid-js';
 import { createStore } from 'solid-mini';
 export default function Page() {
   const [state, set] = createStore({ rows: [{ id: 'a', value: 1 }, { id: 'b', value: 2 }] });
-  Object.assign(globalThis.__test, { taps: [],
+  Object.assign(globalThis.__test, { taps: [], press: [],
+    append: () => set(s => { s.rows.push({ id: 'c', value: 3 }); }),
     reverse: () => set(s => { s.rows.reverse(); }),
     one: () => set(s => { s.rows[0].value++; }),
-    remove: () => set(s => { s.rows.shift(); })
+    remove: () => set(s => { s.rows.shift(); }),
+    clear: () => set(s => { s.rows.splice(0, s.rows.length); })
+  });
+  return <view><For each={state.rows}>{row => <button id={row.id} value={row.value}
+    onTap={() => globalThis.__test.taps.push(row.id)}
+    onLongPress={() => globalThis.__test.press.push(row.id)}/>}</For></view>;
+}`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'events'),
+    development: process.execArgv.includes('--conditions=development') });
+  const wxml = await readFile(output.wxml, 'utf8');
+  assert.match(wxml, /wx:for="\{\{v0\}\}" wx:for-item="item" wx:for-index="index" wx:key="\*this"/);
+  assert.match(wxml, /data-sm-idx="\{\{index\}\}"/);
+  assert.match(wxml, /bindtap="__sm_event"/);
+  const button = wxml.match(/<button\b[^>]*>/)?.[0];
+  assert(button, 'Missing columnar row button');
+  assert.equal((button.match(/data-sm-idx="\{\{index\}\}"/g) ?? []).length, 1,
+    'A single row element emits data-sm-idx once even with several events');
+  assert.doesNotMatch(wxml, /<template name="sm_list">/);
+  assert.doesNotMatch(wxml, /item\.e\d/);
+  const g = tsxGuest(output); g.flush();
+  const root = () => g.host.data.__sm;
+  assert.deepEqual(root().v0, ['a', 'b']);
+  assert.deepEqual(root().v1, [1, 2]);
+  assert.equal(JSON.stringify([root().v0, root().v1]).includes('e0'), false);
+  const handlerKey = type => `sm${type[0].toUpperCase()}${type.slice(1)}`;
+  const retained = g.host.__sm_event;
+  const fire = (index, type = 'tap') => {
+    retained.call(g.host, { type,
+      currentTarget: { dataset: { [handlerKey(type)]: type === 'tap' ? root().e0 : root().e1, smIdx: index } }, detail: {} });
+    g.flush();
+  };
+  fire(1); assert.deepEqual(plain(g.state.taps), ['b']);
+  fire(0, 'longpress'); assert.deepEqual(plain(g.state.press), ['a']);
+  g.call('reverse'); g.flush();
+  assert.deepEqual(root().v0, ['b', 'a']);
+  fire(0); fire(1); assert.deepEqual(plain(g.state.taps), ['b', 'b', 'a']);
+  g.call('append'); g.flush();
+  assert.deepEqual(root().v0, ['b', 'a', 'c']);
+  fire(2); assert.deepEqual(plain(g.state.taps).at(-1), 'c');
+  g.call('one'); g.flush();
+  assert.equal(root().v1[0], 3);
+  assert.deepEqual(Object.keys(g.patches.at(-1)), ['__sm.v1[0]']);
+  g.call('remove'); g.flush();
+  assert.deepEqual(root().v0, ['a', 'c']);
+  const before = g.state.taps.length;
+  fire(2); assert.equal(g.state.taps.length, before, 'out-of-range row index is ignored');
+  fire(0); assert.equal(g.state.taps.at(-1), 'a');
+  g.call('clear'); g.flush();
+  assert.deepEqual(root().v0, []);
+  fire(0); assert.equal(g.state.taps.length, before + 1);
+  g.unload(); fire(0); assert.equal(g.state.taps.length, before + 1);
+  assert.deepEqual(g.errors, []);
+});
+
+test('clearing a static native list replaces the row array once and can grow again', async () => {
+  const entry = path.join(directory, 'clear.tsx');
+  await writeFile(entry, `import { For } from 'solid-js';
+import { createStore } from 'solid-mini';
+export default function Page() {
+  const [state, set] = createStore({ rows: [{ id: 'a', value: 1 }, { id: 'b', value: 2 }] });
+  Object.assign(globalThis.__test, { taps: [],
+    clear: () => set(s => { s.rows.splice(0, s.rows.length); }),
+    grow: () => set(s => { s.rows.push({ id: 'c', value: 3 }); }),
   });
   return <view><For each={state.rows}>{row => <button id={row.id} value={row.value}
     onTap={() => globalThis.__test.taps.push(row.id)}/>}</For></view>;
 }`);
-  const output = await buildPage({ entry, outdir: path.join(directory, 'events'),
+  const output = await buildPage({ entry, outdir: path.join(directory, 'clear'),
     development: process.execArgv.includes('--conditions=development') });
   const g = tsxGuest(output); g.flush();
-  const rows = () => g.host.data.__sm.c0.items;
-  const initial = plain(rows());
-  assert(initial.every(row => !('t' in row) && !('node' in row)));
-  const retained = g.host.__sm_event;
-  const tap = id => { retained.call(g.host, { type: 'tap', currentTarget: { dataset: { smTap: id } }, detail: {} }); g.flush(); };
-  g.call('reverse'); g.flush();
-  assert.deepEqual(plain(rows()).map(row => row.k), initial.map(row => row.k).reverse());
-  tap(initial[1].e0); assert.deepEqual(plain(g.state.taps), ['b']);
-  g.call('one'); g.flush();
-  assert.equal(rows()[0].v1, 3);
-  assert.match(Object.keys(g.patches.at(-1))[0], /\.items\[0\]\.v1$/);
-  g.call('remove'); g.flush(); tap(initial[1].e0);
-  assert.deepEqual(plain(g.state.taps), ['b']);
-  tap(initial[0].e0); assert.deepEqual(plain(g.state.taps), ['b', 'a']);
-  g.unload(); tap(initial[0].e0); assert.deepEqual(plain(g.state.taps), ['b', 'a']);
+  const columns = () => [g.host.data.__sm.v0, g.host.data.__sm.v1];
+  assert.deepEqual(columns(), [['a', 'b'], [1, 2]]);
+  const before = g.patches.length;
+  g.call('clear'); g.flush();
+  assert.equal(g.patches.length, before + 1);
+  assert.deepEqual(columns(), [[], []]);
+  g.call('grow'); g.flush();
+  assert.deepEqual(columns(), [['c'], [3]]);
+  assert.match(JSON.stringify(g.host.data.__sm.v0), /"c"/);
   assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('a multi-field row compiles to parallel columns and patches one cell', async () => {
+  const entry = path.join(directory, 'columns.tsx');
+  await writeFile(entry, `import { For, createStore } from 'solid-js';
+export default function Page() {
+  const [rows, setRows] = createStore([{ id: 1, amount: 0 }, { id: 2, amount: 4 }]);
+  Object.assign(globalThis.__test, { one: () => setRows(draft => { draft[1].amount = 9; }) });
+  return <view><For each={rows}>{row => <text class="n" data-id={row.id}>{row.amount}</text>}</For></view>;
+}`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'columns'),
+    development: process.execArgv.includes('--conditions=development') });
+  const wxml = await readFile(output.wxml, 'utf8');
+  assert.match(wxml, /wx:for="\{\{v0\}\}" wx:for-item="item" wx:for-index="index" wx:key="\*this"/);
+  assert.match(wxml, /data-id="\{\{v0\[index\]\}\}"/);
+  assert.match(wxml, /\{\{v1\[index\]\}\}/);
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [1, 2]);
+  assert.deepEqual(g.host.data.__sm.v1, [0, 4]);
+  g.call('one'); g.flush();
+  assert.equal(g.patches.at(-1)['__sm.v1[1]'], 9);
+  assert.equal(g.patches.at(-1)['__sm.v0[1]'], undefined);
+  g.unload();
+  assert.deepEqual(g.errors, []);
+});
+
+test('a plain text column compiles to one wx:for and patches changed indexes', async () => {
+  const entry = path.join(directory, 'column.tsx');
+  await writeFile(entry, `import { For, createStore } from 'solid-js';
+export default function Page() {
+  const [rows, setRows] = createStore([{ id: 1, amount: 0 }, { id: 2, amount: 4 }]);
+  Object.assign(globalThis.__test, {
+    one: () => setRows(draft => { draft[1].amount = 9; }),
+    all: () => setRows(draft => { for (const row of draft) row.amount++; }),
+    grow: () => setRows(draft => { draft.push({ id: 3, amount: 1 }); }),
+  });
+  return <view>
+    <For each={rows}>{row => <text class="n">{row.amount}</text>}</For>
+    <For each={rows} fallback={<text>none</text>}>{row => <text>{row.amount}</text>}</For>
+  </view>;
+}`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'column'),
+    development: process.execArgv.includes('--conditions=development') });
+  const wxml = await readFile(output.wxml, 'utf8');
+  assert.match(wxml, /<text wx:for="\{\{v0\}\}" wx:for-item="item" class="n">\{\{item\}\}<\/text>/);
+  assert.equal([...wxml.matchAll(/wx:for-item="item"/g)].length, 1);
+  assert.match(wxml, /<text>none<\/text>/);
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [0, 4]);
+  const start = g.patches.length;
+  g.call('one'); g.flush();
+  assert.equal(g.patches.length, start + 1);
+  assert.equal(g.patches.at(-1)['__sm.v0[1]'], 9);
+  g.call('all'); g.flush();
+  assert.deepEqual(g.patches.at(-1)['__sm.v0'], [1, 10]);
+  g.call('grow'); g.flush();
+  assert.deepEqual(g.patches.at(-1)['__sm.v0'], [1, 10, 1]);
+  g.unload();
+  assert.deepEqual(g.errors, []);
+});
+
+test('projectColumns keeps an in-flight column intact and preserves width for an empty list', () => {
+  const project = row => [row.id, row.amount];
+  const rows = [{ id: 1, amount: true }, { id: 2, amount: false }];
+  const first = projectColumns([], null, rows, project, 2, 2);
+  assert.deepEqual(first.columns[1], ['', '']);
+  const held = first.columns[0];
+  const before = held.slice();
+  const next = projectColumns(first.columns, [0], [{ id: 9, amount: null }, rows[1]], project, 2, 2);
+  assert.deepEqual(held, before);
+  assert.notEqual(next.columns[0], held);
+  assert.deepEqual(next.columns, [[9, 2], ['', '']]);
+  assert.deepEqual(projectColumns(next.columns, null, [], project, 2, 2).columns, [[], []]);
+  const tuples = [[1, 'a'], [2, 'b']];
+  const indexed = projectIndexed(tuples, [0], [{ id: 1, name: 'z' }, { id: 2, name: 'b' }], row => [row.id, row.name]);
+  assert.deepEqual(tuples[0], [1, 'a']);
+  assert.notEqual(indexed.rows, tuples);
+  assert.deepEqual(indexed.rows[0], [1, 'z']);
+  assert.equal(indexed.rows[1], tuples[1]);
+});
+
+test('a multi-field column list clears to [], then appends and patches one cell', async () => {
+  const file = path.join(directory, 'column-clear.tsx');
+  await writeFile(file, `import { For } from 'solid-js';
+import { createList } from 'solid-mini';
+export default function Page() {
+  const rows = createList([{ id: 1, amount: 1 }, { id: 2, amount: 4 }], { key: 'id' });
+  Object.assign(globalThis.__test, {
+    clear: () => rows.replace([]),
+    add: () => rows.append({ id: 3, amount: 8 }),
+    one: () => rows.update(3, { amount: 9 }),
+  });
+  return <view><For each={rows.rows()}>{row => <text data-id={row.id}>{row.amount}</text>}</For></view>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'column-clear'),
+    development: process.execArgv.includes('--conditions=development') });
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [1, 2]);
+  g.call('clear'); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, []);
+  assert.deepEqual(g.host.data.__sm.v1, []);
+  g.call('add'); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [3]);
+  assert.deepEqual(g.host.data.__sm.v1, [8]);
+  g.call('one'); g.flush();
+  assert.equal(g.patches.at(-1)['__sm.v1[0]'], 9);
+  assert.equal(g.patches.at(-1)['__sm.v0[0]'], undefined);
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('column text blanks booleans and column attributes carry plain objects', async () => {
+  const file = path.join(directory, 'column-types.tsx');
+  await writeFile(file, `import { For } from 'solid-js';
+export default function Page() {
+  const rows = [
+    { id: 1, on: true, info: { tag: 'a' } },
+    { id: 2, on: false, info: ['b'] },
+    { id: 3, on: null, info: { tag: 'c' } },
+  ];
+  return <view><For each={rows}>{row => <view data-info={row.info}><text>{row.on}</text></view>}</For></view>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'column-types'),
+    development: process.execArgv.includes('--conditions=development') });
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [{ tag: 'a' }, ['b'], { tag: 'c' }]);
+  assert.deepEqual(g.host.data.__sm.v1, ['', '', '']);
+  assert.equal(JSON.stringify(g.host.data.__sm).includes('"true"'), false);
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('a column list without a unique id keys rows by index', async () => {
+  const file = path.join(directory, 'column-index.tsx');
+  await writeFile(file, `import { For } from 'solid-js';
+export default function Page() {
+  const rows = [{ name: 'a', rank: 1 }, { name: 'a', rank: 2 }];
+  return <view><For each={rows}>{row => <text data-rank={row.rank}>{row.name}</text>}</For></view>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'column-index'),
+    development: process.execArgv.includes('--conditions=development') });
+  const wxml = await readFile(output.wxml, 'utf8');
+  assert.match(wxml, /wx:key="index"/);
+  assert.doesNotMatch(wxml, /wx:key="\*this"/);
+});
+
+test('column For and VirtualFor accept pure row expressions and blank boolean text', async () => {
+  const entry = path.join(directory, 'expressions.tsx');
+  await writeFile(entry, `import { For } from 'solid-js';
+import { createList, VirtualFor } from 'solid-mini';
+const money = (value: number) => 'M' + value;
+export default function Page() {
+  const rows = createList([
+    { id: 1, done: false, active: true, amount: 5 },
+    { id: 2, done: true, active: false, amount: 7 },
+  ], { key: 'id' });
+  Object.assign(globalThis.__test, { rows });
+  return <view>
+    <For each={rows.rows()}>{row => <view data-id={row.id} class={row.done ? 'done' : ''}>
+      <text>{\`¥\${row.amount}\`}</text>
+      <text class="m">{money(row.amount)}</text>
+      <text class="flag">{!row.active}</text>
+    </view>}</For>
+    <VirtualFor each={rows.rows()} itemHeight={20} height={40}>{row =>
+      <text class={row.done ? 'done' : ''}>{\`¥\${row.amount}\`}</text>}</VirtualFor>
+  </view>;
+}`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'expressions'),
+    development: process.execArgv.includes('--conditions=development') });
+  const wxml = await readFile(output.wxml, 'utf8');
+  assert.match(wxml, /wx:for="\{\{v0\}\}" wx:for-item="item" wx:for-index="index" wx:key="\*this"/);
+  assert.match(wxml, /wx:key="0"/);
+  const g = tsxGuest(output); g.flush();
+  const root = g.host.data.__sm;
+  assert.deepEqual(root.v0, [1, 2]);
+  assert.deepEqual(root.v1, ['', 'done']);
+  assert.deepEqual(root.v2, ['¥5', '¥7']);
+  assert.deepEqual(root.v3, ['M5', 'M7']);
+  assert.deepEqual(root.v4, ['', '']);
+  assert.deepEqual(root.v5[1], ['done', 'done', '¥7']);
+  assert.equal(JSON.stringify(root.v4).includes('true'), false);
+  g.call('rows.update', 1, { amount: 9 }); g.flush();
+  assert.deepEqual(Object.keys(g.patches.at(-1)).sort(), ['__sm.v2[0]', '__sm.v3[0]', '__sm.v5[0]']);
+  assert.equal(root.v2[0], '¥9');
+  assert.equal(root.v3[0], 'M9');
+  assert.equal(root.v5[0][2], '¥9');
+  g.call('rows.update', 2, { done: false, active: true }); g.flush();
+  assert.deepEqual(Object.keys(g.patches.at(-1)).sort(), ['__sm.v1[1]', '__sm.v5[1]']);
+  assert.equal(root.v1[1], '');
+  assert.deepEqual(root.v4, ['', '']);
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('column object cells reuse unchanged snapshots when another cell changes', async () => {
+  const entry = path.join(directory, 'object-cell.tsx');
+  await writeFile(entry, `import { For } from 'solid-js';
+import { createList } from 'solid-mini';
+export default function Page() {
+  const rows = createList([
+    { id: 1, info: { tag: 'a' }, amount: 1 },
+    { id: 2, info: { tag: 'b' }, amount: 2 },
+  ], { key: 'id' });
+  Object.assign(globalThis.__test, { rows });
+  return <view><For each={rows.rows()}>{row =>
+    <view data-info={row.info}><text>{row.amount}</text></view>}</For></view>;
+}`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'object-cell'),
+    development: process.execArgv.includes('--conditions=development') });
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v1, [1, 2]);
+  g.call('rows.update', 1, { amount: 5 }); g.flush();
+  assert.deepEqual(Object.keys(g.patches.at(-1)), ['__sm.v1[0]']);
+  assert.equal(g.host.data.__sm.v1[0], 5);
+  g.call('rows.update', 1, { info: { tag: 'z' } }); g.flush();
+  assert.deepEqual(Object.keys(g.patches.at(-1)), ['__sm.v0[0]']);
+  assert.deepEqual(g.host.data.__sm.v0[0], { tag: 'z' });
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('a plain rows() object renders in For and VirtualFor, and two Fors share one list', async () => {
+  const file = path.join(directory, 'column-share.tsx');
+  await writeFile(file, `import { For } from 'solid-js';
+import { createList, VirtualFor } from 'solid-mini';
+export default function Page() {
+  const rows = createList([{ id: 1, amount: 1 }, { id: 2, amount: 4 }], { key: 'id' });
+  const plain = { rows: () => [{ id: 7, amount: 5 }] };
+  Object.assign(globalThis.__test, { one: () => rows.update(1, { amount: 9 }) });
+  return <view>
+    <For each={plain.rows()}>{row => <text data-id={row.id}>{row.amount}</text>}</For>
+    <VirtualFor each={plain.rows()} itemHeight={20} height={40}>{row => <text>{row.amount}</text>}</VirtualFor>
+    <For each={rows.rows()}>{row => <text class="a" data-id={row.id}>{row.amount}</text>}</For>
+    <For each={rows.rows()}>{row => <text class="b" data-id={row.id}>{row.amount}</text>}</For>
+  </view>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'column-share'),
+    development: process.execArgv.includes('--conditions=development') });
+  const source = await readFile(output.javascript, 'utf8');
+  assert.equal(source.includes('peekRows'), false);
+  assert.equal(source.includes('takeChanges'), false);
+  const g = tsxGuest(output); g.flush();
+  assert.equal(JSON.stringify(g.host.data.__sm).includes('7'), true);
+  g.call('one'); g.flush();
+  const patch = g.patches.at(-1);
+  const cells = Object.entries(patch).filter(([, value]) => value === 9);
+  assert.equal(cells.length, 2);
+  assert.deepEqual(g.errors, []);
+  g.unload();
 });

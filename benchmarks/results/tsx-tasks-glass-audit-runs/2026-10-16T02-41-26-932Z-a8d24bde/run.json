@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T02-41-26-932Z-a8d24bde",
-  "startedAt": "2026-10-16T02:41:26.942Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n+     done: true,\n-     done: false,\n      id: '1',\n      index: 0,\n+     local: 1,\n-     local: 0,\n      title: '喝一杯水'\n    },\n    {\n      done: false,\n      id: '2',\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/audit-tsx-tasks-glass.mjs:61:50",
-  "finishedAt": "2026-10-16T02:41:26.971Z"
-}

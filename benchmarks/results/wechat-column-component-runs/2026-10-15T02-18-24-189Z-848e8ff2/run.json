@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T02-18-24-189Z-848e8ff2",
-  "startedAt": "2026-10-15T02:18:24.191Z",
-  "state": "failed",
-  "error": "Error: AppService windowMeasure: Error: Window callback barrier timed out after 45000 ms\n    at di.<anonymous> (http://127.0.0.1:23415/appservice/getmainpackagebundle.js?t=wechat&s=&v=0de2e6441cd76c0191a763cdbcf60c89:19274:19)\n    at s (http://127.0.0.1:23415/appservice/@babel/runtime/helpers/regeneratorRuntime.js?forceSync=true:1:1511)\n    at Generator.<anonymous> (http://127.0.0.1:23415/appservice/@babel/runtime/helpers/regeneratorRuntime.js?forceSync=true:1:2848)\n    at Generator.next (http://127.0.0.1:23415/appservice/@babel/runtime/helpers/regeneratorRuntime.js?forceSync=true:1:1874)\n    at asyncGeneratorStep (http://127.0.0.1:23415/appservice/@babel/runtime/helpers/asyncToGenerator.js?forceSync=true:1:829)\n    at c (http://127.0.0.1:23415/appservice/@babel/runtime/helpers/asyncToGenerator.js?forceSync=true:1:1048)\n    at callLongRunning (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/wechat-long-call.mjs:38:39)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:157:33",
-  "finishedAt": "2026-10-15T02:31:13.937Z"
-}

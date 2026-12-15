@@ -1,8 +1,0 @@
-{
-  "description": "Solid Mini 第一阶段示例",
-  "projectname": "solid-mini-counter",
-  "appid": "touristappid",
-  "compileType": "miniprogram",
-  "miniprogramRoot": "miniprogram/",
-  "setting": { "es6": true, "minified": false }
-}

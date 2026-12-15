@@ -1,7 +1,0 @@
-{
-  "runId": "2026-11-11T00-48-19-459Z-c1accc90",
-  "startedAt": "2026-11-11T00:48:19.461Z",
-  "state": "failed",
-  "error": "TypeError: Pass the wechat-render run id or directory printed by the runner\n    at openRun (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/evidence.mjs:19:25)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/summarize-wechat-render.mjs:12:29",
-  "finishedAt": "2026-11-11T00:48:19.461Z"
-}

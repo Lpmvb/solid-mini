@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T13-09-54-565Z-b76c597f",
-  "startedAt": "2026-10-16T13:09:54.568Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   undefined,\n+   undefined\n-   'b',\n-   'a'\n  ]\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-consumers.mjs:228:14\n    at exercise (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-consumers.mjs:212:7)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-consumers.mjs:226:5",
-  "finishedAt": "2026-10-16T13:10:06.944Z"
-}

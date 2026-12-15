@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-14T06-41-18-685Z-18245035",
-  "startedAt": "2026-10-14T06:41:18.686Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Component row 0\n+ actual - expected\n\n  {\n    amount: 19,\n+   city: '北京',\n+   date: '2020-8-2',\n-   city: '昆明',\n-   date: '2020-8-1',\n    id: 1,\n    limit: '晚高峰',\n+   type: '快车',\n-   type: '专车',\n    valid: true\n  }\n\n    at checkPageComponentSample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-component.mjs:153:12)\n    at checkComponentSample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-component.mjs:120:7)\n    at measure (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-component-grouping.mjs:87:7)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-component-grouping.mjs:94:19",
-  "finishedAt": "2026-10-14T06:41:21.260Z"
-}

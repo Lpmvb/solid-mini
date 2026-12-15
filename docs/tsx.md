@@ -13,7 +13,7 @@ npm run build:tsx-example
 
 微信开发者工具导入 `examples/tsx/`，游客 AppID 可替换为自己的。完整的中文“点滴”计数器包含可调步长、派生组数、重置与收起重建，运行说明见 [示例项目 README](../examples/tsx/README.md)。构建脚本同时复制源码中的应用配置和 WXSS；单页示例修改源码后需重新构建；多页面与 watch 使用下方应用示例。
 
-组合功能可运行 `npm run build:tsx-workbench`，导入 [项目工作台](../examples/tsx-workbench/README.md)。它覆盖表单编辑、派生筛选、keyed 重排、递归子任务、Context、原生组件/插槽、异步竞态与跨页会话；[验收结果](../benchmarks/results/tsx-workbench.md) 包含双引擎原生渲染核对与输入限制。
+组合功能可运行 `npm run build:tsx-workbench`，导入 [项目工作台](../examples/tsx-workbench/README.md)。它覆盖表单编辑、派生筛选、keyed 重排、递归子任务、Context、原生组件/插槽、异步竞态与跨页会话；验收结果 包含双引擎原生渲染核对与输入限制。
 
 入口 [index.tsx](../examples/tsx/src/index.tsx) 默认导出页面，子组件 [Counter.tsx](../examples/tsx/src/Counter.tsx) 是普通函数：
 
@@ -36,7 +36,7 @@ export default function Home() {
 
 组件只在挂载时执行；展示表达式持续订阅。不要在组件顶层解构响应式 `props`，在 JSX、accessor 或 memo 中读 `props.step`。函数组件共享页面宿主，但分别保留 Solid owner 和清理作用域；`Show` 删除分支时释放订阅、事件和该分支注册的页面 hooks，重建时初始化新的本地状态。Context 与多 children/Fragment 已有回归。不要把函数组件当成原生 `Component`：它没有独立 properties、样式隔离或 attached/detached。
 
-页面 hooks 从 `solid-mini` 导入，在组件执行时同步注册；它们跟随原生页面事件，动态挂载组件不会补发已发生的 onShow。Solid 2 资源清理可用 `onSettled(() => () => dispose())`，示例包含这一写法。
+页面与原生组件 hooks（`onLoad`/`onReady`/`onShow`/`onHide`/`onUnload`、`onPullDownRefresh`/`onReachBottom`/`onPageScroll`/`onShareAppMessage`/`onShareTimeline`/`onAddToFavorites`/`onResize`/`onTabItemTap`/`onSaveExitState`/`onRouteDone`、以及组件专用的 `onAttached`/`onDetached`/`onMove`/`onError`）从 `solid-mini` 导入，在组件执行时同步注册；动态挂载组件不会补发已发生的 `onShow`。其中 `onPageScroll`、`onShareAppMessage`、`onShareTimeline` 默认不挂载，需通过页面配置的 `listenPageScroll` / `canShareToOthers` / `canShareToTimeline` 按需开启；返回值类钩子取首个注册回调的返回值，未注册时回退微信默认值。Solid 2 资源清理可用 `onSettled(() => () => dispose())`，示例包含这一写法。
 
 类型配置使用 `jsx: "preserve"` 和 `jsxImportSource: "solid-mini"`，见 [tsconfig.tsx.json](../tsconfig.tsx.json)。`solid-mini/jsx-runtime` 只提供 JSX 类型；不能让 TypeScript 的自动 JSX 转换先生成 `jsx/jsxs` 调用。
 
@@ -50,7 +50,7 @@ import { createList } from 'solid-mini';
 
 export default function Home() {
   const tasks = createList([{ id: 'a', title: 'Read' }],
-    { key: 'id', fields: ['title'] });
+    { key: 'id' });
   return <For each={tasks.rows()} fallback={<text>Empty</text>}>
     {(task, index) => <text data-index={index()}>{task.title}</text>}
   </For>;
@@ -61,7 +61,9 @@ export default function Home() {
 
 把整行交给一个原生组件的列表有专用的快路径：`<For each={rows} keyed={row => row.id}>{row => <coupon-card info={row()} />}</For>`。`For` 只写 `each` 和取单个字段的 `keyed`，行体是只有一个属性且值为 `row()` 的原生自闭合标签时，编译结果是 `wx:key="id"` 加 `info="{{item}}"`，行数据就是原对象，不带内部包装，也不为每行创建 Solid owner。运行时每次变化读一遍列表，只发送内容变了的行（保留行原位时按下标，否则整表）。行必须是带文字或数字 key 的普通对象且 key 唯一，否则报告错误并保留上次有效列表。多一个属性、加事件或换成逻辑组件都会回到下面的通用路径。
 
-数组结果映射为原生 `wx:for`，renderer 给保留的结果分配稳定内部 key。业务仍可用 `createList` / `bindList` 管理行，renderer 已知每个绑定的确切路径，直接把变化叶字段交给共享 bridge，不再把序列化行 node 接入第二层 connectList。纯尾部追加（宿主已确认的行及其 node 原位不变）只按索引发新行；重排、删除、行 node 替换或祖先重发仍回退整个 items，提交失败后先整表重发；嵌套路径随父行移动。prepare 先排除被祖先覆盖的路径，再对实际提交值做严格快照，首屏只快照完整根一次；失败路径保留到下一次更新重试。删除释放事件、订阅与 hooks；`Show` 重建重置行本地状态，页面持有的数据保留。
+只显示一列文本的列表同样收成一条数组：`<For each={rows}>{row => <text class="n">{row.amount}</text>}</For>`。`For` 没有 `fallback`，`keyed` 缺省或为 `true`，`text` 上只有静态属性时，编译结果是 `wx:for` 加 `{{item}}`，不为每行创建 Solid owner。改一个值按下标发送；这一列全部变化则一次发送整段数组。带事件、`fallback`、`keyed` 函数或行内状态的列表仍走通用 `For`。
+
+数组结果映射为原生 `wx:for`，renderer 给保留的结果分配稳定内部 key。业务用 `createList` 管理行时，renderer 已知每个绑定的确切路径，直接把变化叶字段交给共享 bridge，不再把序列化行 node 接入第二层列表通道。纯尾部追加（宿主已确认的行及其 node 原位不变）只按索引发新行；重排、删除、行 node 替换或祖先重发仍回退整个 items，提交失败后先整表重发；嵌套路径随父行移动。prepare 先排除被祖先覆盖的路径，再对实际提交值做严格快照，首屏只快照完整根一次；失败路径保留到下一次更新重试。删除释放事件、订阅与 hooks；`Show` 重建重置行本地状态，页面持有的数据保留。
 
 ## 构建接口
 
@@ -82,11 +84,11 @@ await buildPage({
 
 ## 递归组件的原生边界
 
-普通逻辑函数组件保留Solid的owner和状态。当前renderer遇到实际命名模板重入时，会在传输层使用生成的内部原生组件，避免默认exparser漏显；相邻数组组继续展平。重排后叶更新、事件经原生绑定和多层relay、隐藏重建与完整卸载已通过[双引擎及两种默认引擎对照](../benchmarks/results/tsx-template-boundaries-audit-runs/2026-10-18T13-26-25-379Z-c2b89b82/audit.json)。这是具体用例验收，不是任意递归深度证明。
+普通逻辑函数组件保留Solid的owner和状态。当前renderer遇到实际命名模板重入时，会在传输层使用生成的内部原生组件，避免默认exparser漏显；相邻数组组继续展平。重排后叶更新、事件经原生绑定和多层relay、隐藏重建与完整卸载已通过双引擎及两种默认引擎对照。这是具体用例验收，不是任意递归深度证明。
 
 内部组件即使使用virtualHost/shared，仍有原生作用域：节点id可能带组件前缀，页面侧查询需使用深层选择器，例如`#tree >>> .leaf`。递归路径的slot转发、复杂样式选择器和原生查询等价性没有另做验收；2026-11-26 起不再等待这项验证，现有作用域就是当前边界。
 
-后补默认exparser/glass-easel各8步的[具体深层递归审计](../benchmarks/results/tsx-template-depth-audit-runs/2026-10-18T13-59-04-216Z-4520f9a6/audit.json)通过：b/c额外16/8层包装，对应17/9个实际传输边界，仍保留状态、原生合成事件、重排叶更新与卸载。不外推任意深度。这几步不证明 slot、样式或查询等价。
+后补默认exparser/glass-easel各8步的具体深层递归审计通过：b/c额外16/8层包装，对应17/9个实际传输边界，仍保留状态、原生合成事件、重排叶更新与卸载。不外推任意深度。这几步不证明 slot、样式或查询等价。
 
 ## 支持范围
 
@@ -98,7 +100,7 @@ await buildPage({
 | 逻辑组件 | 函数组件与成员表达式、getter props、spread、多 children、Fragment、Context、Show/For/Switch/Match/Repeat |
 | Solid 2 异步与状态 | Loading/Errored/Reveal、lazy、async memo/iterable、action、optimistic、projection；使用上游引擎 |
 | 列表 | 默认对象身份、显式 keyed 函数、位置模式；增删/重排/空态、嵌套路径与单行补丁 |
-| 原生组件 | 显式 usingComponents、properties、原生 triggerEvent、静态具名/默认 slot、原生生命周期、WXSS 隔离 |
+| 原生组件 | 显式 usingComponents、properties、behaviors/externalClasses/relations、useHostContext 安全宿主能力、跨原生组件 createGlobalContext/useGlobalContext、静态具名/默认 slot、完整原生生命周期、WXSS 隔离 |
 | 应用构建 | 多页与组件声明、app/page/component JSON、WXSS、原生 App 入口、单份共享引擎 |
 | 开发体验 | root 内内容 watch、编译失败保留产物、错误恢复、原始 TSX map、原文件行列诊断 |
 | 事件生命周期 | 每次挂载分配新 ID（原生组件的固定根直接使用槽位名）；卸载后旧 ID 无效，handler 保留原生 MiniEvent 参数 |
@@ -120,7 +122,7 @@ await buildPage({
 
 任务清单最终版本〔已清理〕 通过 14 次原生核对，覆盖统计、单行补丁、增删、倒序保留状态、旧事件失效、Show 重建和空态重新添加；SDK exception 0，完成后恢复原工程并核对身份。截图与产物已封签。首轮标签选择器错误的失败归档保留，修正 verifier 后先重连原封签工程通过；owner 隔离改动后再独立构建上述最终运行。
 
-P1 列表保留现有行数据语义，传输已改为精确叶路径。后续工作台已有双引擎与安卓验收；[安卓报告](../benchmarks/results/tsx-workbench-android.md)保留快速输入失败，排查已经结束。已有性能数字不能改写成 2.0.4 之后的新测量。
+P1 列表保留现有行数据语义，传输已改为精确叶路径。后续工作台已有双引擎与安卓验收；安卓报告保留快速输入失败，排查已经结束。已有性能数字不能改写成 2.0.4 之后的新测量。
 
 ## 多页面、原生组件与 watch
 
@@ -129,14 +131,14 @@ P1 列表保留现有行数据语义，传输已改为精确叶路径。后续�
 页面和原生组件源码都默认导出普通函数。原生边界由构建声明指定，业务不写 setup/defineComponent：
 
 ```tsx
-import { onAttached, useInstance } from 'solid-mini';
+import { onAttached, useHostContext } from 'solid-mini';
 
 export default function Counter(props: { value: number }) {
-  const instance = useInstance();
+  const host = useHostContext();
   onAttached(() => console.log('attached'));
   return <view>
     <slot name="heading" />
-    <button onTap={() => instance.triggerEvent?.('change', { value: props.value + 1 })}>
+    <button onTap={() => host.triggerEvent?.('change', { value: props.value + 1 })}>
       {props.value}
     </button>
     <slot />
@@ -154,19 +156,31 @@ await buildApp({
   outdir: 'miniprogram',
   app: { window: { navigationBarTitleText: 'Demo' } },
   pages: {
-    'pages/home/index': { entry: 'src/home.tsx', config: {
-      usingComponents: { 'native-counter': '/components/counter/index' },
-    } },
+    'pages/home/index': {
+      entry: 'src/home.tsx',
+      listenPageScroll: true,
+      canShareToOthers: true,
+      canShareToTimeline: false,
+      config: {
+        usingComponents: { 'native-counter': '/components/counter/index' },
+      },
+    },
     'pages/about/index': { entry: 'src/about.tsx' },
   },
   components: {
-    'components/counter/index': { entry: 'src/counter.tsx',
+    'components/counter/index': {
+      entry: 'src/counter.tsx',
       properties: { value: Number },
       options: { multipleSlots: true, styleIsolation: 'isolated' },
+      behaviors: ['wx://form-field'],
+      externalClasses: ['custom-class'],
+      relations: { '../group/index': { type: 'parent' } },
     },
   },
 });
 ```
+
+页面项中的 `listenPageScroll` / `canShareToOthers` / `canShareToTimeline`（默认均为 `false`）会编译到 `mountPage(...)` 的参数中而不会泄漏到页面 `.json`；组件项中的 `behaviors`（字符串数组）、`externalClasses`（字符串数组）与 `relations`（纯 JSON 对象）会在配置加载与构建阶段校验类型并透传至原生 `Component(...)`。业务代码建议通过 `useHostContext()` 访问绑定到宿主的安全原生方法（屏蔽 `setData` / `groupSetData`），跨原生组件共享响应式状态请使用 `createGlobalContext` / `useGlobalContext`。
 
 页面中的 `<native-counter value={count()} onChange={...}>` 必须同时有 usingComponents 和显式 JSX 类型扩展，参见 [native.d.ts](../examples/tsx-app/src/native.d.ts)。`NativeAttributes<Props>` 提供基础属性和 MiniEvent handler 类型，业务可进一步收窄 detail。未知标签不会因通配而被接受。`slot="heading"` 和 `<slot name="heading" />` 当前为静态名称；原生 multipleSlots/styleIsolation 的约定见 [微信组件文档](https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/wxml-wxss.html)。
 
@@ -184,15 +198,15 @@ CLI 为 `node compiler/cli.mjs build|watch <config.mjs>`。也可调用 `watchAp
 
 ## 当前性能与体积
 
-最新源码的基准文章已通过[原生文字与58元素几何验收](../benchmarks/results/tsx-current-static-acceptance-runs/2026-10-18T14-01-23-862Z-3ecaeb1e/acceptance.json)。这不改变普通JSX空白规则，也不承诺PNG逐像素相同。
+最新源码的基准文章已通过原生文字与58元素几何验收。这不改变普通JSX空白规则，也不承诺PNG逐像素相同。
 
-2026-10-18当前源码保留标量短路、空值/错误恢复和复杂子树回退；相邻动态组共享平坦原生投影，跨命名模板重入则由内部原生组件承接，限制见上文。最新四组数据与完整计时/体积约定统一见[正式报告](../benchmarks/results/upstream-tsx.md)，诊断与未采用候选见[当前调查](../benchmarks/results/tsx-optimization-investigation.md)。公开检查开发/默认各105项、兼容回归各444项通过；具体原生验收与任意递归深度、slot/样式、物理输入和设备验收分开。基准静态文章转换已修复边界空格，innerText及58元素几何相同，未声明像素一致。下面是10月14日原始输入与原始边界，不能作为当前源码已复测的证明。
+2026-10-18当前源码保留标量短路、空值/错误恢复和复杂子树回退；相邻动态组共享平坦原生投影，跨命名模板重入则由内部原生组件承接，限制见上文。最新四组数据与完整计时/体积约定统一见正式报告，诊断与未采用候选见当前调查。公开检查开发/默认各105项、兼容回归各444项通过；具体原生验收与任意递归深度、slot/样式、物理输入和设备验收分开。基准静态文章转换已修复边界空格，innerText及58元素几何相同，未声明像素一致。下面是10月14日原始输入与原始边界，不能作为当前源码已复测的证明。
 
-[受控交错对照](../benchmarks/results/tsx-cost-runs/2026-10-14T10-41-18-521Z-6e35c9d3/README.md) 使用前后封存产物、相同 WXML、业务夹具与依赖、同一当前 worker；六对进程交替先后，每侧 96 个正式新 VM、每 VM 30 次更新。1000 行 TSX 首帧中位数 **33.708 → 21.917 ms（约减少 35%）**，p10–p90 从 28.043–39.803 变为 20.091–27.747 ms。旧代码此次也未重现 95.217 ms，因此不能把旧单次高波动数据作加速基准。计时含模块求值、初始化、编码与同步 mock callback，不含微信绘制。
+受控交错对照 使用前后封存产物、相同 WXML、业务夹具与依赖、同一当前 worker；六对进程交替先后，每侧 96 个正式新 VM、每 VM 30 次更新。1000 行 TSX 首帧中位数 **33.708 → 21.917 ms（约减少 35%）**，p10–p90 从 28.043–39.803 变为 20.091–27.747 ms。旧代码此次也未重现 95.217 ms，因此不能把旧单次高波动数据作加速基准。计时含模块求值、初始化、编码与同步 mock callback，不含微信绘制。
 
 实现移除 renderer 中重复的行投影、revision 订阅和第二层列表快照/确认；已知绑定路径直接进入 bridge。prepare 在快照前排除祖先覆盖的叶路径，首屏只提交完整根一次；单行变化只提交动态属性和文本叶字段。共享 bridge 的在途上限、失败待后续更新重试、重复/迟到回调与卸载保护不变，列表身份、重排、Context 和生命周期回归均通过。
 
-[当前 Node 三方运行](../benchmarks/results/tsx-runs/2026-10-14T10-34-46-063Z-0f6f15e1/README.md) 1000 行 native / 公开绑定 / TSX 首帧为 0.238 / 11.895 / 27.588 ms；这是另一轮分组样本，与上面的交错对照不混算。[微信模拟器](../benchmarks/results/wechat-tsx-performance-runs/2026-10-14T10-38-24-342Z-976e5ef4/README.md) 同工具/基础库交错采样，一轮预热、三轮正式，共 24 次挂载/72 次更新，校验全部真实行节点与补丁重放，exception 0，恢复原工程身份：
+当前 Node 三方运行 1000 行 native / 公开绑定 / TSX 首帧为 0.238 / 11.895 / 27.588 ms；这是另一轮分组样本，与上面的交错对照不混算。微信模拟器 同工具/基础库交错采样，一轮预热、三轮正式，共 24 次挂载/72 次更新，校验全部真实行节点与补丁重放，exception 0，恢复原工程身份：
 
 | 1000 行 | 安装到 callback ms | 初次 JSON B / 次数 | 单行 callback ms / JSON B |
 | --- | ---: | ---: | ---: |
@@ -200,6 +214,6 @@ CLI 为 `node compiler/cli.mjs build|watch <config.mjs>`。也可调用 `watchAp
 | 公开列表绑定 | 48 | 22790 / 1 | 10 / 25 |
 | TSX | 117 | 91628 / 1 | 24 / 73 |
 
-[上一轮](../benchmarks/results/wechat-tsx-performance-runs/2026-10-14T10-01-06-163Z-9002efe4/README.md) TSX 为 124 ms 首次 callback、26 ms / 104 B 单行更新；当前叶补丁字节减少约 30%，这两轮小幅 callback 变化不能排除环境波动。更早首屏重复整表问题的 [204 ms / 183210 B / 2 次](../benchmarks/results/wechat-tsx-performance-runs/2026-10-14T09-54-04-977Z-652c44a2/README.md) 仍保留；当前首屏为一次完整根快照。首帧模板元数据尚未扁平化，TSX 仍比手写原生数据更大。WXML 见证含 RPC 查询等待；暖页面安装不覆盖完整应用冷加载、真机或设备内存。
+上一轮 TSX 为 124 ms 首次 callback、26 ms / 104 B 单行更新；当前叶补丁字节减少约 30%，这两轮小幅 callback 变化不能排除环境波动。更早首屏重复整表问题的 204 ms / 183210 B / 2 次 仍保留；当前首屏为一次完整根快照。首帧模板元数据尚未扁平化，TSX 仍比手写原生数据更大。WXML 见证含 RPC 查询等待；暖页面安装不覆盖完整应用冷加载、真机或设备内存。
 
-两页一组件生产示例总计 **64257 B**（排除 map），共享 runtime **121649 → 54667 B（约减少 55%）**，gzip 20343 B。按最终入口实际使用集合裁剪，未知 namespace 使用回退全量，不靠删除公开能力压体积。分项见 tsx.json〔已清理〕，两次独立应用构建字节一致；gzip 只是参考，不是微信上传包。当前四项处理与旧编译问题边界见 [汇总](../benchmarks/results/tsx-fixes.md)。
+两页一组件生产示例总计 **64257 B**（排除 map），共享 runtime **121649 → 54667 B（约减少 55%）**，gzip 20343 B。按最终入口实际使用集合裁剪，未知 namespace 使用回退全量，不靠删除公开能力压体积。分项见 tsx.json〔已清理〕，两次独立应用构建字节一致；gzip 只是参考，不是微信上传包。当前四项处理与旧编译问题边界见 汇总。

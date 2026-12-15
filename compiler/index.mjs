@@ -1,9 +1,10 @@
 import ts from 'typescript-compiler';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extractPageSwitches, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -42,7 +43,7 @@ export class CompileError extends Error {
 
 /** Compile one module. Imported TSX modules are assembled by buildPage. */
 export function compileModule(source, { filename = 'page.tsx', sourcePath = filename, page = false, component = false,
-  allowSlots = component, nativeContext = component, nativeComponents = {}, componentOptions = '{}', nativeProperties = [] } = {}) {
+  allowSlots = component, nativeContext = component, nativeComponents = {}, componentOptions = '{}', pageOptions = '', nativeProperties = [] } = {}) {
   const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const fail = (node, message) => { throw new CompileError(file, node, message); };
   const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
@@ -65,6 +66,16 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     .flatMap(node => ts.isNamedImports(node.importClause?.namedBindings ?? {})
       ? node.importClause.namedBindings.elements.filter(specifier => !specifier.isTypeOnly && (specifier.propertyName ?? specifier.name).text === 'For')
         .map(specifier => specifier.name.text) : []));
+  const showNames = new Set(file.statements.filter(ts.isImportDeclaration)
+    .filter(node => node.moduleSpecifier.text === 'solid-js' && !node.importClause?.isTypeOnly)
+    .flatMap(node => ts.isNamedImports(node.importClause?.namedBindings ?? {})
+      ? node.importClause.namedBindings.elements.filter(specifier => !specifier.isTypeOnly && (specifier.propertyName ?? specifier.name).text === 'Show')
+        .map(specifier => specifier.name.text) : []));
+  const virtualForNames = new Set(file.statements.filter(ts.isImportDeclaration)
+    .filter(node => ['solid-js', 'solid-mini'].includes(node.moduleSpecifier.text) && !node.importClause?.isTypeOnly)
+    .flatMap(node => ts.isNamedImports(node.importClause?.namedBindings ?? {})
+      ? node.importClause.namedBindings.elements.filter(specifier => !specifier.isTypeOnly && (specifier.propertyName ?? specifier.name).text === 'VirtualFor')
+        .map(specifier => specifier.name.text) : []));
   const signalNames = new Set(file.statements.filter(ts.isImportDeclaration)
     .filter(node => ['solid-js', 'solid-mini'].includes(node.moduleSpecifier.text) && !node.importClause?.isTypeOnly)
     .flatMap(node => ts.isNamedImports(node.importClause?.namedBindings ?? {})
@@ -75,6 +86,8 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     if ((ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node)
       || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) && ts.isIdentifier(node.name ?? {})) {
       nativeForNames.delete(node.name.text);
+      showNames.delete(node.name.text);
+      virtualForNames.delete(node.name.text);
       signalNames.delete(node.name.text);
     }
     ts.forEachChild(node, inspect);
@@ -142,6 +155,8 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
   }
   const prefix = `sm_${createHash('sha256').update(filename).digest('hex').slice(0, 12)}`;
   const templates = [];
+  let needsVirtual = false;
+  let needsIndexed = false;
   const typeInputs = new Set();
   let spreadTypes;
   function nativeSpreadKeys(node) {
@@ -280,7 +295,78 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     }
     return nativeTextPath(node);
   }
-  let defaultName, nativeRoot;
+  /** Safe pure expression over the row parameter: no JSX, assignments, functions or side effects. */
+  function analyzeRowExpression(node, param) {
+    let uses = false, external = false, valid = true;
+    const visit = value => {
+      if (!valid || !value) return;
+      if (value.kind === ts.SyntaxKind.ThisKeyword || value.kind === ts.SyntaxKind.SuperKeyword) { valid = false; return; }
+      if (ts.isJsxElement(value) || ts.isJsxSelfClosingElement(value) || ts.isJsxFragment(value)
+        || ts.isArrowFunction(value) || ts.isFunctionExpression(value) || ts.isFunctionDeclaration(value)
+        || ts.isClassExpression(value) || ts.isClassDeclaration(value) || ts.isNewExpression(value)
+        || ts.isDeleteExpression(value) || ts.isAwaitExpression(value) || ts.isYieldExpression(value)
+        || ts.isPostfixUnaryExpression(value) || ts.isArrayLiteralExpression(value)
+        || ts.isObjectLiteralExpression(value) || ts.isSpreadElement(value) || ts.isTaggedTemplateExpression(value)) {
+        valid = false; return;
+      }
+      if (ts.isParenthesizedExpression(value) || ts.isAsExpression(value) || ts.isSatisfiesExpression(value)
+        || ts.isNonNullExpression(value) || ts.isTypeAssertionExpression(value)) { visit(value.expression); return; }
+      if (ts.isIdentifier(value)) {
+        if (value.text === param) uses = true;
+        else if (value.text === 'arguments' || value.text === 'eval') valid = false;
+        else external = true;
+        return;
+      }
+      if (ts.isStringLiteral(value) || ts.isNumericLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value)
+        || value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword
+        || value.kind === ts.SyntaxKind.NullKeyword) return;
+      if (ts.isTemplateExpression(value)) {
+        for (const span of value.templateSpans) visit(span.expression);
+        return;
+      }
+      if (ts.isConditionalExpression(value)) { visit(value.condition); visit(value.whenTrue); visit(value.whenFalse); return; }
+      if (ts.isBinaryExpression(value)) {
+        const kind = value.operatorToken.kind;
+        if (kind >= ts.SyntaxKind.FirstAssignment && kind <= ts.SyntaxKind.LastAssignment) { valid = false; return; }
+        if (kind === ts.SyntaxKind.CommaToken) { valid = false; return; }
+        visit(value.left); visit(value.right); return;
+      }
+      if (ts.isPrefixUnaryExpression(value)) {
+        if (value.operator === ts.SyntaxKind.PlusPlusToken || value.operator === ts.SyntaxKind.MinusMinusToken) { valid = false; return; }
+        visit(value.operand); return;
+      }
+      if (ts.isTypeOfExpression(value)) { visit(value.expression); return; }
+      if (ts.isPropertyAccessExpression(value)) {
+        if (value.questionDotToken) { valid = false; return; }
+        if (ts.isIdentifier(value.expression) && value.expression.text === param
+          && ['__proto__', 'prototype', 'constructor'].includes(value.name.text)) { valid = false; return; }
+        visit(value.expression);
+        return;
+      }
+      if (ts.isCallExpression(value)) {
+        if (value.questionDotToken) { valid = false; return; }
+        visit(value.expression);
+        for (const argument of value.arguments) {
+          if (ts.isSpreadElement(argument)) { valid = false; return; }
+          visit(argument);
+        }
+        return;
+      }
+      valid = false;
+    };
+    visit(node);
+    if (!valid || !uses) return undefined;
+    let root = node;
+    while (ts.isParenthesizedExpression(root) || ts.isAsExpression(root) || ts.isSatisfiesExpression(root)
+      || ts.isNonNullExpression(root) || ts.isTypeAssertionExpression(root)) root = root.expression;
+    if (ts.isIdentifier(root) && root.text === param) return undefined;
+    return { external };
+  }
+  function directRowId(node, param) {
+    return ts.isPropertyAccessExpression(node) && !node.questionDotToken
+      && ts.isIdentifier(node.expression) && node.expression.text === param && node.name.text === 'id';
+  }
+  let defaultName, nativeRoot, entryTemplate;
   function rootTemplate(body) {
     let value = body;
     if (ts.isBlock(body)) {
@@ -304,7 +390,8 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       if ((page || component) && ts.isFunctionDeclaration(node) && node.modifiers?.some(m => m.kind === ts.SyntaxKind.DefaultKeyword)) {
         defaultName = node.name?.text ?? '__sm_Page';
         const body = ts.visitNode(node.body, visit);
-        if (component) nativeRoot = rootTemplate(body);
+        entryTemplate = rootTemplate(body);
+        if (component) nativeRoot = entryTemplate;
         return f.updateFunctionDeclaration(node, node.modifiers, node.asteriskToken, id(defaultName),
           node.typeParameters, node.parameters, node.type, body);
       }
@@ -313,7 +400,10 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         const value = ts.visitNode(node.expression, visit);
         let entry = value;
         while (ts.isParenthesizedExpression(entry)) entry = entry.expression;
-        if (component && (ts.isArrowFunction(entry) || ts.isFunctionExpression(entry))) nativeRoot = rootTemplate(entry.body);
+        if (ts.isArrowFunction(entry) || ts.isFunctionExpression(entry)) {
+          entryTemplate = rootTemplate(entry.body);
+          if (component) nativeRoot = entryTemplate;
+        }
         return [f.createVariableStatement(undefined, f.createVariableDeclarationList([
           f.createVariableDeclaration(defaultName, undefined, undefined, value),
         ], ts.NodeFlags.Const)), f.updateExportAssignment(node, node.modifiers, id(defaultName))];
@@ -378,7 +468,10 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       if (ts.isJsxFragment(node)) return componentChildren(meaningfulChildren(node), true);
       else {
         const opening = ts.isJsxElement(node) ? node.openingElement : node;
-        if (isComponent(opening.tagName)) return logicalComponent(node);
+        if (isComponent(opening.tagName)) {
+          if (virtualForNames.has(opening.tagName.getText(file))) return compileTemplate([node]);
+          return logicalComponent(node);
+        }
       }
       return compileTemplate([node]);
     }
@@ -386,7 +479,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       const name = `${prefix}_${templates.length}`;
       const position = templates.length;
       templates.push('');
-      const bindings = [], events = [], children = [], nativeText = [], nativeLists = [], nativeAttrs = [], keyedRows = [];
+      const bindings = [], events = [], children = [], nativeText = [], nativeLists = [], nativeAttrs = [], keyedRows = [], scalarLists = [], tupleLists = [], tupleEvents = [];
       const state = rootJsx && nodes[0].pos === rootJsx.pos && nodes[0].end === rootJsx.end ? new Map() : undefined;
       const child = (value, inline) => {
         const slot = `c${children.length}`;
@@ -433,6 +526,392 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           || eventNames.has(name) || /^on[A-Z]/.test(name)) return;
         return { key: key.body.name.text, each };
       }
+      /** `<For each={rows}>{row => <text>{row.amount}</text>}</For>` is one text column, not a component per row. */
+      function textColumn(node) {
+        if (!ts.isJsxElement(node)) return;
+        const opening = node.openingElement;
+        if (!nativeForNames.has(opening.tagName.getText(file))) return;
+        let each;
+        for (const attr of opening.attributes.properties) {
+          if (!ts.isJsxAttribute(attr)) return;
+          const name = attr.name.getText(file);
+          if (name === 'each') {
+            if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) return;
+            each = attr.initializer.expression;
+          } else if (name === 'keyed') {
+            const value = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
+            if (!value || value.kind !== ts.SyntaxKind.TrueKeyword) return;
+          } else return;
+        }
+        if (!each) return;
+        const content = meaningfulChildren(node);
+        const callback = content.length === 1 && ts.isJsxExpression(content[0]) && content[0].expression;
+        if (!callback || !ts.isArrowFunction(callback) || callback.parameters.length !== 1
+          || callback.parameters[0].dotDotDotToken || !ts.isIdentifier(callback.parameters[0].name)) return;
+        let body = callback.body;
+        while (ts.isParenthesizedExpression(body)) body = body.expression;
+        if (!ts.isJsxElement(body) || body.openingElement.tagName.getText(file) !== 'text') return;
+        const attrs = [];
+        for (const attr of body.openingElement.attributes.properties) {
+          if (!ts.isJsxAttribute(attr) || !attr.initializer || !ts.isStringLiteral(attr.initializer)) return;
+          const name = attr.name.getText(file);
+          if (eventNames.has(name) || name.startsWith('on') || name.startsWith('wx-') || name === 'wx:for') return;
+          if (!/^[a-z][a-z0-9-]*$/.test(name)) return;
+          const value = literal(attr.initializer);
+          if (value.includes('{{')) return;
+          attrs.push(`${name}="${xml(value)}"`);
+        }
+        const inner = meaningfulChildren(body);
+        if (inner.length !== 1 || !ts.isJsxExpression(inner[0]) || !inner[0].expression) return;
+        return { each, param: callback.parameters[0].name.text, expr: inner[0].expression, attrs };
+      }
+      /** A fixed native row of pure row expressions becomes parallel columns, not a component per row. */
+      function tupleFor(node) {
+        if (!ts.isJsxElement(node)) return;
+        const opening = node.openingElement;
+        if (!nativeForNames.has(opening.tagName.getText(file))) return;
+        let each;
+        for (const attr of opening.attributes.properties) {
+          if (!ts.isJsxAttribute(attr)) return;
+          const name = attr.name.getText(file);
+          if (name !== 'each') return;
+          if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) return;
+          each = attr.initializer.expression;
+        }
+        if (!each) return;
+        const content = meaningfulChildren(node);
+        const callback = content.length === 1 && ts.isJsxExpression(content[0]) && content[0].expression;
+        if (!callback || !ts.isArrowFunction(callback) || callback.parameters.length !== 1
+          || callback.parameters[0].dotDotDotToken || !ts.isIdentifier(callback.parameters[0].name)) return;
+        const param = callback.parameters[0].name.text;
+        let body = callback.body;
+        while (ts.isParenthesizedExpression(body)) body = body.expression;
+        if (!ts.isJsxElement(body) && !ts.isJsxSelfClosingElement(body)) return;
+        const columns = [];
+        const columnAt = new Map();
+        const localEvents = [];
+        let external = false;
+        let failed = false;
+        const columnOf = (expr, kind) => {
+          if (failed || !expr) { failed = true; return undefined; }
+          const analysis = analyzeRowExpression(expr, param);
+          if (!analysis) { failed = true; return undefined; }
+          const key = expr.getText(file);
+          let column = columnAt.get(key);
+          if (!column) {
+            column = { id: columns.length, expr, text: false, attr: false, directId: directRowId(expr, param) };
+            columnAt.set(key, column);
+            columns.push(column);
+          }
+          if (kind === 'text') column.text = true; else column.attr = true;
+          if (analysis.external) external = true;
+          return column;
+        };
+        const emitTuple = child => {
+          if (ts.isJsxText(child)) {
+            const value = jsxText(child);
+            if (value.includes('{{')) { failed = true; return undefined; }
+            return xml(value);
+          }
+          if (ts.isJsxExpression(child)) {
+            if (!child.expression) return '';
+            const column = columnOf(child.expression, 'text');
+            if (!column) return undefined;
+            return `{{__smt${column.id}}}`;
+          }
+          if (!ts.isJsxElement(child) && !ts.isJsxSelfClosingElement(child)) { failed = true; return undefined; }
+          const childOpening = ts.isJsxElement(child) ? child.openingElement : child;
+          const tag = childOpening.tagName.getText(file);
+          if (!nativeTags.has(tag) || isComponent(childOpening.tagName)) { failed = true; return undefined; }
+          const attrs = [];
+          let hasRowIdx = false;
+          for (const attr of childOpening.attributes.properties) {
+            if (!ts.isJsxAttribute(attr)) { failed = true; return undefined; }
+            const key = attr.name.getText(file);
+            if (eventNames.has(key)) {
+              const source = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
+              if (!source) { failed = true; return undefined; }
+              const type = eventNames.get(key);
+              const slot = `e${events.length + localEvents.length}`;
+              const ev = id('__sm_ev'), handler = id('__sm_h');
+              const check = f.createBinaryExpression(
+                f.createBinaryExpression(handler, f.createToken(ts.SyntaxKind.ExclamationEqualsToken), f.createNull()),
+                f.createToken(ts.SyntaxKind.AmpersandAmpersandToken),
+                f.createBinaryExpression(f.createTypeOfExpression(handler),
+                  f.createToken(ts.SyntaxKind.ExclamationEqualsEqualsToken), str('function')));
+              const factory = f.createArrowFunction(undefined, undefined, [
+                f.createParameterDeclaration(undefined, undefined, id(param)),
+                f.createParameterDeclaration(undefined, undefined, ev),
+              ], undefined, f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+                f.createVariableStatement(undefined, f.createVariableDeclarationList([
+                  f.createVariableDeclaration(handler, undefined, undefined, expression(source)),
+                ], ts.NodeFlags.Const)),
+                f.createIfStatement(check, f.createThrowStatement(f.createNewExpression(id('TypeError'), undefined,
+                  [str('TSX event handlers must be functions')]))),
+                f.createReturnStatement(f.createConditionalExpression(
+                  f.createBinaryExpression(handler, f.createToken(ts.SyntaxKind.EqualsEqualsToken), f.createNull()),
+                  f.createToken(ts.SyntaxKind.QuestionToken), id('undefined'),
+                  f.createToken(ts.SyntaxKind.ColonToken), f.createCallExpression(handler, undefined, [ev]))),
+              ], true));
+              localEvents.push([slot, arrow(factory)]);
+              attrs.push(`data-sm-${type}="{{${slot}}}"`);
+              if (!hasRowIdx) { attrs.push('data-sm-idx="{{index}}"'); hasRowIdx = true; }
+              attrs.push(`bind${type}="__sm_event"`);
+              continue;
+            }
+            if (key.startsWith('on') || key.startsWith('wx-') || key.startsWith('data-sm-') || /^(bind|catch|capture-)/.test(key)
+              || !/^[a-z][a-z0-9-]*$/.test(key)) { failed = true; return undefined; }
+            if (attr.initializer && ts.isStringLiteral(attr.initializer)) {
+              const value = literal(attr.initializer);
+              if (value.includes('{{')) { failed = true; return undefined; }
+              attrs.push(`${key}="${xml(value)}"`);
+            } else {
+              const source = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
+              const column = columnOf(source, 'attr');
+              if (!column) return undefined;
+              attrs.push(`${key}="{{__smc${column.id}}}"`);
+            }
+          }
+          const inner = ts.isJsxElement(child) ? child.children.map(emitTuple) : [];
+          if (inner.some(part => part === undefined)) return undefined;
+          const open = `<${tag}${attrs.length ? ` ${attrs.join(' ')}` : ''}>`;
+          return ts.isJsxSelfClosingElement(child) ? open.replace(/>$/, '/>') : `${open}${inner.join('')}</${tag}>`;
+        };
+        const markup = emitTuple(body);
+        if (failed || !markup || !columns.length) return;
+        return { each, param, columns, markup, localEvents, external };
+      }
+      /** `<Show>` whose branches are literal native trees is wx:if / wx:else. No template dispatch. */
+      function staticMarkup(node) {
+        if (ts.isJsxText(node)) {
+          const value = jsxText(node);
+          if (value.includes('{{')) return;
+          return xml(value);
+        }
+        if (ts.isJsxExpression(node)) return node.expression ? undefined : '';
+        if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node)) return;
+        const opening = ts.isJsxElement(node) ? node.openingElement : node;
+        const tag = opening.tagName.getText(file);
+        if (!nativeTags.has(tag) || isComponent(opening.tagName)) return;
+        const attrs = [];
+        for (const attr of opening.attributes.properties) {
+          if (!ts.isJsxAttribute(attr) || !attr.initializer || !ts.isStringLiteral(attr.initializer)) return;
+          const name = attr.name.getText(file);
+          if (eventNames.has(name) || name.startsWith('on') || !/^[a-z][a-z0-9-]*$/.test(name)) return;
+          const value = literal(attr.initializer);
+          if (value.includes('{{')) return;
+          attrs.push(`${name}="${xml(value)}"`);
+        }
+        const inner = ts.isJsxElement(node) ? node.children.map(staticMarkup) : [];
+        if (inner.some(part => part === undefined)) return;
+        const open = `<${tag}${attrs.length ? ` ${attrs.join(' ')}` : ''}>`;
+        return ts.isJsxSelfClosingElement(node) ? open.replace(/>$/, '/>') : `${open}${inner.join('')}</${tag}>`;
+      }
+      function staticShow(node) {
+        if (!ts.isJsxElement(node) || !showNames.has(node.openingElement.tagName.getText(file))) return;
+        let when, fallback;
+        for (const attr of node.openingElement.attributes.properties) {
+          if (!ts.isJsxAttribute(attr)) return;
+          const name = attr.name.getText(file);
+          if (name === 'when') {
+            if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) return;
+            when = attr.initializer.expression;
+          } else if (name === 'fallback') {
+            const init = attr.initializer;
+            if (!init || !ts.isJsxExpression(init) || !init.expression) return;
+            let expr = init.expression;
+            while (ts.isParenthesizedExpression(expr)) expr = expr.expression;
+            fallback = staticMarkup(expr);
+            if (fallback === undefined) return;
+          } else return;
+        }
+        if (!when) return;
+        const parts = meaningfulChildren(node).map(staticMarkup);
+        if (!parts.length || parts.some(part => !part)) return;
+        const slot = `v${bindings.length}`;
+        bindings.push([slot, arrow(f.createCallExpression(id('Boolean'), undefined, [expression(when)]))]);
+        const truth = `<block wx:if="{{${slot}}}">${parts.join('')}</block>`;
+        return fallback === undefined ? truth : `${truth}<block wx:else>${fallback}</block>`;
+      }
+      function emitVirtualFor(node) {
+        needsVirtual = true;
+        if (!ts.isJsxElement(node)) fail(node, 'VirtualFor needs a row body');
+        const opening = node.openingElement;
+        let each, itemHeight, viewport, overscan = 3;
+        const numberOf = attr => {
+          const init = attr.initializer;
+          if (!init || !ts.isJsxExpression(init) || !init.expression || !ts.isNumericLiteral(init.expression)) return;
+          const value = Number(init.expression.text);
+          return Number.isFinite(value) ? value : undefined;
+        };
+        for (const attr of opening.attributes.properties) {
+          if (!ts.isJsxAttribute(attr)) fail(attr, 'VirtualFor does not take a spread');
+          const name = attr.name.getText(file);
+          if (name === 'each') {
+            if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) {
+              fail(attr, 'VirtualFor each needs an expression');
+            }
+            each = attr.initializer.expression;
+          } else if (name === 'itemHeight') {
+            itemHeight = numberOf(attr);
+            if (!(itemHeight > 0)) fail(attr, 'VirtualFor itemHeight must be a positive numeric literal');
+          } else if (name === 'height') {
+            viewport = numberOf(attr);
+            if (!(viewport > 0)) fail(attr, 'VirtualFor height must be a positive numeric literal');
+          } else if (name === 'overscan') {
+            overscan = numberOf(attr);
+            if (!(overscan >= 0)) fail(attr, 'VirtualFor overscan must be a non-negative numeric literal');
+          } else fail(attr, `Unsupported VirtualFor prop: ${name}`);
+        }
+        if (!each || itemHeight === undefined || viewport === undefined) fail(opening, 'VirtualFor needs each, itemHeight and height');
+        const content = meaningfulChildren(node);
+        const callback = content.length === 1 && ts.isJsxExpression(content[0]) && content[0].expression;
+        if (!callback || !ts.isArrowFunction(callback) || callback.parameters.length !== 1
+          || callback.parameters[0].dotDotDotToken || !ts.isIdentifier(callback.parameters[0].name)) {
+          fail(node, 'VirtualFor needs one row arrow');
+        }
+        const param = callback.parameters[0].name.text;
+        let body = callback.body;
+        while (ts.isParenthesizedExpression(body)) body = body.expression;
+        const columns = [];
+        const columnAt = new Map();
+        let failed = false;
+        const columnOf = (expr, kind) => {
+          if (failed || !expr) { failed = true; return undefined; }
+          if (!analyzeRowExpression(expr, param)) { failed = true; return undefined; }
+          const key = expr.getText(file);
+          let column = columnAt.get(key);
+          if (!column) {
+            column = { id: columns.length, expr, text: false, attr: false, directId: directRowId(expr, param) };
+            columnAt.set(key, column);
+            columns.push(column);
+          }
+          if (kind === 'text') column.text = true; else column.attr = true;
+          return column;
+        };
+        const emitRow = child => {
+          if (ts.isJsxText(child)) {
+            const value = jsxText(child);
+            if (value.includes('{{')) { failed = true; return undefined; }
+            return xml(value);
+          }
+          if (ts.isJsxExpression(child)) {
+            if (!child.expression) return '';
+            const column = columnOf(child.expression, 'text');
+            if (!column) return undefined;
+            return `{{__smvt${column.id}}}`;
+          }
+          if (!ts.isJsxElement(child) && !ts.isJsxSelfClosingElement(child)) { failed = true; return undefined; }
+          const childOpening = ts.isJsxElement(child) ? child.openingElement : child;
+          const childTag = childOpening.tagName.getText(file);
+          if (!nativeTags.has(childTag) || isComponent(childOpening.tagName)) { failed = true; return undefined; }
+          const attrs = [];
+          for (const attr of childOpening.attributes.properties) {
+            if (!ts.isJsxAttribute(attr)) { failed = true; return undefined; }
+            const key = attr.name.getText(file);
+            if (eventNames.has(key) || key.startsWith('on') || key.startsWith('wx-') || key.startsWith('data-sm-')
+              || /^(bind|catch|capture-)/.test(key) || !/^[a-z][a-z0-9-]*$/.test(key)) { failed = true; return undefined; }
+            if (attr.initializer && ts.isStringLiteral(attr.initializer)) {
+              const value = literal(attr.initializer);
+              if (value.includes('{{')) { failed = true; return undefined; }
+              attrs.push(`${key}="${xml(value)}"`);
+            } else {
+              const source = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
+              const column = columnOf(source, 'attr');
+              if (!column) return undefined;
+              attrs.push(`${key}="{{__smva${column.id}}}"`);
+            }
+          }
+          const inner = ts.isJsxElement(child) ? child.children.map(emitRow) : [];
+          if (inner.some(part => part === undefined)) return undefined;
+          const open = `<${childTag}${attrs.length ? ` ${attrs.join(' ')}` : ''}>`;
+          return ts.isJsxSelfClosingElement(child) ? open.replace(/>$/, '/>') : `${open}${inner.join('')}</${childTag}>`;
+        };
+        const rawMarkup = emitRow(body);
+        if (failed || !rawMarkup || !columns.length) fail(node, 'VirtualFor row must be a fixed native tree of row expressions');
+        const itemSlot = column => `item[${columns.indexOf(column) + 1}]`;
+        const markup = rawMarkup
+          .replace(/__smvt(\d+)/g, (_, index) => {
+            const column = columns[Number(index)];
+            const slot = itemSlot(column);
+            return column.attr
+              ? `(${slot} === true || ${slot} === false || ${slot} == null ? '' : ${slot})`
+              : slot;
+          })
+          .replace(/__smva(\d+)/g, (_, index) => itemSlot(columns[Number(index)]));
+        const keyColumn = columns.find(column => column.directId) ?? columns[0];
+        let source = each;
+        while (ts.isParenthesizedExpression(source)) source = source.expression;
+        const listSource = ts.isCallExpression(source) && !source.arguments.length && !source.questionDotToken
+          && ts.isPropertyAccessExpression(source.expression) && !source.expression.questionDotToken
+          && source.expression.name.text === 'rows' ? source.expression.expression : undefined;
+        const serial = bindings.length;
+        const scroll = id(`__sm_scroll_${serial}`);
+        const setScroll = id(`__sm_setScroll_${serial}`);
+        const win = id(`__sm_win_${serial}`);
+        const row = id(param);
+        const access = name => f.createPropertyAccessExpression(row, name);
+        const arrowToken = f.createToken(ts.SyntaxKind.EqualsGreaterThanToken);
+        const fn = body => f.createArrowFunction(undefined, undefined, [], undefined, arrowToken, body);
+        const textCell = expr => {
+          const value = id('__sm_v');
+          const blank = f.createArrowFunction(undefined, undefined,
+            [f.createParameterDeclaration(undefined, undefined, value)], undefined, arrowToken,
+            f.createConditionalExpression(
+              f.createBinaryExpression(
+                f.createBinaryExpression(f.createTypeOfExpression(value),
+                  f.createToken(ts.SyntaxKind.EqualsEqualsEqualsToken), str('boolean')),
+                f.createToken(ts.SyntaxKind.BarBarToken),
+                f.createBinaryExpression(value, f.createToken(ts.SyntaxKind.EqualsEqualsToken), id('null'))),
+              f.createToken(ts.SyntaxKind.QuestionToken), str(''),
+              f.createToken(ts.SyntaxKind.ColonToken), value));
+          return f.createCallExpression(blank, undefined, [expr]);
+        };
+        const cells = [keyColumn.expr, ...columns.map(column =>
+          column.text && !column.attr ? textCell(column.expr) : column.expr)];
+        const readItems = fn(listSource
+          ? f.createCallExpression(id('__sm_listRows'), undefined, [expression(listSource)])
+          : expression(each));
+        const readChanges = listSource
+          ? f.createCallExpression(id('__sm_listChanges'), undefined, [expression(listSource)])
+          : id('undefined');
+        propDeclarations.push(f.createVariableStatement(undefined, f.createVariableDeclarationList([
+          f.createVariableDeclaration(f.createArrayBindingPattern([
+            f.createBindingElement(undefined, undefined, scroll),
+            f.createBindingElement(undefined, undefined, setScroll),
+          ]), undefined, undefined, f.createCallExpression(id('__sm_createSignal'), undefined, [f.createNumericLiteral('0')])),
+        ], ts.NodeFlags.Const)));
+        propDeclarations.push(f.createVariableStatement(undefined, f.createVariableDeclarationList([
+          f.createVariableDeclaration(win, undefined, undefined, f.createCallExpression(id('__sm_bindVirtualWindow'), undefined, [
+            readItems, readChanges, scroll,
+            f.createObjectLiteralExpression([
+              f.createPropertyAssignment('itemHeight', f.createNumericLiteral(String(itemHeight))),
+              f.createPropertyAssignment('viewport', f.createNumericLiteral(String(viewport))),
+              f.createPropertyAssignment('overscan', f.createNumericLiteral(String(overscan))),
+            ], true),
+            f.createArrowFunction(undefined, undefined, [f.createParameterDeclaration(undefined, undefined, row)], undefined, arrowToken,
+              f.createArrayLiteralExpression(cells)),
+          ])),
+        ], ts.NodeFlags.Const)));
+        const rowsSlot = `v${bindings.length}`;
+        bindings.push([rowsSlot, fn(f.createCallExpression(f.createPropertyAccessExpression(win, 'rows'), undefined, []))]);
+        tupleLists.push([rowsSlot, f.createTrue()]);
+        const padTop = `v${bindings.length}`;
+        bindings.push([padTop, fn(f.createCallExpression(f.createPropertyAccessExpression(win, 'padTop'), undefined, []))]);
+        const padBottom = `v${bindings.length}`;
+        bindings.push([padBottom, fn(f.createCallExpression(f.createPropertyAccessExpression(win, 'padBottom'), undefined, []))]);
+        const eventSlot = `e${events.length}`;
+        events.push([eventSlot, fn(f.createArrowFunction(undefined, undefined, [
+          f.createParameterDeclaration(undefined, undefined, id('event')),
+        ], undefined, arrowToken, f.createCallExpression(setScroll, undefined, [
+          f.createBinaryExpression(
+            f.createCallExpression(id('Number'), undefined, [
+              f.createPropertyAccessExpression(f.createPropertyAccessExpression(id('event'), 'detail'), 'scrollTop'),
+            ]),
+            f.createToken(ts.SyntaxKind.BarBarToken), f.createNumericLiteral('0')),
+        ])))]);
+        return `<scroll-view scroll-y="true" style="height: ${viewport}px" data-sm-scroll="{{${eventSlot}}}" bindscroll="__sm_event"><view style="padding-top: {{${padTop}}}px; padding-bottom: {{${padBottom}}}px"><block wx:for="{{${rowsSlot}}}" wx:for-item="item" wx:key="0">${markup}</block></view></scroll-view>`;
+      }
       function emit(node) {
         if (ts.isJsxText(node)) {
           // JSX's newline indentation is formatting; same-line spaces survive.
@@ -456,6 +935,116 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         const opening = ts.isJsxElement(node) ? node.openingElement : node;
         const tag = opening.tagName.getText(file);
         if (isComponent(opening.tagName)) {
+          if (virtualForNames.has(tag)) return emitVirtualFor(node);
+          const loweredShow = staticShow(node);
+          if (loweredShow) return loweredShow;
+          const column = textColumn(node);
+          if (column) {
+            const slot = `v${bindings.length}`;
+            const list = id('__sm_list');
+            const mapped = f.createCallExpression(f.createPropertyAccessExpression(list, 'map'), undefined, [
+              f.createArrowFunction(undefined, undefined, [
+                f.createParameterDeclaration(undefined, undefined, id(column.param)),
+              ], undefined, f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), expression(column.expr)),
+            ]);
+            bindings.push([slot, f.createArrowFunction(undefined, undefined, [], undefined,
+              f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+                f.createVariableStatement(undefined, f.createVariableDeclarationList([
+                  f.createVariableDeclaration(list, undefined, undefined, expression(column.each)),
+                ], ts.NodeFlags.Const)),
+                f.createReturnStatement(f.createConditionalExpression(
+                  f.createCallExpression(f.createPropertyAccessExpression(id('Array'), 'isArray'), undefined, [list]),
+                  f.createToken(ts.SyntaxKind.QuestionToken), mapped,
+                  f.createToken(ts.SyntaxKind.ColonToken), f.createArrayLiteralExpression())),
+              ], true))]);
+            scalarLists.push([slot, f.createTrue()]);
+            const attrs = column.attrs.length ? ` ${column.attrs.join(' ')}` : '';
+            return `<text wx:for="{{${slot}}}" wx:for-item="item"${attrs}>{{item}}</text>`;
+          }
+          const tuples = tupleFor(node);
+          if (tuples) {
+            needsIndexed = true;
+            const idColumn = tuples.columns.find(column => column.directId);
+            const ordered = idColumn ? [idColumn, ...tuples.columns.filter(column => column !== idColumn)] : tuples.columns.slice();
+            const base = bindings.length;
+            const slots = ordered.map((_, index) => `v${base + index}`);
+            const slotOf = new Map(ordered.map((column, index) => [column, slots[index]]));
+            const markup = tuples.markup
+              .replace(/__smt(\d+)/g, (_, index) => {
+                const column = tuples.columns[Number(index)];
+                const slot = slotOf.get(column);
+                return column.attr
+                  ? `(${slot}[index] === true || ${slot}[index] === false || ${slot}[index] == null ? '' : ${slot}[index])`
+                  : `${slot}[index]`;
+              })
+              .replace(/__smc(\d+)/g, (_, index) => `${slotOf.get(tuples.columns[Number(index)])}[index]`);
+            let textMask = 0;
+            ordered.forEach((column, index) => {
+              if (index < 31 && column.text && !column.attr) textMask |= 1 << index;
+            });
+            const list = id('__sm_list');
+            const row = id(tuples.param);
+            const cells = f.createArrayLiteralExpression(ordered.map(column => column.expr));
+            const mapper = f.createArrowFunction(undefined, undefined, [
+              f.createParameterDeclaration(undefined, undefined, row),
+            ], undefined, f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), cells);
+            let each = tuples.each;
+            while (ts.isParenthesizedExpression(each)) each = each.expression;
+            const listSource = ts.isCallExpression(each) && !each.arguments.length && !each.questionDotToken
+              && ts.isPropertyAccessExpression(each.expression) && !each.expression.questionDotToken
+              && each.expression.name.text === 'rows' ? each.expression.expression : undefined;
+            const packedCall = (dirty, rows) => f.createCallExpression(id('__sm_projectColumns'), undefined, [
+              id('__sm_prev'), dirty, rows, mapper,
+              f.createNumericLiteral(String(ordered.length)), f.createNumericLiteral(String(textMask)),
+            ]);
+            const read = listSource
+              ? f.createCallExpression(f.createArrowFunction(undefined, undefined, [], undefined,
+                f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+                  f.createVariableStatement(undefined, f.createVariableDeclarationList([
+                    f.createVariableDeclaration(id('__sm_prev'), undefined, undefined, f.createArrayLiteralExpression()),
+                    f.createVariableDeclaration(id('__sm_read'), undefined, undefined,
+                      f.createCallExpression(id('__sm_listChanges'), undefined, [expression(listSource)])),
+                  ], ts.NodeFlags.Let)),
+                  f.createReturnStatement(f.createArrowFunction(undefined, undefined, [], undefined,
+                    f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+                      f.createVariableStatement(undefined, f.createVariableDeclarationList([
+                        f.createVariableDeclaration(id('__sm_dirty'), undefined, undefined,
+                          f.createCallExpression(id('__sm_read'), undefined, [])),
+                      ], ts.NodeFlags.Const)),
+                      f.createVariableStatement(undefined, f.createVariableDeclarationList([
+                        f.createVariableDeclaration(id('__sm_packed'), undefined, undefined, packedCall(
+                          tuples.external ? f.createNull() : id('__sm_dirty'),
+                          f.createCallExpression(id('__sm_listRows'), undefined, [expression(listSource)]),
+                        )),
+                      ], ts.NodeFlags.Const)),
+                      f.createExpressionStatement(f.createBinaryExpression(id('__sm_prev'),
+                        f.createToken(ts.SyntaxKind.EqualsToken),
+                        f.createPropertyAccessExpression(id('__sm_packed'), 'columns'))),
+                      f.createReturnStatement(id('__sm_packed')),
+                    ], true))),
+                ], true)), undefined, [])
+              : f.createArrowFunction(undefined, undefined, [], undefined,
+                f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+                  f.createVariableStatement(undefined, f.createVariableDeclarationList([
+                    f.createVariableDeclaration(list, undefined, undefined, expression(tuples.each)),
+                    f.createVariableDeclaration(id('__sm_prev'), undefined, undefined, f.createArrayLiteralExpression()),
+                  ], ts.NodeFlags.Const)),
+                  f.createReturnStatement(f.createConditionalExpression(
+                    f.createCallExpression(f.createPropertyAccessExpression(id('Array'), 'isArray'), undefined, [list]),
+                    f.createToken(ts.SyntaxKind.QuestionToken), packedCall(f.createNull(), list),
+                    f.createToken(ts.SyntaxKind.ColonToken), packedCall(f.createNull(), f.createArrayLiteralExpression()))),
+                ], true));
+            bindings.push([slots[0], read]);
+            tupleLists.push([slots[0], f.createNumericLiteral(String(ordered.length))]);
+            for (let index = 1; index < slots.length; index++) {
+              bindings.push([slots[index], arrow(f.createNumericLiteral('0'))]);
+              tupleLists.push([slots[index], f.createNumericLiteral('0')]);
+            }
+            for (const [eventSlot] of tuples.localEvents) tupleEvents.push([eventSlot, str(slots[0])]);
+            events.push(...tuples.localEvents);
+            const rowKey = idColumn ? '*this' : 'index';
+            return `<block wx:for="{{${slots[0]}}}" wx:for-item="item" wx:for-index="index" wx:key="${rowKey}">${markup}</block>`;
+          }
           const value = logicalComponent(node);
           const inline = nativeForBody(node, value);
           if (inline?.key !== undefined) {
@@ -542,8 +1131,9 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       templates[position] = `<template name="${name}">${body}</template>`;
       if (state) eager = !bindings.length && !children.length && !propDeclarations.length;
       const optional = [object(nativeText), object(nativeLists), object(nativeAttrs),
-        object([...state ?? []].map(([key, accessor]) => [key, id(accessor)])), object(keyedRows)];
-      const used = [nativeText.length, nativeLists.length, nativeAttrs.length, state?.size, keyedRows.length].findLastIndex(Boolean) + 1;
+        object([...state ?? []].map(([key, accessor]) => [key, id(accessor)])), object(keyedRows), object(scalarLists), object(tupleLists),
+        object(tupleEvents)];
+      const used = [nativeText.length, nativeLists.length, nativeAttrs.length, state?.size, keyedRows.length, scalarLists.length, tupleLists.length, tupleEvents.length].findLastIndex(Boolean) + 1;
       const value = f.createCallExpression(id('__sm_template'), undefined,
         [str(name), object(bindings), object(events), object(children), ...optional.slice(0, used)]);
       return propDeclarations.length ? f.createCallExpression(arrow(f.createBlock([
@@ -557,18 +1147,21 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, sourceMap: true, inlineSources: true },
       transformers: { before: [transformer] } });
     if ((page || component) && !defaultName) fail(file, 'A page/component must default-export a function component');
-    const header = `import { template as __sm_template, nativeProps as __sm_nativeProps${page ? ', mountPage as __sm_mountPage' : ''}${component ? ', mountComponent as __sm_mountComponent' : ''} } from 'solid-mini/renderer';\n` +
+    const listHelpers = needsIndexed || needsVirtual ? ', listRows as __sm_listRows, listChanges as __sm_listChanges' : '';
+    const header = `import { template as __sm_template, nativeProps as __sm_nativeProps${needsIndexed ? ', projectColumns as __sm_projectColumns' : ''}${needsVirtual ? ', bindVirtualWindow as __sm_bindVirtualWindow' : ''}${listHelpers}${page ? ', mountPage as __sm_mountPage' : ''}${component ? ', mountComponent as __sm_mountComponent' : ''} } from 'solid-mini/renderer';\n` +
+      (needsVirtual ? `import { createSignal as __sm_createSignal } from 'solid-mini';\n` : '') +
       `import { createComponent as __sm_createComponent, merge as __sm_merge } from 'solid-js';\n`;
     const map = JSON.parse(emitted.sourceMapText);
     map.mappings = ';;' + map.mappings;
     map.sourcesContent = [source];
     const code = header + emitted.outputText.replace(/\/\/# sourceMappingURL=.*\n?$/, '')
-      + (page ? `\n__sm_mountPage(${defaultName});\n` : '')
+      + (page ? `\n__sm_mountPage(${defaultName}${pageOptions ? `, ${pageOptions}` : ''});\n` : '')
       + (component ? `\n__sm_mountComponent(${defaultName}, ${componentOptions}${nativeRoot ? `, ${JSON.stringify(nativeRoot)}, ${JSON.stringify({ data: nativeState, eager })}` : ''});\n` : '')
       + `\n//# sourceMappingURL=data:application/json;base64,${Buffer.from(JSON.stringify(map)).toString('base64')}\n`;
     if (!nativeRoot && (eager || Object.keys(nativeState).length)) fail(file, 'Internal error: native state requires a fixed root');
     const kept = templates.filter(Boolean); // An inlined keyed row left no template behind.
-    return { code, templates: kept, map, wxml: kept.join('\n'), nativeRoot, nativeState, eager: !!nativeRoot && eager, typeInputs: [...typeInputs] };
+    return { code, templates: kept, map, wxml: kept.join('\n'), nativeRoot, nativeState, eager: !!nativeRoot && eager,
+      entryTemplate, typeInputs: [...typeInputs] };
   }
 }
 
@@ -590,8 +1183,8 @@ function optionsSource(value) {
   if ([String, Number, Boolean, Array, Object].includes(value)) return value.name;
   if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(optionsSource).join(',')}]`;
-  if (value && Object.getPrototypeOf(value) === Object.prototype) {
-    return `{${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}:${optionsSource(item)}`).join(',')}}`;
+  if (value && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
+    return `{${Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => `${JSON.stringify(key)}:${optionsSource(item)}`).join(',')}}`;
   }
   throw new TypeError('Component declarations accept JSON values and String/Number/Boolean/Array/Object constructors');
 }
@@ -601,19 +1194,33 @@ export async function buildComponent(options) {
 }
 
 export async function buildPage({ entry, outdir, minify = false, development = false, observe = false, runtime,
-  kind = 'page', properties = {}, options = {}, config = {}, name = 'index' }) {
+  kind = 'page', properties = {}, options = {}, behaviors, externalClasses, relations,
+  listenPageScroll, canShareToOthers, canShareToTimeline, config = {}, name = 'index' }) {
   entry = await realpath(path.resolve(entry));
   outdir = path.resolve(outdir);
   if (path.extname(entry) !== '.tsx') throw new Error('The page entry must be a .tsx file');
   const modules = new Map();
   const conditions = runtimeConditions({ development, observe });
   if (!['page', 'component'].includes(kind)) throw new Error('Unknown build kind');
+  validatePageSwitches({ listenPageScroll, canShareToOthers, canShareToTimeline, config }, kind);
+  validateComponentNativeOptions({ behaviors, externalClasses, relations }, kind);
+  const { flags: pageFlags, jsonConfig } = extractPageSwitches(
+    { listenPageScroll, canShareToOthers, canShareToTimeline },
+    config,
+  );
   const vendor = runtime ?? { file: path.join(outdir, 'vendor/solid-mini.js'), inputs: [] };
   const runtimeFile = vendor.file;
   const runtimeImport = path.relative(outdir, runtimeFile).split(path.sep).join('/');
   const externalRuntime = runtimeImport.startsWith('.') ? runtimeImport : `./${runtimeImport}`;
-  const componentOptions = optionsSource({ properties, options });
-  const nativeComponents = config.usingComponents ?? {};
+  const pageOptions = kind === 'page' && Object.keys(pageFlags).length ? optionsSource(pageFlags) : '';
+  const componentOptions = optionsSource({
+    properties,
+    options,
+    ...(behaviors !== undefined ? { behaviors } : {}),
+    ...(externalClasses !== undefined ? { externalClasses } : {}),
+    ...(relations !== undefined ? { relations } : {}),
+  });
+  const nativeComponents = jsonConfig.usingComponents ?? {};
   if (Object.hasOwn(nativeComponents, recursiveTag)) throw new TypeError(`${recursiveTag} is reserved for generated code`);
   for (const [tag, target] of Object.entries(nativeComponents)) {
     if (!/^[a-z][a-z0-9]*-[a-z0-9-]+$/.test(tag) || typeof target !== 'string' || !target) {
@@ -634,7 +1241,7 @@ export async function buildPage({ entry, outdir, minify = false, development = f
             sourcePath: args.path,
             page: args.path === entry && kind === 'page', component: args.path === entry && kind === 'component',
             allowSlots: kind === 'component', nativeContext: kind === 'component',
-            nativeComponents, componentOptions, nativeProperties: Object.keys(properties),
+            nativeComponents, componentOptions, pageOptions, nativeProperties: Object.keys(properties),
           });
           modules.set(args.path, compiled);
           return { contents: compiled.code, loader: 'ts', resolveDir: path.dirname(args.path) };
@@ -660,23 +1267,27 @@ export async function buildPage({ entry, outdir, minify = false, development = f
       .replace(/="\{\{__sm\.(e\d+)\}\}"/g, '="$1"');
   const rootInvocation = fixedRoot === undefined ? invocation('__sm', nativeData)
     : compiledEntry.eager ? fixedRoot : `<block wx:if="{{__sm.r}}">${fixedRoot}</block>`;
+  const moduleTemplates = [...modules].sort(([a], [b]) => a.localeCompare(b)).flatMap(([, compiled]) => compiled.templates);
+  // Dynamic child template slots may select sm_text, sm_list or a recursive boundary;
+  // keep the conservative generic helpers only for pages whose WXML can dispatch them.
+  const dynamicTemplates = moduleTemplates.some(text => text.includes('<template is="{{')) || !compiledEntry.entryTemplate;
   const recursiveData = kind === 'component' && Object.keys(properties).length
     ? ` native="{{ {${Object.keys(properties).map(key => `${key}: __sm_p_${key}`).join(',')}} }}"` : '';
   const recursiveTemplate = `<template name="sm_recursive"><${recursiveTag} node="{{node}}"${recursiveData} bindsmrelay="__sm_relay"/></template>`;
-  const definitions = [textTemplate, listTemplate(aliases), recursiveTemplate,
-    ...[...modules].sort(([a], [b]) => a.localeCompare(b)).flatMap(([, compiled]) => compiled.templates),
-  ].join('\n');
+  const definitions = (dynamicTemplates ? [textTemplate, listTemplate(aliases), recursiveTemplate] : [])
+    .concat(moduleTemplates).join('\n');
   const wxml = [definitions, rootInvocation].join('\n');
   const recursiveDirectory = path.join(outdir, `${name}.recursive`);
-  await mkdir(recursiveDirectory, { recursive: true });
-  const recursiveComponents = Object.fromEntries(Object.entries(nativeComponents).map(([tag, target]) => [tag,
-    target.startsWith('.') ? '../' + target : target]));
-  const recursiveAliases = Object.keys(properties).map(key => `__sm_p_${key}: native.${key}`).join(', ');
-  await writeFile(path.join(recursiveDirectory, 'index.wxml'), definitions + '\n'
-    + `<block wx:if="{{node}}">${invocation('node', recursiveAliases)}</block>\n`);
-  await writeFile(path.join(recursiveDirectory, 'index.json'), JSON.stringify({ component: true,
-    usingComponents: { ...recursiveComponents, [recursiveTag]: './index' } }, null, 2) + '\n');
-  await writeFile(path.join(recursiveDirectory, 'index.js'), `Component({
+  if (dynamicTemplates) {
+    await mkdir(recursiveDirectory, { recursive: true });
+    const recursiveComponents = Object.fromEntries(Object.entries(nativeComponents).map(([tag, target]) => [tag,
+      target.startsWith('.') ? '../' + target : target]));
+    const recursiveAliases = Object.keys(properties).map(key => `__sm_p_${key}: native.${key}`).join(', ');
+    await writeFile(path.join(recursiveDirectory, 'index.wxml'), definitions + '\n'
+      + `<block wx:if="{{node}}">${invocation('node', recursiveAliases)}</block>\n`);
+    await writeFile(path.join(recursiveDirectory, 'index.json'), JSON.stringify({ component: true,
+      usingComponents: { ...recursiveComponents, [recursiveTag]: './index' } }, null, 2) + '\n');
+    await writeFile(path.join(recursiveDirectory, 'index.js'), `Component({
   options: { virtualHost: true, styleIsolation: 'shared' },
   properties: { node: { type: Object, value: null }, native: { type: Object, value: null } },
   methods: {
@@ -684,9 +1295,12 @@ export async function buildPage({ entry, outdir, minify = false, development = f
     __sm_relay(event) { this.triggerEvent('smrelay', event.detail); }
   }
 });\n`);
+  } else {
+    await rm(recursiveDirectory, { recursive: true, force: true });
+  }
   await writeFile(path.join(outdir, `${name}.wxml`), wxml + '\n');
-  await writeFile(path.join(outdir, `${name}.json`), JSON.stringify({ ...config,
-    usingComponents: { ...nativeComponents, [recursiveTag]: `./${name}.recursive/index` },
+  await writeFile(path.join(outdir, `${name}.json`), JSON.stringify({ ...jsonConfig,
+    usingComponents: { ...nativeComponents, ...(dynamicTemplates ? { [recursiveTag]: `./${name}.recursive/index` } : {}) },
     ...(kind === 'component' ? { component: true } : {}) }, null, 2) + '\n');
   if (!runtime) Object.assign(vendor, await buildRuntime({ outfile: runtimeFile, minify, development, observe,
     exports: await runtimeUsage(output, runtimeFile) }));

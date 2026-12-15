@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T09-15-26-173Z-30a31889",
-  "startedAt": "2026-10-16T09:15:26.177Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: {\"columnNumber\":19,\"exception\":{\"className\":\"ReferenceError\",\"description\":\"ReferenceError: wx is not defined\\n    at <anonymous>:9:20\\n    at <anonymous>:15:64\",\"objectId\":\"380845493273931486.17.2\",\"subtype\":\"error\",\"type\":\"object\"},\"exceptionId\":1,\"lineNumber\":8,\"scriptId\":\"42499\",\"stackTrace\":{\"callFrames\":[{\"columnNumber\":19,\"functionName\":\"\",\"lineNumber\":8,\"scriptId\":\"42499\",\"url\":\"\"},{\"columnNumber\":63,\"functionName\":\"\",\"lineNumber\":14,\"scriptId\":\"42499\",\"url\":\"\"}]},\"text\":\"Uncaught\"}\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/capture-inspector-delivery-route.mjs:54:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
-  "finishedAt": "2026-10-16T09:15:26.438Z"
-}

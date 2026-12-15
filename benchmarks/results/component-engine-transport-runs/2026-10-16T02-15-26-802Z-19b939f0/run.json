@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T02-15-26-802Z-19b939f0",
-  "startedAt": "2026-10-16T02:15:26.806Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'passed'\n- 'complete'\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/verify-component-engine-transport.mjs:18:60",
-  "finishedAt": "2026-10-16T02:15:26.970Z"
-}

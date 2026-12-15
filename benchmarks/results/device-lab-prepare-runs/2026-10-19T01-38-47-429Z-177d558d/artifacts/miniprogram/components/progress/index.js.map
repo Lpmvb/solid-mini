@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../../../../../../examples/tsx-workbench/src/progress.tsx"],
-  "sourcesContent": ["import { createSignal } from 'solid-js';\nimport { useInstance } from 'solid-mini';\n\nexport default function Progress(props: { done: number; total: number }) {\n  const host = useInstance();\n  const [clicks, setClicks] = createSignal(0);\n  return <view class=\"progress-shell\">\n    <slot name=\"heading\" />\n    <text id=\"progress-value\" class=\"progress-value\">{props.done}/{props.total}</text>\n    <text id=\"progress-clicks\">推进 {clicks()} 次</text>\n    <button id=\"advance\" onTap={() => { setClicks(n => n + 1); host.triggerEvent?.('complete', {}); }}>推进一步</button>\n    <slot />\n  </view>;\n}\n"],
-  "mappings": "ugBAAAA,EAA6B,sCAC7BC,EAA4B,sCAEd,SAAPC,EAA0BC,EAAsC,CACrE,IAAMC,KAAO,eAAW,EAClB,CAACC,EAAQC,CAAS,KAAI,gBAAa,CAAC,EAC1C,SAAA,EAAAC,UAAA,oBAAA,CAAA,EAAA,QAI8B,IAAK,CAAGD,EAAUE,GAAKA,EAAI,CAAC,EAAGJ,EAAK,eAAe,WAAY,CAAA,CAAE,CAAG,eADjEC,EAAM,WADaF,EAAM,YAAOA,EAAM,OAKzE",
-  "names": ["import_solid_js", "import_solid_mini", "Progress", "props", "host", "clicks", "setClicks", "__sm_template", "n"]
-}

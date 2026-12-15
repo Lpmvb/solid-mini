@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-13T17-22-29-511Z-0429b617",
-  "startedAt": "2026-10-13T17:22:29.513Z",
-  "state": "failed",
-  "error": "Error: Cold start of data failed 3 times: 1: Error: Probe via CLI timed out after 10000 ms | 2: Error: Port 9511 is in use, please specify another port | 3: Error: Port 9511 is in use, please specify another port\n    at coldSample (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-startup.mjs:108:17)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-startup.mjs:120:44",
-  "finishedAt": "2026-10-13T17:23:47.824Z"
-}

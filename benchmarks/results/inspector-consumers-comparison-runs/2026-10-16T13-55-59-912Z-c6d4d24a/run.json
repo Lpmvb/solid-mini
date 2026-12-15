@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-16T13-55-59-912Z-c6d4d24a",
-  "startedAt": "2026-10-16T13:55:59.921Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: leaf-style\n+ actual - expected\n... Skipped lines\n\n  {\n    background: 'rgb(200, 220, 240)',\n    color: 'rgb(101, 67, 33)',\n    conditional: null,\n    ib: {\n...\n      {\n+       color: 'rgb(0, 0, 0)',\n-       color: 'rgb(170, 187, 204)',\n        height: '43px',\n+       key: '',\n-       key: 'a',\n        text: 'changed'\n      },\n-     {\n-       color: 'rgb(17, 34, 51)',\n-       height: '37px',\n-       key: 'b',\n-       text: 'beta'\n-     }\n    ],\n    text: 'styled',\n    width: '123px'\n  }\n\n    at file:///private/tmp/solid-mini-compare-consumers.mjs:33:14",
-  "finishedAt": "2026-10-16T13:56:00.005Z"
-}

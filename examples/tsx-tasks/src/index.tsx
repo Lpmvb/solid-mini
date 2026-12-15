@@ -7,7 +7,7 @@ export default function Home() {
     { id: '1', title: '喝一杯水', done: false },
     { id: '2', title: '站起来走走', done: false },
     { id: '3', title: '读两页书', done: false },
-  ], { key: 'id', fields: ['title', 'done'] });
+  ], { key: 'id' });
   const [draft, setDraft] = createSignal('');
   const [visible, setVisible] = createSignal(true);
   const completed = createMemo(() => tasks.rows().filter(task => task.done).length);

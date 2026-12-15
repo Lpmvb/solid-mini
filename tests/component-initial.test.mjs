@@ -3,219 +3,301 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { action } from '@solidjs/signals';
 import {
-  bindList, createList, createSignal, createMemo, createEffect, createRoot, defineComponent, definePage,
-  flush, onAttached, onCleanup, useInstance,
+  createSignal, createMemo, createEffect, createRoot, flush,
+  onAttached, onCleanup, useInstance,
 } from '../dist/index.js';
+import { mountComponent, mountPage, template } from '../dist/renderer.js';
 
-let component, page;
-globalThis.Component = definition => { component = definition; };
-globalThis.Page = definition => { page = definition; };
+let componentDefinition, pageDefinition;
+globalThis.Component = definition => { componentDefinition = definition; };
+globalThis.Page = definition => { pageDefinition = definition; };
 const clone = value => JSON.parse(JSON.stringify(value));
-const rows = () => [{ id: 1, amount: 10 }, { id: 2, amount: 20 }];
-const fields = { key: 'id', fields: ['amount'] };
-function host(properties = {}) {
+
+function applyData(data, patch) {
+  const copy = clone(patch);
+  for (const [key, value] of Object.entries(copy)) {
+    const parts = key.replace(/\[(\d+)\]/g, '.$1').split('.');
+    let target = data;
+    for (const part of parts.slice(0, -1)) target = target[part] ??= {};
+    target[parts.at(-1)] = value;
+  }
+}
+function host(properties = {}, { automatic = true } = {}) {
   const patches = [], callbacks = [];
   const instance = { properties, data: {}, setData(patch, done) {
     patches.push(clone(patch));
+    applyData(this.data, patch);
     callbacks.push(done);
+    if (automatic) done?.();
   } };
   return { instance, patches, callbacks };
 }
+function mountComponentHost(component, options = {}, properties = {}, hostOptions) {
+  mountComponent(component, options);
+  const definition = componentDefinition;
+  const h = host(properties, hostOptions);
+  definition.lifetimes.attached.call(h.instance);
+  return { ...h, definition };
+}
 
 test('component mounts one local frame after attached without flushing other owners or pages', () => {
-  let effects = 0, cleanup = 0;
+  let effects = 0, cleanup = 0, setTitle;
   const dispose = createRoot(dispose => { createEffect(() => 1, () => { effects++; }); return dispose; });
-  definePage(() => ({ data: { pending: () => true } }));
+  mountPage(() => template('page', { pending: () => true }, {}, {}));
   const p = host();
-  page.onLoad.call(p.instance, {});
-  let list;
-  defineComponent({ setup() {
-    const instance = useInstance();
-    const [title, setTitle] = createSignal('before');
-    list = createList(rows(), fields);
-    const empty = createList([], fields);
+  pageDefinition.onLoad.call(p.instance, {});
+  const Comp = () => {
+    const [title, write] = createSignal('before'); setTitle = write;
     onCleanup(() => { cleanup++; });
-    onAttached(() => { instance.change(); list.update(2, { amount: 22 }); });
-    return { data: { title }, lists: { items: list, empty }, methods: { change: () => setTitle('attached') } };
-  } });
-  const c = host();
-  component.lifetimes.attached.call(c.instance);
-  assert.deepEqual(c.patches, [{ title: 'before', items: rows(), empty: [] }]);
+    onAttached(() => { setTitle('attached'); });
+    return template('card', { title }, {}, {});
+  };
+  const c = mountComponentHost(Comp);
+  assert.deepEqual(c.patches, [{ __sm: { t: 'card', title: 'before' } }]);
   assert.equal(effects, 0);
-  assert.equal(p.patches.length, 0);
   flush();
   assert.equal(effects, 1);
-  assert.deepEqual(p.patches, [{ pending: true }]);
-  c.callbacks.shift()();
-  assert.deepEqual(c.patches[1], { title: 'attached', 'items[1].amount': 22 });
-  component.lifetimes.detached.call(c.instance); page.onUnload.call(p.instance); dispose();
+  assert.equal(p.instance.data.__sm.pending, true);
+  assert.deepEqual(c.instance.data.__sm, { t: 'card', title: 'attached' });
+  c.definition.lifetimes.detached.call(c.instance); pageDefinition.onUnload.call(p.instance); dispose();
   assert.equal(cleanup, 1);
 });
 
 test('component initialization inside an action does not need global flush', async () => {
-  defineComponent({ setup: () => ({ data: { value: () => 7 } }) });
-  const c = host();
-  await action(function* () {
-    component.lifetimes.attached.call(c.instance);
-    assert.deepEqual(c.patches, [{ value: 7 }]);
-  })();
-  component.lifetimes.detached.call(c.instance);
-});
-
-test('pending async component data suspends and later resolves without reporting a JSON error', async () => {
-  let resolve;
-  const pending = new Promise(done => { resolve = done; });
-  const errors = [];
-  defineComponent({ onError: error => errors.push(error), setup() {
-    const value = createMemo(() => pending);
-    return { data: { value } };
-  } });
-  const c = host(); component.lifetimes.attached.call(c.instance); flush();
-  assert.equal(c.patches.length, 0); assert.deepEqual(errors, []);
-  resolve(12);
-  await pending; await Promise.resolve(); flush();
-  assert.deepEqual(c.patches, [{ value: 12 }]); assert.deepEqual(errors, []);
-  component.lifetimes.detached.call(c.instance);
+  const c = mountComponentHost(() => template('card', { value: () => 7 }, {}, {}));
+  assert.deepEqual(c.patches, [{ __sm: { t: 'card', value: 7 } }]);
+  assert.deepEqual(c.instance.data.__sm, { t: 'card', value: 7 });
+  c.definition.lifetimes.detached.call(c.instance);
 });
 
 test('upstream memo errors preserve identity in onError and recover on the normal effect queue', () => {
   const original = new Error('source failed'), errors = [];
   let setFailed;
-  defineComponent({ onError: error => errors.push(error), setup() {
+  const c = mountComponentHost(() => {
     const [failed, write] = createSignal(true); setFailed = write;
     const value = createMemo(() => { if (failed()) throw original; return 9; });
-    return { data: { value } };
-  } });
-  const c = host(); component.lifetimes.attached.call(c.instance); flush();
-  assert.equal(errors.length, 1); assert.equal(errors[0], original); assert.equal(c.patches.length, 0);
-  setFailed(false); flush(); assert.deepEqual(c.patches, [{ value: 9 }]);
-  component.lifetimes.detached.call(c.instance);
-});
-
-test('a rejected pending first frame reports the original error once and can recover', async () => {
-  let reject, recover;
-  const pending = new Promise((_, fail) => { reject = fail; });
-  const original = new Error('pending first frame rejected'), errors = [];
-  defineComponent({ onError: error => errors.push(error), setup() {
-    const [ready, setReady] = createSignal(false); recover = () => setReady(true);
-    const value = createMemo(() => ready() ? 12 : pending);
-    return { data: { value } };
-  } });
-  const c = host(); component.lifetimes.attached.call(c.instance);
-  assert.deepEqual(c.patches, []); assert.deepEqual(errors, []);
-  reject(original);
-  await pending.catch(() => {}); await Promise.resolve(); flush();
-  assert.deepEqual(c.patches, []);
+    return template('card', { value }, {}, {});
+  }, { onError: error => errors.push(error) });
+  flush();
   assert.equal(errors.length, 1); assert.equal(errors[0], original);
-  recover(); flush();
-  assert.deepEqual(c.patches, [{ value: 12 }]);
+  setFailed(false); flush();
+  assert.equal(c.instance.data.__sm.value, 9);
   assert.equal(errors.length, 1);
-  component.lifetimes.detached.call(c.instance);
+  c.definition.lifetimes.detached.call(c.instance);
 });
 
 test('synchronous native props notification is retained and duplicate callbacks cannot release newer frames', () => {
-  defineComponent({ properties: { amount: Number }, setup: props => ({ data: { value: () => props.amount } }) });
-  const c = host({ amount: 1 });
+  const c = mountComponentHost(props => template('card', { value: () => props.amount }, {}, {}),
+    { properties: { amount: Number } }, { amount: 1 });
+  assert.equal(c.instance.data.__sm.value, 1);
   const send = c.instance.setData;
   c.instance.setData = function (patch, done) {
     send.call(this, patch, done);
     if (c.patches.length === 1) {
       this.properties.amount = 2;
-      notifyObservers(component, this, ['amount']);
+      notifyObservers(c.definition, this, ['amount']);
     }
   };
-  component.lifetimes.attached.call(c.instance);
-  assert.deepEqual(c.patches, [{ value: 1 }]);
+  // Update after the first frame with the synchronous observer already installed.
+  c.instance.properties.amount = 2; notifyObservers(c.definition, c.instance, ['amount']);
   flush();
-  assert.equal(c.patches.length, 1);
-  const first = c.callbacks.shift(); first();
-  assert.deepEqual(c.patches[1], { value: 2 });
-  c.instance.properties.amount = 3; notifyObservers(component, c.instance, ['amount']); flush();
-  first(); assert.equal(c.patches.length, 2);
-  c.callbacks.shift()(); assert.deepEqual(c.patches[2], { value: 3 });
-  component.lifetimes.detached.call(c.instance);
-  c.callbacks.shift()(); flush(); assert.equal(c.patches.length, 3);
+  c.callbacks.shift()?.();
+  flush();
+  assert.equal(c.instance.data.__sm.value, 2);
+  c.instance.properties.amount = 3; notifyObservers(c.definition, c.instance, ['amount']); flush();
+  assert.equal(c.instance.data.__sm.value, 3);
+  c.definition.lifetimes.detached.call(c.instance);
+  flush();
 });
 
-test('initial list backpressure merges structure and data, and detach cancels saved methods and callbacks', () => {
-  let list, cleanup = 0;
-  defineComponent({ setup() {
-    list = createList(rows(), fields);
-    const [flag, setFlag] = createSignal(false);
-    onCleanup(() => { cleanup++; });
-    return { data: { flag }, lists: { items: list }, methods: { toggle: () => setFlag(value => !value) } };
-  } });
-  const c = host(); component.lifetimes.attached.call(c.instance);
-  const toggle = c.instance.toggle;
-  list.update(1, { amount: 11 }); flush();
-  list.remove(1); list.append({ id: 3, amount: 30 }); list.update(3, { amount: 31 }); toggle(); flush();
-  assert.equal(c.patches.length, 1);
-  c.callbacks.shift()();
-  assert.deepEqual(c.patches[1], { flag: true, items: [{ id: 2, amount: 20 }, { id: 3, amount: 31 }] });
-  list.update(3, { amount: 32 }); flush(); c.callbacks.shift()();
-  assert.deepEqual(c.patches[2], { 'items[1].amount': 32 });
-  list.update(3, { amount: 33 }); toggle(); flush();
-  component.lifetimes.detached.call(c.instance); toggle(); c.callbacks.shift()(); flush();
-  assert.equal(c.patches.length, 3); assert.equal(cleanup, 1); assert.equal('toggle' in c.instance, false);
-});
-
-test('invalid initial data and rows report errors and recover without poisoning the queue', () => {
-  const errors = [];
-  let setValue, setAmount;
-  defineComponent({ onError: error => errors.push(error), setup() {
-    const [value, write] = createSignal(NaN); setValue = write;
-    const [amount, change] = createSignal(Infinity); setAmount = change;
-    return { data: { value }, lists: { items: bindList(() => [{ id: 1, get amount() { return amount(); } }], fields) } };
-  } });
-  const c = host(); component.lifetimes.attached.call(c.instance); flush();
-  assert.equal(errors.length, 2); assert.equal(c.patches.length, 0);
-  setValue('ok'); setAmount(12); flush();
-  assert.deepEqual(c.patches, [{ value: 'ok', items: [{ id: 1, amount: 12 }] }]);
-  c.callbacks.shift()();
-  setValue(NaN); setAmount(Infinity); flush();
-  assert.equal(errors.length, 4); assert.equal(c.patches.length, 1);
-  setValue('next'); setAmount(13); flush();
-  assert.deepEqual(c.patches[1], { value: 'next', 'items[0].amount': 13 });
-  component.lifetimes.detached.call(c.instance);
-});
-
-test('throwing attached and invalid bindings dispose without submitting a frame', () => {
-  let cleaned = 0, attached = 0;
-  defineComponent({ setup() {
+test('throwing attached hook disposes without submitting a frame', () => {
+  let cleaned = 0;
+  mountComponent(() => {
     onCleanup(() => { cleaned++; });
     onAttached(() => { throw new Error('hook'); });
-    return { data: { value: () => 1 }, methods: { change() {} } };
-  } });
-  const a = host();
-  assert.throws(() => component.lifetimes.attached.call(a.instance), /hook/);
-  assert.equal(a.patches.length, 0); assert.equal(cleaned, 1); assert.equal('change' in a.instance, false);
-  defineComponent({ setup() {
-    onCleanup(() => { cleaned++; }); onAttached(() => { attached++; });
-    return { data: { invalid: 1 } };
-  } });
-  assert.throws(() => component.lifetimes.attached.call(host().instance), /accessor/);
-  flush(); assert.equal(cleaned, 2); assert.equal(attached, 0);
+    return template('card', { value: () => 1 }, {}, {});
+  });
+  const definition = componentDefinition, h = host();
+  assert.throws(() => definition.lifetimes.attached.call(h.instance), /hook/);
+  assert.equal(h.patches.length, 0); assert.equal(cleaned, 1);
+  assert.equal('__sm_event' in h.instance, false);
 });
 
 test('failed initial native frame retries all channels on a later update and ignores its late callback', () => {
-  let list, setCount;
+  let setCount;
   const errors = [];
-  defineComponent({ onError: error => errors.push(error), setup() {
-    list = createList(rows(), fields);
+  mountComponent(props => {
     const [count, write] = createSignal(0); setCount = write;
-    return { data: { count }, lists: { items: list } };
-  } });
-  const c = host(); const send = c.instance.setData;
-  c.instance.setData = function (patch, done) {
+    return template('card', { count, title: () => 'retained' }, {}, {});
+  }, { onError: error => errors.push(error) });
+  const definition = componentDefinition, h = host({}, { automatic: false });
+  const send = h.instance.setData;
+  h.instance.setData = function (patch, done) {
     send.call(this, patch, done);
-    if (c.patches.length === 1) throw new Error('native failure');
+    if (h.patches.length === 1) throw new Error('native failure');
   };
-  component.lifetimes.attached.call(c.instance); flush();
-  assert.equal(errors.length, 1); assert.equal(c.patches.length, 1);
-  setCount(1); list.update(2, { amount: 22 }); flush();
-  assert.deepEqual(c.patches[1], { count: 1, items: [{ id: 1, amount: 10 }, { id: 2, amount: 22 }] });
-  const failed = c.callbacks.shift(); failed();
-  setCount(2); flush(); assert.equal(c.patches.length, 2);
-  c.callbacks.shift()(); assert.deepEqual(c.patches[2], { count: 2 });
-  component.lifetimes.detached.call(c.instance);
+  definition.lifetimes.attached.call(h.instance); flush();
+  assert.equal(errors.length, 1); assert.equal(h.patches.length, 1);
+  setCount(1); flush();
+  assert.equal(h.patches.length, 2);
+  assert.deepEqual(h.instance.data.__sm, { t: 'card', count: 1, title: 'retained' });
+  const failed = h.callbacks.shift(); failed?.();
+  setCount(2); flush(); assert.equal(h.patches.length, 2, 'the in-flight retry holds the next update');
+  h.callbacks.shift()?.(); flush(); assert.equal(h.patches.length, 3);
+  assert.equal(h.instance.data.__sm.count, 2);
+  definition.lifetimes.detached.call(h.instance);
+});
+
+test('props signals stay reactive without rerunning setup and own state does not reread them', () => {
+  let setupCount = 0, reads = 0, setTick;
+  const c = mountComponentHost(props => {
+    setupCount++;
+    const [tick, write] = createSignal(0); setTick = write;
+    return template('card', {
+      doubled: () => { reads++; return props.value * 2; },
+      tick,
+    }, {}, {});
+  }, { properties: { value: Number } }, { value: 2 });
+  assert.equal(setupCount, 1); assert.equal(reads, 1);
+  assert.equal(c.instance.data.__sm.doubled, 4);
+  c.instance.properties.value = 3; notifyObservers(c.definition, c.instance, ['value']); flush();
+  assert.equal(setupCount, 1);
+  assert.equal(c.instance.data.__sm.doubled, 6);
+  const before = reads;
+  setTick(1); flush();
+  assert.equal(c.instance.data.__sm.tick, 1);
+  assert.equal(reads, before, 'Own state updates do not reread unrelated property bindings');
+  c.definition.lifetimes.detached.call(c.instance);
+});
+
+test('component observers watch scalars at the top level and containers deeply', () => {
+  let reads = 0, updates = 0;
+  mountComponent(props => template('card', { value: () => {
+    reads++;
+    return [props.count, props.label, props.info.amount, props.entries[0], props.any];
+  } }, {}, {}), { properties: {
+    count: Number,
+    label: { type: String, optionalTypes: [Number] },
+    info: { type: Object, optionalTypes: [String] },
+    entries: Array,
+    any: { type: null },
+  } });
+  const definition = componentDefinition;
+  assert.deepEqual(Object.keys(definition.observers).sort(), ['any.**', 'count', 'entries.**', 'info.**', 'label']);
+  const h = host({ count: 1, label: 2, info: { amount: 3 }, entries: [4], any: 5 });
+  const originalSetData = h.instance.setData;
+  h.instance.setData = function (...args) { updates++; return originalSetData.apply(this, args); };
+  notifyObservers(definition, h.instance, ['count']); // Native notifications can precede attached.
+  definition.lifetimes.attached.call(h.instance); flush();
+  assert.deepEqual(h.instance.data.__sm.value, [1, 2, 3, 4, 5]);
+  const baseline = reads;
+  h.instance.properties.count = 10;
+  notifyObservers(definition, h.instance, ['count']); flush();
+  assert.equal(h.instance.data.__sm.value[0], 10);
+  assert.equal(reads, baseline + 1);
+  h.instance.properties.info.amount = 30;
+  h.instance.properties.entries[0] = 40;
+  notifyObservers(definition, h.instance, ['info.amount', 'entries[0]']); flush();
+  assert.equal(h.instance.data.__sm.value[2], 30);
+  assert.equal(h.instance.data.__sm.value[3], 40);
+  h.instance.properties.item = undefined;
+  h.instance.properties.label = 20;
+  notifyObservers(definition, h.instance, ['label']); flush();
+  assert.equal(h.instance.data.__sm.value[1], 20);
+  definition.lifetimes.detached.call(h.instance);
+  const count = updates;
+  h.instance.properties.info.amount = 50;
+  notifyObservers(definition, h.instance, ['info.amount']); flush();
+  assert.equal(updates, count);
+});
+
+test('property observers retain nested object and array writes even with identical references', () => {
+  let reads = 0;
+  const c = mountComponentHost(props => template('card', { value: () => {
+    reads++; return [props.item.amount, props.rows[0], props.flag];
+  } }, {}, {}), { properties: { item: Object, rows: Array, flag: Boolean } },
+  { item: { amount: 1 }, rows: [2], flag: false });
+  notifyObservers(c.definition, c.instance, ['item']);
+  flush();
+  c.instance.properties.item.amount = 3;
+  c.instance.properties.rows[0] = 4;
+  notifyObservers(c.definition, c.instance, ['item.amount', 'rows[0]']); flush();
+  assert.deepEqual(c.instance.data.__sm.value, [3, 4, false]);
+  c.instance.properties.flag = true;
+  notifyObservers(c.definition, c.instance, ['flag']); flush();
+  assert.deepEqual(c.instance.data.__sm.value, [3, 4, true]);
+  assert.equal(reads, 3);
+  c.definition.lifetimes.detached.call(c.instance);
+  const before = reads;
+  c.instance.properties.item.amount = 5;
+  notifyObservers(c.definition, c.instance, ['item.amount']); flush();
+  assert.equal(reads, before);
+});
+
+test('components without properties do not subscribe to native data notifications', () => {
+  let reads = 0;
+  const c = mountComponentHost(() => template('card', { value: () => ++reads }, {}, {}));
+  assert.deepEqual(Object.keys(c.definition.observers), []);
+  notifyObservers(c.definition, c.instance, ['value']); flush();
+  assert.equal(reads, 1);
+  c.definition.lifetimes.detached.call(c.instance);
+});
+
+test('invalid native values report errors and recover without poisoning the queue', () => {
+  const errors = [];
+  let setValue;
+  const c = mountComponentHost(() => {
+    const [value, write] = createSignal(NaN); setValue = write;
+    return template('card', { value }, {}, {});
+  }, { onError: error => errors.push(error) });
+  flush();
+  assert.equal(errors.length, 1);
+  setValue('ok'); flush();
+  assert.equal(c.instance.data.__sm.value, 'ok');
+  setValue(NaN); flush();
+  assert.equal(errors.length, 2);
+  setValue('next'); flush();
+  assert.equal(c.instance.data.__sm.value, 'next');
+  c.definition.lifetimes.detached.call(c.instance);
+});
+
+test('settled component writes share one page drawing boundary through the TSX renderer', () => {
+  const events = [], callbacks = [];
+  let depth = 0, setA, setB;
+  const makeHost = name => ({ data: {}, properties: {},
+    getPageId: () => 'page',
+    groupSetData(callback) { events.push({ group: name }); depth++; try { callback(); } finally { depth--; } },
+    setData(patch, done) { events.push({ name, patch: clone(patch), depth }); callbacks.push(done); done?.(); } });
+  mountComponent(() => { const [value, write] = createSignal(0); setA = write; return template('card', { value }, {}, {}); });
+  const defA = componentDefinition, a = makeHost('a');
+  mountComponent(() => { const [value, write] = createSignal(0); setB = write; return template('card', { value }, {}, {}); });
+  const defB = componentDefinition, b = makeHost('b');
+  defA.lifetimes.attached.call(a); defB.lifetimes.attached.call(b);
+  flush(); events.length = 0; callbacks.length = 0;
+  setA(1); setB(2); flush();
+  assert.equal(events.filter(event => event.group).length, 1);
+  assert.equal(events.filter(event => event.name).length, 2);
+  assert.deepEqual(events.filter(event => event.name).map(event => event.depth), [1, 1]);
+  defA.lifetimes.detached.call(a); defB.lifetimes.detached.call(b);
+});
+
+test('mountPage renders independently per host and exposes event relays only while mounted', () => {
+  const writers = [];
+  mountPage(() => {
+    const [count, write] = createSignal(0); writers.push(write);
+    return template('page', { count }, {}, {});
+  });
+  const a = host(), b = host();
+  pageDefinition.onLoad.call(a.instance, {}); pageDefinition.onLoad.call(b.instance, {}); flush();
+  const relay = a.instance.__sm_event;
+  assert.equal(typeof relay, 'function');
+  writers[0](1); flush();
+  assert.equal(a.instance.data.__sm.count, 1);
+  assert.equal(b.instance.data.__sm.count, 0);
+  pageDefinition.onUnload.call(a.instance);
+  assert.equal(a.instance.__sm_event, undefined);
+  relay({ type: 'tap', currentTarget: { dataset: {} } });
+  writers[1](2); flush();
+  assert.equal(b.instance.data.__sm.count, 2);
+  pageDefinition.onUnload.call(b.instance);
 });

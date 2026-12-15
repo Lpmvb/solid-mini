@@ -2,7 +2,7 @@
 
 适用于当前仓库的 `solid-mini@0.1.0` 原型，响应式版本锁定为 `solid-js` / `@solidjs/signals@2.0.4`。用法与限制核对于 2026-10-19，版本钉于 2026-11-26。
 
-solid-mini 用 Solid 管理逻辑与状态，编译出微信原生 WXML/WXSS；没有浏览器 DOM。本文以 **TSX + 普通函数组件** 为主，不需要业务再包一层 `setup`、`definePage`。手写 WXML 的桥接 API 仍可使用，见[手写 WXML](#手写-wxml)。
+solid-mini 用 Solid 管理逻辑与状态，编译出微信原生 WXML/WXSS；没有浏览器 DOM。本文使用 **TSX + 普通函数组件**：业务不写 `setup`、`data`、`methods` 或手写 WXML。
 
 **当前包是私有、未发布的原型。以下命令在本仓库内执行，不是已经可用的 npm 初始化流程。** 安卓快速输入的失败记录留在原报告，这项排查已经结束。TSX 大列表的已有测量仍只代表当时的运行；详见[当前限制](#当前限制与验收)。
 
@@ -246,7 +246,7 @@ import { createList } from 'solid-mini';
 export default function Tasks() {
   const tasks = createList(
     [{ id: 'a', title: '完成文档', done: false }],
-    { key: 'id', fields: ['title', 'done'] },
+    { key: 'id' },
   );
 
   return <For each={tasks.rows()} fallback={<text>暂无任务</text>}>
@@ -270,9 +270,8 @@ export default function Tasks() {
 | `append(...rows)` | 添加新行；key 不能与现有行或本批其他行重复 |
 | `remove(id)` | 删除，找不到返回 `false` |
 | `replace(rows)` | 替换成员/内容，空数组清空；同 key 行保留 store |
-| `bindList(source, options)` | 将已有响应式数组投影为列表绑定，状态仍由业务管理；不提供上述行修改方法 |
 
-`key` 必须是字符串或有限数值。`fields` 声明列表绑定要传到原生视图的顶层字段，key 自动包含；尽量只投影必要字段。TSX 中仍应明确写出实际使用的 JSX 字段。
+`key` 必须是字符串或有限数值。
 
 **同轮修改后立即读取 rows 再整表 replace 排序，可能用旧快照覆盖尚未提交的修改。** 推荐单独维护排序 signal，用 memo 生成展示顺序，不为排序重写业务源；完整写法见 [workspace.ts](../examples/tsx-workbench/src/workspace.ts)。
 
@@ -304,7 +303,7 @@ export default function DraftInput() {
 
 **不需要原生输入返回值时，handler 使用语句块，不返回 setter 的结果。** `onInput={event => setDraft(...)}` 会将 setter 返回值交给原生事件链；微信 input 对返回字符串有特殊处理语义。这是编写意图的约定，**并不证明它修复了当前丢字问题**。
 
-**当前已知失败：安卓快速输入 `24680` 曾变成 `260`，根因未定，输入排查按用户要求暂停。** 上面的示例只说明 API，不能当成输入可靠性保证。实际应用必须验证快速连续输入、删除、粘贴与中文输入法组合过程；不建议每个 input 事件都 trim/格式化回写，可在确认/提交时校验。详细失败边界见[安卓输入报告](../benchmarks/results/tsx-workbench-android.md)。
+**当前已知失败：安卓快速输入 `24680` 曾变成 `260`，根因未定，输入排查按用户要求暂停。** 上面的示例只说明 API，不能当成输入可靠性保证。实际应用必须验证快速连续输入、删除、粘贴与中文输入法组合过程；不建议每个 input 事件都 trim/格式化回写，可在确认/提交时校验。详细失败边界见安卓输入报告。
 
 ## 生命周期、清理与异步任务
 
@@ -315,12 +314,57 @@ hooks 从 `solid-mini` 导入，在页面/组件函数执行期间同步注册�
 | Hook | 页面 | 原生组件 |
 | --- | --- | --- |
 | `onLoad(query)` | 加载，读取路由参数 | 不适用 |
-| `onReady()` | ready | lifetimes.ready |
-| `onShow()` / `onHide()` | 显示/隐藏 | pageLifetimes.show / hide |
+| `onReady()` | ready | `lifetimes.ready` |
+| `onShow()` / `onHide()` | 显示/隐藏 | `pageLifetimes.show` / `hide` |
 | `onUnload()` | 卸载 | 不适用 |
-| `onAttached()` / `onDetached()` | 不适用 | 挂载/卸载 |
+| `onPullDownRefresh()` | 下拉刷新 | 不适用 |
+| `onReachBottom()` | 上拉触底 | 不适用 |
+| `onPageScroll(option)` | 页面滚动（需开启 `listenPageScroll`） | 不适用 |
+| `onShareAppMessage(option)` | 转发给好友（需开启 `canShareToOthers`，返回值钩子） | 不适用 |
+| `onShareTimeline()` | 分享到朋友圈（需开启 `canShareToTimeline`，返回值钩子） | 不适用 |
+| `onAddToFavorites(option)` | 收藏（返回值钩子） | 不适用 |
+| `onResize(option)` | 窗口尺寸变化 | `pageLifetimes.resize` |
+| `onTabItemTap(option)` | 点击 Tab | 不适用 |
+| `onSaveExitState()` | 退出前保存状态（返回值钩子） | 不适用 |
+| `onRouteDone()` | 路由动画完成 | `pageLifetimes.routeDone` |
+| `onAttached()` / `onDetached()` | 不适用 | `lifetimes.attached` / `detached` |
+| `onMove()` / `onError(error)` | 不适用 | `lifetimes.moved` / `error` |
 
-普通逻辑子组件可注册所属宿主允许的 hooks，但动态出现时不会补发已经发生的 `onShow`。`useInstance()` 也须同步获取，返回的是当前**原生宿主**，不是逻辑函数组件的独立微信实例。
+普通逻辑子组件可注册所属宿主允许的 hooks，但动态出现时不会补发已经发生的 `onShow`。
+
+#### 高开销/副作用页面钩子按需开关（`PageConfig`）
+
+`onPageScroll`（高频跨线程派发）以及 `onShareAppMessage` / `onShareTimeline`（只要在 `Page(...)` 上声明就会默认点亮分享菜单）默认**不会挂载**到原生 `Page(...)` 定义上。需要时在 `solid-mini.config.mjs` 的页面项（或 `buildPage` / `mountPage` / `definePage` 参数）中显式开启：
+
+```js
+pages: {
+  'pages/home/index': {
+    entry: 'src/home.tsx',
+    listenPageScroll: true,
+    canShareToOthers: true,
+    canShareToTimeline: true,
+    config: { navigationBarTitleText: '首页' },
+  },
+}
+```
+
+- **返回值类钩子**（`onShareAppMessage`、`onShareTimeline`、`onAddToFavorites`、`onSaveExitState`）触发时只返回**首个**注册回调的结果；未注册回调（或返回 `undefined`）时自动回退到微信期望的默认值（`{}`，其中 `onSaveExitState` 为 `{ data: undefined }`）。
+- **开发态告警**：在 `development` 条件下，如果在未开启对应开关时调用 `onPageScroll` / `onShareAppMessage` / `onShareTimeline`，或在同一页面重复注册返回值类钩子，会通过 `console.warn` 输出提示。
+
+#### 安全宿主上下文：`useHostContext()` 与 `useInstance()`
+
+日常业务优先使用 `useHostContext()` 同步获取只暴露安全原生能力的宿主上下文对象，所有宿主实际存在的方法（`triggerEvent`、`createSelectorQuery`、`createIntersectionObserver`、`createMediaQueryObserver`、`selectComponent`、`selectAllComponents`、`selectOwnerComponent`、`getRelationNodes`、`getTabBar`、`getPageId`、`animate`、`clearAnimation`、`getOpenerEventChannel`）均已绑定到当前宿主，**在类型和运行时上都屏蔽了 `setData` 与 `groupSetData`**，防止绕过框架 bridge 直接写状态破坏快照一致性。
+
+```tsx
+import { useHostContext } from 'solid-mini';
+
+export default function Card() {
+  const host = useHostContext();
+  return <button onTap={() => { host.triggerEvent?.('select', { id: 1 }); }}>选择</button>;
+}
+```
+
+`useInstance()` 仍保留为底层/逃生舱入口，返回当前**原生宿主**原始实例（非逻辑函数组件的独立微信实例）。
 
 在组件内创建定时器等资源时同步注册清理：
 
@@ -402,6 +446,9 @@ export default {
       entry: 'src/native-counter.tsx',
       properties: { value: Number },
       options: { multipleSlots: true, styleIsolation: 'isolated' },
+      behaviors: ['wx://form-field'],
+      externalClasses: ['custom-class'],
+      relations: { '../group/index': { type: 'parent' } },
     },
   },
 };
@@ -439,32 +486,52 @@ export default function NativeDemo() {
 
 每个实例有独立 owner、props 和 bridge；导入后写 `<NativeCounter />` 只会成为普通逻辑组件，不能获得上述原生边界。原生 props 更新不会重跑函数；仍不能顶层解构 props。当前 slot 名称是静态的，WXSS 隔离遵循配置。
 
-**递归逻辑组件还可能跨越编译器生成的内部原生边界。** 因而页面查询、节点 id、复杂选择器与 slot 转发不保证完全透明；已验证的递归例子不能外推任意深度或所有样式/插槽组合。参见[递归边界说明](tsx.md#递归组件的原生边界)。
+原生组件配置支持透传 `behaviors`、`externalClasses` 与 `relations` 到微信 `Component(...)`。因为配置文件通过 Worker 序列化加载，配置层会校验：
+- `behaviors` 必须为字符串数组（如 `['wx://form-field']`）；
+- `externalClasses` 必须为字符串数组；
+- `relations` 必须为纯 JSON 对象（每个目标路径对应纯对象，不支持函数回调）。
 
-## 手写 WXML
+### 跨原生组件共享状态：`createGlobalContext` / `useGlobalContext`
 
-如果希望保留原生模板，使用 `definePage` / `defineComponent`，而不是把它们再包在 TSX 页面外。下面与对应 WXML 配套：
+微信原生自定义组件之间拥有独立的 `createRoot` 作用域，Solid 标准的 `createContext` 无法跨越原生组件边界传播。需要跨原生组件/页面共享细粒度响应式状态时，使用 `createGlobalContext` 与 `useGlobalContext`：
 
 ```ts
-import { createSignal, definePage } from 'solid-mini';
-
-definePage(() => {
-  const [count, setCount] = createSignal(0);
-  return {
-    data: { count, title: () => '计数器' },
-    methods: { increment() { setCount(value => value + 1); } },
-  };
-});
+// src/theme.ts
+import { createGlobalContext } from 'solid-mini';
+// 跨独立打包入口（页面与原生组件）共享时传入唯一 key，由共享 runtime 复用同一实例；
+// 或在 appEntry 中无 key 创建后挂载到 App({...}) 并通过 getApp() 读取。
+export const ThemeContext = createGlobalContext<'light' | 'dark'>('light', 'app:theme');
 ```
 
-```xml
-<view>{{title}}：{{count}}</view>
-<button bindtap="increment">增加</button>
+```tsx
+// 页面（Provider）
+import { createSignal } from 'solid-js';
+import { useGlobalContext } from 'solid-mini';
+import { ThemeContext } from './theme.js';
+
+export default function Home() {
+  const [theme, setTheme] = createSignal<'light' | 'dark'>('dark');
+  useGlobalContext(ThemeContext, theme); // 支持传入 Accessor<T> 或静态值
+  return <button onTap={() => { setTheme(t => (t === 'dark' ? 'light' : 'dark')); }}>切换主题</button>;
+}
 ```
 
-`data` 每项都必须是 accessor，常量也要写 `() => value`；事件放 `methods`。声明列表用 `lists: { items: tasks }`，WXML 通过 `wx:for="{{items}}" wx:key="id"` 使用。data/list/method/property 名不能冲突，方法不能覆盖原生成员。
+```tsx
+// 原生自定义组件（Consumer）
+import { useGlobalContext } from 'solid-mini';
+import { ThemeContext } from './theme.js';
 
-这一路径的构建仍参考现有[计数器构建](../scripts/build-example.mjs)与 [README API](../README.md#页面)；**TSX 的 buildApp 不是现成的任意 WXML 源码复制构建器**。
+export default function NativeBadge() {
+  const theme = useGlobalContext(ThemeContext); // 返回 Accessor<'light' | 'dark'>
+  return <text>当前主题：{theme()}</text>;
+}
+```
+
+- 消费者读取 `theme()` 走细粒度订阅，状态变更不会重跑组件函数。
+- 提供者所在 owner 清理（页面 `onUnload`、组件 `detached` 或 `<Show>` 卸载）时，会自动释放 provider 身份并回退到 `defaultValue`。
+- 同一时刻只允许一个活跃 provider；出现多 provider 冲突时，开发态会输出 `console.warn` 并忽略后续冲突写入。
+
+**递归逻辑组件还可能跨越编译器生成的内部原生边界。** 因而页面查询、节点 id、复杂选择器与 slot 转发不保证完全透明；已验证的递归例子不能外推任意深度或所有样式/插槽组合。参见[递归边界说明](tsx.md#递归组件的原生边界)。
 
 ## 构建、数据与调试边界
 
@@ -473,7 +540,7 @@ definePage(() => {
 - **类型检查单独执行。** 编译转译成功不代表 TypeScript 语义正确；watch 不是 HMR，不控制微信工具。修改 root/outdir 后重启 watch；root 外依赖不在监听承诺内。
 - **绑定值必须可序列化。** 原生数据支持普通对象、数组、字符串、布尔值、有限数值、null；undefined 转为 null。Date/Map/Set/类实例/函数/BigInt/循环引用及危险原型键被拒绝；需要时先显式转换。回调可作为逻辑组件 props/事件使用，但不能当作原生数据传输。
 - **不要绕过 bridge。** 不对已绑定字段手动 `setData` 或直接改 `host.data`；否则框架确认缓存和实际视图可能不一致。微信单次 setData 大小限制仍适用，目前没有自动拆包。
-- **错误不要吞掉。** 手写桥接 API 可传 `onError`；默认异步绑定错误打印到 console。原生提交失败等后续更新再重试，不是无限立即重试。TSX 构建错误包含源文件行列，产物包含原始 TSX source map。
+- **错误不要吞掉。** 默认异步绑定错误打印到 console；原生提交失败等后续更新再重试，不是无限立即重试。TSX 构建错误包含源文件行列，产物包含原始 TSX source map。
 
 ## 当前限制与验收
 
@@ -485,11 +552,11 @@ definePage(() => {
 
 - SSR/hydration、DOM ref、Solid Web/DOM API，直接写 wx:/bind/catch/capture 指令；原生 spread 的属性名必须在构建时确定。
 - npm/plugin 原生组件路径、业务公共 chunk、任意配置函数、正式包发布。watch 配置支持普通值与 properties 所需的 String/Number/Boolean/Array/Object 构造器。分包和 HMR 不做。完整微信 JSX 类型不补。
-- 全部微信页面 hooks、框架级微信渲染完成 nextTick。实验列投影和窗口化不接入 TSX。公开组件剩余成本和 TSX 体积不再排期优化。
+- 框架级微信渲染完成 nextTick。实验列投影和窗口化不接入 TSX。公开组件剩余成本和 TSX 体积不再排期优化。
 - 安卓快速输入和旧 INPUT LAB 预览闪退的排查已经结束。失败记录留在原报告，没有新的修复运行。开发者工具鼠标/键盘绑定不再排期；显式派发不是真实输入。
 - 正式四组性能封签、发布环境冷启动、FPS 和独立 JS heap 的排期已经结束。已有数字仍只代表原来的测量。节点身份的后续归因不再排期，旧缺 ID 反例保留。递归插槽、样式选择器、原生查询和更深层级不再另做验收。
 
-具体设备环境与测量范围见[安卓性能与内存报告](../benchmarks/results/tsx-workbench-android-performance.md)。已有 debug 预览数据不能等同发布环境结论，也不能把微信整个小程序进程内存算作 Solid 独占内存。
+具体设备环境与测量范围见安卓性能与内存报告。已有 debug 预览数据不能等同发布环境结论，也不能把微信整个小程序进程内存算作 Solid 独占内存。
 
 改业务时至少检查：类型检查 → 重新构建 → 微信实际编译 → 原生页面行为。涉及 For 身份、异步竞态、挂卸与输入时，额外检查重排后的编辑状态、旧事件失效、请求乱序与真机快速输入。改框架时运行 `npm run check`；自动事件派发通过不能替代物理点击、键盘和输入法验收。
 

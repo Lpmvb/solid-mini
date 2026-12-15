@@ -13,7 +13,7 @@ export function createWorkspace(load: Loader) {
     ] },
     { id: 'b', title: '接口联调', done: false, children: [] },
     { id: 'c', title: '发布说明', done: true, children: [] },
-  ], { key: 'id', fields: ['title', 'done', 'children'] });
+  ], { key: 'id' });
   const [draft, setDraft] = createSignal('');
   const [query, setQuery] = createSignal('');
   const [filter, setFilter] = createSignal<'all' | 'open' | 'done'>('all');

@@ -1,6 +1,0 @@
-{
-  "usingComponents": {
-    "sm-internal-node": "./index.recursive/index"
-  },
-  "component": true
-}

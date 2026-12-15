@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-13T20-15-45-533Z-407ccd30",
-  "startedAt": "2026-10-13T20:15:45.535Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: 100/install/bind-list/retainedViewBytes\n\n2 !== 1\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-window.mjs:103:32\n    at Array.map (<anonymous>)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-window.mjs:103:12\n    at Array.map (<anonymous>)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-window.mjs:93:47\n    at Array.map (<anonymous>)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-window.mjs:92:43\n    at Array.flatMap (<anonymous>)\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-window.mjs:92:26",
-  "finishedAt": "2026-10-13T20:22:01.702Z"
-}

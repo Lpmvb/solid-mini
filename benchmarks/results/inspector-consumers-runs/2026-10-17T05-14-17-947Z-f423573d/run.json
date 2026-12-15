@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-17T05-14-17-947Z-f423573d",
-  "startedAt": "2026-10-17T05:14:17.949Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at exercise (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-consumers.mjs:361:18)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-inspector-consumers.mjs:400:5",
-  "finishedAt": "2026-10-17T05:14:31.011Z"
-}

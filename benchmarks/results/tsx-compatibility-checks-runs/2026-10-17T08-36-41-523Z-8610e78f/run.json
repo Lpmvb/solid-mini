@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-17T08-36-41-523Z-8610e78f",
-  "startedAt": "2026-10-17T08:36:41.525Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== 0\n\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/check-tsx-compatibility.mjs:15:10",
-  "finishedAt": "2026-10-17T08:36:41.527Z"
-}

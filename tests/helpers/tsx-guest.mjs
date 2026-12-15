@@ -49,10 +49,31 @@ export function tsxGuest(output, { automatic = true } = {}) {
     if (data.t === 'sm_recursive') return expand(data.node);
     if (data.t === 'sm_list') return data.items.map(item => expand(item.node)).join('');
     assert(templates.has(data.t), `Missing template ${data.t}`);
-    return templates.get(data.t)
+    let body = templates.get(data.t)
       .replace(/<template is="\{\{(\w+)\.t\}\}" data="\{\{\.\.\.\1\}\}"\/>/g,
-        (_, key) => expand(data[key]))
-      .replace(/\{\{(\w+)\}\}/g, (_, key) => data[key] ?? '');
+        (_, key) => expand(data[key]));
+    const render = (text, row, index) => {
+      let out = text;
+      if (row !== undefined) {
+        out = out.replace(/\{\{item(?:\[(\d+)\]|\.([\w$]+))?\}\}/g, (_, at, prop) => {
+          const value = at !== undefined ? (Array.isArray(row) ? row[Number(at)] : undefined)
+            : prop !== undefined ? row?.[prop] : row;
+          return value == null ? '' : String(value);
+        });
+      }
+      if (index !== undefined) out = out.replace(/\{\{index\}\}/g, String(index));
+      out = out.replace(/\{\{(\w+)\[index\]\}\}/g, (_, key) => {
+        const value = Array.isArray(data[key]) ? data[key][index] : undefined;
+        return value == null ? '' : String(value);
+      });
+      return out;
+    };
+    body = body.replace(/<block wx:for="\{\{([\w.]+)\}\}"([^>]*)>([\s\S]*?)<\/block>/g, (match, key, _attrs, inner) => {
+      const list = key.split('.').reduce((value, part) => value?.[part], data);
+      if (!Array.isArray(list)) return match;
+      return list.map((row, index) => render(inner, row, index)).join('');
+    });
+    return body.replace(/\{\{(\w+)\}\}/g, (_, key) => data[key] ?? '');
   }
   const render = () => expand(host.data.__sm);
   const text = id => render().match(new RegExp(`<text[^>]*id="${id}"[^>]*>([^<]*)<\\/text>`))?.[1];

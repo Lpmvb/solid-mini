@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T02-14-13-706Z-28d7c266",
-  "startedAt": "2026-10-15T02:14:13.708Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: DOM inspector retained new nodes\n\n504 !== 4\n\n    at Object.checkpoint (file:///Users/lpmvb/ai-code/solid-mini/benchmarks/shared/wechat-debug-records.mjs:58:14)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/lpmvb/ai-code/solid-mini/benchmarks/run-wechat-column-component.mjs:166:27",
-  "finishedAt": "2026-10-15T02:14:19.420Z"
-}

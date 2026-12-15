@@ -3,7 +3,9 @@ import { readsBoundary } from './solid.js';
 import { observeBinding, trackDeep } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
 import { snapshot } from './json.js';
-import { captureHostScope, definePage, defineComponent, onAttached, onNativeProps, useInstance, type ComponentOptions, type ComponentProps, type PropertyDeclaration, type MiniEvent, type Query, type RuntimeOptions } from './runtime.js';
+import { isListState } from './list.js';
+export { bindVirtualWindow, visibleRange } from './window.js';
+import { captureHostScope, definePage, defineComponent, onAttached, onNativeProps, useInstance, type ComponentOptions, type ComponentProps, type PageConfig, type PropertyDeclaration, type MiniEvent, type Query, type RuntimeOptions } from './runtime.js';
 
 type Read<T = unknown> = () => T;
 type Handler = (event: MiniEvent) => unknown;
@@ -36,7 +38,7 @@ function joinText(values: unknown[], seen = new Set<unknown[]>()): string {
 const leaves = new WeakSet<object>();
 function detach(value: unknown): unknown {
   if (value === undefined) return null;
-  if (value === null || typeof value !== 'object' || leaves.has(value)) return value;
+  if (value === null || typeof value !== 'object' || leaves.has(value) || validatedTuples.has(value)) return value;
   if (Array.isArray(value)) {
     const result = new Array(value.length);
     for (let i = 0; i < value.length; i++) result[i] = detach(value[i]);
@@ -85,6 +87,154 @@ function keyedRowsOf(value: unknown, rowKey: string, sent?: Map<unknown, unknown
   }
   return { rows, byKey };
 }
+/** A text column is already one array of display values. Keep a number or string array as-is. */
+function sameTuple(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === b[i]) continue;
+    if (a[i] === 0 && b[i] === 0) continue;
+    return false;
+  }
+  return true;
+}
+const validatedTuples = new WeakSet<object>();
+function columnCell(value: unknown, column: number, textMask: number, prev?: unknown): unknown {
+  if ((textMask & (1 << column)) !== 0 && (typeof value === 'boolean' || value == null)) return '';
+  if (value == null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new TypeError('Data bindings must contain JSON values');
+    return value;
+  }
+  if (typeof value === 'object') return snapshot(value, undefined, prev);
+  throw new TypeError('Data bindings must contain JSON values');
+}
+function acceptTuple(row: unknown): void {
+  if (!Array.isArray(row)) throw new TypeError('A tuple row needs an array');
+  if (validatedTuples.has(row)) return;
+  for (let j = 0; j < row.length; j++) {
+    const item = row[j];
+    if (item == null || typeof item === 'string' || typeof item === 'boolean') continue;
+    if (typeof item === 'number' && Number.isFinite(item)) continue;
+    if (typeof item === 'object') { snapshot(item); continue; }
+    throw new TypeError('Data bindings must contain JSON values');
+  }
+  validatedTuples.add(row);
+}
+/** Parallel scalar columns. `dirty === null` rebuilds; a short list writes only those rows. */
+export function projectColumns(previous: readonly unknown[][], dirty: number[] | null, rows: readonly unknown[],
+  project: (row: unknown, index: number) => readonly unknown[], width = 0, textMask = 0): { columns: unknown[][]; dirty: number[] | null; edits: number[]; rows: readonly unknown[] } {
+  const source = Array.isArray(rows) ? rows : [];
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { columns: Array.from({ length: width }, () => []), dirty: null, edits: [], rows: source };
+  }
+  const sampleCells = project(rows[0], 0);
+  const sample = sampleCells.map((value, column) => columnCell(value, column, textMask));
+  const span = width || sample.length;
+  if (Array.isArray(dirty) && previous.length === span && (previous[0]?.length ?? 0) === rows.length) {
+    const columns = previous.slice() as unknown[][];
+    const edits: number[] = [];
+    for (let n = 0; n < dirty.length; n++) {
+      const index = dirty[n]!;
+      if (index < 0 || index >= rows.length) continue;
+      const cells = index === 0 ? sampleCells : project(rows[index], index);
+      for (let c = 0; c < span; c++) {
+        const before = columns[c]![index];
+        const value = columnCell(cells[c], c, textMask, before);
+        if (before === value || (before === 0 && value === 0)) continue;
+        if (columns[c] === previous[c]) columns[c] = previous[c]!.slice();
+        columns[c]![index] = value;
+        edits.push(c, index);
+      }
+    }
+    return { columns, dirty, edits, rows: source };
+  }
+  const columns = Array.from({ length: span }, () => new Array(rows.length));
+  for (let c = 0; c < span; c++) columns[c]![0] = sample[c];
+  for (let i = 1; i < rows.length; i++) {
+    const cells = project(rows[i], i);
+    for (let c = 0; c < span; c++) columns[c]![i] = columnCell(cells[c], c, textMask);
+  }
+  return { columns, dirty: null, edits: [], rows: source };
+}
+/** Reuse one row array. `dirty === null` rebuilds it; a short list copies before writing changed indexes. */
+export function projectIndexed<T>(previous: readonly T[], dirty: number[] | null, rows: readonly unknown[],
+  project: (row: unknown, index: number) => T): { rows: T[]; dirty: number[] | null } {
+  if (!Array.isArray(rows)) return { rows: [], dirty: null };
+  if (Array.isArray(dirty) && previous.length === rows.length) {
+    let target = previous as T[];
+    let copied = false;
+    for (let n = 0; n < dirty.length; n++) {
+      const index = dirty[n]!;
+      if (index < 0 || index >= rows.length) continue;
+      const next = project(rows[index], index);
+      if (target[index] === next) continue;
+      if (!copied) { target = previous.slice(); copied = true; }
+      target[index] = next;
+    }
+    return { rows: target, dirty };
+  }
+  const next = new Array<T>(rows.length);
+  for (let i = 0; i < rows.length; i++) next[i] = project(rows[i], i);
+  return { rows: next, dirty: null };
+}
+/** Read committed rows when `source` is a createList; otherwise call its `rows()` array. */
+export function listRows(source: unknown): readonly unknown[] {
+  if (isListState(source)) {
+    const read = (source as { committedRows?: () => readonly unknown[] }).committedRows;
+    if (typeof read === 'function') return read.call(source);
+  }
+  const read = (source as { rows?: unknown }).rows;
+  const value = typeof read === 'function' ? (read as () => unknown).call(source) : undefined;
+  return Array.isArray(value) ? value : [];
+}
+/** One change cursor per call site. A plain object has no cursor and reports no indexes. */
+export function listChanges(source: unknown): () => number[] | null {
+  if (isListState(source)) {
+    const subscribe = (source as { subscribeChanges?: () => () => number[] | null }).subscribeChanges;
+    if (typeof subscribe === 'function') return subscribe.call(source);
+  }
+  return () => null;
+}
+function indexedRows(value: unknown): { rows: unknown[][]; dirty: number[] | null } | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const record = value as { rows?: unknown; dirty?: unknown };
+  if (!Array.isArray(record.rows) || (record.dirty !== null && !Array.isArray(record.dirty))) return;
+  return { rows: record.rows as unknown[][], dirty: record.dirty as number[] | null };
+}
+function tupleColumn(value: unknown): unknown[][] {
+  if (value == null || value === false) return [];
+  if (!Array.isArray(value)) throw new TypeError('A tuple list needs an array');
+  for (let i = 0; i < value.length; i++) acceptTuple(value[i]);
+  return value as unknown[][];
+}
+function scalarColumn(value: unknown): unknown[] {
+  if (value == null || value === false) return [];
+  if (!Array.isArray(value)) throw new TypeError('A text list needs an array');
+  for (let i = 0; i < value.length; i++) {
+    const item = value[i];
+    if (typeof item === 'string') continue;
+    if (typeof item === 'number') {
+      if (!Number.isFinite(item)) throw new TypeError('Data bindings must contain JSON values');
+      continue;
+    }
+    if (item == null || typeof item === 'boolean') return scalarColumnNormalized(value);
+    throw new TypeError('Native property text must be text or arrays of text');
+  }
+  return value;
+}
+function scalarColumnNormalized(value: unknown[]): unknown[] {
+  const rows = new Array(value.length);
+  for (let i = 0; i < value.length; i++) {
+    const item = value[i];
+    if (item != null && !['string', 'number', 'boolean'].includes(typeof item)) {
+      throw new TypeError('Native property text must be text or arrays of text');
+    }
+    if (typeof item === 'number' && !Number.isFinite(item)) throw new TypeError('Data bindings must contain JSON values');
+    rows[i] = textValue(item);
+  }
+  return rows;
+}
 function validateChildren(value: unknown): void {
   if (Array.isArray(value)) { value.forEach(validateChildren); return; }
   if (value && typeof value === 'object' && marker in value) return;
@@ -105,6 +255,13 @@ export interface Template {
   readonly nativeLists: Record<string, string>;
   /** Bindings whose value is a list of rows WXML keys by this field of each row. */
   readonly keyedRows: Record<string, string>;
+  /** Bindings whose value is one column of text, rendered with wx:for. */
+  readonly scalarLists: Record<string, boolean>;
+  /** Bindings whose value is `[key, ...cells]` rows, rendered with `item[n]`. */
+  /** `true` is a tuple list. A positive number is a column group of that width. `0` reserves a follower slot. */
+  readonly tupleLists: Record<string, boolean | number>;
+  /** Column-list event slots that dispatch by row index to the current row array of this binding. */
+  readonly tupleEvents: Record<string, string>;
   readonly nativeAttrs: Record<string, Read>;
   readonly state: Record<string, Read>;
 }
@@ -115,7 +272,9 @@ export interface NativeRoot { data?: Record<string, unknown>; eager?: boolean }
 export function template(name: string, bindings: Record<string, Read>,
   events: Record<string, EventRead>, children: Record<string, Read>,
   nativeText: Record<string, Read> = {}, nativeLists: Record<string, string> = {},
-  nativeAttrs: Record<string, Read> = {}, state: Record<string, Read> = {}, keyedRows: Record<string, string> = {}): Template | Read<Template> {
+  nativeAttrs: Record<string, Read> = {}, state: Record<string, Read> = {}, keyedRows: Record<string, string> = {},
+  scalarLists: Record<string, boolean> = {}, tupleLists: Record<string, boolean | number> = {},
+  tupleEvents: Record<string, string> = {}): Template | Read<Template> {
   const boundary = readsBoundary();
   if (boundary) {
     children = Object.fromEntries(Object.entries(children).map(([slot, read]) => {
@@ -123,13 +282,24 @@ export function template(name: string, bindings: Record<string, Read>,
       return [slot, () => value];
     }));
   }
-  const node: Template = { [marker]: true, name, owner: getOwner(), bindings, events, children, nativeText, nativeLists, nativeAttrs, state, keyedRows };
+  const node: Template = { [marker]: true, name, owner: getOwner(), bindings, events, children, nativeText, nativeLists, nativeAttrs, state, keyedRows, scalarLists, tupleLists, tupleEvents };
   if (!boundary) return node;
   // Solid's boundaries resolve accessors, but cannot see through opaque WXML
   // records. Read their lazy slots before exposing the record to the host.
   return createMemo(() => {
     for (const slot in bindings) {
       if (slot in keyedRows) keyedRowsOf(bindings[slot]!(), keyedRows[slot]!);
+      else if (slot in tupleLists) {
+        const kind = tupleLists[slot];
+        if (kind !== 0) {
+          const value = bindings[slot]!();
+          if (typeof kind === 'number') {
+            const columns = (value as { columns?: unknown }).columns;
+            if (!Array.isArray(columns)) throw new TypeError('A column list needs columns');
+          } else tupleColumn(value);
+        }
+      }
+      else if (slot in scalarLists) scalarColumn(bindings[slot]!());
       else snapshot(bindings[slot]!());
     }
     for (const read of Object.values(events)) {
@@ -160,8 +330,14 @@ export function nativeProps(read: Read, keys: readonly string[]): Read<Record<st
   }, { lazy: true });
 }
 
-export function mountPage(component: (props: { query: Query }) => unknown, options: RuntimeOptions = {}): void {
-  definePage(query => render(() => component({ query }), options), options);
+export interface PageOptions extends RuntimeOptions, PageConfig {}
+
+export function mountPage(component: (props: { query: Query }) => unknown, options: PageOptions = {}): void {
+  const pageConfig: PageConfig = {};
+  if (options.listenPageScroll !== undefined) pageConfig.listenPageScroll = options.listenPageScroll;
+  if (options.canShareToOthers !== undefined) pageConfig.canShareToOthers = options.canShareToOthers;
+  if (options.canShareToTimeline !== undefined) pageConfig.canShareToTimeline = options.canShareToTimeline;
+  definePage(query => render(() => component({ query }), options), pageConfig);
 }
 
 export function mountComponent<P extends Record<string, PropertyDeclaration>>(
@@ -179,8 +355,71 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
     let bridge: ReturnType<typeof createBridge> | undefined;
     const connected = () => bridge ??= createBridge(host, report);
     const data: Data = {};
-    const pending = new Set<string>();
+    // Parent-linked dirty nodes. prepare walks ancestors instead of scanning path strings.
+    interface DNode { path: string; parent: DNode; seg: string; index: number; dirty: boolean; children: Map<string, DNode> }
+    const rootNode: DNode = { path: '', parent: undefined as unknown as DNode, seg: '', index: -1, dirty: false, children: new Map() };
+    rootNode.parent = rootNode;
+    const nodes = new Map<string, DNode>();
+    const dirtyList: DNode[] = [];
+    function link(path: string): DNode {
+      let node = nodes.get(path);
+      if (node) return node;
+      const dot = path.lastIndexOf('.');
+      const bracket = path.lastIndexOf('[');
+      const cut = dot > bracket ? dot : bracket;
+      const parent = cut <= 0 ? rootNode : link(path.slice(0, cut));
+      const indexed = cut > 0 && path.charCodeAt(cut) === 91;
+      const seg = cut <= 0 ? path : path.charCodeAt(cut) === 46 ? path.slice(cut + 1) : path.slice(cut);
+      const index = indexed ? Number(path.slice(cut + 1, -1)) : -1;
+      node = { path, parent, seg, index, dirty: false, children: new Map() };
+      parent.children.set(seg, node);
+      nodes.set(path, node);
+      return node;
+    }
+    function readNode(node: DNode): unknown {
+      if (node.parent === rootNode) return data[node.seg];
+      const parentValue = readNode(node.parent);
+      if (parentValue == null) return undefined;
+      if (node.index >= 0) return (parentValue as unknown[])[node.index];
+      return (parentValue as Data)[node.seg];
+    }
+    function drop(node: DNode) {
+      if (node === rootNode || !nodes.has(node.path)) return;
+      for (const child of [...node.children.values()]) drop(child);
+      node.parent.children.delete(node.seg);
+      nodes.delete(node.path);
+      node.dirty = false;
+      node.children.clear();
+    }
+    function prunePrefix(prefix: string) {
+      const node = nodes.get(prefix);
+      if (!node) return;
+      for (const child of [...node.children.values()]) drop(child);
+    }
+    function pruneIndexes(prefix: string, count: number) {
+      const node = nodes.get(prefix);
+      if (!node) return;
+      for (const child of [...node.children.values()]) if (child.index >= count) drop(child);
+    }
+    function markDirty(path: string) {
+      const node = link(path);
+      if (!node.dirty) { node.dirty = true; dirtyList.push(node); }
+    }
+    function unmark(path: string) {
+      const node = nodes.get(path);
+      if (node) node.dirty = false;
+    }
+    function hasDirty() {
+      for (const node of dirtyList) if (node.dirty) return true;
+      return false;
+    }
+    function ancestorDirty(node: DNode): boolean {
+      for (let parent = node.parent; parent !== rootNode; parent = parent.parent) if (parent.dirty) return true;
+      return false;
+    }
     const handlers = new Map<string, Handler>();
+    // The row keeps its handler id. Dispatch reads that id's current function,
+    // so a second map is not consulted on the way in.
     let serial = 0;
     let active = true;
     let attached = !nativeComponent;
@@ -189,16 +428,6 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
     let eagerRoot: Data | undefined;
     // New subtrees are sent by the path that installs them; their own marks are covered.
     let building = 0;
-    const readPath = (path: string): unknown => {
-      let value: any = data, start = 0;
-      for (let i = 0; i <= path.length; i++) {
-        const code = i === path.length ? 46 : path.charCodeAt(i);
-        if (code !== 46 && code !== 91 && code !== 93) continue;
-        if (i > start) { if (value == null) return undefined; value = value[path.slice(start, i)]; }
-        start = i + 1;
-      }
-      return value;
-    };
     // Row arrays the host received by their own path. A projected row keeps its
     // wrapper while its node is replaced, so both identities describe a row.
     type SentRows = { rows: unknown[]; nodes: unknown[] };
@@ -206,67 +435,63 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
     const rowsOf = (rows: unknown[]): SentRows => ({ rows: rows.slice(), nodes: rows.map(row => (row as Data | null)?.node) });
     const channel: Channel = {
       prepare() {
-        if (!active || !pending.size) return;
+        if (!active || !hasDirty()) return;
         // Growth keeps every acknowledged row in place: send the new tail by index
         // instead of the whole list. Pending leaves of kept rows remain uncovered.
         const appended = new Map<string, SentRows>();
-        let shortest = Infinity;
         for (const [path, before] of sentLists) {
-          if (!pending.has(path)) continue;
-          const rows = readPath(path);
+          const node = nodes.get(path);
+          if (!node?.dirty) continue;
+          const rows = readNode(node);
           if (!Array.isArray(rows) || !before.rows.length || rows.length <= before.rows.length
             || !before.rows.every((row, index) => row === rows[index] && before.nodes[index] === (rows[index] as Data | null)?.node)) continue;
-          pending.delete(path);
-          for (let index = before.rows.length; index < rows.length; index++) pending.add(`${path}[${index}]`);
+          unmark(path);
+          for (let index = before.rows.length; index < rows.length; index++) markDirty(`${path}[${index}]`);
           appended.set(path, rowsOf(rows));
         }
-        const denseLists = new Set<string>();
-        if (pending.size > 1) for (const path of pending) {
-          if (!path.includes('.items[')) continue;
-          const match = /^(.*\.items)\[\d+\](?:\.node)?\.[vc]\d+$/.exec(path);
-          if (match) denseLists.add(match[1]!);
+        const denseLists = new Set<DNode>();
+        for (const node of dirtyList) {
+          if (!node.dirty || !/^[vc]\d+$/.test(node.seg)) continue;
+          for (let parent = node.parent; parent !== rootNode; parent = parent.parent) {
+            if (parent.seg === 'items') { denseLists.add(parent); break; }
+          }
         }
-        for (const path of denseLists) {
-          const rows = readPath(path) as Data[];
+        for (const list of denseLists) {
+          if (list.dirty) continue;
+          const rows = readNode(list) as Data[];
           // Coalesce only complete row replacements across the entire list.
           // Partial edits keep their leaf paths and never resend unrelated bindings.
           if (Array.isArray(rows) && rows.length > 1 && rows.every((row, index) => {
             const value = row.node as Data | undefined;
             const keys = Object.keys(value ?? row).filter(key => key !== 't' && key !== 'k');
-            return keys.length > 0 && keys.every(key => pending.has(`${path}[${index}]${value ? '.node' : ''}.${key}`));
-          })) pending.add(path);
+            const host = value ? `${list.path}[${index}].node` : `${list.path}[${index}]`;
+            return keys.length > 0 && keys.every(key => nodes.get(`${host}.${key}`)?.dirty === true);
+          })) markDirty(list.path);
         }
-        const included: string[] = [];
+        const included: DNode[] = [];
         const patch: Data = {};
-        for (const path of pending) if (path.length < shortest) shortest = path.length;
-        for (const path of pending) {
-          // Discard covered leaves before copying data. Initial mount copies the
-          // root once; subsequent row edits copy only their changed bindings.
-          let covered = false;
-          for (let i = shortest; i < path.length; i++) {
-            const code = path.charCodeAt(i);
-            if ((code === 46 || code === 91) && pending.has(path.slice(0, i))) { covered = true; break; }
-          }
-          if (covered) continue;
-          included.push(path);
-          const value = readPath(path);
-          if (Array.isArray(value) && path.endsWith('.items')) appended.set(path, rowsOf(value));
-          patch[path] = detach(value);
+        for (const node of dirtyList) {
+          if (!node.dirty || ancestorDirty(node)) continue;
+          included.push(node);
+          const value = readNode(node);
+          if (Array.isArray(value) && node.seg === 'items') appended.set(node.path, rowsOf(value));
+          patch[node.path] = detach(value);
         }
-        pending.clear();
-        // A sent ancestor replaced every list recorded below it.
+        for (const node of dirtyList) node.dirty = false;
+        dirtyList.length = 0;
         if (sentLists.size) {
-          const sent = new Set(included);
-          for (const path of sentLists.keys()) {
-            for (let i = 0; i < path.length; i++) {
-              if ((path[i] === '.' || path[i] === '[') && sent.has(path.slice(0, i))) { sentLists.delete(path); break; }
+          for (const path of [...sentLists.keys()]) {
+            const listNode = nodes.get(path);
+            if (!listNode) continue;
+            for (let parent = listNode.parent; parent !== rootNode; parent = parent.parent) {
+              if (Object.prototype.hasOwnProperty.call(patch, parent.path)) { sentLists.delete(path); break; }
             }
           }
         }
         for (const [path, rows] of appended) {
           if (Object.prototype.hasOwnProperty.call(patch, path) || Object.prototype.hasOwnProperty.call(patch, `${path}[${rows.rows.length - 1}]`)) {
             sentLists.set(path, rows);
-          } else appended.delete(path); // Covered by an ancestor; that send recorded nothing.
+          } else appended.delete(path);
         }
         if (!included.length) return;
         return {
@@ -274,11 +499,11 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
           acknowledge() {},
           failed() {
             if (!active) return;
-            // Native may hold any prefix of this frame. Resend whole lists.
             for (const path of appended.keys()) sentLists.delete(path);
-            for (const path of included) {
-              const tail = /^(.*\.items)\[\d+\]$/.exec(path);
-              pending.add(tail && appended.has(tail[1]!) ? tail[1]! : path);
+            for (const node of included) {
+              const list = node.seg.charCodeAt(0) === 91 && node.parent.seg === 'items' && appended.has(node.parent.path)
+                ? node.parent.path : node.path;
+              markDirty(list);
             }
           },
         };
@@ -287,7 +512,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
     const submit = () => { if (attached) connected().submit(channel); };
     function changed(path: string) {
       if (!active) return;
-      pending.add(path);
+      markDirty(path);
       submit();
     }
     const noAncestors: ReadonlySet<string> = new Set();
@@ -322,7 +547,11 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
           return createMemo(() => inScope(() => resolveOutput((value as Read)(), depth + 1)), { lazy: true });
         };
         const output = inScope(() => untrack(() => resolveOutput(factory())));
-        onCleanup(() => disposeView());
+        onCleanup(() => {
+          const prefix = path();
+          disposeView();
+          prunePrefix(prefix);
+        });
         const check = (value: unknown) => {
           const isTemplate = !!value && typeof value === 'object' && marker in value;
           if (!isTemplate && !Array.isArray(value)) {
@@ -347,6 +576,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
             return;
           }
           disposeView();
+          prunePrefix(path());
           if (Array.isArray(value)) {
             primitive = false;
             install({ t: 'sm_list', items: [] }, rowProjection || staticList ? undefined : 'sm_list');
@@ -381,10 +611,23 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                 },
               };
               onCleanup(() => { for (const entry of entries) entry.dispose(); });
+              let rowDispose: (() => void) | undefined;
+              let rowOwner: Owner | null = null;
               updateRows = values => {
                 // Adjacent array groups have no host node. Flatten them before
                 // projection so WXML never needs to re-enter sm_list for them.
                 if (values.some(Array.isArray)) values = values.flat(Infinity);
+                if (staticList && !values.length) {
+                  if (rowDispose) rowDispose();
+                  else for (const entry of entries) entry.dispose();
+                  rowDispose = undefined;
+                  rowOwner = null;
+                  entries = [];
+                  record.items = [];
+                  pruneIndexes(`${path()}.items`, 0);
+                  if (!projection) mark('.items');
+                  return;
+                }
                 if (projection) projection.updating++;
                 try {
                   const available = new Map<unknown, Entry[]>();
@@ -392,29 +635,36 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                     const queue = available.get(entry.value) ?? [];
                     queue.push(entry); available.set(entry.value, queue);
                   }
-                  const next = values.map((value, index) => {
-                    let entry = available.get(value)?.shift();
-                    if (!entry) {
-                      const holder: Data = {};
-                      const target: Entry = entry = { value, k: ++serial, index, holder, dispose() {} };
-                      building++;
-                      try {
-                        runWithOwner(owner, () => {
+                  const planned = values.map((value, index) => ({ value, index, entry: available.get(value)?.shift() }));
+                  for (const queue of available.values()) for (const entry of queue) entry.dispose();
+                  const next = planned.map(({ value, index, entry }) => {
+                    if (entry) { entry.index = index; return entry; }
+                    const holder: Data = {};
+                    const target: Entry = { value, k: ++serial, index, holder, dispose() {} };
+                    building++;
+                    try {
+                      runWithOwner(owner, () => {
+                        if (staticList && !rowOwner) createRoot(dispose => {
+                          rowDispose = dispose;
+                          rowOwner = getOwner();
+                        });
+                        const mount = () => {
                           target.dispose = attach(() => value, () => `${projection ? projection.path() : path()}.items[${target.index}]${staticList ? '' : '.node'}`,
                             holder, 'node', staticList, undefined, projection, descendants);
-                        });
-                      } finally { building--; }
-                      if (staticList && holder.node) (holder.node as Data).k = target.k;
-                      if (!staticList) Object.defineProperty(holder, 'projection', { value: {
-                        k: target.k, get node() { return holder.node as Data; },
-                      } });
-                      if (projection) projection.positions.set(holder.projection as Data, target);
-                    }
-                    entry.index = index;
-                    return entry;
+                        };
+                        if (staticList && rowOwner) runWithOwner(rowOwner, mount);
+                        else mount();
+                      });
+                    } finally { building--; }
+                    if (staticList && holder.node) (holder.node as Data).k = target.k;
+                    if (!staticList) Object.defineProperty(holder, 'projection', { value: {
+                      k: target.k, get node() { return holder.node as Data; },
+                    } });
+                    if (projection) projection.positions.set(holder.projection as Data, target);
+                    return target;
                   });
-                  for (const queue of available.values()) for (const entry of queue) entry.dispose();
                   entries = next;
+                  pruneIndexes(`${path()}.items`, entries.length);
                   if (rowProjection || staticList) record.items = entries.map(entry => staticList ? entry.holder.node : entry.holder.projection);
                   if (!projection) mark('.items');
                 } finally {
@@ -445,6 +695,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
             const templateOwner = getOwner();
             const inBoundary = readsBoundary();
             const bindingError = inBoundary ? (error: unknown) => { throw error; } : report;
+            const tupleRows = new Map<string, readonly unknown[]>();
             let mounted = true;
             // A shared view ends with this whole render, whose own cleanup already
             // silences every callback and forgets every handler.
@@ -453,11 +704,8 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
               const read = node.bindings[slot]!;
               const rowKey = node.keyedRows[slot];
               if (rowKey !== undefined) {
-                // A list of stateless native rows is data, not components: one
-                // deep read, then only the rows whose content changed are copied
-                // and sent. Unchanged rows keep their sent snapshot.
-                // Validation and copying happen in the tracked read, like every other
-                // binding, so boundaries see their errors; it only reads committed state.
+                // One read of the whole list. Bulk edits stay one pass; unchanged rows
+                // keep the snapshot already sent.
                 let rows: unknown[] | undefined;
                 let byKey = new Map<unknown, unknown>();
                 observeBinding(() => keyedRowsOf(trackDeep(read()), rowKey, byKey), next => {
@@ -467,13 +715,150 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                     for (let i = 0; i < next.rows.length; i++) if (rows[i] !== next.rows[i]) dirty++;
                     if (!dirty) { byKey = next.byKey; return; }
                   }
-                  // Kept rows stay in place: send the changed and appended ones by index.
                   const grown = dirty > 0 && dirty < next.rows.length;
                   if (grown) for (let i = 0; i < next.rows.length; i++) if (rows![i] !== next.rows[i]) mark(`.${slot}[${i}]`);
                   rows = next.rows;
                   byKey = next.byKey;
                   record[slot] = rows;
                   if (!grown) mark('.' + slot);
+                }, bindingError, true);
+                continue;
+              }
+              if (node.tupleLists[slot] === 0) continue;
+              if (typeof node.tupleLists[slot] === 'number') {
+                const width = node.tupleLists[slot] as number;
+                const leader = Number(slot.slice(1));
+                const nameAt = (index: number) => `v${leader + index}`;
+                let previous: unknown[][] | undefined;
+                observeBinding(() => read(), next => {
+                  if (!mounted) return;
+                  const packed = next as { columns?: unknown; dirty?: unknown; rows?: unknown };
+                  if (!packed || !Array.isArray(packed.columns) || packed.columns.length !== width
+                    || (packed.dirty !== null && !Array.isArray(packed.dirty))) {
+                    throw new TypeError('A column list needs columns');
+                  }
+                  const columns = packed.columns as unknown[][];
+                  const dirty = packed.dirty as number[] | null;
+                  const edits = (packed as { edits?: number[] }).edits;
+                  const rows = Array.isArray(packed.rows) ? packed.rows as readonly unknown[] : [];
+                  tupleRows.set(slot, rows);
+                  const accept = (value: unknown) => {
+                    if (value == null || typeof value === 'string' || typeof value === 'boolean') return;
+                    if (typeof value === 'number' && Number.isFinite(value)) return;
+                    if (typeof value === 'object') { snapshot(value); return; }
+                    throw new TypeError('Data bindings must contain JSON values');
+                  };
+                  if (previous && edits && dirty) {
+                    if (!edits.length) return;
+                    for (let n = 0; n < edits.length; n += 2) {
+                      const column = edits[n]!, index = edits[n + 1]!;
+                      accept(columns[column]![index]);
+                      mark(`.${nameAt(column)}[${index}]`);
+                    }
+                    for (let c = 0; c < width; c++) record[nameAt(c)] = columns[c];
+                    previous = columns;
+                    return;
+                  }
+                  if (previous && dirty && !dirty.length) return;
+                  const length = columns[0]?.length ?? 0;
+                  const indexes = dirty && previous && previous[0]?.length === length && dirty.length < length
+                    ? dirty
+                    : !dirty && previous && previous[0]?.length === length
+                      ? Array.from({ length }, (_, index) => index) : undefined;
+                  if (indexes) {
+                    for (let n = 0; n < indexes.length; n++) {
+                      const index = indexes[n]!;
+                      for (let c = 0; c < width; c++) {
+                        const value = columns[c]![index];
+                        if (previous![c]![index] === value || (previous![c]![index] === 0 && value === 0)) continue;
+                        accept(value);
+                        mark(`.${nameAt(c)}[${index}]`);
+                      }
+                    }
+                    for (let c = 0; c < width; c++) record[nameAt(c)] = columns[c];
+                    previous = columns;
+                    return;
+                  }
+                  for (let c = 0; c < width; c++) {
+                    const column = columns[c] ?? [];
+                    for (let i = 0; i < column.length; i++) accept(column[i]);
+                    record[nameAt(c)] = column;
+                    mark('.' + nameAt(c));
+                  }
+                  previous = columns;
+                }, bindingError, true);
+                continue;
+              }
+              if (node.tupleLists[slot]) {
+                let previous: unknown[][] | undefined;
+                observeBinding(() => read(), next => {
+                  if (!mounted) return;
+                  const packed = indexedRows(next);
+                  if (packed) {
+                    const rows = packed.rows;
+                    if (packed.dirty && !packed.dirty.length) return;
+                    if (previous && packed.dirty && previous.length === rows.length && packed.dirty.length < rows.length) {
+                      record[slot] = rows;
+                      for (let n = 0; n < packed.dirty.length; n++) {
+                        const index = packed.dirty[n]!;
+                        acceptTuple(rows[index]);
+                        mark(`.${slot}[${index}]`);
+                      }
+                      previous = rows;
+                      return;
+                    }
+                    for (let i = 0; i < rows.length; i++) acceptTuple(rows[i]);
+                    previous = rows;
+                    record[slot] = rows;
+                    mark('.' + slot);
+                    return;
+                  }
+                  const validated = tupleColumn(next);
+                  if (previous && previous.length === validated.length) {
+                    let dirty = 0;
+                    for (let i = 0; i < validated.length; i++) {
+                      if (previous[i] !== validated[i] && !sameTuple(previous[i], validated[i])) dirty++;
+                    }
+                    if (!dirty) return;
+                    record[slot] = validated;
+                    if (dirty < validated.length) {
+                      for (let i = 0; i < validated.length; i++) {
+                        if (previous![i] !== validated[i] && !sameTuple(previous[i], validated[i])) mark(`.${slot}[${i}]`);
+                      }
+                      previous = validated;
+                      return;
+                    }
+                    previous = validated;
+                    mark('.' + slot);
+                    return;
+                  }
+                  previous = validated;
+                  record[slot] = validated;
+                  mark('.' + slot);
+                }, bindingError, true);
+                continue;
+              }
+              if (node.scalarLists[slot]) {
+                let previous: unknown[] | undefined;
+                observeBinding(() => scalarColumn(read()), next => {
+                  if (!mounted) return;
+                  if (previous && previous.length === next.length) {
+                    let dirty = 0;
+                    for (let i = 0; i < next.length; i++) if (previous[i] !== next[i]) dirty++;
+                    if (!dirty) return;
+                    record[slot] = next;
+                    if (dirty < next.length) {
+                      for (let i = 0; i < next.length; i++) if (previous[i] !== next[i]) mark(`.${slot}[${i}]`);
+                      previous = next;
+                      return;
+                    }
+                    previous = next;
+                    mark('.' + slot);
+                    return;
+                  }
+                  previous = next;
+                  record[slot] = next;
+                  mark('.' + slot);
                 }, bindingError, true);
                 continue;
               }
@@ -602,30 +987,51 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
               const read = node.events[slot]!;
               // A fixed root has one live instance per host: its WXML names the slot itself.
               const id = fixedRoot ? slot : String(++serial);
-              if (inBoundary) {
-                let handler: Handler | undefined;
-                observeBinding(read, next => {
-                  if (next != null && typeof next !== 'function') throw new TypeError('TSX event handlers must be functions');
-                  handler = next ?? undefined;
-                }, bindingError, true);
-                handlers.set(id, event => handler?.(event));
-              } else {
-                // A handler is only needed when its event fires: read the current
-                // one then instead of keeping a computation per listener.
-                const current = () => {
+              const rowList = node.tupleEvents[slot];
+              const current = inBoundary
+                ? (() => {
+                  let handler: ((...args: unknown[]) => unknown) | undefined;
+                  observeBinding(read, next => {
+                    if (next != null && typeof next !== 'function') throw new TypeError('TSX event handlers must be functions');
+                    handler = (next ?? undefined) as ((...args: unknown[]) => unknown) | undefined;
+                  }, bindingError, true);
+                  return () => handler;
+                })()
+                : () => {
                   const next = runWithOwner(templateOwner, () => untrack(read));
                   if (next != null && typeof next !== 'function') throw new TypeError('TSX event handlers must be functions');
-                  return next;
+                  return next as ((...args: unknown[]) => unknown) | null | undefined;
                 };
-                try { current(); } catch (error) { bindingError(error); }
+              if (!inBoundary) { try { current(); } catch (error) { bindingError(error); } }
+              if (rowList !== undefined) {
+                // One template-level delegate per slot; WXML passes the row index instead of a handler id.
+                handlers.set(id, event => {
+                  const raw = event.currentTarget?.dataset?.smIdx;
+                  const index = typeof raw === 'number' ? raw
+                    : typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN;
+                  if (!Number.isInteger(index) || index < 0) return;
+                  const rows = tupleRows.get(rowList);
+                  if (!rows || index >= rows.length) return;
+                  let factory: ((row: unknown, event: MiniEvent) => unknown) | null | undefined;
+                  try { factory = current(); }
+                  catch (error) { bindingError(error); return; }
+                  if (typeof factory !== 'function') {
+                    bindingError(new TypeError('TSX event handlers must be functions'));
+                    return;
+                  }
+                  try { return factory(rows[index], event); }
+                  catch (error) { bindingError(error); return; }
+                });
+              } else {
                 handlers.set(id, event => {
                   let handler: Handler | null | undefined;
-                  try { handler = current(); } catch (error) { bindingError(error); return; }
+                  try { handler = current(); }
+                  catch (error) { bindingError(error); return; }
                   return handler?.(event);
                 });
               }
               if (!fixedRoot) record[slot] = id;
-              if (!shared) onCleanup(() => handlers.delete(id));
+              if (!shared) onCleanup(() => { handlers.delete(id); });
             }
             for (const slot in node.children) {
               attach(node.children[slot]!, () => `${path()}.${slot}`, record, slot, undefined, node.nativeLists[slot], undefined, descendants);
@@ -660,7 +1066,14 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
       // A native component's root lives exactly as long as its host's own owner.
       return inline ? body(() => {}) : createRoot(body);
     }
-    onCleanup(() => { active = false; bridge?.stop(); pending.clear(); handlers.clear(); });
+    onCleanup(() => {
+      active = false;
+      bridge?.stop();
+      dirtyList.length = 0;
+      handlers.clear();
+      nodes.clear();
+      rootNode.children.clear();
+    });
     const initialize = () => {
       building++;
       try { attach(component, () => '__sm', data, '__sm', staticRoot, undefined, undefined, noAncestors, nativeComponent); }
@@ -669,7 +1082,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
     };
     if (nativeComponent) {
       initialize();
-      onAttached(() => { attached = true; if (pending.size) connected().initialize(submit); });
+      onAttached(() => { attached = true; if (hasDirty()) connected().initialize(submit); });
     } else connected().initialize(initialize);
     const dispatch = (event: MiniEvent) => {
         const type = event.type.toLowerCase();

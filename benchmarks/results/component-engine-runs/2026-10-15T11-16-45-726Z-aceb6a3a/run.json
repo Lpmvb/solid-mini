@@ -1,7 +1,0 @@
-{
-  "runId": "2026-10-15T11-16-45-726Z-aceb6a3a",
-  "startedAt": "2026-10-15T11:16:45.730Z",
-  "state": "failed",
-  "error": "AssertionError [ERR_ASSERTION]: Read the actual active backend allocator, not a different bundled module\n    at file:///Users/lpmvb/ai-code/solid-mini/benchmarks/probe-wechat-component-engine.mjs:38:3",
-  "finishedAt": "2026-10-15T11:16:58.386Z"
-}
