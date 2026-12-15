@@ -1,4 +1,4 @@
-import { createContext, createRoot, createSignal, getContext, getObserver, getOwner, onCleanup,
+import { createContext, createRoot, createSignal, DEV, getContext, getObserver, getOwner, onCleanup,
   runWithOwner, setContext } from '@solidjs/signals';
 import { checkKey } from './json.js';
 
@@ -10,24 +10,92 @@ export type MiniEvent<D = unknown> = {
 };
 export type Query = Record<string, string | undefined>;
 export type Methods = Record<string, (...args: any[]) => unknown>;
+export interface PageScrollOption {
+  scrollTop: number;
+}
+export interface ShareAppMessageOption {
+  from: 'button' | 'menu' | (string & {});
+  target?: unknown;
+  webViewUrl?: string;
+}
+export interface ShareAppMessageContent {
+  title?: string;
+  path?: string;
+  imageUrl?: string;
+  promise?: Promise<{ title?: string; path?: string; imageUrl?: string }>;
+}
+export interface ShareTimelineContent {
+  title?: string;
+  query?: string;
+  imageUrl?: string;
+}
+export interface AddToFavoritesOption {
+  webviewUrl?: string;
+}
+export interface AddToFavoritesContent {
+  title?: string;
+  imageUrl?: string;
+  query?: string;
+}
+export interface ResizeOption {
+  size: { windowWidth: number; windowHeight: number };
+}
+export interface TabItemTapOption {
+  index: string;
+  pagePath: string;
+  text: string;
+}
+export interface SaveExitStateResult {
+  data: unknown;
+  expireTimeStamp?: number;
+}
+export interface PageConfig {
+  /** Mount Page.onPageScroll (default false to avoid cross-thread scroll dispatch). */
+  listenPageScroll?: boolean;
+  /** Mount Page.onShareAppMessage (default false to avoid enabling share menu unexpectedly). */
+  canShareToOthers?: boolean;
+  /** Mount Page.onShareTimeline (default false to avoid enabling timeline sharing unexpectedly). */
+  canShareToTimeline?: boolean;
+}
+export type ComponentRelation = Record<string, unknown>;
 export interface Bindings {
   /** Native host methods installed on the instance. TSX hosts expose event relays here. */
   methods?: Methods;
 }
-export interface MiniInstance {
+/** Safe native host capabilities bound to the current Page/Component without setData/groupSetData. */
+export interface HostContext {
+  triggerEvent?(name: string, detail?: unknown, options?: { bubbles?: boolean; composed?: boolean; capturePhase?: boolean }): void;
+  createSelectorQuery?(): unknown;
+  createIntersectionObserver?(options?: Record<string, unknown>): unknown;
+  createMediaQueryObserver?(): unknown;
+  selectComponent?(selector: string): unknown;
+  selectAllComponents?(selector: string): unknown[];
+  selectOwnerComponent?(): unknown;
+  getRelationNodes?(relationKey: string): unknown[];
+  getTabBar?(): unknown;
+  getPageId?(): string;
+  animate?(selector: string, keyFrames: Record<string, unknown>[], duration: number, callback?: (() => void) | Record<string, unknown>): void;
+  clearAnimation?(selector: string, options?: Record<string, unknown> | (() => void), callback?: () => void): void;
+  getOpenerEventChannel?(): unknown;
+}
+export interface MiniInstance extends HostContext {
   data: Record<string, unknown>;
   properties?: Record<string, unknown>;
   setData(data: Record<string, unknown>, callback?: () => void): void;
   groupSetData?(callback: () => void): void;
-  getPageId?(): string;
-  triggerEvent?(name: string, detail?: unknown, options?: { bubbles?: boolean; composed?: boolean; capturePhase?: boolean }): void;
 }
-type HookName = 'load' | 'ready' | 'show' | 'hide' | 'unload' | 'attached' | 'detached';
+type HookName =
+  | 'load' | 'ready' | 'show' | 'hide' | 'unload' | 'attached' | 'detached'
+  | 'pullDownRefresh' | 'reachBottom' | 'pageScroll' | 'shareAppMessage' | 'shareTimeline'
+  | 'addToFavorites' | 'resize' | 'tabItemTap' | 'saveExitState' | 'routeDone'
+  | 'move' | 'error';
 type Hook = (...args: any[]) => unknown;
 interface Scope {
   kind: 'page' | 'component';
   host: MiniInstance;
   hooks: Map<HookName, Hook[]>;
+  pageConfig?: PageConfig;
+  safeContext?: HostContext;
   /** Renderer checks that follow a native property change without a computation. */
   props?: Set<() => void>;
   /** The host's root owner; set once setup starts. */
@@ -48,8 +116,33 @@ const inheritedScope = () => (getOwner() ? getContext(hostContext) : undefined) 
 const states = new WeakMap<MiniInstance, State>();
 const reservedMethods = new Set([
   'data', 'properties', 'setData', 'onLoad', 'onReady', 'onShow', 'onHide', 'onUnload',
-  'triggerEvent', 'selectComponent', 'selectAllComponents', 'getPageId', 'groupSetData', 'animate', 'clearAnimation',
+  'onPullDownRefresh', 'onReachBottom', 'onPageScroll', 'onShareAppMessage', 'onShareTimeline',
+  'onAddToFavorites', 'onResize', 'onTabItemTap', 'onSaveExitState', 'onRouteDone',
+  'triggerEvent', 'createSelectorQuery', 'createIntersectionObserver', 'createMediaQueryObserver',
+  'selectComponent', 'selectAllComponents', 'selectOwnerComponent', 'getRelationNodes',
+  'getTabBar', 'getPageId', 'groupSetData', 'animate', 'clearAnimation', 'getOpenerEventChannel',
 ]);
+const gatedPageHooks: Partial<Record<HookName, keyof PageConfig>> = {
+  pageScroll: 'listenPageScroll',
+  shareAppMessage: 'canShareToOthers',
+  shareTimeline: 'canShareToTimeline',
+};
+const returnHooks = new Set<HookName>(['shareAppMessage', 'shareTimeline', 'addToFavorites', 'saveExitState']);
+const safeHostMethods = [
+  'triggerEvent',
+  'createSelectorQuery',
+  'createIntersectionObserver',
+  'createMediaQueryObserver',
+  'selectComponent',
+  'selectAllComponents',
+  'selectOwnerComponent',
+  'getRelationNodes',
+  'getTabBar',
+  'getPageId',
+  'animate',
+  'clearAnimation',
+  'getOpenerEventChannel',
+] as const;
 
 const isContainer = (value: unknown): value is Record<string, unknown> => {
   if (value === null || typeof value !== 'object') return false;
@@ -81,9 +174,10 @@ function mount(
   kind: Scope['kind'],
   setup: () => Bindings | void,
   createProps?: () => State['updateProps'],
+  pageConfig?: PageConfig,
 ): void {
   states.get(host)?.dispose();
-  const scope: Scope = { kind, host, hooks: new Map() };
+  const scope: Scope = { kind, host, hooks: new Map(), pageConfig };
   let disposeRoot = () => {};
   let updateProps: State['updateProps'];
   const methods = new Map<string, { installed: Hook; prior: PropertyDescriptor | undefined }>();
@@ -146,12 +240,32 @@ function emit(host: MiniInstance, name: HookName, ...args: unknown[]): void {
     runWithOwner(null, () => hook.apply(host, args));
   }
 }
+function emitFirst<T>(host: MiniInstance, name: HookName, fallback: () => T, ...args: unknown[]): T {
+  const list = states.get(host)?.scope.hooks.get(name);
+  if (!list || !list.length) return fallback();
+  const result = runWithOwner(null, () => list[0]!.apply(host, args));
+  return result === undefined ? fallback() : (result as T);
+}
 function hook(name: HookName, callback: Hook, kind?: Scope['kind']): void {
   const scope = inheritedScope();
+  const label = `on${name[0]!.toUpperCase()}${name.slice(1)}`;
   if (!scope || (kind && scope.kind !== kind)) {
-    throw new Error(`on${name[0].toUpperCase()}${name.slice(1)} must be registered synchronously in ${kind ?? 'page/component'} setup`);
+    throw new Error(`${label} must be registered synchronously in ${kind ?? 'page/component'} setup`);
   }
   const list = scope.hooks.get(name) ?? [];
+  if (DEV) {
+    const flag = scope.kind === 'page' ? gatedPageHooks[name] : undefined;
+    if (flag && scope.pageConfig?.[flag] !== true) {
+      console.warn(
+        `[solid-mini] ${label} was registered, but PageConfig.${flag} is not enabled; WeChat will not trigger this hook.`,
+      );
+    }
+    if (returnHooks.has(name) && list.length > 0) {
+      console.warn(
+        `[solid-mini] ${label} was registered more than once on the same page; only the first registered callback's return value will be used.`,
+      );
+    }
+  }
   list.push(callback);
   scope.hooks.set(name, list);
   // Hooks of the host's own owner end with the scope itself.
@@ -184,24 +298,51 @@ export const onReady = (fn: () => unknown): void => hook('ready', fn);
 export const onShow = (fn: () => unknown): void => hook('show', fn);
 export const onHide = (fn: () => unknown): void => hook('hide', fn);
 export const onUnload = (fn: () => unknown): void => hook('unload', fn, 'page');
+export const onPullDownRefresh = (fn: () => unknown): void => hook('pullDownRefresh', fn, 'page');
+export const onReachBottom = (fn: () => unknown): void => hook('reachBottom', fn, 'page');
+export const onPageScroll = (fn: (option: PageScrollOption) => unknown): void => hook('pageScroll', fn, 'page');
+export const onShareAppMessage = (fn: (option: ShareAppMessageOption) => ShareAppMessageContent | void): void => hook('shareAppMessage', fn, 'page');
+export const onShareTimeline = (fn: () => ShareTimelineContent | void): void => hook('shareTimeline', fn, 'page');
+export const onAddToFavorites = (fn: (option: AddToFavoritesOption) => AddToFavoritesContent | void): void => hook('addToFavorites', fn, 'page');
+export const onResize = (fn: (option: ResizeOption) => unknown): void => hook('resize', fn);
+export const onTabItemTap = (fn: (option: TabItemTapOption) => unknown): void => hook('tabItemTap', fn, 'page');
+export const onSaveExitState = (fn: () => SaveExitStateResult | void): void => hook('saveExitState', fn, 'page');
+export const onRouteDone = (fn: () => unknown): void => hook('routeDone', fn);
 export const onAttached = (fn: () => unknown): void => hook('attached', fn, 'component');
 export const onDetached = (fn: () => unknown): void => hook('detached', fn, 'component');
+export const onMove = (fn: () => unknown): void => hook('move', fn, 'component');
+export const onError = (fn: (error: unknown) => unknown): void => hook('error', fn, 'component');
 export function useInstance(): MiniInstance {
   const scope = inheritedScope();
   if (!scope) throw new Error('useInstance must be called synchronously in setup');
   return scope.host;
+}
+/** Returns a safe host context with native methods bound to the host, excluding setData/groupSetData. */
+export function useHostContext(): HostContext {
+  const scope = inheritedScope();
+  if (!scope) throw new Error('useHostContext must be called synchronously in setup');
+  if (scope.safeContext) return scope.safeContext;
+  const host = scope.host as unknown as Record<string, unknown>;
+  const context: Record<string, unknown> = {};
+  for (const key of safeHostMethods) {
+    const member = host[key];
+    if (typeof member === 'function') {
+      context[key] = member.bind(scope.host);
+    }
+  }
+  return (scope.safeContext = Object.freeze(context) as HostContext);
 }
 
 declare const Page: (options: Record<string, unknown>) => unknown;
 declare const Component: (options: Record<string, unknown>) => unknown;
 
 /** Registers a native WeChat Page host. TSX pages enter through mountPage. */
-export function definePage(setup: (query: Query) => Bindings | void): void {
+export function definePage(setup: (query: Query) => Bindings | void, config: PageConfig = {}): void {
   if (typeof Page !== 'function') throw new Error('WeChat Page global is unavailable');
-  Page({
+  const definition: Record<string, unknown> = {
     data: {},
     onLoad(this: MiniInstance, query: Query) {
-      mount(this, 'page', () => setup(query));
+      mount(this, 'page', () => setup(query), undefined, config);
       try { emit(this, 'load', query); }
       catch (error) { states.get(this)?.dispose(); throw error; }
     },
@@ -212,7 +353,34 @@ export function definePage(setup: (query: Query) => Bindings | void): void {
       try { emit(this, 'unload'); }
       finally { states.get(this)?.dispose(); }
     },
-  });
+    onPullDownRefresh(this: MiniInstance) { emit(this, 'pullDownRefresh'); },
+    onReachBottom(this: MiniInstance) { emit(this, 'reachBottom'); },
+    onAddToFavorites(this: MiniInstance, option: AddToFavoritesOption) {
+      return emitFirst(this, 'addToFavorites', () => ({}), option);
+    },
+    onResize(this: MiniInstance, option: ResizeOption) { emit(this, 'resize', option); },
+    onTabItemTap(this: MiniInstance, option: TabItemTapOption) { emit(this, 'tabItemTap', option); },
+    onSaveExitState(this: MiniInstance) {
+      return emitFirst(this, 'saveExitState', () => ({ data: undefined }));
+    },
+    onRouteDone(this: MiniInstance) { emit(this, 'routeDone'); },
+  };
+  if (config.listenPageScroll === true) {
+    definition.onPageScroll = function (this: MiniInstance, option: PageScrollOption) {
+      emit(this, 'pageScroll', option);
+    };
+  }
+  if (config.canShareToOthers === true) {
+    definition.onShareAppMessage = function (this: MiniInstance, option: ShareAppMessageOption) {
+      return emitFirst(this, 'shareAppMessage', () => ({}), option);
+    };
+  }
+  if (config.canShareToTimeline === true) {
+    definition.onShareTimeline = function (this: MiniInstance) {
+      return emitFirst(this, 'shareTimeline', () => ({}));
+    };
+  }
+  Page(definition);
 }
 
 type PropertyType = StringConstructor | NumberConstructor | BooleanConstructor | ArrayConstructor | ObjectConstructor | null;
@@ -228,6 +396,9 @@ export type ComponentProps<P> = { readonly [K in keyof P]: PropertyValue<P[K]> }
 export interface ComponentOptions<P extends Record<string, PropertyDeclaration>> extends RuntimeOptions {
   properties?: P;
   options?: Record<string, unknown>;
+  behaviors?: string[];
+  externalClasses?: string[];
+  relations?: Record<string, ComponentRelation>;
   /** Compiler-declared initial native data. */
   data?: Record<string, unknown>;
   setup: (props: ComponentProps<P>) => Bindings | void;
@@ -253,6 +424,9 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
     data: { ...options.data },
     properties: declarations,
     options: options.options,
+    ...(options.behaviors !== undefined ? { behaviors: options.behaviors } : {}),
+    ...(options.externalClasses !== undefined ? { externalClasses: options.externalClasses } : {}),
+    ...(options.relations !== undefined ? { relations: options.relations } : {}),
     // Scalar properties only need their top-level path; containers keep deep wildcards.
     observers: propertyNames.length ? Object.fromEntries(propertyNames.map(key =>
       [scalarProperties.has(key) ? key : `${key}.**`, observe])) : {},
@@ -303,14 +477,18 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
         catch (error) { states.get(this)?.dispose(); throw error; }
       },
       ready(this: MiniInstance) { emit(this, 'ready'); },
+      moved(this: MiniInstance) { emit(this, 'move'); },
       detached(this: MiniInstance) {
         try { emit(this, 'detached'); }
         finally { states.get(this)?.dispose(); }
       },
+      error(this: MiniInstance, error: unknown) { emit(this, 'error', error); },
     },
     pageLifetimes: {
       show(this: MiniInstance) { emit(this, 'show'); },
       hide(this: MiniInstance) { emit(this, 'hide'); },
+      resize(this: MiniInstance, option: ResizeOption) { emit(this, 'resize', option); },
+      routeDone(this: MiniInstance) { emit(this, 'routeDone'); },
     },
   });
 }

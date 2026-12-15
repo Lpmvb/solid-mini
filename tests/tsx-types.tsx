@@ -3,10 +3,13 @@ import { createList } from '../src/list.js';
 import type { MiniEvent } from '../src/runtime.js';
 import type { NativeAttributes } from 'solid-mini/jsx-runtime';
 import {
-  action, children, createContext, createMemo, createOptimistic, createOptimisticStore,
+  action, children, createContext, createGlobalContext, createMemo, createOptimistic, createOptimisticStore,
   createProjection, createStore, Errored, lazy, Loading, Match, merge, omit, Repeat, Reveal, Switch,
   createErrorBoundary, createLoadingBoundary, createRevealOrder,
-  type Component, type ComponentProps, type ParentComponent,
+  onAddToFavorites, onError, onMove, onPageScroll, onPullDownRefresh, onReachBottom,
+  onResize, onRouteDone, onSaveExitState, onShareAppMessage, onShareTimeline, onTabItemTap,
+  useGlobalContext, useHostContext,
+  type Component, type ComponentProps, type GlobalContext, type HostContext, type PageConfig, type ParentComponent,
 } from 'solid-mini';
 
 declare module 'solid-mini/jsx-runtime' {
@@ -90,3 +93,33 @@ const invalidLazy = <Async value="bad" />;
 const invalidOrder = <Reveal order="reverse" />;
 // @ts-expect-error Repeat children receive a number, not an accessor
 const invalidRepeat = <Repeat count={2}>{index => <text>{index()}</text>}</Repeat>;
+
+const SharedTheme: GlobalContext<string> = createGlobalContext('light');
+const pageSwitchConfig: PageConfig = { listenPageScroll: true, canShareToOthers: false, canShareToTimeline: true };
+export function RezorEnhancementTypes() {
+  const [theme] = createSignal('dark');
+  const readTheme = useGlobalContext(SharedTheme);
+  useGlobalContext(SharedTheme, theme);
+  useGlobalContext(SharedTheme, 'static');
+  const host: HostContext = useHostContext();
+  host.triggerEvent?.('done', { theme: readTheme(), config: pageSwitchConfig });
+  host.createSelectorQuery?.();
+  host.getPageId?.();
+  // @ts-expect-error HostContext intentionally excludes setData
+  const badSetData = host.setData;
+  // @ts-expect-error HostContext intentionally excludes groupSetData
+  const badGroupSetData = host.groupSetData;
+  onPullDownRefresh(() => {});
+  onReachBottom(() => {});
+  onPageScroll(opt => opt.scrollTop);
+  onShareAppMessage(opt => ({ title: opt.from, path: '/pages/home/index' }));
+  onShareTimeline(() => ({ title: 'timeline' }));
+  onAddToFavorites(opt => ({ title: opt.webviewUrl ?? '' }));
+  onResize(opt => opt.size.windowWidth);
+  onTabItemTap(opt => opt.pagePath);
+  onSaveExitState(() => ({ data: { ok: true } }));
+  onRouteDone(() => {});
+  onMove(() => {});
+  onError(err => err);
+  return <text>{readTheme()}{String(badSetData)}{String(badGroupSetData)}</text>;
+}

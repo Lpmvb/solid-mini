@@ -4,6 +4,7 @@ import { watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { buildPage, buildRuntime, runtimeConditions, runtimeModules } from './index.mjs';
+import { validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
 const manifestName = '.solid-mini-build.json';
@@ -69,6 +70,12 @@ function validate(config) {
     if (!Array.isArray(order) || new Set(order).size !== order.length || order.length !== pageNames.length
       || order.some(route => !known.has(route))) throw new Error('app.pages must list every declared page once');
     published = { ...app, pages: order };
+  }
+  for (const [route, entry] of Object.entries(pages)) {
+    validatePageSwitches(entry, `pages[${JSON.stringify(route)}]`);
+  }
+  for (const [route, entry] of Object.entries(components)) {
+    validateComponentNativeOptions(entry, `components[${JSON.stringify(route)}]`);
   }
   for (const [route, entry] of Object.entries({ ...pages, ...components })) {
     if (!entry || typeof entry.entry !== 'string') throw new Error(`Missing entry: ${route}`);

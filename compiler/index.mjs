@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extractPageSwitches, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -42,7 +43,7 @@ export class CompileError extends Error {
 
 /** Compile one module. Imported TSX modules are assembled by buildPage. */
 export function compileModule(source, { filename = 'page.tsx', sourcePath = filename, page = false, component = false,
-  allowSlots = component, nativeContext = component, nativeComponents = {}, componentOptions = '{}', nativeProperties = [] } = {}) {
+  allowSlots = component, nativeContext = component, nativeComponents = {}, componentOptions = '{}', pageOptions = '', nativeProperties = [] } = {}) {
   const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const fail = (node, message) => { throw new CompileError(file, node, message); };
   const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
@@ -1154,7 +1155,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     map.mappings = ';;' + map.mappings;
     map.sourcesContent = [source];
     const code = header + emitted.outputText.replace(/\/\/# sourceMappingURL=.*\n?$/, '')
-      + (page ? `\n__sm_mountPage(${defaultName});\n` : '')
+      + (page ? `\n__sm_mountPage(${defaultName}${pageOptions ? `, ${pageOptions}` : ''});\n` : '')
       + (component ? `\n__sm_mountComponent(${defaultName}, ${componentOptions}${nativeRoot ? `, ${JSON.stringify(nativeRoot)}, ${JSON.stringify({ data: nativeState, eager })}` : ''});\n` : '')
       + `\n//# sourceMappingURL=data:application/json;base64,${Buffer.from(JSON.stringify(map)).toString('base64')}\n`;
     if (!nativeRoot && (eager || Object.keys(nativeState).length)) fail(file, 'Internal error: native state requires a fixed root');
@@ -1182,8 +1183,8 @@ function optionsSource(value) {
   if ([String, Number, Boolean, Array, Object].includes(value)) return value.name;
   if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(optionsSource).join(',')}]`;
-  if (value && Object.getPrototypeOf(value) === Object.prototype) {
-    return `{${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}:${optionsSource(item)}`).join(',')}}`;
+  if (value && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
+    return `{${Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => `${JSON.stringify(key)}:${optionsSource(item)}`).join(',')}}`;
   }
   throw new TypeError('Component declarations accept JSON values and String/Number/Boolean/Array/Object constructors');
 }
@@ -1193,19 +1194,33 @@ export async function buildComponent(options) {
 }
 
 export async function buildPage({ entry, outdir, minify = false, development = false, observe = false, runtime,
-  kind = 'page', properties = {}, options = {}, config = {}, name = 'index' }) {
+  kind = 'page', properties = {}, options = {}, behaviors, externalClasses, relations,
+  listenPageScroll, canShareToOthers, canShareToTimeline, config = {}, name = 'index' }) {
   entry = await realpath(path.resolve(entry));
   outdir = path.resolve(outdir);
   if (path.extname(entry) !== '.tsx') throw new Error('The page entry must be a .tsx file');
   const modules = new Map();
   const conditions = runtimeConditions({ development, observe });
   if (!['page', 'component'].includes(kind)) throw new Error('Unknown build kind');
+  validatePageSwitches({ listenPageScroll, canShareToOthers, canShareToTimeline, config }, kind);
+  validateComponentNativeOptions({ behaviors, externalClasses, relations }, kind);
+  const { flags: pageFlags, jsonConfig } = extractPageSwitches(
+    { listenPageScroll, canShareToOthers, canShareToTimeline },
+    config,
+  );
   const vendor = runtime ?? { file: path.join(outdir, 'vendor/solid-mini.js'), inputs: [] };
   const runtimeFile = vendor.file;
   const runtimeImport = path.relative(outdir, runtimeFile).split(path.sep).join('/');
   const externalRuntime = runtimeImport.startsWith('.') ? runtimeImport : `./${runtimeImport}`;
-  const componentOptions = optionsSource({ properties, options });
-  const nativeComponents = config.usingComponents ?? {};
+  const pageOptions = kind === 'page' && Object.keys(pageFlags).length ? optionsSource(pageFlags) : '';
+  const componentOptions = optionsSource({
+    properties,
+    options,
+    ...(behaviors !== undefined ? { behaviors } : {}),
+    ...(externalClasses !== undefined ? { externalClasses } : {}),
+    ...(relations !== undefined ? { relations } : {}),
+  });
+  const nativeComponents = jsonConfig.usingComponents ?? {};
   if (Object.hasOwn(nativeComponents, recursiveTag)) throw new TypeError(`${recursiveTag} is reserved for generated code`);
   for (const [tag, target] of Object.entries(nativeComponents)) {
     if (!/^[a-z][a-z0-9]*-[a-z0-9-]+$/.test(tag) || typeof target !== 'string' || !target) {
@@ -1226,7 +1241,7 @@ export async function buildPage({ entry, outdir, minify = false, development = f
             sourcePath: args.path,
             page: args.path === entry && kind === 'page', component: args.path === entry && kind === 'component',
             allowSlots: kind === 'component', nativeContext: kind === 'component',
-            nativeComponents, componentOptions, nativeProperties: Object.keys(properties),
+            nativeComponents, componentOptions, pageOptions, nativeProperties: Object.keys(properties),
           });
           modules.set(args.path, compiled);
           return { contents: compiled.code, loader: 'ts', resolveDir: path.dirname(args.path) };
@@ -1284,7 +1299,7 @@ export async function buildPage({ entry, outdir, minify = false, development = f
     await rm(recursiveDirectory, { recursive: true, force: true });
   }
   await writeFile(path.join(outdir, `${name}.wxml`), wxml + '\n');
-  await writeFile(path.join(outdir, `${name}.json`), JSON.stringify({ ...config,
+  await writeFile(path.join(outdir, `${name}.json`), JSON.stringify({ ...jsonConfig,
     usingComponents: { ...nativeComponents, ...(dynamicTemplates ? { [recursiveTag]: `./${name}.recursive/index` } : {}) },
     ...(kind === 'component' ? { component: true } : {}) }, null, 2) + '\n');
   if (!runtime) Object.assign(vendor, await buildRuntime({ outfile: runtimeFile, minify, development, observe,

@@ -5,7 +5,7 @@ import { createBridge, type Channel } from './bridge.js';
 import { snapshot } from './json.js';
 import { isListState } from './list.js';
 export { bindVirtualWindow, visibleRange } from './window.js';
-import { captureHostScope, definePage, defineComponent, onAttached, onNativeProps, useInstance, type ComponentOptions, type ComponentProps, type PropertyDeclaration, type MiniEvent, type Query, type RuntimeOptions } from './runtime.js';
+import { captureHostScope, definePage, defineComponent, onAttached, onNativeProps, useInstance, type ComponentOptions, type ComponentProps, type PageConfig, type PropertyDeclaration, type MiniEvent, type Query, type RuntimeOptions } from './runtime.js';
 
 type Read<T = unknown> = () => T;
 type Handler = (event: MiniEvent) => unknown;
@@ -330,8 +330,14 @@ export function nativeProps(read: Read, keys: readonly string[]): Read<Record<st
   }, { lazy: true });
 }
 
-export function mountPage(component: (props: { query: Query }) => unknown, options: RuntimeOptions = {}): void {
-  definePage(query => render(() => component({ query }), options));
+export interface PageOptions extends RuntimeOptions, PageConfig {}
+
+export function mountPage(component: (props: { query: Query }) => unknown, options: PageOptions = {}): void {
+  const pageConfig: PageConfig = {};
+  if (options.listenPageScroll !== undefined) pageConfig.listenPageScroll = options.listenPageScroll;
+  if (options.canShareToOthers !== undefined) pageConfig.canShareToOthers = options.canShareToOthers;
+  if (options.canShareToTimeline !== undefined) pageConfig.canShareToTimeline = options.canShareToTimeline;
+  definePage(query => render(() => component({ query }), options), pageConfig);
 }
 
 export function mountComponent<P extends Record<string, PropertyDeclaration>>(

@@ -36,7 +36,7 @@ export default function Home() {
 
 组件只在挂载时执行；展示表达式持续订阅。不要在组件顶层解构响应式 `props`，在 JSX、accessor 或 memo 中读 `props.step`。函数组件共享页面宿主，但分别保留 Solid owner 和清理作用域；`Show` 删除分支时释放订阅、事件和该分支注册的页面 hooks，重建时初始化新的本地状态。Context 与多 children/Fragment 已有回归。不要把函数组件当成原生 `Component`：它没有独立 properties、样式隔离或 attached/detached。
 
-页面 hooks 从 `solid-mini` 导入，在组件执行时同步注册；它们跟随原生页面事件，动态挂载组件不会补发已发生的 onShow。Solid 2 资源清理可用 `onSettled(() => () => dispose())`，示例包含这一写法。
+页面与原生组件 hooks（`onLoad`/`onReady`/`onShow`/`onHide`/`onUnload`、`onPullDownRefresh`/`onReachBottom`/`onPageScroll`/`onShareAppMessage`/`onShareTimeline`/`onAddToFavorites`/`onResize`/`onTabItemTap`/`onSaveExitState`/`onRouteDone`、以及组件专用的 `onAttached`/`onDetached`/`onMove`/`onError`）从 `solid-mini` 导入，在组件执行时同步注册；动态挂载组件不会补发已发生的 `onShow`。其中 `onPageScroll`、`onShareAppMessage`、`onShareTimeline` 默认不挂载，需通过页面配置的 `listenPageScroll` / `canShareToOthers` / `canShareToTimeline` 按需开启；返回值类钩子取首个注册回调的返回值，未注册时回退微信默认值。Solid 2 资源清理可用 `onSettled(() => () => dispose())`，示例包含这一写法。
 
 类型配置使用 `jsx: "preserve"` 和 `jsxImportSource: "solid-mini"`，见 [tsconfig.tsx.json](../tsconfig.tsx.json)。`solid-mini/jsx-runtime` 只提供 JSX 类型；不能让 TypeScript 的自动 JSX 转换先生成 `jsx/jsxs` 调用。
 
@@ -100,7 +100,7 @@ await buildPage({
 | 逻辑组件 | 函数组件与成员表达式、getter props、spread、多 children、Fragment、Context、Show/For/Switch/Match/Repeat |
 | Solid 2 异步与状态 | Loading/Errored/Reveal、lazy、async memo/iterable、action、optimistic、projection；使用上游引擎 |
 | 列表 | 默认对象身份、显式 keyed 函数、位置模式；增删/重排/空态、嵌套路径与单行补丁 |
-| 原生组件 | 显式 usingComponents、properties、原生 triggerEvent、静态具名/默认 slot、原生生命周期、WXSS 隔离 |
+| 原生组件 | 显式 usingComponents、properties、behaviors/externalClasses/relations、useHostContext 安全宿主能力、跨原生组件 createGlobalContext/useGlobalContext、静态具名/默认 slot、完整原生生命周期、WXSS 隔离 |
 | 应用构建 | 多页与组件声明、app/page/component JSON、WXSS、原生 App 入口、单份共享引擎 |
 | 开发体验 | root 内内容 watch、编译失败保留产物、错误恢复、原始 TSX map、原文件行列诊断 |
 | 事件生命周期 | 每次挂载分配新 ID（原生组件的固定根直接使用槽位名）；卸载后旧 ID 无效，handler 保留原生 MiniEvent 参数 |
@@ -131,14 +131,14 @@ P1 列表保留现有行数据语义，传输已改为精确叶路径。后续�
 页面和原生组件源码都默认导出普通函数。原生边界由构建声明指定，业务不写 setup/defineComponent：
 
 ```tsx
-import { onAttached, useInstance } from 'solid-mini';
+import { onAttached, useHostContext } from 'solid-mini';
 
 export default function Counter(props: { value: number }) {
-  const instance = useInstance();
+  const host = useHostContext();
   onAttached(() => console.log('attached'));
   return <view>
     <slot name="heading" />
-    <button onTap={() => instance.triggerEvent?.('change', { value: props.value + 1 })}>
+    <button onTap={() => host.triggerEvent?.('change', { value: props.value + 1 })}>
       {props.value}
     </button>
     <slot />
@@ -156,19 +156,31 @@ await buildApp({
   outdir: 'miniprogram',
   app: { window: { navigationBarTitleText: 'Demo' } },
   pages: {
-    'pages/home/index': { entry: 'src/home.tsx', config: {
-      usingComponents: { 'native-counter': '/components/counter/index' },
-    } },
+    'pages/home/index': {
+      entry: 'src/home.tsx',
+      listenPageScroll: true,
+      canShareToOthers: true,
+      canShareToTimeline: false,
+      config: {
+        usingComponents: { 'native-counter': '/components/counter/index' },
+      },
+    },
     'pages/about/index': { entry: 'src/about.tsx' },
   },
   components: {
-    'components/counter/index': { entry: 'src/counter.tsx',
+    'components/counter/index': {
+      entry: 'src/counter.tsx',
       properties: { value: Number },
       options: { multipleSlots: true, styleIsolation: 'isolated' },
+      behaviors: ['wx://form-field'],
+      externalClasses: ['custom-class'],
+      relations: { '../group/index': { type: 'parent' } },
     },
   },
 });
 ```
+
+页面项中的 `listenPageScroll` / `canShareToOthers` / `canShareToTimeline`（默认均为 `false`）会编译到 `mountPage(...)` 的参数中而不会泄漏到页面 `.json`；组件项中的 `behaviors`（字符串数组）、`externalClasses`（字符串数组）与 `relations`（纯 JSON 对象）会在配置加载与构建阶段校验类型并透传至原生 `Component(...)`。业务代码建议通过 `useHostContext()` 访问绑定到宿主的安全原生方法（屏蔽 `setData` / `groupSetData`），跨原生组件共享响应式状态请使用 `createGlobalContext` / `useGlobalContext`。
 
 页面中的 `<native-counter value={count()} onChange={...}>` 必须同时有 usingComponents 和显式 JSX 类型扩展，参见 [native.d.ts](../examples/tsx-app/src/native.d.ts)。`NativeAttributes<Props>` 提供基础属性和 MiniEvent handler 类型，业务可进一步收窄 detail。未知标签不会因通配而被接受。`slot="heading"` 和 `<slot name="heading" />` 当前为静态名称；原生 multipleSlots/styleIsolation 的约定见 [微信组件文档](https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/wxml-wxss.html)。
 
