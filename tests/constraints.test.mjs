@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -25,10 +25,8 @@ test('runtime pins and package boundaries stay exact', () => {
   assert.equal(pkg.devDependencies.typescript, '7.0.2');
   assert.equal(pkg.dependencies['typescript-compiler'], 'npm:typescript@6.0.3');
   assert.equal(pkg.dependencies.esbuild, '0.28.2');
-  for (const name of ['@vue-mini/core', 'miniprogram-automator']) {
-    assert.equal(pkg.dependencies?.[name], undefined, name);
-    assert.equal(typeof pkg.devDependencies[name], 'string', name);
-  }
+  assert.equal(pkg.dependencies?.['@vue-mini/core'], undefined);
+  assert.equal(typeof pkg.devDependencies['@vue-mini/core'], 'string');
   for (const name of Object.keys(pkg.dependencies)) {
     assert.equal(/dom|react|vue/i.test(name), false, name);
   }
@@ -46,10 +44,6 @@ test('the public entry does not export experimental list prototypes', () => {
   for (const name of ['createBatchList', 'column-list', 'window-list', 'batch-list']) {
     assert.equal(entry.includes(name), false, name);
   }
-  const experimental = readdirSync(new URL('benchmarks/experimental', root));
-  assert.ok(experimental.includes('batch-list.mjs'));
-  assert.ok(experimental.includes('column-list.mjs'));
-  assert.ok(experimental.includes('window-list.mjs'));
 });
 
 test('the compiler parses with the TypeScript 6 alias, not the typecheck package', () => {

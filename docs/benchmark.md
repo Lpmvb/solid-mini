@@ -1,18 +1,27 @@
 # Solid Mini 与 Vue Mini 基准对比
 
-2026-10-13 在 Apple M2 / macOS arm64 / Node v24.21.0 运行生产构建。Solid Mini 0.1.0 使用 `@solidjs/signals@2.0.0-rc.14`，对照 `@vue-mini/core@1.2.16` / `@vue/reactivity@3.5.43` 以及上游风格的 Native 全列表更新。
+Node 逻辑层对比：生产构建，真实 JSON 编码/解析与模拟 `setData` callback，不含微信跨线程、WXML 渲染、真机、内存与完整首屏。对照 `@vue-mini/core@1.2.16` 与上游风格的 Native 全列表更新。
 
-本页数值保留所链接的历史测量，运行时与部分入口此后已改变。新复跑写入独立运行目录。`benchmark:compare` 比较两份显式给出的 Node 报告，不验证当前工作树性能；原默认的历史报告对已清理。
+历史跑批归档已清理；以下数值仅保留当时的测量结论，不代表当前源码的复测结果。复跑只写新的运行目录 `benchmarks/results/<kind>-runs/<run>/`（已加入 `.gitignore`，不进入版本库）。
 
-**优化后，12 个列表操作场景的 Node 中位数全部低于 Vue Mini。** 排除亚毫秒的清空操作，其余列表操作中，Vue 耗时约为 Solid 的 1.52–2.51 倍。标记切换仍略慢，没有所有场景都领先的结论；Node 数据也不能推导微信真机渲染速度。
+## 运行方式
 
-独立分段实测不修改此处的框架排名数据。
+```sh
+npm ci
+npm run benchmark:list
+npm run benchmark:tsx
+npm run benchmark:scaling
+```
 
-后续实验对比独立行投影、紧凑数值列与更强的 Native 基线，验证稀疏/密集更新的不同策略，并说明框架与业务的职责。实验仅支持固定列表；数值列改变视图数据契约，对应微信模板已另行验证，不能用实验数字替换本页同工作量 Node 排名。
+- `benchmark:list`：`benchmarks/run-list.mjs`，公开 `createList` / `bindList` 与 Native、Vue Mini、Solid Mini、Native 路径合并对照。
+- `benchmark:tsx`：`benchmarks/run-tsx.mjs`，Node VM 中 native / 公开绑定 / TSX 三组工作负载与应用产物体积。
+- `benchmark:scaling`：`benchmarks/compare-scaling.mjs`，Native / Vue Mini / Solid Mini / Native 单字段路径的扩展规模对比。
+
+每个入口在测量前后校验输入源码、adapter 与构建产物的 SHA-256。运行 id 不复用，结果目录不存在时才会写入。
 
 ## 扩展三方对比与原生路径基线
 
-另用 `npm run benchmark:scaling` 补测相同数据规模和计时口径，运行时、依赖、三方 adapter 与上述完整对比保持相同哈希。生产构建，每项 15 个样本；Node + JSON mock，单位 ms。
+生产构建，每项 15 个样本（3 个独立进程，各预热 3 轮、采样 5 轮，顺序轮转）；Node + JSON mock，单位 ms。
 
 | 场景 | Native 全列表 | Vue Mini | Solid Mini | Native 单字段路径 |
 |---|---:|---:|---:|---:|
@@ -24,66 +33,20 @@
 | 新增 100 × 10，后台 1000 | 4.408 | 42.842 | 20.029 | — |
 | 仅改标记，两份 5000 条 | 0.061 | 0.091 | 0.100 | — |
 
-正常更新中，Native、Vue、Solid 的调用次数和字节完全相同。Native 全列表组直接修改普通 JS 状态，并提交变化的顶层字段；标记操作只发标记。Solid 三个单项场景的中位数约为 Vue 的 38%–48%，仍为 Native 全列表的 3.59–4.73 倍。单项规模扩大时三方成本均随整列表处理增加；Native 没有订阅、通用数据校验和相等性比较等框架工作。
+正常更新中，Native、Vue、Solid 的调用次数和字节完全相同。Solid 单项修改走字段路径，字节可小于整表；Native 路径组只实现明确位置的单项修改（100/1000/5000 条分别发送 25/24/25 B，前三方为 10600/106772/537882 B），不是通用 diff 或已有运行时。
 
-Native 路径组只实现明确位置的单项修改，发送 `listData[0].amount`，不能当作已有 Solid 运行时、通用 diff 或所有操作的速度。100/1000/5000 条分别发送 25/24/25 B；前三方分别发送 10600/106772/537882 B。这为细粒度订阅和路径补丁提供目标；不承诺完整框架可以达到薄原生代码的耗时。
+扣住回调的 20 次单项修改（1000 条）：Native/Vue 各 20 次 setData、2135459 B、最多 20 个在途；Solid 2 次、213545 B、最多 1 个在途。按提交量与最终状态比较，不按人为延迟的时间排名。
 
-1000 条上扣回调的 20 次单项修改，Native/Vue 各 20 次 setData、2135459 B、最多 20 个在途；Solid 2 次、213545 B、最多 1 个在途；Native 路径 20 次、499 B、最多 20 个在途。这个实验按提交量与最终状态比较，不按人为延迟的时间排名。
+所有采样的 host 最终状态与仅重放 setData JSON 的独立 view 校验通过。亚毫秒差距受调度与 GC 影响，不能作普遍排名。
 
-所有 420 个采样的 host 最终状态与独立 view 重放校验通过：view 只重放真正发出的 setData JSON，避免 Native 原地修改 `this.data` 掩盖错误或漏发补丁。亚毫秒差距仍受调度和 GC 等影响。完整结果见 [scaling.md](../benchmarks/results/scaling.md) / scaling.json〔已清理〕；这些 Node 数据保留，新增微信结果独立保存。
+## 公开列表 API 的 Node 对比
 
-## Node 结果
+`npm run benchmark:list` 用相同场景和采样方法单独测量公开 `createList` / `bindList`。当时每格为中位数 `ms / UTF-8 字节 / setData 次数`，结论：稀疏行修改把补丁从 106772 B 降到 24 B；密集改全部、结构操作与初始化仍整表回退，成本高于 Native 整列表。全部为 Node 逻辑层数据。
 
-每场景 15 个样本，来自每框架 3 个独立进程，各预热 3 轮、采样 5 轮；顺序轮转。表内是中位数 ms，新增场景为整组操作累计值。
+## TSX 性能与体积
 
-本轮先重新运行优化前基线并保存原始数据和源码，再修改运行时并复测。工作负载、adapter、生产构建、依赖版本和计时规则完全一致，比较脚本验证这些文件的 SHA-256 和调用数/字节。测试时本次模拟器窗口已关闭；所有样本保留。第一次优化的复测也保留在 `benchmarks/results/first-optimization/`，此表对应最终快照复制优化后的完整复测。
-
-| 场景 | 优化前 Solid | 优化后 Solid | 本轮 Vue Mini |
-|---|---:|---:|---:|
-| 新增 100 × 10，无后台列表 | 40.085 | 17.704 | 41.535 |
-| 1000 条中改单项，无后台列表 | 6.058 | 2.729 | 6.606 |
-| 1000 条中改单项，后台 1000 条 | 11.197 | 2.749 | 6.910 |
-| 清空前台 1000 条，后台 1000 条 | 6.946 | 0.183 | 0.771 |
-| 新增 1000 × 5，后台 5000 条 | 316.171 | 55.269 | 132.629 |
-| 翻转标记，两份 5000 条列表 | 64.803 | 0.096 | 0.081 |
-
-完整 16 场景、Native 数字、setData 次数与 UTF-8 字节见 [完整实测表](../benchmarks/results/node.md)；每个原始样本、p10/p90、环境与源码 SHA-256 见 node.json〔已清理〕。[优化前后对比](../benchmarks/results/optimization.md) 保留全部场景与基线链接。12 个列表操作中有 11 个观测到 Solid p90 < Vue p10，这只是样本分位数，不能当作置信区间。表中小于毫秒的值受调度、GC 和计时噪声影响，不宜据微小差异作强结论。
-
-正常更新中，三种实现的 setData 次数和字节完全相同。例如 1000 条改单项都发送一次完整前台列表（106772 B），翻转标记都只发送 14 B。因此表中翻转标记的差异主要发生在提交前的逻辑层计算，并非传输更多数据。
-
-## 实际修改
-
-优化前用单个 `createEffect(() => readFrame(sources), ...)` 收集所有绑定；修改一个 scalar 也会重新遍历两份数组，再比较 JSON 快照。Vue Mini 对独立顶层 ref 的监听不需要为修改 `show2` 扫描列表。这解释了原型中的背景列表额外开销。
-
-本轮修改 [src/runtime.ts](../src/runtime.ts)：
-
-1. 每个 binding 使用独立 effect，只重算依赖变化的字段；没有共同依赖的后台列表不再重读。
-2. store 使用 RC.14 公开的 `deep()` 获取追踪式快照，依赖按可达记录收集，再做严格 JSON 校验和复制，减少逐叶属性的 proxy 读取/订阅。
-3. 数组用索引循环复制，对象在危险键校验后用普通对象复制，减少迭代器、回调及序列化开销。
-4. 统一队列通过 `onSettled` 合并同一 flush 的字段；保持单个在途 setData、最新快照合并、反向更新、卸载清理和重复 callback 防护。提交失败保留未确认字段，后续更新再尝试；单个 binding 报错不会阻塞其他有效字段。
-
-该轮测量针对 `{ data: accessors, methods }`，发送变化的顶层字段，没有引入路径 diff 或改 benchmark adapter。随后公开运行时新增 `lists` 声明与 `createList` / `bindList`，证据单独保存在公开列表报告；这里的旧数字不覆盖它们。TSX 编译器可随后复用这个桥接层。
-
-## 背压与体积
-
-100 条券上连续 20 次单项修改，每次允许响应式任务运行但先扣住原生回调：
-
-| 实现 | 最终调用数 | 总字节 | 最多在途 |
-|---|---:|---:|---:|
-| Native | 20 | 212000 | 20 |
-| Vue Mini | 20 | 212000 | 20 |
-| Solid Mini | 2 | 21200 | 1 |
-
-释放回调后最终数据均验证正确。它验证 Solid Mini 的合并/背压策略；没有用人为延迟的耗时给框架排名。见 原始压测数据〔已清理〕。
-
-同一生产打包配置及代表性 API 范围下，Solid Mini 为 53719 B / gzip 19747 B，Vue Mini 为 28997 B / gzip 9856 B。Solid 优化前为 51171 B / gzip 18888 B：引入深层快照与合并逻辑后，gzip 增加 859 B，体积仍大于 Vue。范围为 Page、Component、signal/ref、memo/computed、store/reactive、ready、cleanup，包含对应依赖；不是全量 API 或完整应用包大小。
+`npm run benchmark:tsx` 在 Node VM 中比较 native 手写路径、公开 `createList` + 原生 WXML 与 TSX `For` + 模板元数据，并统计应用产物与 gzip。计时含模块求值、初始化、编码与同步 mock callback，不代表微信 WXML 首屏或设备冷启动。
 
 ## 边界与验证
 
-Node 测试包含响应式调度、JSON 桥接和通用回调栅栏，未执行 WXML 树构建或渲染；列表翻转仅改标记，局部更新只创建一个组件。固定 fixture 的初始化、重置和最终状态校验在计时之外；新增的数据生成与 concat 在计时内。没有测试静态文章启动、TSX、内存或真机。
-
-微信项目使用同一 WXML/WXSS，并全局记录页面及子组件 setData，分别保存最后回调耗时和含静默栅栏的耗时。它比上游逐实例回调口径不同，因此不会将本次数字与 [上游历史真机结果](../benchmarks/upstream.md) 拼成倍率。
-
-微信自动化现已恢复：SDK 的 Page.* RPC 在本机超时，公开 MiniProgram.evaluate/App.callFunction 与原生 SelectorQuery 可以完成实际页面读写和节点校验。最小 Native 控制项目通过；独立九组 renderer runner 通过 264 次模型/节点检查，采集 75 次更新并完成 10 次真实鼠标点击。单独的 [微信渲染报告](../benchmarks/results/wechat-render/README.md) 包含实际 callback 时间、调用数、字节、截图、两轮记录和控制台审计；上述表格仍全部是 Node 数据。每格 3 个微信样本不足以支持强排名，也没有真机结果。
-
-`npm run check` 的 45 个测试、示例类型检查与实际产物 VM 检查通过；同一测试集在 Solid 生产构建下也通过。除原有的 25 项运行时回归（大背景绑定不重读、独立字段合并及反向更新、JSON 相等去重、失败提交字段保留、迟到失败 callback、嵌套 getter/store 及危险值拒绝）外，新增 20 项声明列表测试覆盖行订阅、字段路径补丁、结构覆盖与清理。声明列表的独立 Node 对比见 [公开列表 API](../benchmarks/results/public-list.md)。`npm run benchmark:verify` 校验 fixture 操作、16 个场景最终状态、相同正常更新 payload 及延迟回调状态通过；`npm run benchmark:compare` 的环境/哈希/计时口径检查通过。复跑方式见 [benchmarks/README.md](../benchmarks/README.md)。
+Node 测试包含响应式调度、JSON 桥接和通用回调栅栏，未执行 WXML 树构建或渲染；固定 fixture 的初始化、重置和最终状态校验在计时之外，数据生成与 concat 在计时内。`npm run check` 覆盖运行时、列表、TSX 与示例构建回归。

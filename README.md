@@ -19,7 +19,7 @@ npm run check
 
 示例包含计数器、派生值、页面 hooks、组件 properties 更新、嵌套 store 和声明列表（`createList`）。
 
-复杂 TSX 示例见 [点滴项目工作台](examples/tsx-workbench/README.md)：任务编辑/筛选、递归子任务、Context、原生组件与插槽、异步竞态和跨页会话。运行 `npm run build:tsx-workbench` 后导入 `examples/tsx-workbench/`；[功能验收报告](benchmarks/results/tsx-workbench.md) 区分自动测试与真实输入缺口。
+复杂 TSX 示例见 [点滴项目工作台](examples/tsx-workbench/README.md)：任务编辑/筛选、递归子任务、Context、原生组件与插槽、异步竞态和跨页会话。运行 `npm run build:tsx-workbench` 后导入 `examples/tsx-workbench/`；自动测试与真实输入缺口分别记录。
 
 Solid 2 新能力可运行 [交互实验室](examples/solid2-lab/README.md)：异步加载与错误重试、乐观提交与回滚、列表身份、Reveal顺序和lazy报告。运行 `npm run build:solid2-lab` 后导入 `examples/solid2-lab/`，不需要后端。已有证据是编译产物交互回归。模拟器和真机的后续验收排期已结束。
 
@@ -169,7 +169,7 @@ setCount(n => n + 1);
 
 普通 `data` 绑定按顶层 binding 比较 JSON 快照，只发送变化的字段；声明的列表在此之上做行级字段路径补丁（`items[2].text`）。两条路径共用同一个桥接队列，同一 Solid flush 中变化的 binding 与列表合并提交。一次最多保留一个进行中的 `setData`，等待 callback 时为各变化字段保留最新快照，包括恢复原值的更新。卸载会丢弃待发送状态，迟到 callback 不会继续发送。
 
-同页多个组件在自然 settle 后有待发送数据时，支持 `groupSetData` / `getPageId` 的宿主共享原生绘制批次。每个组件仍独立提交、确认和背压；能力缺失时分别提交，不推进 Solid 全局队列。组件首帧仍局部初始化。[混合安装定位与修复](benchmarks/results/component-install-fix.md) 包含同构建开关对照、正式模拟器复测和兼容边界。
+同页多个组件在自然 settle 后有待发送数据时，支持 `groupSetData` / `getPageId` 的宿主共享原生绘制批次。每个组件仍独立提交、确认和背压；能力缺失时分别提交，不推进 Solid 全局队列。组件首帧仍局部初始化。
 
 单个 binding 的数据错误进入 `onError`，其他有效 binding 仍能更新。原生提交失败后保留未确认字段，等后续更新再尝试；不会立即循环重试。重复 callback 或抛错提交的迟到 callback 不会确认后续请求。
 
@@ -187,27 +187,19 @@ setCount(n => n + 1);
 4. 无 DOM、无原生 queueMicrotask 的 VM 冒烟测试，加载实际 CommonJS 产物并操作页面、组件和声明列表。
 5. TSX 示例与 JSX 正负类型用例检查，生成 JS/WXML/JSON；TSX 回归加载实际生成产物，在无 DOM 的 VM 中运行。
 
-**微信 benchmark 的功能渲染和真实点击验证通过，稳定性尚未验收。** 两轮九组各通过 264 次模型/实际 WXML 节点检查、75 次更新；10 次鼠标点击验证选中、取消和失效券不可选。覆盖金额 properties 更新、条件挂载、页面重开及原生 callback 完成。首轮有控制台错误；复跑抽查没有新增错误，但采样完成后工具 AppService 非正常退出并重载，原因未定位。详见 [渲染报告](benchmarks/results/wechat-render/README.md)。环境为 Stable 2.01.2510290 / 基础库 3.16.2，未做真机或多基础库验收；共享模板仍有金额与日期重叠的排版问题。这轮验证针对当时的生产运行时和两个固定形状实验 adapter。
-
-**公开声明列表 API 另有独立模拟器验证。** `native` 全量对照与 `solid-list` 两页逐步对照业务模型、查询真实 WXML 节点，并逐字记录每次页面级 `setData` 的 key：12 行夹具的单项更新是 `listData[0].amount` / 25 B，1000 行单项更新 17 (17–18) ms / 24 B，对 native 整列表 80 (67–132) ms / 106772 B；1000 行改全部 99 (85–108) ms / 25639 B（1000 条行路径、1 次提交），慢于 native 的 84 (67–88) ms。每格 3 个样本，只覆盖模拟器，详见 [模拟器报告](benchmarks/results/wechat-list/README.md)。
+微信模拟器与设备实验室脚本及其历史归档已移除，Node 基准保留 3 个入口，见下方对比与 [docs/benchmark.md](docs/benchmark.md)。
 
 ## 与 Vue Mini 的性能对比
 
-已实现 Native / Vue Mini / Solid Mini 同场景 benchmark，包含双列表、深层更新、局部组件和背压验证。归档优化后的 12 个列表操作场景中，Solid Mini 的 Node 中位数均低于同轮 Vue Mini；标记切换仍略慢。新增 [微信模拟器实测](benchmarks/results/wechat-render/README.md) 单独记录端到端 callback 时间，每场景 3 个样本，不能把 Node 优势直接推广为微信或真机排名。见 [对比结论](docs/benchmark.md)、[优化前后](benchmarks/results/optimization.md)、[完整实测表](benchmarks/results/node.md) 与 [复跑方法](benchmarks/README.md)。
+已实现 Native / Vue Mini / Solid Mini 同场景 Node benchmark，包含双列表、深层更新、局部组件和背压验证。归档优化后的 12 个列表操作场景中，Solid Mini 的 Node 中位数均低于同轮 Vue Mini；标记切换仍略慢。Node 数据不能推广为微信或真机排名。见 [对比结论与复跑方法](docs/benchmark.md)：`npm run benchmark:list`、`npm run benchmark:tsx`、`npm run benchmark:scaling`。
 
-本页表格保留所链接测量的原始数值。复跑另开运行目录；`npm run benchmark:audit` 可核对输入覆盖与漂移，哈希匹配也不等于重新测量。
-
-后续优化从局部变化的必要工作量出发，独立测量订阅/快照、复制、编码与模拟传输，可用 `npm run benchmark:profile` 复跑。
-
-补测的 [扩展三方对比](benchmarks/results/scaling.md) 包含 100/1000/5000 条单项修改及原生路径补丁参照，使用 `npm run benchmark:scaling` 复跑。路径组仅实现明确位置的单项修改，与三方整列表策略分开记录。
-
-进一步的独立实验对比行投影、独立行状态、数值列和具有合并能力的原生基线，并说明哪些优化可由框架封装、哪些需要业务约定。885 个 Node 采样通过最终状态与补丁重放校验；数值列对应微信模板已补齐并验证。这些实验自身仍只支持固定列表，不作为公开 API；不能据此宣称全面超过 Vue Mini 或最佳原生。复跑：`npm run benchmark:projection:verify`、`npm run benchmark:projection`、`npm run benchmark:render`。
+后续优化从局部变化的必要工作量出发，独立测量订阅/快照、复制、编码与模拟传输。
 
 其中固定列表的行投影已经收进公开运行时，成为 `createList` / `bindList`：业务声明 key 与展示字段，框架维护行订阅、字段路径补丁、确认缓存、结构回退与清理。紧凑数值列和密集批量入口仍属实验，不进入公开 API。TSX 已接通公开逐行投影，不接入实验列投影和窗口化。
 
 ## 声明列表 API 的 Node 对比
 
-[public-list.md](benchmarks/results/public-list.md)（`npm run benchmark:list`）用与前述三方对比相同的场景和采样方法，单独测量公开 API。每格为中位数 `ms / UTF-8 字节 / setData 次数`：
+`npm run benchmark:list` 用与前述三方对比相同的场景和采样方法，单独测量公开 API（历史跑批数值已清理，下表为当时结果）。每格为中位数 `ms / UTF-8 字节 / setData 次数`：
 
 | 场景 | Native 整列表 | Vue Mini | Solid 通用 data（归档） | `solid-list` | Native 路径合并 |
 |---|---:|---:|---:|---:|---:|
@@ -224,7 +216,7 @@ setCount(n => n + 1);
 
 初始化列表并安装订阅的中位数（含 JSON mock 和调度栅栏，不是冷启动）：1000 行为 Native 0.784 / Vue 8.283 / Solid 2.976 / `solid-list` 5.367 / Native 路径合并 0.798；5000 行为 3.905 / 43.303 / 16.598 / 33.878 / 4.022。
 
-结论要分场景读：稀疏行修改把补丁从 106772 B 降到 24 B，100/1000/5000 行的 `solid-list` 都快于同轮 Native 整列表、Vue Mini 和 Solid 通用 data；Native 路径合并参照仍更快（分别为 0.021/0.028/0.054 ms，对 `solid-list` 的 0.049/0.095/0.149 ms）。密集改全部、结构操作和初始化仍是 Native 整列表更快，`solid-list` 在 1000 行改全部时 10.593 ms，慢于 Native 的 0.752 ms。原因是声明列表保留行对象视图契约，密集更新仍要运行每一行的 effect 并读取每个声明字段；紧凑数值列和跳过逐行计算的批量入口尚未进入公开运行时。这些数字全部来自 Node 逻辑层、真实 JSON 编码解析和模拟 callback，不含微信跨线程、WXML 渲染、真机、内存与完整首屏。同一 API 已在 [微信模拟器](benchmarks/results/wechat-list/README.md) 独立复核：补丁形态与上表一致（1000 行改单项 24 B、改全部 25639 B 且为 1 次提交），1000 行改单项中位数 17 ms，改全部 99 ms 慢于 native 84 ms；真机仍未测。
+结论要分场景读：稀疏行修改把补丁从 106772 B 降到 24 B，100/1000/5000 行的 `solid-list` 都快于同轮 Native 整列表、Vue Mini 和 Solid 通用 data；Native 路径合并参照仍更快（分别为 0.021/0.028/0.054 ms，对 `solid-list` 的 0.049/0.095/0.149 ms）。密集改全部、结构操作和初始化仍是 Native 整列表更快，`solid-list` 在 1000 行改全部时 10.593 ms，慢于 Native 的 0.752 ms。原因是声明列表保留行对象视图契约，密集更新仍要运行每一行的 effect 并读取每个声明字段；紧凑数值列和跳过逐行计算的批量入口尚未进入公开运行时。这些数字全部来自 Node 逻辑层、真实 JSON 编码解析和模拟 callback，不含微信跨线程、WXML 渲染、真机、内存与完整首屏。
 
 ## Solid 风格 TSX
 
@@ -248,4 +240,4 @@ export default function Counter() {
 
 多页面与原生组件运行 `npm run build:tsx-app` 后导入 [examples/tsx-app/](examples/tsx-app/README.md)，`npm run dev:tsx-app` 持续重建。原生组件仍默认导出函数，通过配置声明 properties/usingComponents，支持 triggerEvent、具名/默认 slot、生命周期与样式隔离；全应用共用一个 vendor。支持 development / observe 诊断构建、watch 与原始 TSX source map。分包和自动 HMR 不做；包仍未发布。
 
-历史 [TSX 模拟器测量](benchmarks/results/wechat-tsx-performance-runs/2026-10-14T10-01-06-163Z-9002efe4/README.md) 中，1000 行首次安装到 callback 为 124 ms、91628 B、1 次提交，单行更新 26 ms / 104 B；公开绑定对照为 54 ms、22790 B，单行更新 14 ms / 25 B。后续已有[安卓性能与内存报告](benchmarks/results/tsx-workbench-android-performance.md)。这些历史测量没有全面达到原生性能，也不能改写成后来的版本。正式复测的排期已结束。
+历史模拟器与安卓测量中，TSX 没有全面达到原生性能，也不能改写成后来的版本。Node VM 对比可用 `npm run benchmark:tsx` 复跑；正式复测的排期已结束。
