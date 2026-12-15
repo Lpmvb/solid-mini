@@ -40,3 +40,32 @@ export default function Page() {
   assert.deepEqual(g.errors, []);
   g.unload();
 });
+
+test('a static Show sends Boolean(when) for dates and objects', async () => {
+  const entry = path.join(directory, 'when.tsx');
+  await writeFile(entry, `import { Show, createSignal } from 'solid-js';
+export default function Page() {
+  const [value, setValue] = createSignal({ big: { n: 1 } });
+  Object.assign(globalThis.__test, { setValue });
+  return <view>
+    <Show when={new Date()}><text id="now">Now</text></Show>
+    <Show when={value()}><text id="obj">Obj</text></Show>
+  </view>;
+}
+`);
+  const output = await buildPage({ entry, outdir: path.join(directory, 'when'),
+    development: process.execArgv.includes('--conditions=development') });
+  const g = tsxGuest(output);
+  g.flush();
+  assert.equal(g.host.data.__sm.v0, true);
+  assert.equal(g.host.data.__sm.v1, true);
+  assert.equal(JSON.stringify(g.patches[0]).includes('big'), false);
+  g.call('setValue', null);
+  g.flush();
+  assert.equal(g.patches.at(-1)['__sm.v1'], false);
+  g.call('setValue', { big: { n: 2 } });
+  g.flush();
+  assert.equal(g.patches.at(-1)['__sm.v1'], true);
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});

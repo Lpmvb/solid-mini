@@ -1,7 +1,7 @@
 import { notifyObservers } from './native-observers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bindList, createList, createStore, createSignal, definePage, defineComponent, flush } from '../dist/index.js';
+import { bindList, createList, createStore, createSignal, definePage, defineComponent, flush, createRoot, createMemo } from '../dist/index.js';
 
 let definition;
 globalThis.Page = value => { definition = value; };
@@ -313,6 +313,71 @@ test('unmount cancels row subscriptions and old callbacks across reopen of same 
   previous.update(1, { amount: 99 }); flush();
   p.release(); assert.deepEqual(p.view.items, [fixture()[0], { ...fixture()[1], amount: 21 }]);
   p.unload();
+});
+
+test('nested list updates apply every field of both rows', () => {
+  const list = createList(fixture(), options);
+  list.update(1, row => {
+    list.update(2, { amount: 20, label: 'BB' });
+    return { amount: row.amount + 1, label: 'AA' };
+  });
+  assert.equal(list.peekRows()[0].amount, 11);
+  assert.equal(list.peekRows()[0].label, 'AA');
+  assert.equal(list.peekRows()[1].amount, 20);
+  assert.equal(list.peekRows()[1].label, 'BB');
+  const again = createList(fixture(), options);
+  const patch = {};
+  Object.defineProperty(patch, 'label', { enumerable: true, get() { return 'AA'; } });
+  Object.defineProperty(patch, 'amount', {
+    enumerable: true,
+    get() { again.update(2, { amount: 20, label: 'BB' }); return 11; },
+  });
+  again.update(1, patch);
+  assert.equal(again.peekRows()[0].amount, 11);
+  assert.equal(again.peekRows()[0].label, 'AA');
+  assert.equal(again.peekRows()[1].amount, 20);
+  assert.equal(again.peekRows()[1].label, 'BB');
+});
+
+test('change cursors are independent and idle lists do not queue index growth', () => {
+  const list = createList(fixture(), options);
+  for (let i = 0; i < 1000; i++) list.update(1, { amount: i });
+  const first = list.subscribeChanges();
+  const second = list.subscribeChanges();
+  assert.equal(first(), null);
+  assert.equal(second(), null);
+  list.update(2, { amount: 21 });
+  assert.deepEqual(first(), [1]);
+  assert.deepEqual(second(), [1]);
+  assert.equal(list.takeChanges(), null);
+  list.update(2, { amount: 22 });
+  assert.deepEqual(list.takeChanges(), [1]);
+});
+
+test('rows keep one reference for untracked and tracked reads and a mistaken write cannot reach the mirror', () => {
+  let list, untracked;
+  createRoot(() => {
+    list = createList(fixture(), options);
+    untracked = list.rows()[0];
+    const tracked = createMemo(() => list.rows()[0])();
+    assert.equal(tracked, untracked);
+    assert.notEqual(untracked, list.committedRows()[0]);
+  });
+  untracked.amount = 999;
+  assert.equal(list.rows()[0].amount, 10);
+  assert.equal(list.peekRows()[0].amount, 10);
+  list.update(1, { amount: 11, label: 'Z' });
+  assert.equal(list.committedRows()[0].amount, 10);
+  assert.equal(list.rows()[0].label, 'A');
+  assert.equal(list.peekRows()[0].amount, 11);
+  flush();
+  assert.equal(list.committedRows()[0].amount, 11);
+  assert.equal(list.rows()[0].label, 'Z');
+  assert.equal(list.rows()[0], untracked);
+  assert.throws(() => list.update(1, row => { row.amount = 5; return { amount: 7 }; }), /readonly/);
+  flush();
+  assert.equal(list.rows()[0].amount, 11);
+  assert.equal(list.peekRows()[0].amount, 11);
 });
 
 test('unmount before initial flush emits nothing', () => {

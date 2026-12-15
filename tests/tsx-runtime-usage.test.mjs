@@ -19,6 +19,10 @@ test('runtime usage follows resolved symbols and keeps an escaping or computed n
   assert.deepEqual(await read('var s = helper(require("./vendor.js")); s["Show"];'), ['Show', 'flush']);
   assert.equal(await read('var s = helper(require("./vendor.js")); consume(s);'), undefined);
   assert.equal(await read('var s = require("./vendor.js"); s[key];'), undefined);
+  assert.deepEqual(await read('var s = require("./vendor.js"); s.createSignal(); function inner() { function s() { return s.nope(); } return s; }'), ['createSignal', 'flush']);
+  assert.deepEqual(await read('var s = require("./vendor.js"); s.createSignal(); { class s { method() { return s.nope; } } }'), ['createSignal', 'flush']);
+  assert.deepEqual(await read('var s = require("./vendor.js"); s.createSignal(); for (const s of []) s.nope();'), ['createSignal', 'flush']);
+  assert.deepEqual(await read('var s = require("./vendor.js"); s.createSignal(); for (const { s } of []) s.nope();'), ['createSignal', 'flush']);
 });
 
 test('subPackages keep the main page in app.pages and the rest under the package root', async () => {

@@ -36,9 +36,11 @@ const nativeMethods = ['createSelectorQuery', 'createIntersectionObserver', 'cre
 
 function applyPatch(data, patch) {
   for (const [key, value] of Object.entries(patch)) {
-    if (key === 'listData[0].amount') {
-      assert(data.listData[0], 'Path must resolve to an existing item');
-      data.listData[0].amount = value;
+    const field = /^listData\[(\d+)\]\.(\w+)$/.exec(key);
+    if (field) {
+      const row = data.listData[Number(field[1])];
+      assert(row, 'Path must resolve to an existing item');
+      row[field[2]] = value;
     } else {
       assert(['listData', 'listData2', 'show2'].includes(key), `Unexpected patch: ${key}`);
       data[key] = value;
@@ -146,7 +148,8 @@ if (process.argv[2] === '--worker') {
     const { native, vue, solid } = result.frameworks;
     if (!scenario.hold) {
       assert.equal(vue.calls, native.calls); assert.equal(solid.calls, native.calls);
-      assert.equal(vue.bytes, native.bytes); assert.equal(solid.bytes, native.bytes);
+      assert.equal(vue.bytes, native.bytes);
+      // Store field edits stay paths. Native and Vue still send the whole list.
       result.vueToSolidMs = vue.medianMs / solid.medianMs;
       result.solidToNativeMs = solid.medianMs / native.medianMs;
     } else {
@@ -176,9 +179,11 @@ if (process.argv[2] === '--worker') {
     const f = row.frameworks;
     report += `| ${row.label} | ${f.native.medianMs.toFixed(3)} | ${f.vue.medianMs.toFixed(3)} | ${f.solid.medianMs.toFixed(3)} | ${f['native-path'] ? f['native-path'].medianMs.toFixed(3) : '—'} | ${row.vueToSolidMs.toFixed(2)}× | ${row.solidToNativeMs.toFixed(2)}× |\n`;
   }
-  report += '\n前三种实现每个正常场景的 setData 次数和字节完全相同。原生路径组明确知道修改位置，是另一种传输策略，不能与前三种的框架开销混算。它只实现单项修改，没有通用 diff 或列表重排逻辑。\n\n';
-  report += '| 单项修改 | 三方整列表字节（每次） | 原生路径字节（每次） |\n|---|---:|---:|\n';
-  for (const row of summary.filter(r => r.id.startsWith('one'))) report += `| ${row.label} | ${row.frameworks.native.bytes} | ${row.frameworks['native-path'].bytes} |\n`;
+  report += '\nVue 与原生每次 setData 的次数和字节相同。Solid 的字段修改走路径，所以字节可以小于整表。原生路径组明确知道修改位置，是另一种传输策略。它只实现单项修改，没有通用 diff 或列表重排逻辑。\n\n';
+  report += '| 单项修改 | 原生 / Vue 整表字节 | Solid 字节 | 原生路径字节 |\n|---|---:|---:|---:|\n';
+  for (const row of summary.filter(r => r.id.startsWith('one'))) {
+    report += `| ${row.label} | ${row.frameworks.native.bytes} | ${row.frameworks.solid.bytes} | ${row.frameworks['native-path'].bytes} |\n`;
+  }
   report += '\n## 暂扣回调的 20 次修改（1000 条）\n\n不按人为延迟回调的时间排名。\n\n| 实现 | 最终 setData 次数 | 总字节 | 最多在途 | 最终 host / 独立 view 校验 |\n|---|---:|---:|---:|---|\n';
   const held = summary.find(r => r.heldCallbacks);
   for (const framework of frameworks) {

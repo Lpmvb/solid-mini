@@ -216,7 +216,19 @@ export async function watchApp(configuration, { interval = 250, onBuild = () => 
   await tick(true);
   const timer = setInterval(() => { void tick(); }, interval);
   let watcher;
-  try { watcher = watch(root, { recursive: true }, () => { void tick(); }); }
+  const ignored = new Set(['node_modules', '.git', '.agents']);
+  try {
+    watcher = watch(root, { recursive: true }, (_event, filename) => {
+      if (filename) {
+        const relative = filename.toString();
+        const top = relative.split(path.sep)[0];
+        if (ignored.has(top) || top.startsWith('.solid-mini-build-')) return;
+        const outdir = path.resolve(root, current.outdir ?? 'miniprogram');
+        if (inside(outdir, path.resolve(root, relative))) return;
+      }
+      void tick();
+    });
+  }
   catch { watcher = undefined; }
   return { async close() { closed = true; clearInterval(timer); watcher?.close(); await running; } };
 }

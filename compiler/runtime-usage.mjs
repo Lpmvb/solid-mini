@@ -21,9 +21,14 @@ function bindsName(name, node) {
   if (!node) return false;
   if (ts.isIdentifier(node)) return node.text === name;
   if (ts.isObjectBindingPattern(node) || ts.isArrayBindingPattern(node)) {
-    return node.elements.some(element => ts.isBindingElement(element) && bindsName(name, element.propertyName ? element.name : element.name));
+    return node.elements.some(element => ts.isBindingElement(element) && bindsName(name, element.name));
   }
   return false;
+}
+
+function initializerBindings(initializer, name) {
+  if (!initializer || !ts.isVariableDeclarationList(initializer)) return;
+  for (const declaration of initializer.declarations) if (bindsName(name, declaration.name)) return declaration.name;
 }
 
 function resolveBinding(ident) {
@@ -32,13 +37,21 @@ function resolveBinding(ident) {
   while (scope) {
     if (ts.isFunctionLike(scope)) {
       for (const param of scope.parameters) if (bindsName(name, param.name)) return param.name;
+      if (ts.isFunctionDeclaration(scope) && scope.name && scope.name.text === name) return scope.name;
     }
+    if (ts.isClassDeclaration(scope) && scope.name && scope.name.text === name) return scope.name;
     if (ts.isCatchClause(scope) && scope.variableDeclaration && bindsName(name, scope.variableDeclaration.name)) {
       return scope.variableDeclaration.name;
+    }
+    if (ts.isForStatement(scope) || ts.isForInStatement(scope) || ts.isForOfStatement(scope)) {
+      const bound = initializerBindings(scope.initializer, name);
+      if (bound) return bound;
     }
     const statements = statementsOf(scope);
     if (statements) {
       for (const statement of statements) {
+        if (ts.isFunctionDeclaration(statement) && statement.name && statement.name.text === name) return statement.name;
+        if (ts.isClassDeclaration(statement) && statement.name && statement.name.text === name) return statement.name;
         if (!ts.isVariableStatement(statement)) continue;
         for (const declaration of statement.declarationList.declarations) {
           if (bindsName(name, declaration.name) && declaration.name !== ident) return declaration.name;

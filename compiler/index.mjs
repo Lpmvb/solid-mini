@@ -513,12 +513,16 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         if (!ts.isJsxElement(body) && !ts.isJsxSelfClosingElement(body)) return;
         const fields = [];
         const fieldAt = new Map();
-        const fieldOf = expr => {
+        const textFields = new Set();
+        const attrFields = new Set();
+        const fieldOf = (expr, kind) => {
           if (!expr || !ts.isPropertyAccessExpression(expr) || expr.questionDotToken
             || !ts.isIdentifier(expr.expression) || expr.expression.text !== param) return;
           const name = expr.name.text;
           if (!/^[A-Za-z_$][\w$]*$/.test(name) || ['__proto__', 'prototype', 'constructor'].includes(name)) return;
           if (!fieldAt.has(name)) { fieldAt.set(name, fields.length); fields.push(name); }
+          if (kind === 'text') textFields.add(name);
+          else attrFields.add(name);
           return fieldAt.get(name);
         };
         const emitTuple = child => {
@@ -529,9 +533,9 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           }
           if (ts.isJsxExpression(child)) {
             if (!child.expression) return '';
-            const index = fieldOf(child.expression);
+            const index = fieldOf(child.expression, 'text');
             if (index === undefined) return;
-            return `{{__smc${index}}}`;
+            return `{{__smt${index}}}`;
           }
           if (!ts.isJsxElement(child) && !ts.isJsxSelfClosingElement(child)) return;
           const childOpening = ts.isJsxElement(child) ? child.openingElement : child;
@@ -548,7 +552,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               attrs.push(`${key}="${xml(value)}"`);
             } else {
               const source = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
-              const index = fieldOf(source);
+              const index = fieldOf(source, 'attr');
               if (index === undefined) return;
               attrs.push(`${key}="{{__smc${index}}}"`);
             }
@@ -561,7 +565,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         const markup = emitTuple(body);
         if (!markup || !fields.length) return;
         const keyName = fieldAt.has('id') ? 'id' : fields[0];
-        return { each, param, keyName, fields, markup };
+        return { each, param, keyName, fields, markup, textFields, attrFields, uniqueKey: fieldAt.has('id') };
       }
       /** `<Show>` whose branches are literal native trees is wx:if / wx:else. No template dispatch. */
       function staticMarkup(node) {
@@ -611,7 +615,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         const parts = meaningfulChildren(node).map(staticMarkup);
         if (!parts.length || parts.some(part => !part)) return;
         const slot = `v${bindings.length}`;
-        bindings.push([slot, arrow(expression(when))]);
+        bindings.push([slot, arrow(f.createCallExpression(id('Boolean'), undefined, [expression(when)]))]);
         const truth = `<block wx:if="{{${slot}}}">${parts.join('')}</block>`;
         return fallback === undefined ? truth : `${truth}<block wx:else>${fallback}</block>`;
       }
@@ -719,10 +723,10 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         const arrowToken = f.createToken(ts.SyntaxKind.EqualsGreaterThanToken);
         const fn = body => f.createArrowFunction(undefined, undefined, [], undefined, arrowToken, body);
         const readItems = fn(listSource
-          ? f.createCallExpression(f.createPropertyAccessExpression(expression(listSource), 'peekRows'), undefined, [])
+          ? f.createCallExpression(id('__sm_listRows'), undefined, [expression(listSource)])
           : expression(each));
         const readChanges = listSource
-          ? fn(f.createCallExpression(f.createPropertyAccessExpression(expression(listSource), 'takeChanges'), undefined, []))
+          ? f.createCallExpression(id('__sm_listChanges'), undefined, [expression(listSource)])
           : id('undefined');
         propDeclarations.push(f.createVariableStatement(undefined, f.createVariableDeclarationList([
           f.createVariableDeclaration(f.createArrayBindingPattern([
@@ -817,7 +821,20 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
             const base = bindings.length;
             const slots = ordered.map((_, index) => `v${base + index}`);
             const fieldColumn = new Map(tuples.fields.map((name, index) => [index, ordered.indexOf(name)]));
-            const markup = tuples.markup.replace(/__smc(\d+)/g, (_, index) => `${slots[fieldColumn.get(Number(index))]}[index]`);
+            const columnSlot = source => slots[fieldColumn.get(Number(source))];
+            const markup = tuples.markup
+              .replace(/__smt(\d+)/g, (_, index) => {
+                const name = tuples.fields[Number(index)];
+                const slot = columnSlot(index);
+                return tuples.attrFields.has(name)
+                  ? `(${slot}[index] === true || ${slot}[index] === false || ${slot}[index] == null ? '' : ${slot}[index])`
+                  : `${slot}[index]`;
+              })
+              .replace(/__smc(\d+)/g, (_, index) => `${columnSlot(index)}[index]`);
+            let textMask = 0;
+            ordered.forEach((name, index) => {
+              if (index < 31 && tuples.textFields.has(name) && !tuples.attrFields.has(name)) textMask |= 1 << index;
+            });
             const list = id('__sm_list');
             const row = id(tuples.param);
             const access = name => f.createPropertyAccessExpression(row, name);
@@ -832,19 +849,22 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               && each.expression.name.text === 'rows' ? each.expression.expression : undefined;
             const packedCall = (dirty, rows) => f.createCallExpression(id('__sm_projectColumns'), undefined, [
               id('__sm_prev'), dirty, rows, mapper,
+              f.createNumericLiteral(String(ordered.length)), f.createNumericLiteral(String(textMask)),
             ]);
             const read = listSource
               ? f.createCallExpression(f.createArrowFunction(undefined, undefined, [], undefined,
                 f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
                   f.createVariableStatement(undefined, f.createVariableDeclarationList([
                     f.createVariableDeclaration(id('__sm_prev'), undefined, undefined, f.createArrayLiteralExpression()),
+                    f.createVariableDeclaration(id('__sm_read'), undefined, undefined,
+                      f.createCallExpression(id('__sm_listChanges'), undefined, [expression(listSource)])),
                   ], ts.NodeFlags.Let)),
                   f.createReturnStatement(f.createArrowFunction(undefined, undefined, [], undefined,
                     f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
                       f.createVariableStatement(undefined, f.createVariableDeclarationList([
                         f.createVariableDeclaration(id('__sm_packed'), undefined, undefined, packedCall(
-                          f.createCallExpression(f.createPropertyAccessExpression(expression(listSource), 'takeChanges'), undefined, []),
-                          f.createCallExpression(f.createPropertyAccessExpression(expression(listSource), 'peekRows'), undefined, []),
+                          f.createCallExpression(id('__sm_read'), undefined, []),
+                          f.createCallExpression(id('__sm_listRows'), undefined, [expression(listSource)]),
                         )),
                       ], ts.NodeFlags.Const)),
                       f.createExpressionStatement(f.createBinaryExpression(id('__sm_prev'),
@@ -870,7 +890,8 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               bindings.push([slots[index], arrow(f.createNumericLiteral('0'))]);
               tupleLists.push([slots[index], f.createNumericLiteral('0')]);
             }
-            return `<block wx:for="{{${slots[0]}}}" wx:for-item="item" wx:for-index="index" wx:key="*this">${markup}</block>`;
+            const rowKey = tuples.uniqueKey ? '*this' : 'index';
+            return `<block wx:for="{{${slots[0]}}}" wx:for-item="item" wx:for-index="index" wx:key="${rowKey}">${markup}</block>`;
           }
           const value = logicalComponent(node);
           const inline = nativeForBody(node, value);
@@ -973,7 +994,8 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, sourceMap: true, inlineSources: true },
       transformers: { before: [transformer] } });
     if ((page || component) && !defaultName) fail(file, 'A page/component must default-export a function component');
-    const header = `import { template as __sm_template, nativeProps as __sm_nativeProps${needsIndexed ? ', projectColumns as __sm_projectColumns' : ''}${needsVirtual ? ', bindVirtualWindow as __sm_bindVirtualWindow' : ''}${page ? ', mountPage as __sm_mountPage' : ''}${component ? ', mountComponent as __sm_mountComponent' : ''} } from 'solid-mini/renderer';\n` +
+    const listHelpers = needsIndexed || needsVirtual ? ', listRows as __sm_listRows, listChanges as __sm_listChanges' : '';
+    const header = `import { template as __sm_template, nativeProps as __sm_nativeProps${needsIndexed ? ', projectColumns as __sm_projectColumns' : ''}${needsVirtual ? ', bindVirtualWindow as __sm_bindVirtualWindow' : ''}${listHelpers}${page ? ', mountPage as __sm_mountPage' : ''}${component ? ', mountComponent as __sm_mountComponent' : ''} } from 'solid-mini/renderer';\n` +
       (needsVirtual ? `import { createSignal as __sm_createSignal } from 'solid-mini';\n` : '') +
       `import { createComponent as __sm_createComponent, merge as __sm_merge } from 'solid-js';\n`;
     const map = JSON.parse(emitted.sourceMapText);

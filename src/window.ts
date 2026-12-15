@@ -215,11 +215,23 @@ export function createWindowList(host: { setData(data: Record<string, unknown>, 
     }
     bridge.submit(channel);
   }
-  function replaceModel(next: Row[]) {
+  function span(length: number) {
+    const from = Math.min(requestedStart, Math.max(0, length - count));
+    const to = visible ? Math.min(length, from + count) : from;
+    return { from, to };
+  }
+  function commitModel(next: Row[], refreshRows: boolean) {
     model = next;
     byKey = new Map(model.map(row => [row[key] as ListKey, row]));
     positions = new Map(model.map((row, index) => [row[key] as ListKey, index]));
-    refresh();
+    if (refreshRows) refresh();
+    else {
+      metaVersion++;
+      bridge.submit(channel);
+    }
+  }
+  function replaceModel(next: Row[]) {
+    commitModel(next, true);
   }
   refresh();
   return {
@@ -260,11 +272,18 @@ export function createWindowList(host: { setData(data: Record<string, unknown>, 
     append(...next: Row[]) {
       if (!active || !next.length) return;
       const additions = checked(next, byKey);
-      replaceModel([...model, ...additions]);
+      const before = span(model.length);
+      const after = span(model.length + additions.length);
+      const outside = before.from === after.from && before.to === after.to;
+      commitModel([...model, ...additions], !outside);
     },
     remove(id: ListKey) {
       if (!active || !byKey.has(id)) return false;
-      replaceModel(model.filter(row => row[key] !== id));
+      const index = positions.get(id)!;
+      const before = span(model.length);
+      const after = span(model.length - 1);
+      const outside = index >= before.to && before.from === after.from && before.to === after.to;
+      commitModel(model.filter(row => row[key] !== id), !outside);
       return true;
     },
     move(id: ListKey, to: number) {

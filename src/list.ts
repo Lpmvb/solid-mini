@@ -23,11 +23,19 @@ export interface ListState<T extends object, K extends keyof T & string> extends
   update(key: T[K] & ListKey, patch: Partial<Omit<T, K>> | ((row: ReadonlyRow<T>) => Partial<Omit<T, K>>)): boolean;
   /** One pass over every row. A returned patch is applied; `undefined` skips that row. */
   updateAll(patch: (row: ReadonlyRow<T>, index: number) => Partial<Omit<T, K>> | void): void;
-  /** Current rows without subscribing. */
+  /** Current rows without subscribing. Sees pending mirror writes, not the committed view. */
   peekRows(): readonly ReadonlyRow<T>[];
+  /** Committed rows. Tracks structural changes and hides writes until Solid flushes them. */
+  committedRows(): readonly ReadonlyRow<T>[];
   /**
-   * Tracks list edits. `null` means the whole list changed; otherwise the indexes
-   * written since the previous read. The read clears the set.
+   * A cursor private to this caller. `null` means the whole list changed since the
+   * cursor was created or last saw a structural edit; otherwise the indexes written
+   * since this caller's previous read. Other cursors keep their own updates.
+   */
+  subscribeChanges(): () => number[] | null;
+  /**
+   * Same contract as `subscribeChanges`, keyed by the current owner so existing
+   * callers do not share one destructive buffer.
    */
   takeChanges(): number[] | null;
   /** Alias of `updateAll`: one loop, one dirty tick, no per-row lookup. */
@@ -60,7 +68,6 @@ const scalarOf = (value: unknown): boolean => value === null || value === undefi
   || typeof value === 'string' || typeof value === 'boolean'
   || (typeof value === 'number' && Number.isFinite(value));
 const sameScalar = (a: unknown, b: unknown) => Object.is(a, b) || (a === 0 && b === 0);
-const strictRowWrites = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV === 'development';
 function jsonField(value: unknown): unknown {
   if (value === undefined || value === null) return null;
   if (typeof value === 'string' || typeof value === 'boolean') return value;
@@ -80,9 +87,8 @@ function isolate(row: Row): Row {
   }
   return copy;
 }
-/** Default builds hand the mirror over directly. Development rejects writes instead of allocating a proxy per row. */
+/** The update callback never receives the live mirror. A write throws in every build and cannot land. */
 function rowView(mirror: Row): ReadonlyRow<object> {
-  if (!strictRowWrites) return mirror as ReadonlyRow<object>;
   return new Proxy(mirror, {
     set() { throw new TypeError('List row is readonly in update; return a patch'); },
   }) as ReadonlyRow<object>;
@@ -259,31 +265,67 @@ export function createList<T extends object, K extends keyof T & string>(
   let committedView: readonly T[] = [];
   let mirrorView: readonly T[] = [];
   let proxyView: readonly T[] | undefined;
-  let proxies = false;
   function project() {
     for (let i = 0; i < records.length; i++) records[i]!.index = i;
     committedView = Object.freeze(records.map(record => record.committed as unknown as T));
     mirrorView = Object.freeze(records.map(record => record.mirror as unknown as T));
-    if (proxies) proxyView = Object.freeze(records.map(record => ensureProxy(record)));
   }
   const [version, setVersion] = createSignal(0);
   const [revision, setRevision] = createSignal(0);
-  let changedIndexes: number[] | null = null;
+  const DISPOSED = 1 << 6;
+  type CursorOwner = NonNullable<ReturnType<typeof getOwner>>;
+  interface ChangeCursor { structural: boolean; indexes: number[]; owner: CursorOwner | null }
+  const subscribers = new Set<ChangeCursor>();
+  const cursors = new WeakMap<object, ChangeCursor>();
+  let bareCursor: ChangeCursor | undefined;
+  function openCursor(owner: CursorOwner | null = null): ChangeCursor {
+    const cursor: ChangeCursor = { structural: true, indexes: [], owner };
+    subscribers.add(cursor);
+    return cursor;
+  }
+  function closeCursor(cursor: ChangeCursor) {
+    subscribers.delete(cursor);
+    cursor.indexes = [];
+  }
+  function readCursor(cursor: ChangeCursor): number[] | null {
+    revision();
+    if (cursor.structural) {
+      cursor.structural = false;
+      cursor.indexes = [];
+      return null;
+    }
+    const dirty = cursor.indexes;
+    cursor.indexes = [];
+    return dirty;
+  }
   function publish() {
     project();
-    changedIndexes = null;
+    if (subscribers.size) {
+      for (const cursor of subscribers) {
+        cursor.structural = true;
+        cursor.indexes = [];
+      }
+      setRevision(n => n + 1);
+    }
     setVersion(n => n + 1);
-    setRevision(n => n + 1);
   }
   function noteIndex(index: number) {
-    if (changedIndexes) changedIndexes.push(index);
-    setRevision(n => n + 1);
+    if (!subscribers.size) return;
+    for (const cursor of subscribers) {
+      if (cursor.owner && (cursor.owner._flags & DISPOSED)) {
+        cursors.delete(cursor.owner);
+        closeCursor(cursor);
+        continue;
+      }
+      if (!cursor.structural) cursor.indexes.push(index);
+    }
+    if (subscribers.size) setRevision(n => n + 1);
   }
-  function readPatch(value: object) {
+  function readPatch(value: object, keys: string[], vals: unknown[]) {
     const proto = Object.getPrototypeOf(value);
     if (proto !== Object.prototype && proto !== null) {
       const copied = snapshot(value) as Row;
-      for (const name of Object.keys(copied)) { scratchKeys.push(name); scratchVals.push(copied[name]); }
+      for (const name of Object.keys(copied)) { keys.push(name); vals.push(copied[name]); }
       return;
     }
     for (const name of Object.keys(value)) {
@@ -297,24 +339,18 @@ export function createList<T extends object, K extends keyof T & string>(
         stored = item;
       } else if (typeof item === 'object') stored = snapshot(item);
       else throw new TypeError('Data bindings must contain JSON values');
-      scratchKeys.push(name);
-      scratchVals.push(stored);
+      keys.push(name);
+      vals.push(stored);
     }
   }
   function writePatch(record: RecordState, value: object) {
-    // Re-entrant updates (a patch that writes another row) get a private buffer.
-    const keys = scratchDepth ? [] as string[] : scratchKeys;
-    const vals = scratchDepth ? [] as unknown[] : scratchVals;
+    // A nested update keeps its own arrays and never touches the outer scratch.
+    const shared = scratchDepth === 0;
+    const keys = shared ? scratchKeys : [];
+    const vals = shared ? scratchVals : [];
     scratchDepth++;
     try {
-      if (keys === scratchKeys) readPatch(value);
-      else {
-        readPatch(value);
-        keys.push(...scratchKeys);
-        vals.push(...scratchVals);
-        scratchKeys.length = 0;
-        scratchVals.length = 0;
-      }
+      readPatch(value, keys, vals);
       for (let i = 0; i < keys.length; i++) {
         if (keys[i] === keyField && vals[i] !== record.key) throw new TypeError('List update cannot change its key; use replace');
       }
@@ -337,8 +373,10 @@ export function createList<T extends object, K extends keyof T & string>(
       if (!arm.current) { arm.current = true; setTick(n => n + 1); }
       noteIndex(record.index);
     } finally {
-      scratchKeys.length = 0;
-      scratchVals.length = 0;
+      if (shared) {
+        scratchKeys.length = 0;
+        scratchVals.length = 0;
+      }
       scratchDepth--;
     }
   }
@@ -362,11 +400,75 @@ export function createList<T extends object, K extends keyof T & string>(
   definition.source = () => { version(); return committedView; };
   function rows() {
     version();
-    if (getObserver()) {
-      if (!proxies) { proxies = true; proxyView = Object.freeze(records.map(record => ensureProxy(record))); }
-      return proxyView!;
+    // One stable array. Row proxies are created on access so an untracked read of
+    // one row does not allocate the rest, and a later tracked read sees that same row.
+    if (!proxyView) {
+      proxyView = new Proxy([] as T[], {
+        get(target, key, receiver) {
+          if (key === 'length') return records.length;
+          if (typeof key === 'string') {
+            const index = Number(key);
+            if (Number.isInteger(index) && index >= 0 && index < records.length && String(index) === key) {
+              return ensureProxy(records[index]!);
+            }
+          }
+          return Reflect.get(target, key, receiver);
+        },
+        has(_target, key) {
+          return typeof key === 'string' && Number(key) < records.length && String(Number(key)) === key;
+        },
+        ownKeys() { return Array.from({ length: records.length }, (_, index) => String(index)); },
+        getOwnPropertyDescriptor(_target, key) {
+          if (typeof key === 'string' && Number(key) < records.length && String(Number(key)) === key) {
+            return { enumerable: true, configurable: true, writable: false };
+          }
+        },
+      }) as unknown as readonly T[];
     }
-    return proxyView ?? committedView;
+    return proxyView;
+  }
+  function publishQueued() {
+    if (ownedRows.connected) {
+      for (const record of queue) {
+        const slot = record.slot;
+        if (slot) publishChange({ full: slot.full, delta: slot.delta, mirror: slot.mirror, committed: slot.committed });
+      }
+      return;
+    }
+    if (!arm.current && !queue.length) return;
+    ownedRows.pull((_row, change) => { publishChange(change); });
+  }
+  function committedRows() {
+    version();
+    // Memos run before the commit effect. A tracked read publishes queued writes
+    // first; an untracked read before flush still sees the previous commit.
+    if (getObserver()) untrack(publishQueued);
+    return committedView;
+  }
+  function subscribeChanges() {
+    const cursor = openCursor(getOwner());
+    const owner = cursor.owner;
+    // A component root does not re-run, so this cleanup is disposal only.
+    if (owner) runWithOwner(owner, () => onCleanup(() => {
+      cursors.delete(owner);
+      closeCursor(cursor);
+    }));
+    return () => readCursor(cursor);
+  }
+  function takeChanges() {
+    const owner = getOwner();
+    if (!owner) {
+      bareCursor ??= openCursor(null);
+      return readCursor(bareCursor);
+    }
+    // The caller's computation re-runs its cleanups. Keep the cursor on the owner
+    // instead of registering one that would reset every read.
+    let cursor = cursors.get(owner);
+    if (!cursor) {
+      cursor = openCursor(owner);
+      cursors.set(owner, cursor);
+    }
+    return readCursor(cursor);
   }
   function updateAll(patch: (row: ReadonlyRow<T>, index: number) => Partial<Omit<T, K>> | void) {
     for (let i = 0; i < records.length; i++) {
@@ -391,12 +493,9 @@ export function createList<T extends object, K extends keyof T & string>(
     updateAll,
     batchUpdate: updateAll,
     peekRows: () => mirrorView as readonly ReadonlyRow<T>[],
-    takeChanges() {
-      revision();
-      const dirty = changedIndexes;
-      changedIndexes = [];
-      return dirty;
-    },
+    committedRows: committedRows as unknown as ListState<T, K>['committedRows'],
+    subscribeChanges,
+    takeChanges,
     replace,
     append(...values: T[]) {
       const incoming = checked(values, byKey).map(({ key, row }) => make(key, row));
@@ -499,38 +598,50 @@ function connectDefinition(name: string | (() => string), definition: Definition
           failed() { acknowledgedVersion = -1; },
         };
       }
+      const dirtyCount = dirty.size;
+      // Decide a whole-table fold before allocating path strings that would be thrown away.
+      if (dirtyCount > 32 && invalidRows === 0 && entries.length > 0 && dirtyCount * 2 >= entries.length) {
+        let complete = true;
+        for (let i = 0; i < entries.length; i++) if (!entries[i]!.values) { complete = false; break; }
+        if (complete) {
+          let keyBytes = 0;
+          let changed = 0;
+          for (const entry of dirty) {
+            const before = acknowledged.get(entry);
+            const indexLen = String(entry.index).length;
+            for (let i = 0; i < fields.length; i++) {
+              if (!differs(entry, i, before)) continue;
+              changed++;
+              keyBytes += path.length + indexLen + fields[i]!.length + 3;
+            }
+          }
+          const rowBytes = JSON.stringify(object(entries[0]!.values!)).length + 1;
+          const wholeBytes = path.length + entries.length * rowBytes;
+          if (changed && keyBytes > wholeBytes) {
+            const table = entries.map(entry => object(entry.values!));
+            const all = entries.map(entry => [entry, remember(entry)] as const);
+            dirty.clear();
+            return {
+              patch: { [path]: table },
+              acknowledge() { for (const [entry, ack] of all) acknowledged.set(entry, ack); },
+              failed() { acknowledgedVersion = -1; },
+            };
+          }
+        }
+      }
       const patch: Record<string, unknown> = Object.create(null);
       const sent = new Map<Entry, Ack>();
-      let keyBytes = 0;
-      let dirtyCount = 0;
       for (const entry of dirty) {
         if (!entry.values) continue;
-        dirtyCount++;
         const before = acknowledged.get(entry);
         for (let i = 0; i < fields.length; i++) {
           if (!differs(entry, i, before)) continue;
-          const leaf = `${path}[${entry.index}].${fields[i]}`;
-          patch[leaf] = entry.values[i];
-          keyBytes += leaf.length;
+          patch[`${path}[${entry.index}].${fields[i]}`] = entry.values[i];
           sent.set(entry, remember(entry));
         }
       }
       dirty.clear();
       if (!sent.size) return;
-      // Many path keys cost more than one whole-table payload. Small edits stay sparse.
-      if (invalidRows === 0 && dirtyCount > 32 && entries.length > 0 && entries.every(entry => entry.values)) {
-        const rowBytes = JSON.stringify(object(entries[0]!.values!)).length + 1;
-        const wholeBytes = path.length + entries.length * rowBytes;
-        if (keyBytes > wholeBytes && (dirtyCount * 2 >= entries.length || keyBytes > wholeBytes)) {
-          const table = entries.map(entry => object(entry.values!));
-          const all = entries.map(entry => [entry, remember(entry)] as const);
-          return {
-            patch: { [path]: table },
-            acknowledge() { for (const [entry, ack] of all) acknowledged.set(entry, ack); },
-            failed() { acknowledgedVersion = -1; },
-          };
-        }
-      }
       return {
         patch,
         acknowledge() { for (const [entry, ack] of sent) acknowledged.set(entry, ack); },

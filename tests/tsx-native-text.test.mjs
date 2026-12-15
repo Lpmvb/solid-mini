@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildComponent, buildPage, compileModule } from '../compiler/index.mjs';
+import { projectColumns, projectIndexed } from '../dist/renderer.js';
 import { appGuest } from './helpers/app-guest.mjs';
 import { tsxGuest } from './helpers/tsx-guest.mjs';
 
@@ -360,4 +361,123 @@ export default function Page() {
   assert.deepEqual(g.patches.at(-1)['__sm.v0'], [1, 10, 1]);
   g.unload();
   assert.deepEqual(g.errors, []);
+});
+
+test('projectColumns keeps an in-flight column intact and preserves width for an empty list', () => {
+  const project = row => [row.id, row.amount];
+  const rows = [{ id: 1, amount: true }, { id: 2, amount: false }];
+  const first = projectColumns([], null, rows, project, 2, 2);
+  assert.deepEqual(first.columns[1], ['', '']);
+  const held = first.columns[0];
+  const before = held.slice();
+  const next = projectColumns(first.columns, [0], [{ id: 9, amount: null }, rows[1]], project, 2, 2);
+  assert.deepEqual(held, before);
+  assert.notEqual(next.columns[0], held);
+  assert.deepEqual(next.columns, [[9, 2], ['', '']]);
+  assert.deepEqual(projectColumns(next.columns, null, [], project, 2, 2).columns, [[], []]);
+  const tuples = [[1, 'a'], [2, 'b']];
+  const indexed = projectIndexed(tuples, [0], [{ id: 1, name: 'z' }, { id: 2, name: 'b' }], row => [row.id, row.name]);
+  assert.deepEqual(tuples[0], [1, 'a']);
+  assert.notEqual(indexed.rows, tuples);
+  assert.deepEqual(indexed.rows[0], [1, 'z']);
+  assert.equal(indexed.rows[1], tuples[1]);
+});
+
+test('a multi-field column list clears to [], then appends and patches one cell', async () => {
+  const file = path.join(directory, 'column-clear.tsx');
+  await writeFile(file, `import { For } from 'solid-js';
+import { createList } from 'solid-mini';
+export default function Page() {
+  const rows = createList([{ id: 1, amount: 1 }, { id: 2, amount: 4 }], { key: 'id', fields: ['amount'] });
+  Object.assign(globalThis.__test, {
+    clear: () => rows.replace([]),
+    add: () => rows.append({ id: 3, amount: 8 }),
+    one: () => rows.update(3, { amount: 9 }),
+  });
+  return <view><For each={rows.rows()}>{row => <text data-id={row.id}>{row.amount}</text>}</For></view>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'column-clear'),
+    development: process.execArgv.includes('--conditions=development') });
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [1, 2]);
+  g.call('clear'); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, []);
+  assert.deepEqual(g.host.data.__sm.v1, []);
+  g.call('add'); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [3]);
+  assert.deepEqual(g.host.data.__sm.v1, [8]);
+  g.call('one'); g.flush();
+  assert.equal(g.patches.at(-1)['__sm.v1[0]'], 9);
+  assert.equal(g.patches.at(-1)['__sm.v0[0]'], undefined);
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('column text blanks booleans and column attributes carry plain objects', async () => {
+  const file = path.join(directory, 'column-types.tsx');
+  await writeFile(file, `import { For } from 'solid-js';
+export default function Page() {
+  const rows = [
+    { id: 1, on: true, info: { tag: 'a' } },
+    { id: 2, on: false, info: ['b'] },
+    { id: 3, on: null, info: { tag: 'c' } },
+  ];
+  return <view><For each={rows}>{row => <view data-info={row.info}><text>{row.on}</text></view>}</For></view>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'column-types'),
+    development: process.execArgv.includes('--conditions=development') });
+  const g = tsxGuest(output); g.flush();
+  assert.deepEqual(g.host.data.__sm.v0, [{ tag: 'a' }, ['b'], { tag: 'c' }]);
+  assert.deepEqual(g.host.data.__sm.v1, ['', '', '']);
+  assert.equal(JSON.stringify(g.host.data.__sm).includes('"true"'), false);
+  assert.deepEqual(g.errors, []);
+  g.unload();
+});
+
+test('a column list without a unique id keys rows by index', async () => {
+  const file = path.join(directory, 'column-index.tsx');
+  await writeFile(file, `import { For } from 'solid-js';
+export default function Page() {
+  const rows = [{ name: 'a', rank: 1 }, { name: 'a', rank: 2 }];
+  return <view><For each={rows}>{row => <text data-rank={row.rank}>{row.name}</text>}</For></view>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'column-index'),
+    development: process.execArgv.includes('--conditions=development') });
+  const wxml = await readFile(output.wxml, 'utf8');
+  assert.match(wxml, /wx:key="index"/);
+  assert.doesNotMatch(wxml, /wx:key="\*this"/);
+});
+
+test('a plain rows() object renders in For and VirtualFor, and two Fors share one list', async () => {
+  const file = path.join(directory, 'column-share.tsx');
+  await writeFile(file, `import { For } from 'solid-js';
+import { createList, VirtualFor } from 'solid-mini';
+export default function Page() {
+  const rows = createList([{ id: 1, amount: 1 }, { id: 2, amount: 4 }], { key: 'id', fields: ['amount'] });
+  const plain = { rows: () => [{ id: 7, amount: 5 }] };
+  Object.assign(globalThis.__test, { one: () => rows.update(1, { amount: 9 }) });
+  return <view>
+    <For each={plain.rows()}>{row => <text data-id={row.id}>{row.amount}</text>}</For>
+    <VirtualFor each={plain.rows()} itemHeight={20} height={40}>{row => <text>{row.amount}</text>}</VirtualFor>
+    <For each={rows.rows()}>{row => <text class="a" data-id={row.id}>{row.amount}</text>}</For>
+    <For each={rows.rows()}>{row => <text class="b" data-id={row.id}>{row.amount}</text>}</For>
+  </view>;
+}
+`);
+  const output = await buildPage({ entry: file, outdir: path.join(directory, 'column-share'),
+    development: process.execArgv.includes('--conditions=development') });
+  const source = await readFile(output.javascript, 'utf8');
+  assert.equal(source.includes('peekRows'), false);
+  assert.equal(source.includes('takeChanges'), false);
+  const g = tsxGuest(output); g.flush();
+  assert.equal(JSON.stringify(g.host.data.__sm).includes('7'), true);
+  g.call('one'); g.flush();
+  const patch = g.patches.at(-1);
+  const cells = Object.entries(patch).filter(([, value]) => value === 9);
+  assert.equal(cells.length, 2);
+  assert.deepEqual(g.errors, []);
+  g.unload();
 });

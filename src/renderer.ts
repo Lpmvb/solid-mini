@@ -3,6 +3,7 @@ import { readsBoundary } from './solid.js';
 import { observeBinding, trackDeep } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
 import { snapshot } from './json.js';
+import { isList } from './list-binding.js';
 export { bindVirtualWindow, visibleRange } from './window.js';
 import { captureHostScope, definePage, defineComponent, onAttached, onNativeProps, useInstance, type ComponentOptions, type ComponentProps, type PropertyDeclaration, type MiniEvent, type Query, type RuntimeOptions } from './runtime.js';
 
@@ -98,6 +99,16 @@ function sameTuple(a: unknown, b: unknown): boolean {
   return true;
 }
 const validatedTuples = new WeakSet<object>();
+function columnCell(value: unknown, column: number, textMask: number): unknown {
+  if ((textMask & (1 << column)) !== 0 && (typeof value === 'boolean' || value == null)) return '';
+  if (value == null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new TypeError('Data bindings must contain JSON values');
+    return value;
+  }
+  if (typeof value === 'object') return snapshot(value);
+  throw new TypeError('Data bindings must contain JSON values');
+}
 function acceptTuple(row: unknown): void {
   if (!Array.isArray(row)) throw new TypeError('A tuple row needs an array');
   if (validatedTuples.has(row)) return;
@@ -111,49 +122,76 @@ function acceptTuple(row: unknown): void {
 }
 /** Parallel scalar columns. `dirty === null` rebuilds; a short list writes only those rows. */
 export function projectColumns(previous: readonly unknown[][], dirty: number[] | null, rows: readonly unknown[],
-  project: (row: unknown, index: number) => readonly unknown[]): { columns: unknown[][]; dirty: number[] | null; edits: number[] } {
-  if (!Array.isArray(rows)) return { columns: [], dirty: null, edits: [] };
-  const sample = rows.length ? project(rows[0], 0) : [];
-  const width = sample.length;
-  if (Array.isArray(dirty) && previous.length === width && (previous[0]?.length ?? 0) === rows.length) {
-    const columns = previous as unknown[][];
+  project: (row: unknown, index: number) => readonly unknown[], width = 0, textMask = 0): { columns: unknown[][]; dirty: number[] | null; edits: number[] } {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { columns: Array.from({ length: width }, () => []), dirty: null, edits: [] };
+  }
+  const sample = project(rows[0], 0).map((value, column) => columnCell(value, column, textMask));
+  const span = width || sample.length;
+  if (Array.isArray(dirty) && previous.length === span && (previous[0]?.length ?? 0) === rows.length) {
+    const columns = previous.slice() as unknown[][];
     const edits: number[] = [];
     for (let n = 0; n < dirty.length; n++) {
       const index = dirty[n]!;
+      if (index < 0 || index >= rows.length) continue;
       const cells = index === 0 ? sample : project(rows[index], index);
-      for (let c = 0; c < width; c++) {
+      for (let c = 0; c < span; c++) {
         const before = columns[c]![index];
-        const value = cells[c];
+        const value = index === 0 ? sample[c] : columnCell(cells[c], c, textMask);
         if (before === value || (before === 0 && value === 0)) continue;
+        if (columns[c] === previous[c]) columns[c] = previous[c]!.slice();
         columns[c]![index] = value;
         edits.push(c, index);
       }
     }
     return { columns, dirty, edits };
   }
-  const columns = Array.from({ length: width }, () => new Array(rows.length));
-  for (let c = 0; c < width; c++) if (rows.length) columns[c]![0] = sample[c];
+  const columns = Array.from({ length: span }, () => new Array(rows.length));
+  for (let c = 0; c < span; c++) columns[c]![0] = sample[c];
   for (let i = 1; i < rows.length; i++) {
     const cells = project(rows[i], i);
-    for (let c = 0; c < width; c++) columns[c]![i] = cells[c];
+    for (let c = 0; c < span; c++) columns[c]![i] = columnCell(cells[c], c, textMask);
   }
   return { columns, dirty: null, edits: [] };
 }
-/** Reuse one row array. `dirty === null` rebuilds it; a short list writes only those indexes. */
+/** Reuse one row array. `dirty === null` rebuilds it; a short list copies before writing changed indexes. */
 export function projectIndexed<T>(previous: readonly T[], dirty: number[] | null, rows: readonly unknown[],
   project: (row: unknown, index: number) => T): { rows: T[]; dirty: number[] | null } {
   if (!Array.isArray(rows)) return { rows: [], dirty: null };
   if (Array.isArray(dirty) && previous.length === rows.length) {
-    const target = previous as T[];
+    let target = previous as T[];
+    let copied = false;
     for (let n = 0; n < dirty.length; n++) {
       const index = dirty[n]!;
-      target[index] = project(rows[index], index);
+      if (index < 0 || index >= rows.length) continue;
+      const next = project(rows[index], index);
+      if (target[index] === next) continue;
+      if (!copied) { target = previous.slice(); copied = true; }
+      target[index] = next;
     }
     return { rows: target, dirty };
   }
   const next = new Array<T>(rows.length);
   for (let i = 0; i < rows.length; i++) next[i] = project(rows[i], i);
   return { rows: next, dirty: null };
+}
+/** Read committed rows when `source` is a createList; otherwise call its `rows()` array. */
+export function listRows(source: unknown): readonly unknown[] {
+  if (isList(source)) {
+    const read = (source as { committedRows?: () => readonly unknown[] }).committedRows;
+    if (typeof read === 'function') return read.call(source);
+  }
+  const read = (source as { rows?: unknown }).rows;
+  const value = typeof read === 'function' ? (read as () => unknown).call(source) : undefined;
+  return Array.isArray(value) ? value : [];
+}
+/** One change cursor per call site. A plain object has no cursor and reports no indexes. */
+export function listChanges(source: unknown): () => number[] | null {
+  if (isList(source)) {
+    const subscribe = (source as { subscribeChanges?: () => () => number[] | null }).subscribeChanges;
+    if (typeof subscribe === 'function') return subscribe.call(source);
+  }
+  return () => null;
 }
 function indexedRows(value: unknown): { rows: unknown[][]; dirty: number[] | null } | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return;
@@ -306,8 +344,8 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
     const connected = () => bridge ??= createBridge(host, report);
     const data: Data = {};
     // Parent-linked dirty nodes. prepare walks ancestors instead of scanning path strings.
-    interface DNode { path: string; parent: DNode; seg: string; dirty: boolean; children: Map<string, DNode> }
-    const rootNode: DNode = { path: '', parent: undefined as unknown as DNode, seg: '', dirty: false, children: new Map() };
+    interface DNode { path: string; parent: DNode; seg: string; index: number; dirty: boolean; children: Map<string, DNode> }
+    const rootNode: DNode = { path: '', parent: undefined as unknown as DNode, seg: '', index: -1, dirty: false, children: new Map() };
     rootNode.parent = rootNode;
     const nodes = new Map<string, DNode>();
     const dirtyList: DNode[] = [];
@@ -318,8 +356,10 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
       const bracket = path.lastIndexOf('[');
       const cut = dot > bracket ? dot : bracket;
       const parent = cut <= 0 ? rootNode : link(path.slice(0, cut));
+      const indexed = cut > 0 && path.charCodeAt(cut) === 91;
       const seg = cut <= 0 ? path : path.charCodeAt(cut) === 46 ? path.slice(cut + 1) : path.slice(cut);
-      node = { path, parent, seg, dirty: false, children: new Map() };
+      const index = indexed ? Number(path.slice(cut + 1, -1)) : -1;
+      node = { path, parent, seg, index, dirty: false, children: new Map() };
       parent.children.set(seg, node);
       nodes.set(path, node);
       return node;
@@ -328,8 +368,34 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
       if (node.parent === rootNode) return data[node.seg];
       const parentValue = readNode(node.parent);
       if (parentValue == null) return undefined;
-      if (node.seg.charCodeAt(0) === 91) return (parentValue as unknown[])[Number(node.seg.slice(1, -1))];
+      if (node.index >= 0) return (parentValue as unknown[])[node.index];
       return (parentValue as Data)[node.seg];
+    }
+    function drop(node: DNode) {
+      if (node === rootNode || !nodes.has(node.path)) return;
+      for (const child of [...node.children.values()]) drop(child);
+      node.parent.children.delete(node.seg);
+      nodes.delete(node.path);
+      node.dirty = false;
+      node.children.clear();
+    }
+    function prunePrefix(prefix: string) {
+      const dot = prefix + '.';
+      const bracket = prefix + '[';
+      const stale: DNode[] = [];
+      for (const [key, node] of nodes) if (key.startsWith(dot) || key.startsWith(bracket)) stale.push(node);
+      stale.sort((a, b) => b.path.length - a.path.length);
+      for (const node of stale) drop(node);
+    }
+    function pruneIndexes(prefix: string, count: number) {
+      const stale: DNode[] = [];
+      for (const [key, node] of nodes) {
+        if (!key.startsWith(prefix + '[')) continue;
+        const index = Number(key.slice(prefix.length + 1).split(']')[0]);
+        if (index >= count) stale.push(node);
+      }
+      stale.sort((a, b) => b.path.length - a.path.length);
+      for (const node of stale) drop(node);
     }
     function markDirty(path: string) {
       const node = link(path);
@@ -348,21 +414,8 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
       return false;
     }
     const handlers = new Map<string, Handler>();
-    const eventReads = new Map<string, { current(): Handler | null | undefined; report(error: unknown): void }>();
-    // One function for every row id. The id stays on the row so a tap after
-    // reorder or removal still reaches the closure that closed over that row.
-    const delegate: Handler = event => {
-      const type = event.type.toLowerCase();
-      const name = `sm${type.charAt(0).toUpperCase()}${type.slice(1)}`;
-      const id = event.currentTarget.dataset[name];
-      if (typeof id !== 'string') return;
-      const slot = eventReads.get(id);
-      if (!slot) return;
-      let handler: Handler | null | undefined;
-      try { handler = slot.current(); }
-      catch (error) { slot.report(error); return; }
-      return handler?.(event);
-    };
+    // The row keeps its handler id. Dispatch reads that id's current function,
+    // so a second map is not consulted on the way in.
     let serial = 0;
     let active = true;
     let attached = !nativeComponent;
@@ -490,7 +543,11 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
           return createMemo(() => inScope(() => resolveOutput((value as Read)(), depth + 1)), { lazy: true });
         };
         const output = inScope(() => untrack(() => resolveOutput(factory())));
-        onCleanup(() => disposeView());
+        onCleanup(() => {
+          const prefix = path();
+          disposeView();
+          prunePrefix(prefix);
+        });
         const check = (value: unknown) => {
           const isTemplate = !!value && typeof value === 'object' && marker in value;
           if (!isTemplate && !Array.isArray(value)) {
@@ -515,6 +572,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
             return;
           }
           disposeView();
+          prunePrefix(path());
           if (Array.isArray(value)) {
             primitive = false;
             install({ t: 'sm_list', items: [] }, rowProjection || staticList ? undefined : 'sm_list');
@@ -562,6 +620,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                   rowOwner = null;
                   entries = [];
                   record.items = [];
+                  pruneIndexes(`${path()}.items`, 0);
                   if (!projection) mark('.items');
                   return;
                 }
@@ -572,37 +631,36 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                     const queue = available.get(entry.value) ?? [];
                     queue.push(entry); available.set(entry.value, queue);
                   }
-                  const next = values.map((value, index) => {
-                    let entry = available.get(value)?.shift();
-                    if (!entry) {
-                      const holder: Data = {};
-                      const target: Entry = entry = { value, k: ++serial, index, holder, dispose() {} };
-                      building++;
-                      try {
-                        runWithOwner(owner, () => {
-                          if (staticList && !rowOwner) createRoot(dispose => {
-                            rowDispose = dispose;
-                            rowOwner = getOwner();
-                          });
-                          const mount = () => {
-                            target.dispose = attach(() => value, () => `${projection ? projection.path() : path()}.items[${target.index}]${staticList ? '' : '.node'}`,
-                              holder, 'node', staticList, undefined, projection, descendants);
-                          };
-                          if (staticList && rowOwner) runWithOwner(rowOwner, mount);
-                          else mount();
-                        });
-                      } finally { building--; }
-                      if (staticList && holder.node) (holder.node as Data).k = target.k;
-                      if (!staticList) Object.defineProperty(holder, 'projection', { value: {
-                        k: target.k, get node() { return holder.node as Data; },
-                      } });
-                      if (projection) projection.positions.set(holder.projection as Data, target);
-                    }
-                    entry.index = index;
-                    return entry;
-                  });
+                  const planned = values.map((value, index) => ({ value, index, entry: available.get(value)?.shift() }));
                   for (const queue of available.values()) for (const entry of queue) entry.dispose();
+                  const next = planned.map(({ value, index, entry }) => {
+                    if (entry) { entry.index = index; return entry; }
+                    const holder: Data = {};
+                    const target: Entry = { value, k: ++serial, index, holder, dispose() {} };
+                    building++;
+                    try {
+                      runWithOwner(owner, () => {
+                        if (staticList && !rowOwner) createRoot(dispose => {
+                          rowDispose = dispose;
+                          rowOwner = getOwner();
+                        });
+                        const mount = () => {
+                          target.dispose = attach(() => value, () => `${projection ? projection.path() : path()}.items[${target.index}]${staticList ? '' : '.node'}`,
+                            holder, 'node', staticList, undefined, projection, descendants);
+                        };
+                        if (staticList && rowOwner) runWithOwner(rowOwner, mount);
+                        else mount();
+                      });
+                    } finally { building--; }
+                    if (staticList && holder.node) (holder.node as Data).k = target.k;
+                    if (!staticList) Object.defineProperty(holder, 'projection', { value: {
+                      k: target.k, get node() { return holder.node as Data; },
+                    } });
+                    if (projection) projection.positions.set(holder.projection as Data, target);
+                    return target;
+                  });
                   entries = next;
+                  pruneIndexes(`${path()}.items`, entries.length);
                   if (rowProjection || staticList) record.items = entries.map(entry => staticList ? entry.holder.node : entry.holder.projection);
                   if (!projection) mark('.items');
                 } finally {
@@ -680,6 +738,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                   const accept = (value: unknown) => {
                     if (value == null || typeof value === 'string' || typeof value === 'boolean') return;
                     if (typeof value === 'number' && Number.isFinite(value)) return;
+                    if (typeof value === 'object') { snapshot(value); return; }
                     throw new TypeError('Data bindings must contain JSON values');
                   };
                   if (previous && edits && dirty) {
@@ -921,27 +980,29 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
               const read = node.events[slot]!;
               // A fixed root has one live instance per host: its WXML names the slot itself.
               const id = fixedRoot ? slot : String(++serial);
-              if (inBoundary) {
-                let handler: Handler | undefined;
-                observeBinding(read, next => {
-                  if (next != null && typeof next !== 'function') throw new TypeError('TSX event handlers must be functions');
-                  handler = next ?? undefined;
-                }, bindingError, true);
-                eventReads.set(id, { current: () => handler, report: bindingError });
-              } else {
-                // A handler is only needed when its event fires: read the current
-                // one then instead of keeping a computation per listener.
-                const current = () => {
+              const current = inBoundary
+                ? (() => {
+                  let handler: Handler | undefined;
+                  observeBinding(read, next => {
+                    if (next != null && typeof next !== 'function') throw new TypeError('TSX event handlers must be functions');
+                    handler = next ?? undefined;
+                  }, bindingError, true);
+                  return () => handler;
+                })()
+                : () => {
                   const next = runWithOwner(templateOwner, () => untrack(read));
                   if (next != null && typeof next !== 'function') throw new TypeError('TSX event handlers must be functions');
                   return next;
                 };
-                try { current(); } catch (error) { bindingError(error); }
-                eventReads.set(id, { current, report: bindingError });
-              }
-              handlers.set(id, delegate);
+              if (!inBoundary) { try { current(); } catch (error) { bindingError(error); } }
+              handlers.set(id, event => {
+                let handler: Handler | null | undefined;
+                try { handler = current(); }
+                catch (error) { bindingError(error); return; }
+                return handler?.(event);
+              });
               if (!fixedRoot) record[slot] = id;
-              if (!shared) onCleanup(() => { handlers.delete(id); eventReads.delete(id); });
+              if (!shared) onCleanup(() => { handlers.delete(id); });
             }
             for (const slot in node.children) {
               attach(node.children[slot]!, () => `${path()}.${slot}`, record, slot, undefined, node.nativeLists[slot], undefined, descendants);
@@ -976,7 +1037,14 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
       // A native component's root lives exactly as long as its host's own owner.
       return inline ? body(() => {}) : createRoot(body);
     }
-    onCleanup(() => { active = false; bridge?.stop(); dirtyList.length = 0; handlers.clear(); eventReads.clear(); });
+    onCleanup(() => {
+      active = false;
+      bridge?.stop();
+      dirtyList.length = 0;
+      handlers.clear();
+      nodes.clear();
+      rootNode.children.clear();
+    });
     const initialize = () => {
       building++;
       try { attach(component, () => '__sm', data, '__sm', staticRoot, undefined, undefined, noAncestors, nativeComponent); }

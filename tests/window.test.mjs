@@ -86,6 +86,39 @@ test('invalid window writes change nothing', () => {
   h.list.dispose();
 });
 
+test('append and remove outside the window update only the total and padding', () => {
+  const h = setup({ n: 100, size: 10, itemHeight: 40 });
+  const visible = clone(h.data.listData);
+  const before = h.calls.length;
+  h.list.append({ id: 1000, amount: 1, label: 'z' });
+  flush();
+  assert.equal(h.data.windowTotal, 101);
+  assert.equal(h.data.padBottom, (101 - 10) * 40);
+  assert.deepEqual(h.data.listData, visible);
+  assert.equal(h.calls.at(-1).listData, undefined);
+  h.list.remove(80);
+  flush();
+  assert.equal(h.data.windowTotal, 100);
+  assert.equal(h.data.padBottom, (100 - 10) * 40);
+  assert.deepEqual(h.data.listData, visible);
+  assert.equal(h.calls.length, before + 2);
+  h.list.remove(1);
+  flush();
+  assert.equal(h.data.listData[0].id, 2);
+  assert.equal(h.data.listData.length, 10);
+  h.list.dispose();
+});
+
+test('append into a short window publishes the new visible row', () => {
+  const h = setup({ n: 5, size: 10 });
+  h.list.append({ id: 9, amount: 3, label: 'z' });
+  flush();
+  assert.equal(h.data.listData.length, 6);
+  assert.equal(h.data.listData.at(-1).id, 9);
+  assert.equal(h.data.windowTotal, 6);
+  h.list.dispose();
+});
+
 test('bindVirtualWindow keeps offscreen edits out of the row array', () => {
   const list = createList(Array.from({ length: 40 }, (_, id) => ({ id, name: `n${id}` })), { key: 'id', fields: ['name'] });
   const [scroll, setScroll] = createSignal(0);

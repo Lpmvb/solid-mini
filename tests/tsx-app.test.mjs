@@ -169,6 +169,10 @@ test('watch rebuilds TSX, imported modules, styles and config, recovers from err
     await rename(filename + '.saving', filename);
   }
   try {
+    const outFile = path.join(builds[0].outdir, 'noise.js');
+    await writeFile(outFile, '/* generated */\n');
+    await new Promise(resolve => setTimeout(resolve, 150));
+    assert.equal(builds.length, 1, 'Writes inside outdir must not rebuild');
     const filename = path.join(destination, 'src/CounterLabel.tsx');
     await save(filename, (await readFile(filename, 'utf8')).replace('本地状态', '局部状态'));
     await until(() => builds.length === 2);
