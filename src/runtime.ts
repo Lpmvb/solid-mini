@@ -80,9 +80,8 @@ function mount(
   host: MiniInstance,
   kind: Scope['kind'],
   setup: () => Bindings | void,
-  options: RuntimeOptions,
   createProps?: () => State['updateProps'],
-): () => void {
+): void {
   states.get(host)?.dispose();
   const scope: Scope = { kind, host, hooks: new Map() };
   let disposeRoot = () => {};
@@ -138,7 +137,6 @@ function mount(
     state.dispose();
     throw error;
   }
-  return () => {};
 }
 
 function emit(host: MiniInstance, name: HookName, ...args: unknown[]): void {
@@ -198,12 +196,12 @@ declare const Page: (options: Record<string, unknown>) => unknown;
 declare const Component: (options: Record<string, unknown>) => unknown;
 
 /** Registers a native WeChat Page host. TSX pages enter through mountPage. */
-export function definePage(setup: (query: Query) => Bindings | void, options: RuntimeOptions = {}): void {
+export function definePage(setup: (query: Query) => Bindings | void): void {
   if (typeof Page !== 'function') throw new Error('WeChat Page global is unavailable');
   Page({
     data: {},
     onLoad(this: MiniInstance, query: Query) {
-      mount(this, 'page', () => setup(query), options);
+      mount(this, 'page', () => setup(query));
       try { emit(this, 'load', query); }
       catch (error) { states.get(this)?.dispose(); throw error; }
     },
@@ -261,7 +259,7 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
     lifetimes: {
       attached(this: MiniInstance) {
         let props: ComponentProps<P>;
-        const initialize = mount(this, 'component', () => options.setup(props), options, () => {
+        mount(this, 'component', () => options.setup(props), () => {
           // Most instances only read properties outside tracking (WXML draws them):
           // a property gets its signal, and the equality check that guards it, on
           // its first tracked read. One signal per property keeps dependents of
@@ -301,7 +299,7 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
             });
           };
         });
-        try { emit(this, 'attached'); initialize(); }
+        try { emit(this, 'attached'); }
         catch (error) { states.get(this)?.dispose(); throw error; }
       },
       ready(this: MiniInstance) { emit(this, 'ready'); },

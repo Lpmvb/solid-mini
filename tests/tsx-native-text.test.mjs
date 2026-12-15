@@ -422,7 +422,7 @@ test('a multi-field column list clears to [], then appends and patches one cell'
   await writeFile(file, `import { For } from 'solid-js';
 import { createList } from 'solid-mini';
 export default function Page() {
-  const rows = createList([{ id: 1, amount: 1 }, { id: 2, amount: 4 }], { key: 'id', fields: ['amount'] });
+  const rows = createList([{ id: 1, amount: 1 }, { id: 2, amount: 4 }], { key: 'id' });
   Object.assign(globalThis.__test, {
     clear: () => rows.replace([]),
     add: () => rows.append({ id: 3, amount: 8 }),
@@ -494,7 +494,7 @@ export default function Page() {
   const rows = createList([
     { id: 1, done: false, active: true, amount: 5 },
     { id: 2, done: true, active: false, amount: 7 },
-  ], { key: 'id', fields: ['done', 'active', 'amount'] });
+  ], { key: 'id' });
   Object.assign(globalThis.__test, { rows });
   return <view>
     <For each={rows.rows()}>{row => <view data-id={row.id} class={row.done ? 'done' : ''}>
@@ -541,7 +541,7 @@ export default function Page() {
   const rows = createList([
     { id: 1, info: { tag: 'a' }, amount: 1 },
     { id: 2, info: { tag: 'b' }, amount: 2 },
-  ], { key: 'id', fields: ['info', 'amount'] });
+  ], { key: 'id' });
   Object.assign(globalThis.__test, { rows });
   return <view><For each={rows.rows()}>{row =>
     <view data-info={row.info}><text>{row.amount}</text></view>}</For></view>;
@@ -565,7 +565,7 @@ test('a plain rows() object renders in For and VirtualFor, and two Fors share on
   await writeFile(file, `import { For } from 'solid-js';
 import { createList, VirtualFor } from 'solid-mini';
 export default function Page() {
-  const rows = createList([{ id: 1, amount: 1 }, { id: 2, amount: 4 }], { key: 'id', fields: ['amount'] });
+  const rows = createList([{ id: 1, amount: 1 }, { id: 2, amount: 4 }], { key: 'id' });
   const plain = { rows: () => [{ id: 7, amount: 5 }] };
   Object.assign(globalThis.__test, { one: () => rows.update(1, { amount: 9 }) });
   return <view>

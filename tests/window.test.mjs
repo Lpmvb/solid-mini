@@ -9,7 +9,7 @@ test('visibleRange keeps a constant window and the rest as padding', () => {
 });
 
 test('bindVirtualWindow keeps offscreen edits out of the row array', () => {
-  const list = createList(Array.from({ length: 40 }, (_, id) => ({ id, name: `n${id}` })), { key: 'id', fields: ['name'] });
+  const list = createList(Array.from({ length: 40 }, (_, id) => ({ id, name: `n${id}` })), { key: 'id' });
   const [scroll, setScroll] = createSignal(0);
   const win = bindVirtualWindow(() => list.peekRows(), () => list.takeChanges(), scroll,
     { itemHeight: 20, viewport: 80, overscan: 1 }, row => [row.id, row.name]);

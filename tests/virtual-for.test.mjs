@@ -15,7 +15,7 @@ test('VirtualFor sends the scrolled window and keeps the rest of the list in the
   await writeFile(entry, `import { createList, VirtualFor } from 'solid-mini';
 export default function Page() {
   const rows = createList(Array.from({ length: 100 }, (_, id) => ({ id, name: 'n' + id })),
-    { key: 'id', fields: ['name'] });
+    { key: 'id' });
   Object.assign(globalThis.__test, { rows, setName(id, name) { rows.update(id, { name }); } });
   return <VirtualFor each={rows.rows()} itemHeight={40} height={200} overscan={2}>{row =>
     <text data-id={row.id}>{row.name}</text>}</VirtualFor>;
@@ -66,7 +66,7 @@ export default function Page() {
     { id: 2, on: false },
     { id: 3, on: null },
     { id: 4, on: undefined },
-  ], { key: 'id', fields: ['on'] });
+  ], { key: 'id' });
   return <VirtualFor each={rows.rows()} itemHeight={40} height={200}>{row =>
     <text data-id={row.id}>{row.on}</text>}</VirtualFor>;
 }

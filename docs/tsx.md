@@ -50,7 +50,7 @@ import { createList } from 'solid-mini';
 
 export default function Home() {
   const tasks = createList([{ id: 'a', title: 'Read' }],
-    { key: 'id', fields: ['title'] });
+    { key: 'id' });
   return <For each={tasks.rows()} fallback={<text>Empty</text>}>
     {(task, index) => <text data-index={index()}>{task.title}</text>}
   </For>;

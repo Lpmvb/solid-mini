@@ -25,10 +25,10 @@ function host({ properties } = {}) {
   };
   return { instance, patches, callbacks };
 }
-function page(setup, options, hostOptions) {
-  definePage(setup, options);
+function page(setup) {
+  definePage(setup);
   const native = pageDefinition;
-  const mock = host(hostOptions);
+  const mock = host();
   return { ...mock, native, load: (query = {}) => native.onLoad.call(mock.instance, query),
     unload: () => native.onUnload.call(mock.instance) };
 }

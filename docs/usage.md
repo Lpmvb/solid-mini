@@ -246,7 +246,7 @@ import { createList } from 'solid-mini';
 export default function Tasks() {
   const tasks = createList(
     [{ id: 'a', title: '完成文档', done: false }],
-    { key: 'id', fields: ['title', 'done'] },
+    { key: 'id' },
   );
 
   return <For each={tasks.rows()} fallback={<text>暂无任务</text>}>
@@ -271,7 +271,7 @@ export default function Tasks() {
 | `remove(id)` | 删除，找不到返回 `false` |
 | `replace(rows)` | 替换成员/内容，空数组清空；同 key 行保留 store |
 
-`key` 必须是字符串或有限数值。`fields` 声明列表绑定要传到原生视图的顶层字段，key 自动包含；尽量只投影必要字段。TSX 中仍应明确写出实际使用的 JSX 字段。
+`key` 必须是字符串或有限数值。
 
 **同轮修改后立即读取 rows 再整表 replace 排序，可能用旧快照覆盖尚未提交的修改。** 推荐单独维护排序 signal，用 memo 生成展示顺序，不为排序重写业务源；完整写法见 [workspace.ts](../examples/tsx-workbench/src/workspace.ts)。
 

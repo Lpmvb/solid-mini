@@ -331,7 +331,7 @@ export function nativeProps(read: Read, keys: readonly string[]): Read<Record<st
 }
 
 export function mountPage(component: (props: { query: Query }) => unknown, options: RuntimeOptions = {}): void {
-  definePage(query => render(() => component({ query }), options), options);
+  definePage(query => render(() => component({ query }), options));
 }
 
 export function mountComponent<P extends Record<string, PropertyDeclaration>>(

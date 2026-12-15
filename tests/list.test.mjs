@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createList, flush, createRoot, createMemo, createEffect } from '../dist/index.js';
 
-const options = { key: 'id', fields: ['amount', 'label'] };
+const options = { key: 'id' };
 const fixture = () => [{ id: 1, amount: 10, label: 'A' }, { id: 2, amount: 20, label: 'B' }];
 function rooted(initial = fixture(), config = options) {
   let list;
@@ -28,7 +28,7 @@ test('same-key replacement reuses row identity and new objects stay input-isolat
 });
 
 test('helper rejects ambiguous keys and invalid patches without corrupting pending state', () => {
-  assert.throws(() => createList([{ id: 1 }, { id: 1 }], { key: 'id', fields: [] }), /Duplicate/);
+  assert.throws(() => createList([{ id: 1 }, { id: 1 }], { key: 'id' }), /Duplicate/);
   const { list, dispose } = rooted();
   list.update(1, { amount: 11 });
   assert.throws(() => list.update(1, { id: 7, amount: 99 }), /cannot change/);
@@ -43,10 +43,8 @@ test('helper rejects ambiguous keys and invalid patches without corrupting pendi
   dispose();
 });
 
-test('configuration rejects unsafe keys and invalid fields', () => {
-  assert.throws(() => createList([{ id: 1 }], { key: '__proto__', fields: [] }), /Invalid list key/);
-  assert.throws(() => createList([{ id: 1 }], { key: 'id', fields: ['__proto__'] }), /Invalid list fields/);
-  assert.throws(() => createList([{ id: 1 }], { key: 'id', fields: [1] }), /Invalid list fields/);
+test('configuration rejects unsafe keys and invalid rows', () => {
+  assert.throws(() => createList([{ id: 1 }], { key: '__proto__' }), /Invalid list key/);
   assert.throws(() => createList(Array(2), options), /rows must be objects/);
 });
 

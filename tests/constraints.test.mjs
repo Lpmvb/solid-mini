@@ -25,8 +25,6 @@ test('runtime pins and package boundaries stay exact', () => {
   assert.equal(pkg.devDependencies.typescript, '7.0.2');
   assert.equal(pkg.dependencies['typescript-compiler'], 'npm:typescript@6.0.3');
   assert.equal(pkg.dependencies.esbuild, '0.28.2');
-  assert.equal(pkg.dependencies?.['@vue-mini/core'], undefined);
-  assert.equal(typeof pkg.devDependencies['@vue-mini/core'], 'string');
   for (const name of Object.keys(pkg.dependencies)) {
     assert.equal(/dom|react|vue/i.test(name), false, name);
   }

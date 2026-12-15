@@ -8,8 +8,6 @@ export type ListKey = string | number;
 type ReadonlyRow<T> = T extends object ? { readonly [P in keyof T]: ReadonlyRow<T[P]> } : T;
 export interface ListOptions<T, K extends keyof T & string> {
   key: K;
-  /** Top-level displayed fields; key is included automatically. */
-  fields: readonly (keyof T & string)[];
 }
 export interface ListState<T extends object, K extends keyof T & string> {
   rows: Accessor<readonly ReadonlyRow<T>[]>;
@@ -121,9 +119,6 @@ export function createList<T extends object, K extends keyof T & string>(
   initial: readonly T[], options: ListOptions<T, K>,
 ): ListState<T, K> {
   if (typeof options.key !== 'string' || unsafeNames.has(options.key)) throw new TypeError('Invalid list key');
-  if (!Array.isArray(options.fields) || options.fields.some(field => typeof field !== 'string' || unsafeNames.has(field))) {
-    throw new TypeError('Invalid list fields');
-  }
   type Slot = RowChange & { queued: boolean; applying: boolean };
   type RecordState = { key: ListKey; index: number; mirror: Row; committed: Row; slot?: Slot; proxy?: T };
   let records: RecordState[] = [];

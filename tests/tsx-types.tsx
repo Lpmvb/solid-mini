@@ -36,7 +36,7 @@ const badEvent = <button onTap="increment" />;
 const browserElement = <div />;
 
 export function Lists() {
-  const list = createList([{ id: 'a', label: 'A' }], { key: 'id', fields: ['label'] });
+  const list = createList([{ id: 'a', label: 'A' }], { key: 'id' });
   return <view>
     <For each={list.rows()}>{(row, index) => <text data-index={index()}>{row.label}</text>}</For>
     <For each={list.rows()} keyed={row => row.id}>{(row, index) => <text>{row().label}{index()}</text>}</For>

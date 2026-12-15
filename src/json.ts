@@ -110,4 +110,3 @@ export function snapshot(value: unknown, seen?: Set<object>, prev?: unknown): un
   }
 }
 
-export type ValueSnapshot = { data: unknown; encoded: string };

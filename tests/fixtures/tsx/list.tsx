@@ -22,7 +22,7 @@ function Task(props: { task: { id: string; title: string }; index: number }) {
 
 export default function Page() {
   const tasks = createList([{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }],
-    { key: 'id', fields: ['title'] });
+    { key: 'id' });
   const [immutable, setImmutable] = createSignal([{ id: 'x', title: 'X' }, { id: 'y', title: 'Y' }]);
   const [visible, setVisible] = createSignal(true);
   const [draft, setDraft] = createSignal('');

@@ -2,7 +2,7 @@ import { createList, type ListState } from '../src/index.js';
 
 interface Coupon { id: number; amount: number; info: { label: string } }
 const list: ListState<Coupon, 'id'> = createList<Coupon, 'id'>([], {
-  key: 'id', fields: ['amount', 'info'],
+  key: 'id',
 });
 list.append({ id: 1, amount: 10, info: { label: 'A' } });
 list.update(1, row => ({ amount: row.amount + 1 }));
@@ -16,8 +16,8 @@ list.update('1', { amount: 2 });
 list.update(1, { id: 2 });
 // @ts-expect-error wrong field value
 list.update(1, { amount: '2' });
-// @ts-expect-error unknown display field
-createList<Coupon, 'id'>([], { key: 'id', fields: ['missing'] });
+// @ts-expect-error fields is no longer a list option
+createList<Coupon, 'id'>([], { key: 'id', fields: ['amount'] });
 // @ts-expect-error readonly rows
 list.rows().push({ id: 1, amount: 1, info: { label: 'A' } });
 // @ts-expect-error nested readonly fields

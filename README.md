@@ -59,7 +59,7 @@ import { createList } from 'solid-mini';
 export default function Tasks() {
   const tasks = createList(
     [{ id: 'a', title: '完成文档', done: false }],
-    { key: 'id', fields: ['title', 'done'] },
+    { key: 'id' },
   );
   return <For each={tasks.rows()} fallback={<text>暂无任务</text>}>
     {task => <view>
