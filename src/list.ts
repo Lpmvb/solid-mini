@@ -538,13 +538,15 @@ function connectDefinition(name: string | (() => string), definition: Definition
   type Entry = {
     row: object; key: ListKey; index: number; initial: boolean;
     values?: unknown[]; encoded?: (string | undefined)[]; dispose(): void;
+    ackValues?: unknown[]; ackEncoded?: (string | undefined)[];
   };
   let entries: Entry[] = [];
   let byKey = new Map<ListKey, Entry>();
   let dirty = new Set<Entry>();
   let version = 0;
   let acknowledgedVersion = -1;
-  let acknowledged = new Map<Entry, Ack>();
+  let appendFrom = -1;
+  let appendVersion = -1;
   let fallback: Ack[] | undefined;
   let valid = true;
   let active = true;
@@ -555,7 +557,6 @@ function connectDefinition(name: string | (() => string), definition: Definition
   if (ownedRows) ownedRows.connected = true;
   const byRow = new WeakMap<object, Entry>();
   const fieldAt = new Map(fields.map((field, index) => [field, index]));
-  const remember = (entry: Entry): Ack => ({ values: entry.values!, encoded: entry.encoded });
   const packRow = (row: object): Ack => {
     const values = new Array<unknown>(fields.length);
     let encoded: (string | undefined)[] | undefined;
@@ -588,14 +589,15 @@ function connectDefinition(name: string | (() => string), definition: Definition
     for (let i = 0; i < fields.length; i++) row[fields[i]!] = values[i];
     return row;
   };
-  const differs = (entry: Entry, index: number, before: Ack | undefined): boolean => {
+  const differs = (entry: Entry, index: number): boolean => {
     const next = entry.values![index];
-    if (!before) return true;
-    const prev = before.values[index];
+    const ack = entry.ackValues;
+    if (!ack) return true;
+    const prev = ack[index];
     const nextObj = next !== null && typeof next === 'object';
     const prevObj = prev !== null && typeof prev === 'object';
     if (!nextObj && !prevObj) return !sameScalar(next, prev);
-    return (nextObj ? entry.encoded?.[index] : undefined) !== (prevObj ? before.encoded?.[index] : undefined);
+    return (nextObj ? entry.encoded?.[index] : undefined) !== (prevObj ? entry.ackEncoded?.[index] : undefined);
   };
   const channel: Channel = {
     waiting: () => active && valid && waitingRows > 0,
@@ -605,12 +607,47 @@ function connectDefinition(name: string | (() => string), definition: Definition
       if (version !== acknowledgedVersion) {
         if (invalidRows) return;
         const sentVersion = version;
-        const sent = entries.map(entry => [entry, remember(entry)] as const);
-        const data = (fallback ?? sent.map(([, ack]) => ack)).map(ack => object(ack.values));
+        const from = appendFrom >= 0 && appendVersion === version ? appendFrom : -1;
+        let oldDirty = false;
+        if (from > 0) {
+          for (const entry of dirty) {
+            if (entry.index >= from || !entry.values) continue;
+            for (let i = 0; i < fields.length; i++) if (differs(entry, i)) { oldDirty = true; break; }
+            if (oldDirty) break;
+          }
+        }
+        if (from > 0 && pathSafe && !fallback && !invalidRows && !oldDirty && entries.length > from
+          && entries.every(entry => entry.values)
+          && entries.slice(0, from).every(entry => entry.ackValues !== undefined)) {
+          const patch: Record<string, unknown> = Object.create(null);
+          for (let i = from; i < entries.length; i++) {
+            const entry = entries[i]!;
+            patch[`${path}[${i}]`] = object(entry.values!);
+            entry.ackValues = entry.values;
+            entry.ackEncoded = entry.encoded;
+          }
+          appendFrom = -1; appendVersion = -1;
+          dirty.clear();
+          return {
+            patch,
+            acknowledge() { acknowledgedVersion = sentVersion; },
+            failed() { acknowledgedVersion = -1; },
+          };
+        }
+        appendFrom = -1; appendVersion = -1;
+        const data = fallback
+          ? fallback.map(ack => object(ack.values))
+          : entries.map(entry => object(entry.values!));
+        if (!fallback) {
+          for (const entry of entries) {
+            entry.ackValues = entry.values;
+            entry.ackEncoded = entry.encoded;
+          }
+        }
         dirty.clear();
         return {
           patch: { [path]: data },
-          acknowledge() { acknowledgedVersion = sentVersion; acknowledged = new Map(sent); },
+          acknowledge() { acknowledgedVersion = sentVersion; },
           failed() { acknowledgedVersion = -1; },
         };
       }
@@ -623,10 +660,9 @@ function connectDefinition(name: string | (() => string), definition: Definition
           let keyBytes = 0;
           let changed = 0;
           for (const entry of dirty) {
-            const before = acknowledged.get(entry);
             const indexLen = String(entry.index).length;
             for (let i = 0; i < fields.length; i++) {
-              if (!differs(entry, i, before)) continue;
+              if (!differs(entry, i)) continue;
               changed++;
               keyBytes += path.length + indexLen + fields[i]!.length + 3;
             }
@@ -635,32 +671,40 @@ function connectDefinition(name: string | (() => string), definition: Definition
           const wholeBytes = path.length + entries.length * rowBytes;
           if (changed && keyBytes > wholeBytes) {
             const table = entries.map(entry => object(entry.values!));
-            const all = entries.map(entry => [entry, remember(entry)] as const);
+            for (const entry of entries) {
+              entry.ackValues = entry.values;
+              entry.ackEncoded = entry.encoded;
+            }
             dirty.clear();
             return {
               patch: { [path]: table },
-              acknowledge() { for (const [entry, ack] of all) acknowledged.set(entry, ack); },
+              acknowledge() {},
               failed() { acknowledgedVersion = -1; },
             };
           }
         }
       }
       const patch: Record<string, unknown> = Object.create(null);
-      const sent = new Map<Entry, Ack>();
+      let sent = 0;
       for (const entry of dirty) {
         if (!entry.values) continue;
-        const before = acknowledged.get(entry);
+        let touched = false;
         for (let i = 0; i < fields.length; i++) {
-          if (!differs(entry, i, before)) continue;
+          if (!differs(entry, i)) continue;
           patch[`${path}[${entry.index}].${fields[i]}`] = entry.values[i];
-          sent.set(entry, remember(entry));
+          touched = true;
+        }
+        if (touched) {
+          entry.ackValues = entry.values;
+          entry.ackEncoded = entry.encoded;
+          sent++;
         }
       }
       dirty.clear();
-      if (!sent.size) return;
+      if (!sent) return;
       return {
         patch,
-        acknowledge() { for (const [entry, ack] of sent) acknowledged.set(entry, ack); },
+        acknowledge() {},
         // Native might have applied data before throwing. A full retry repairs it.
         failed() { acknowledgedVersion = -1; },
       };
@@ -734,7 +778,6 @@ function connectDefinition(name: string | (() => string), definition: Definition
     active = false;
     if (ownedRows) ownedRows.connected = false;
     clear();
-    acknowledged.clear();
   });
   observeBinding(() => {
     const rows = source();
@@ -752,7 +795,11 @@ function connectDefinition(name: string | (() => string), definition: Definition
     valid = true;
     if (full) {
       clear(); fallback = full; version++;
+      appendFrom = -1; appendVersion = -1;
     } else {
+      const previousEntries = entries;
+      const previousVersion = version;
+      const wasConfirmed = acknowledgedVersion === previousVersion;
       let changed = !!fallback || entries.length !== structure.length;
       fallback = undefined;
       const next = structure.map(({ row, key: id }, index) => {
@@ -803,6 +850,15 @@ function connectDefinition(name: string | (() => string), definition: Definition
       entries = next;
       byKey = new Map(entries.map(entry => [entry.key, entry]));
       if (changed) version++;
+      if (changed && wasConfirmed && pathSafe && previousEntries.length > 0
+        && next.length > previousEntries.length
+        && previousEntries.every((entry, index) => next[index] === entry)
+        && previousEntries.every(entry => entry.ackValues !== undefined)) {
+        appendFrom = previousEntries.length;
+        appendVersion = version;
+      } else {
+        appendFrom = -1; appendVersion = -1;
+      }
       if (ownedRows && (!immediate || sawStructure)) applyPending(true);
       sawStructure = true;
     }

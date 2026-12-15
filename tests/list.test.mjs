@@ -14,6 +14,13 @@ const clone = value => JSON.parse(JSON.stringify(value));
 // unresolved indices so wrong-position writes cannot quietly pass a data check.
 function apply(data, patch) {
   for (const [path, value] of Object.entries(patch)) {
+    const entry = /^([\w$]+)\[(\d+)\]$/.exec(path);
+    if (entry) {
+      const [, name, index] = entry;
+      assert.ok(!Object.hasOwn(patch, name), 'parent and child in the same frame');
+      (data[name] ??= [])[Number(index)] = clone(value);
+      continue;
+    }
     const match = /^([\w$]+)\[(\d+)\]\.([\w$]+)$/.exec(path);
     if (!match) { data[path] = clone(value); continue; }
     const [, name, index, field] = match;
@@ -73,8 +80,47 @@ test('new row subscriptions settle before a structural frame and scalar are subm
   list.append({ id: 3, amount: 30, label: 'C' });
   list.update(3, { amount: 31 }); setFlag(true); flush();
   assert.equal(p.patches.length, 2);
-  assert.deepEqual(p.patches[1], { flag: true, items: [...fixture(), { id: 3, amount: 31, label: 'C' }] });
+  assert.deepEqual(p.patches[1], { flag: true, 'items[2]': { id: 3, amount: 31, label: 'C' } });
   p.unload();
+});
+
+test('append to a confirmed list sends only tail indexes and heals after backpressure and failure', () => {
+  let list;
+  const p = page(() => ({ data: { items: list = createList(fixture(), options) } }), true);
+  flush(); p.release();
+  assert.equal(p.patches.length, 1);
+  const row3 = { id: 3, amount: 30, label: 'C' };
+  const row4 = { id: 4, amount: 40, label: 'D' };
+  const row5 = { id: 5, amount: 50, label: 'E' };
+  const row6 = { id: 6, amount: 60, label: 'F' };
+  const row7 = { id: 7, amount: 70, label: 'G' };
+  const row8 = { id: 8, amount: 80, label: 'H' };
+  list.append(row3); flush();
+  assert.deepEqual(p.patches[1], { 'items[2]': row3 });
+  const wholeBytes = Buffer.byteLength(JSON.stringify({ items: [...fixture(), row3] }), 'utf8');
+  assert.ok(Buffer.byteLength(JSON.stringify(p.patches[1]), 'utf8') * 2 < wholeBytes, 'tail patch is much smaller than the whole list');
+  p.callbacks.shift()(); flush();
+  assert.deepEqual(p.view.items, [...fixture(), row3]);
+  // Backpressure: a second append before the tail acknowledges heals with a whole-table frame.
+  list.append(row4); flush();
+  assert.deepEqual(p.patches.at(-1), { 'items[3]': row4 });
+  list.append(row5); flush();
+  assert.equal(p.callbacks.length, 1);
+  p.release();
+  assert.deepEqual(p.view.items, [...fixture(), row3, row4, row5]);
+  assert.ok(Object.hasOwn(p.patches.at(-1), 'items'));
+  // A throwing native write after a tail append forces a whole-table repair next time.
+  const original = p.instance.setData;
+  p.instance.setData = () => { throw new Error('native failed'); };
+  list.append(row6); flush();
+  assert.equal(p.errors.length, 1);
+  p.instance.setData = original;
+  list.append(row7); flush(); p.release();
+  assert.deepEqual(p.view.items, clone(list.rows()));
+  assert.ok(Object.hasOwn(p.patches.at(-1), 'items'), 'a failed tail request falls back to the whole table');
+  list.append(row8); flush();
+  assert.deepEqual(p.patches.at(-1), { 'items[7]': row8 });
+  p.release(); p.unload();
 });
 
 test('one row update reads only its declared fields, with no full source rescan', () => {

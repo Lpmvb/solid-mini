@@ -7,6 +7,8 @@ const rows = n => Array.from({ length: n }, (_, id) => ({ id: id + 1, amount: id
 
 function apply(data, patch) {
   for (const [path, value] of Object.entries(patch)) {
+    const entry = /^listData\[(\d+)\]$/.exec(path);
+    if (entry) { data.listData[Number(entry[1])] = clone(value); continue; }
     const match = /^listData\[(\d+)\]\.(\w+)$/.exec(path);
     if (!match) { data[path] = clone(value); continue; }
     data.listData[Number(match[1])][match[2]] = clone(value);

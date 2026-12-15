@@ -38,6 +38,12 @@ const nativeMethods = ['createSelectorQuery', 'createIntersectionObserver', 'cre
   'getPassiveEvent', 'setPassiveEvent', 'setInitialRenderingCache', 'triggerEvent', 'selectOwnerComponent', 'getRelationNodes'];
 function apply(data, patch) {
   for (const [key, value] of Object.entries(patch)) {
+    const entry = /^(listData|listData2)\[(\d+)\]$/.exec(key);
+    if (entry) {
+      assert.ok(!Object.hasOwn(patch, entry[1]), 'conflicting parent/child paths');
+      (data[entry[1]] ??= [])[Number(entry[2])] = value;
+      continue;
+    }
     const match = /^(listData|listData2)\[(\d+)\]\.(id|type|city|limit|amount|valid|date)$/.exec(key);
     if (match) {
       assert.ok(!Object.hasOwn(patch, match[1]), 'conflicting parent/child paths');

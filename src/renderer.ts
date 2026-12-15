@@ -99,14 +99,14 @@ function sameTuple(a: unknown, b: unknown): boolean {
   return true;
 }
 const validatedTuples = new WeakSet<object>();
-function columnCell(value: unknown, column: number, textMask: number): unknown {
+function columnCell(value: unknown, column: number, textMask: number, prev?: unknown): unknown {
   if ((textMask & (1 << column)) !== 0 && (typeof value === 'boolean' || value == null)) return '';
   if (value == null || typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) throw new TypeError('Data bindings must contain JSON values');
     return value;
   }
-  if (typeof value === 'object') return snapshot(value);
+  if (typeof value === 'object') return snapshot(value, undefined, prev);
   throw new TypeError('Data bindings must contain JSON values');
 }
 function acceptTuple(row: unknown): void {
@@ -116,17 +116,20 @@ function acceptTuple(row: unknown): void {
     const item = row[j];
     if (item == null || typeof item === 'string' || typeof item === 'boolean') continue;
     if (typeof item === 'number' && Number.isFinite(item)) continue;
+    if (typeof item === 'object') { snapshot(item); continue; }
     throw new TypeError('Data bindings must contain JSON values');
   }
   validatedTuples.add(row);
 }
 /** Parallel scalar columns. `dirty === null` rebuilds; a short list writes only those rows. */
 export function projectColumns(previous: readonly unknown[][], dirty: number[] | null, rows: readonly unknown[],
-  project: (row: unknown, index: number) => readonly unknown[], width = 0, textMask = 0): { columns: unknown[][]; dirty: number[] | null; edits: number[] } {
+  project: (row: unknown, index: number) => readonly unknown[], width = 0, textMask = 0): { columns: unknown[][]; dirty: number[] | null; edits: number[]; rows: readonly unknown[] } {
+  const source = Array.isArray(rows) ? rows : [];
   if (!Array.isArray(rows) || rows.length === 0) {
-    return { columns: Array.from({ length: width }, () => []), dirty: null, edits: [] };
+    return { columns: Array.from({ length: width }, () => []), dirty: null, edits: [], rows: source };
   }
-  const sample = project(rows[0], 0).map((value, column) => columnCell(value, column, textMask));
+  const sampleCells = project(rows[0], 0);
+  const sample = sampleCells.map((value, column) => columnCell(value, column, textMask));
   const span = width || sample.length;
   if (Array.isArray(dirty) && previous.length === span && (previous[0]?.length ?? 0) === rows.length) {
     const columns = previous.slice() as unknown[][];
@@ -134,17 +137,17 @@ export function projectColumns(previous: readonly unknown[][], dirty: number[] |
     for (let n = 0; n < dirty.length; n++) {
       const index = dirty[n]!;
       if (index < 0 || index >= rows.length) continue;
-      const cells = index === 0 ? sample : project(rows[index], index);
+      const cells = index === 0 ? sampleCells : project(rows[index], index);
       for (let c = 0; c < span; c++) {
         const before = columns[c]![index];
-        const value = index === 0 ? sample[c] : columnCell(cells[c], c, textMask);
+        const value = columnCell(cells[c], c, textMask, before);
         if (before === value || (before === 0 && value === 0)) continue;
         if (columns[c] === previous[c]) columns[c] = previous[c]!.slice();
         columns[c]![index] = value;
         edits.push(c, index);
       }
     }
-    return { columns, dirty, edits };
+    return { columns, dirty, edits, rows: source };
   }
   const columns = Array.from({ length: span }, () => new Array(rows.length));
   for (let c = 0; c < span; c++) columns[c]![0] = sample[c];
@@ -152,7 +155,7 @@ export function projectColumns(previous: readonly unknown[][], dirty: number[] |
     const cells = project(rows[i], i);
     for (let c = 0; c < span; c++) columns[c]![i] = columnCell(cells[c], c, textMask);
   }
-  return { columns, dirty: null, edits: [] };
+  return { columns, dirty: null, edits: [], rows: source };
 }
 /** Reuse one row array. `dirty === null` rebuilds it; a short list copies before writing changed indexes. */
 export function projectIndexed<T>(previous: readonly T[], dirty: number[] | null, rows: readonly unknown[],
@@ -257,6 +260,8 @@ export interface Template {
   /** Bindings whose value is `[key, ...cells]` rows, rendered with `item[n]`. */
   /** `true` is a tuple list. A positive number is a column group of that width. `0` reserves a follower slot. */
   readonly tupleLists: Record<string, boolean | number>;
+  /** Column-list event slots that dispatch by row index to the current row array of this binding. */
+  readonly tupleEvents: Record<string, string>;
   readonly nativeAttrs: Record<string, Read>;
   readonly state: Record<string, Read>;
 }
@@ -268,7 +273,8 @@ export function template(name: string, bindings: Record<string, Read>,
   events: Record<string, EventRead>, children: Record<string, Read>,
   nativeText: Record<string, Read> = {}, nativeLists: Record<string, string> = {},
   nativeAttrs: Record<string, Read> = {}, state: Record<string, Read> = {}, keyedRows: Record<string, string> = {},
-  scalarLists: Record<string, boolean> = {}, tupleLists: Record<string, boolean | number> = {}): Template | Read<Template> {
+  scalarLists: Record<string, boolean> = {}, tupleLists: Record<string, boolean | number> = {},
+  tupleEvents: Record<string, string> = {}): Template | Read<Template> {
   const boundary = readsBoundary();
   if (boundary) {
     children = Object.fromEntries(Object.entries(children).map(([slot, read]) => {
@@ -276,7 +282,7 @@ export function template(name: string, bindings: Record<string, Read>,
       return [slot, () => value];
     }));
   }
-  const node: Template = { [marker]: true, name, owner: getOwner(), bindings, events, children, nativeText, nativeLists, nativeAttrs, state, keyedRows, scalarLists, tupleLists };
+  const node: Template = { [marker]: true, name, owner: getOwner(), bindings, events, children, nativeText, nativeLists, nativeAttrs, state, keyedRows, scalarLists, tupleLists, tupleEvents };
   if (!boundary) return node;
   // Solid's boundaries resolve accessors, but cannot see through opaque WXML
   // records. Read their lazy slots before exposing the record to the host.
@@ -683,6 +689,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
             const templateOwner = getOwner();
             const inBoundary = readsBoundary();
             const bindingError = inBoundary ? (error: unknown) => { throw error; } : report;
+            const tupleRows = new Map<string, readonly unknown[]>();
             let mounted = true;
             // A shared view ends with this whole render, whose own cleanup already
             // silences every callback and forgets every handler.
@@ -719,7 +726,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                 let previous: unknown[][] | undefined;
                 observeBinding(() => read(), next => {
                   if (!mounted) return;
-                  const packed = next as { columns?: unknown; dirty?: unknown };
+                  const packed = next as { columns?: unknown; dirty?: unknown; rows?: unknown };
                   if (!packed || !Array.isArray(packed.columns) || packed.columns.length !== width
                     || (packed.dirty !== null && !Array.isArray(packed.dirty))) {
                     throw new TypeError('A column list needs columns');
@@ -727,6 +734,8 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                   const columns = packed.columns as unknown[][];
                   const dirty = packed.dirty as number[] | null;
                   const edits = (packed as { edits?: number[] }).edits;
+                  const rows = Array.isArray(packed.rows) ? packed.rows as readonly unknown[] : [];
+                  tupleRows.set(slot, rows);
                   const accept = (value: unknown) => {
                     if (value == null || typeof value === 'string' || typeof value === 'boolean') return;
                     if (typeof value === 'number' && Number.isFinite(value)) return;
@@ -972,27 +981,49 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
               const read = node.events[slot]!;
               // A fixed root has one live instance per host: its WXML names the slot itself.
               const id = fixedRoot ? slot : String(++serial);
+              const rowList = node.tupleEvents[slot];
               const current = inBoundary
                 ? (() => {
-                  let handler: Handler | undefined;
+                  let handler: ((...args: unknown[]) => unknown) | undefined;
                   observeBinding(read, next => {
                     if (next != null && typeof next !== 'function') throw new TypeError('TSX event handlers must be functions');
-                    handler = next ?? undefined;
+                    handler = (next ?? undefined) as ((...args: unknown[]) => unknown) | undefined;
                   }, bindingError, true);
                   return () => handler;
                 })()
                 : () => {
                   const next = runWithOwner(templateOwner, () => untrack(read));
                   if (next != null && typeof next !== 'function') throw new TypeError('TSX event handlers must be functions');
-                  return next;
+                  return next as ((...args: unknown[]) => unknown) | null | undefined;
                 };
               if (!inBoundary) { try { current(); } catch (error) { bindingError(error); } }
-              handlers.set(id, event => {
-                let handler: Handler | null | undefined;
-                try { handler = current(); }
-                catch (error) { bindingError(error); return; }
-                return handler?.(event);
-              });
+              if (rowList !== undefined) {
+                // One template-level delegate per slot; WXML passes the row index instead of a handler id.
+                handlers.set(id, event => {
+                  const raw = event.currentTarget?.dataset?.smIdx;
+                  const index = typeof raw === 'number' ? raw
+                    : typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN;
+                  if (!Number.isInteger(index) || index < 0) return;
+                  const rows = tupleRows.get(rowList);
+                  if (!rows || index >= rows.length) return;
+                  let factory: ((row: unknown, event: MiniEvent) => unknown) | null | undefined;
+                  try { factory = current(); }
+                  catch (error) { bindingError(error); return; }
+                  if (typeof factory !== 'function') {
+                    bindingError(new TypeError('TSX event handlers must be functions'));
+                    return;
+                  }
+                  try { return factory(rows[index], event); }
+                  catch (error) { bindingError(error); return; }
+                });
+              } else {
+                handlers.set(id, event => {
+                  let handler: Handler | null | undefined;
+                  try { handler = current(); }
+                  catch (error) { bindingError(error); return; }
+                  return handler?.(event);
+                });
+              }
               if (!fixedRoot) record[slot] = id;
               if (!shared) onCleanup(() => { handlers.delete(id); });
             }

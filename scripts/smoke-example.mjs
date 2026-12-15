@@ -34,9 +34,13 @@ const runtime = load(path.join(output, 'vendor/solid-mini.js'));
 function instance(properties) {
   return { data: {}, properties, setData(patch, done) {
     for (const [key, value] of Object.entries(patch)) {
-      const path = /^(\w+)\[(\d+)\]\.(\w+)$/.exec(key);
-      if (path) this.data[path[1]][Number(path[2])][path[3]] = value;
-      else this.data[key] = value;
+      const entry = /^(\w+)\[(\d+)\]$/.exec(key);
+      if (entry) (this.data[entry[1]] ??= [])[Number(entry[2])] = value;
+      else {
+        const path = /^(\w+)\[(\d+)\]\.(\w+)$/.exec(key);
+        if (path) this.data[path[1]][Number(path[2])][path[3]] = value;
+        else this.data[key] = value;
+      }
     }
     done?.();
   } };
