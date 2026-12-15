@@ -3,7 +3,7 @@ import { readsBoundary } from './solid.js';
 import { observeBinding, trackDeep } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
 import { snapshot } from './json.js';
-import { isList } from './list-binding.js';
+import { isListState } from './list.js';
 export { bindVirtualWindow, visibleRange } from './window.js';
 import { captureHostScope, definePage, defineComponent, onAttached, onNativeProps, useInstance, type ComponentOptions, type ComponentProps, type PropertyDeclaration, type MiniEvent, type Query, type RuntimeOptions } from './runtime.js';
 
@@ -180,7 +180,7 @@ export function projectIndexed<T>(previous: readonly T[], dirty: number[] | null
 }
 /** Read committed rows when `source` is a createList; otherwise call its `rows()` array. */
 export function listRows(source: unknown): readonly unknown[] {
-  if (isList(source)) {
+  if (isListState(source)) {
     const read = (source as { committedRows?: () => readonly unknown[] }).committedRows;
     if (typeof read === 'function') return read.call(source);
   }
@@ -190,7 +190,7 @@ export function listRows(source: unknown): readonly unknown[] {
 }
 /** One change cursor per call site. A plain object has no cursor and reports no indexes. */
 export function listChanges(source: unknown): () => number[] | null {
-  if (isList(source)) {
+  if (isListState(source)) {
     const subscribe = (source as { subscribeChanges?: () => () => number[] | null }).subscribeChanges;
     if (typeof subscribe === 'function') return subscribe.call(source);
   }

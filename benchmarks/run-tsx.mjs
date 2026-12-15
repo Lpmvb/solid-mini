@@ -16,14 +16,14 @@ try {
   const sourceFiles = ['compiler/index.mjs', 'compiler/app.mjs', 'compiler/runtime-usage.mjs', 'compiler/cli.mjs', 'compiler/config.mjs', 'compiler/config-worker.mjs',
     'tests/tsx.test.mjs', 'tests/tsx-list.test.mjs', 'tests/tsx-app.test.mjs', 'tests/tsx-types.tsx', 'tests/helpers/app-guest.mjs',
     'src/jsx-runtime.ts', 'benchmarks/run-tsx.mjs', 'benchmarks/shared/tsx-worker.mjs',
-    'benchmarks/shared/evidence.mjs', 'benchmarks/tsx/list.tsx', 'benchmarks/tsx/bindings.ts', 'benchmarks/tsx/native.ts',
+    'benchmarks/shared/evidence.mjs', 'benchmarks/tsx/list.tsx', 'benchmarks/tsx/native.ts',
     'examples/tsx-app/solid-mini.config.mjs', 'package.json', 'package-lock.json'];
   const bootstrap = await hashFiles(root, sourceFiles);
   const directory = path.join(run.generated, 'workloads');
   const runtime = await buildRuntime({ outfile: path.join(directory, 'vendor/solid-mini.js'), minify: true });
   await buildPage({ entry: path.join(root, 'benchmarks/tsx/list.tsx'), outdir: path.join(directory, 'tsx'), runtime, minify: true });
   const nativeWxml = '<view><text class="row" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" data-value="{{item.value}}">{{item.value}}</text></view>\n';
-  for (const mode of ['native', 'bindings']) {
+  for (const mode of ['native']) {
     await build({ entryPoints: [path.join(root, `benchmarks/tsx/${mode}.ts`)], outfile: path.join(directory, mode, 'index.js'),
       bundle: true, minify: true, format: 'cjs', platform: 'neutral', target: 'es2020', plugins: [{ name: 'runtime', setup(builder) {
         builder.onResolve({ filter: /^solid-mini$/ }, () => ({ path: '../vendor/solid-mini.js', external: true }));
@@ -43,7 +43,7 @@ try {
   const artifacts = [];
   for (const [prefix, map, base] of [['app', app.files, app.outdir], ['workloads', {
     'vendor/solid-mini.js': '', 'tsx/index.js': '', 'tsx/index.js.map': '', 'tsx/index.wxml': '', 'tsx/index.json': '',
-    'native/index.js': '', 'native/index.wxml': '', 'bindings/index.js': '', 'bindings/index.wxml': '',
+    'native/index.js': '', 'native/index.wxml': '',
   }, directory]]) {
     for (const file of Object.keys(map)) {
       const bytes = await readFile(path.join(base, file));
@@ -54,7 +54,7 @@ try {
   const raw = [];
   // Each workload/count runs in a separate process; each process uses four warmups
   // then sixteen fresh VMs and thirty verified sparse updates per VM.
-  for (const count of [100, 1000]) for (const mode of ['native', 'bindings', 'tsx']) {
+  for (const count of [100, 1000]) for (const mode of ['native', 'tsx']) {
     const child = spawnSync(process.execPath, [path.join(root, 'benchmarks/shared/tsx-worker.mjs'), directory, mode, String(count), 'leaves'],
       { encoding: 'utf8', timeout: 120000, maxBuffer: 8 * 1024 * 1024 });
     assert.equal(child.status, 0, child.stderr || child.error?.message); raw.push(JSON.parse(child.stdout));
@@ -75,12 +75,12 @@ try {
     environment: { node: process.version, platform: process.platform, arch: process.arch, cpu: os.cpus()[0].model },
     methodology: { samples: 16, warmups: 4, updatesPerSample: 30, callback: 'synchronous in-memory host',
       workload: '100/1000 text rows; update one middle row, one submission; exact final values verified',
-      comparison: 'Handwritten native direct path, public createList + native WXML, TSX For + same createList. TSX keeps template metadata; updates send only changed attribute/text leaves.',
+      comparison: 'Handwritten native direct path and TSX For + createList. TSX keeps template metadata; updates send only changed attribute/text leaves.',
       size: 'Minified production CJS/JSON/WXML/WXSS. Maps reported separately. gzip level 9 is transport reference, not WeChat upload package.',
       reproducibility: 'Two application builds match byte-for-byte; source, installed dependencies, bundles and raw samples retained' },
     hashes, bundleHashes, sizes, repeatBuildIdentical: true, summary, raw };
   await writeFile(path.join(run.results, 'tsx.json'), JSON.stringify(result, null, 2) + '\n');
   const appSizes = sizes.filter(row => row.group === 'app' && !row.file.endsWith('.map'));
-  await writeFile(path.join(run.results, 'README.md'), `# TSX 当前性能与产物\n\n运行 ${run.id}。仅 Node VM：模块求值到首次数据 callback，**不是微信 WXML 首屏或设备冷启动**。每组独立进程、4 次预热、16 个新 VM，每 VM 30 次单行更新；同步宿主包含 JSON 编码和路径重放，逐次验证行值与单次稀疏提交。\n\n| 路径 | 行数 | 首帧中位 ms | 更新中位 ms | 初次 JSON B | 每次更新 JSON B |\n| --- | ---: | ---: | ---: | ---: | ---: |\n${summary.map(row => `| ${row.mode} | ${row.count} | ${row.firstFrameMs.median.toFixed(3)} | ${row.updateMs.median.toFixed(3)} | ${row.initialBytes} | ${row.updateBytes} |`).join('\n')}\n\n三组展示相同行数和值；native 手写路径，bindings 为公开列表 + 原生 WXML，tsx 为 For + 模板元数据。TSX 当前按变化的属性/文本叶字段提交，模板路径的额外字节如实保留；不能套用旧列投影/窗口化性能。\n\n两页一组件的示例应用（排除 map）：${appSizes.reduce((sum, row) => sum + row.bytes, 0)} B；单份共享 runtime ${appSizes.find(row => row.file === 'vendor/solid-mini.js').bytes} B。全部文件分项与 gzip、p10/p90、原始样本和哈希见 [tsx.json](tsx.json)。两次独立应用构建完全一致。gzip 为参考，不是上传包；应用 runtime 按优化后各入口实际使用的导出并集裁剪；动态访问/传递整个命名空间时保留完整 API，所有入口仍共享一份引擎。\n\n复跑：\`npm run benchmark:tsx\`。模拟器组件语义另有独立封签验收；真机、物理输入、WXML 首屏和完整冷启动不由本报告证明。\n`);
+  await writeFile(path.join(run.results, 'README.md'), `# TSX 当前性能与产物\n\n运行 ${run.id}。仅 Node VM：模块求值到首次数据 callback，**不是微信 WXML 首屏或设备冷启动**。每组独立进程、4 次预热、16 个新 VM，每 VM 30 次单行更新；同步宿主包含 JSON 编码和路径重放，逐次验证行值与单次稀疏提交。\n\n| 路径 | 行数 | 首帧中位 ms | 更新中位 ms | 初次 JSON B | 每次更新 JSON B |\n| --- | ---: | ---: | ---: | ---: | ---: |\n${summary.map(row => `| ${row.mode} | ${row.count} | ${row.firstFrameMs.median.toFixed(3)} | ${row.updateMs.median.toFixed(3)} | ${row.initialBytes} | ${row.updateBytes} |`).join('\n')}\n\n两组展示相同行数和值；native 为手写原生路径，tsx 为 For + 模板元数据。TSX 当前按变化的属性/文本叶字段提交，模板路径的额外字节如实保留；不能套用旧列投影/窗口化性能。\n\n两页一组件的示例应用（排除 map）：${appSizes.reduce((sum, row) => sum + row.bytes, 0)} B；单份共享 runtime ${appSizes.find(row => row.file === 'vendor/solid-mini.js').bytes} B。全部文件分项与 gzip、p10/p90、原始样本和哈希见 [tsx.json](tsx.json)。两次独立应用构建完全一致。gzip 为参考，不是上传包；应用 runtime 按优化后各入口实际使用的导出并集裁剪；动态访问/传递整个命名空间时保留完整 API，所有入口仍共享一份引擎。\n\n复跑：\`npm run benchmark:tsx\`。模拟器组件语义另有独立封签验收；真机、物理输入、WXML 首屏和完整冷启动不由本报告证明。\n`);
   completeRun(run); console.log(JSON.stringify({ results: path.relative(root, run.results), summary, sizes: appSizes }, null, 2));
 } catch (error) { failRun(run, error); throw error; }

@@ -2,7 +2,7 @@
 
 适用于当前仓库的 `solid-mini@0.1.0` 原型，响应式版本锁定为 `solid-js` / `@solidjs/signals@2.0.4`。用法与限制核对于 2026-10-19，版本钉于 2026-11-26。
 
-solid-mini 用 Solid 管理逻辑与状态，编译出微信原生 WXML/WXSS；没有浏览器 DOM。本文以 **TSX + 普通函数组件** 为主，不需要业务再包一层 `setup`、`definePage`。手写 WXML 的桥接 API 仍可使用，见[手写 WXML](#手写-wxml)。
+solid-mini 用 Solid 管理逻辑与状态，编译出微信原生 WXML/WXSS；没有浏览器 DOM。本文使用 **TSX + 普通函数组件**：业务不写 `setup`、`data`、`methods` 或手写 WXML。
 
 **当前包是私有、未发布的原型。以下命令在本仓库内执行，不是已经可用的 npm 初始化流程。** 安卓快速输入的失败记录留在原报告，这项排查已经结束。TSX 大列表的已有测量仍只代表当时的运行；详见[当前限制](#当前限制与验收)。
 
@@ -270,7 +270,6 @@ export default function Tasks() {
 | `append(...rows)` | 添加新行；key 不能与现有行或本批其他行重复 |
 | `remove(id)` | 删除，找不到返回 `false` |
 | `replace(rows)` | 替换成员/内容，空数组清空；同 key 行保留 store |
-| `bindList(source, options)` | 将已有响应式数组投影为列表绑定，状态仍由业务管理；不提供上述行修改方法 |
 
 `key` 必须是字符串或有限数值。`fields` 声明列表绑定要传到原生视图的顶层字段，key 自动包含；尽量只投影必要字段。TSX 中仍应明确写出实际使用的 JSX 字段。
 
@@ -441,31 +440,6 @@ export default function NativeDemo() {
 
 **递归逻辑组件还可能跨越编译器生成的内部原生边界。** 因而页面查询、节点 id、复杂选择器与 slot 转发不保证完全透明；已验证的递归例子不能外推任意深度或所有样式/插槽组合。参见[递归边界说明](tsx.md#递归组件的原生边界)。
 
-## 手写 WXML
-
-如果希望保留原生模板，使用 `definePage` / `defineComponent`，而不是把它们再包在 TSX 页面外。下面与对应 WXML 配套：
-
-```ts
-import { createSignal, definePage } from 'solid-mini';
-
-definePage(() => {
-  const [count, setCount] = createSignal(0);
-  return {
-    data: { count, title: () => '计数器' },
-    methods: { increment() { setCount(value => value + 1); } },
-  };
-});
-```
-
-```xml
-<view>{{title}}：{{count}}</view>
-<button bindtap="increment">增加</button>
-```
-
-`data` 里，普通值必须是 accessor，常量也要写 `() => value`；`createList` / `bindList` 直接放在同一个 `data` 里。事件放 `methods`。列表在 WXML 里通过 `wx:for="{{items}}" wx:key="id"` 使用。绑定名、方法名和 property 名不能冲突，方法不能覆盖原生成员。
-
-这一路径的构建仍参考现有[计数器构建](../scripts/build-example.mjs)与 [README API](../README.md#页面)；**TSX 的 buildApp 不是现成的任意 WXML 源码复制构建器**。
-
 ## 构建、数据与调试边界
 
 - **只改源文件。** 不手改输出 JS/WXML/JSON、`__sm_` 字段或 `data-sm-*`；生成文件的所有权检查可能拒绝覆盖手改产物。输出中的 vendor、`index.recursive/` 等 helper 要一起部署，不要当作多余文件删除。
@@ -473,7 +447,7 @@ definePage(() => {
 - **类型检查单独执行。** 编译转译成功不代表 TypeScript 语义正确；watch 不是 HMR，不控制微信工具。修改 root/outdir 后重启 watch；root 外依赖不在监听承诺内。
 - **绑定值必须可序列化。** 原生数据支持普通对象、数组、字符串、布尔值、有限数值、null；undefined 转为 null。Date/Map/Set/类实例/函数/BigInt/循环引用及危险原型键被拒绝；需要时先显式转换。回调可作为逻辑组件 props/事件使用，但不能当作原生数据传输。
 - **不要绕过 bridge。** 不对已绑定字段手动 `setData` 或直接改 `host.data`；否则框架确认缓存和实际视图可能不一致。微信单次 setData 大小限制仍适用，目前没有自动拆包。
-- **错误不要吞掉。** 手写桥接 API 可传 `onError`；默认异步绑定错误打印到 console。原生提交失败等后续更新再重试，不是无限立即重试。TSX 构建错误包含源文件行列，产物包含原始 TSX source map。
+- **错误不要吞掉。** 默认异步绑定错误打印到 console；原生提交失败等后续更新再重试，不是无限立即重试。TSX 构建错误包含源文件行列，产物包含原始 TSX source map。
 
 ## 当前限制与验收
 

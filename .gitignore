@@ -1,6 +1,5 @@
 node_modules/
 dist/
-examples/counter/miniprogram/
 examples/tsx/miniprogram/
 examples/tsx-tasks/miniprogram/
 examples/tsx-app/miniprogram/

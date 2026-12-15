@@ -33,16 +33,23 @@ test('runtime pins and package boundaries stay exact', () => {
   assert.deepEqual(pkg.files, ['dist', 'src', 'compiler', 'README.md', 'docs']);
   assert.equal(pkg.exports['./compiler'], './compiler/index.mjs');
   assert.equal(JSON.stringify(pkg.exports).includes('benchmarks'), false);
+  assert.equal(pkg.scripts['build:example'], undefined);
+  assert.equal(pkg.scripts['benchmark:list'], undefined);
+  assert.equal(pkg.scripts['benchmark:scaling'], undefined);
 });
 
 test('the test script checks both runtime conditions', () => {
   assert.match(pkg.scripts.test, /npm run build && node --conditions=development --test tests\/\*\.test\.mjs && node --test tests\/\*\.test\.mjs/);
 });
 
-test('the public entry does not export experimental list prototypes', () => {
+test('the public entry stays TSX-only and does not export experimental list prototypes', () => {
   const entry = read('src/index.ts');
-  for (const name of ['createBatchList', 'column-list', 'window-list', 'batch-list']) {
+  for (const name of ['createBatchList', 'column-list', 'window-list', 'batch-list', 'bindList', 'createWindowList', 'ListBinding', 'WindowDeclaration']) {
     assert.equal(entry.includes(name), false, name);
+  }
+  const runtime = read('src/runtime.ts');
+  for (const name of ['DataSources', 'BindingValue', 'diffInto', 'readValue', 'isPlainObject', 'connectBindings']) {
+    assert.equal(runtime.includes(name), false, name);
   }
 });
 

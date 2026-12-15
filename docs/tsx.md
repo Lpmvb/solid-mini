@@ -63,7 +63,7 @@ export default function Home() {
 
 只显示一列文本的列表同样收成一条数组：`<For each={rows}>{row => <text class="n">{row.amount}</text>}</For>`。`For` 没有 `fallback`，`keyed` 缺省或为 `true`，`text` 上只有静态属性时，编译结果是 `wx:for` 加 `{{item}}`，不为每行创建 Solid owner。改一个值按下标发送；这一列全部变化则一次发送整段数组。带事件、`fallback`、`keyed` 函数或行内状态的列表仍走通用 `For`。
 
-数组结果映射为原生 `wx:for`，renderer 给保留的结果分配稳定内部 key。业务仍可用 `createList` / `bindList` 管理行，renderer 已知每个绑定的确切路径，直接把变化叶字段交给共享 bridge，不再把序列化行 node 接入第二层 connectList。纯尾部追加（宿主已确认的行及其 node 原位不变）只按索引发新行；重排、删除、行 node 替换或祖先重发仍回退整个 items，提交失败后先整表重发；嵌套路径随父行移动。prepare 先排除被祖先覆盖的路径，再对实际提交值做严格快照，首屏只快照完整根一次；失败路径保留到下一次更新重试。删除释放事件、订阅与 hooks；`Show` 重建重置行本地状态，页面持有的数据保留。
+数组结果映射为原生 `wx:for`，renderer 给保留的结果分配稳定内部 key。业务用 `createList` 管理行时，renderer 已知每个绑定的确切路径，直接把变化叶字段交给共享 bridge，不再把序列化行 node 接入第二层列表通道。纯尾部追加（宿主已确认的行及其 node 原位不变）只按索引发新行；重排、删除、行 node 替换或祖先重发仍回退整个 items，提交失败后先整表重发；嵌套路径随父行移动。prepare 先排除被祖先覆盖的路径，再对实际提交值做严格快照，首屏只快照完整根一次；失败路径保留到下一次更新重试。删除释放事件、订阅与 hooks；`Show` 重建重置行本地状态，页面持有的数据保留。
 
 ## 构建接口
 

@@ -1,4 +1,4 @@
-import { bindList, createList, definePage, type ListState } from '../src/index.js';
+import { createList, type ListState } from '../src/index.js';
 
 interface Coupon { id: number; amount: number; info: { label: string } }
 const list: ListState<Coupon, 'id'> = createList<Coupon, 'id'>([], {
@@ -7,8 +7,9 @@ const list: ListState<Coupon, 'id'> = createList<Coupon, 'id'>([], {
 list.append({ id: 1, amount: 10, info: { label: 'A' } });
 list.update(1, row => ({ amount: row.amount + 1 }));
 list.replace([]);
-bindList(list.rows, { key: 'id', fields: ['amount'] });
-definePage(() => ({ data: { coupons: list } }));
+const changes: number[] | null = list.takeChanges();
+const committed = list.committedRows();
+void changes; void committed;
 // @ts-expect-error key type is numeric
 list.update('1', { amount: 2 });
 // @ts-expect-error keys are changed only by replace
@@ -16,10 +17,8 @@ list.update(1, { id: 2 });
 // @ts-expect-error wrong field value
 list.update(1, { amount: '2' });
 // @ts-expect-error unknown display field
-bindList(list.rows, { key: 'id', fields: ['missing'] });
+createList<Coupon, 'id'>([], { key: 'id', fields: ['missing'] });
 // @ts-expect-error readonly rows
 list.rows().push({ id: 1, amount: 1, info: { label: 'A' } });
 // @ts-expect-error nested readonly fields
 list.rows()[0].info.label = 'B';
-// @ts-expect-error data values are accessors or declared lists
-definePage(() => ({ data: { coupons: { id: 1 } } }));

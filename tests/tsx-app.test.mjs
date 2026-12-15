@@ -112,16 +112,22 @@ test('throwing attached hook cancels TSX submission without flushing other pages
   const entry = path.join(temporary, 'waiting.ts');
   await writeFile(entry, `import { definePage } from 'solid-mini'; App({ definePage });`);
   const g = appGuest(await buildApp({ ...options, appEntry: entry, outdir: path.join(temporary, 'waiting') }));
-  g.runtime.definePage(() => ({ data: { waiting: () => true } }));
+  let setWaiting;
+  g.runtime.mountPage(() => {
+    const [waiting, write] = g.runtime.createSignal(true); setWaiting = write;
+    return g.runtime.template('page', { waiting }, {}, {});
+  });
   const page = g.host(); g.pages[0].onLoad.call(page.target, {});
+  const before = page.patches.length;
+  setWaiting(false);
   g.runtime.mountComponent(() => {
     g.runtime.onAttached(() => { throw new Error('attached failed'); });
     return 'not submitted';
   });
   const component = g.host();
   assert.throws(() => g.components[0].lifetimes.attached.call(component.target), /attached failed/);
-  assert.equal(component.patches.length, 0); assert.equal(page.patches.length, 0);
-  g.runtime.flush(); assert.equal(component.patches.length, 0); assert(page.patches.length > 0);
+  assert.equal(component.patches.length, 0); assert.equal(page.patches.length, before);
+  g.runtime.flush(); assert.equal(component.patches.length, 0); assert.equal(page.patches.length, before + 1);
   g.pages[0].onUnload.call(page.target); assert.deepEqual(g.errors, []);
 });
 

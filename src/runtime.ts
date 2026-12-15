@@ -1,9 +1,6 @@
 import { createContext, createRoot, createSignal, getContext, getObserver, getOwner, onCleanup,
-  runWithOwner, setContext, type Accessor } from '@solidjs/signals';
-import { observeBinding, trackDeep } from './binding.js';
-import { createBridge, type Channel } from './bridge.js';
-import { checkKey, isPathKey, snapshot } from './json.js';
-import { connectList, isList, type ListBinding } from './list-binding.js';
+  runWithOwner, setContext } from '@solidjs/signals';
+import { checkKey } from './json.js';
 
 export type MiniEvent<D = unknown> = {
   type: string;
@@ -12,12 +9,9 @@ export type MiniEvent<D = unknown> = {
   target?: { dataset: Record<string, unknown> };
 };
 export type Query = Record<string, string | undefined>;
-/** An accessor is ordinary data. A createList or bindList value is a declared list. */
-export type DataSources = Record<string, Accessor<unknown> | ListBinding>;
 export type Methods = Record<string, (...args: any[]) => unknown>;
 export interface Bindings {
-  /** Accessors and declared lists. A function is data, never an event handler. */
-  data?: DataSources;
+  /** Native host methods installed on the instance. TSX hosts expose event relays here. */
   methods?: Methods;
 }
 export interface MiniInstance {
@@ -45,7 +39,7 @@ interface State {
   updateProps?: (props: Record<string, unknown>) => void;
 }
 export interface RuntimeOptions {
-  /** Receives asynchronous binding / setData errors. Default: console.error. */
+  /** Receives asynchronous renderer / setData errors. Default: console.error. */
   onError?: (error: unknown) => void;
 }
 let currentScope: Scope | undefined;
@@ -56,9 +50,6 @@ const reservedMethods = new Set([
   'data', 'properties', 'setData', 'onLoad', 'onReady', 'onShow', 'onHide', 'onUnload',
   'triggerEvent', 'selectComponent', 'selectAllComponents', 'getPageId', 'groupSetData', 'animate', 'clearAnimation',
 ]);
-
-type BindingValue = { data: unknown; encoded?: string };
-const isScalar = (data: unknown) => data === null || typeof data !== 'object';
 
 const isContainer = (value: unknown): value is Record<string, unknown> => {
   if (value === null || typeof value !== 'object') return false;
@@ -85,53 +76,6 @@ function copyData(value: unknown): unknown {
   return result;
 }
 
-const sameScalar = (a: unknown, b: unknown) => Object.is(a, b) || (a === 0 && b === 0);
-const isPlainObject = (value: unknown): value is Record<string, unknown> => {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-};
-/** Field edits become `rows[i].amount`. A length change, a new or removed key, or an unsafe key replaces that parent. */
-function diffInto(path: string, prev: unknown, next: unknown, patch: Record<string, unknown>): void {
-  if (prev === next || (sameScalar(prev, next) && (prev === null || typeof prev !== 'object'))) return;
-  if (Array.isArray(prev) || Array.isArray(next)) {
-    if (!Array.isArray(prev) || !Array.isArray(next) || prev.length !== next.length) {
-      patch[path] = next;
-      return;
-    }
-    for (let i = 0; i < next.length; i++) {
-      const left = prev[i], right = next[i];
-      if (left === right || (sameScalar(left, right) && (left === null || typeof left !== 'object'))) continue;
-      diffInto(`${path}[${i}]`, left, right, patch);
-    }
-    return;
-  }
-  if (!isPlainObject(prev) || !isPlainObject(next)) {
-    patch[path] = next;
-    return;
-  }
-  const prevKeys = Object.keys(prev);
-  const nextKeys = Object.keys(next);
-  if (prevKeys.length !== nextKeys.length
-    || nextKeys.some(key => !isPathKey(key) || !Object.prototype.hasOwnProperty.call(prev, key))) {
-    patch[path] = next;
-    return;
-  }
-  for (const key of nextKeys) {
-    const left = prev[key], right = next[key];
-    if (left === right || (sameScalar(left, right) && (left === null || typeof left !== 'object'))) continue;
-    diffInto(`${path}.${key}`, left, right, patch);
-  }
-}
-
-function readValue(read: Accessor<unknown>, prev?: unknown): BindingValue {
-  // Public Solid 2 deep() tracks one witness per store record instead of
-  // subscribing to every leaf property. Plain values/nested proxies still go
-  // through the tracked JSON validation/clone below. Unchanged subtrees keep
-  // the acknowledged snapshot's references.
-  return { data: snapshot(trackDeep(read()), undefined, prev) };
-}
-
 function mount(
   host: MiniInstance,
   kind: Scope['kind'],
@@ -141,12 +85,8 @@ function mount(
 ): () => void {
   states.get(host)?.dispose();
   const scope: Scope = { kind, host, hooks: new Map() };
-  const report = options.onError ?? ((error: unknown) => { console.error('[solid-mini]', error); });
-  // TSX hosts return no data sources: their renderer owns its own bridge.
-  let sync: ReturnType<typeof createBridge> | undefined;
   let disposeRoot = () => {};
   let updateProps: State['updateProps'];
-  let connectBindings = () => {};
   const methods = new Map<string, { installed: Hook; prior: PropertyDescriptor | undefined }>();
   let disposed = false;
   const state: State = {
@@ -154,7 +94,6 @@ function mount(
     dispose() {
       if (disposed) return;
       disposed = true;
-      sync?.stop();
       try { disposeRoot(); }
       finally {
         // Newest first: removing the last-added member keeps the host's shape fast.
@@ -181,18 +120,9 @@ function mount(
       currentScope = scope;
       try { bindings = setup(); }
       finally { currentScope = previous; }
-      const reads: Record<string, Accessor<unknown>> = {};
-      const lists: Record<string, ListBinding> = {};
-      for (const [key, value] of Object.entries(bindings?.data ?? {})) {
-        checkKey(key);
-        if (host.properties && key in host.properties) throw new TypeError(`Data shadows property: ${key}`);
-        if (isList(value)) lists[key] = value;
-        else if (typeof value === 'function') reads[key] = value;
-        else throw new TypeError(`data.${key} must be an accessor`);
-      }
       for (const [key, method] of Object.entries(bindings?.methods ?? {})) {
         checkKey(key);
-        if (reservedMethods.has(key) || key in reads || key in lists || key in host) {
+        if (reservedMethods.has(key) || key in host) {
           throw new TypeError(`Method shadows an existing binding or native member: ${key}`);
         }
         if (typeof method !== 'function') throw new TypeError(`methods.${key} must be a function`);
@@ -203,56 +133,12 @@ function mount(
         methods.set(key, { installed, prior: Object.getOwnPropertyDescriptor(host, key) });
         Object.defineProperty(host, key, { value: installed, configurable: true, writable: true });
       }
-      const owner = getOwner();
-      if (!Object.keys(reads).length && !Object.keys(lists).length) return;
-      const bridge = sync = createBridge(host, report);
-      connectBindings = () => runWithOwner(owner, () => {
-        for (const [key, read] of Object.entries(reads)) {
-          let latest: BindingValue;
-          let acknowledged: BindingValue | undefined;
-          const channel: Channel = {
-            prepare() {
-              const value = latest;
-              const previous = acknowledged?.data;
-              if (previous === value.data) return;
-              // Encode only the object frame being prepared. Arrays diff by child;
-              // fingerprinting a whole list repeated the payload JSON.
-              if (value.data !== null && typeof value.data === 'object' && !Array.isArray(value.data)) {
-                value.encoded ??= JSON.stringify(value.data);
-              }
-              const finish = (patch: Record<string, unknown>) => ({
-                patch,
-                acknowledge() { acknowledged = value; },
-                failed() { acknowledged = undefined; },
-              });
-              if (previous === undefined) return finish({ [key]: value.data });
-              if (isScalar(value.data) || isScalar(previous)) {
-                if (isScalar(value.data) && isScalar(previous) && sameScalar(value.data, previous)) return;
-                return finish({ [key]: value.data });
-              }
-              if (value.encoded !== undefined && acknowledged!.encoded === value.encoded) return;
-              const patch: Record<string, unknown> = {};
-              diffInto(key, previous, value.data, patch);
-              if (!Object.keys(patch).length) return;
-              return finish(patch);
-            },
-          };
-          observeBinding(() => readValue(read, acknowledged?.data), value => { latest = value; bridge.submit(channel); },
-            report, kind === 'component');
-        }
-        for (const [key, list] of Object.entries(lists)) connectList(key, list, bridge, report, kind === 'component');
-      });
-      if (kind === 'page') connectBindings();
     }));
   } catch (error) {
     state.dispose();
     throw error;
   }
-  return () => {
-    if (disposed) return;
-    try { sync?.initialize(connectBindings); }
-    catch (error) { state.dispose(); throw error; }
-  };
+  return () => {};
 }
 
 function emit(host: MiniInstance, name: HookName, ...args: unknown[]): void {
@@ -311,7 +197,7 @@ export function useInstance(): MiniInstance {
 declare const Page: (options: Record<string, unknown>) => unknown;
 declare const Component: (options: Record<string, unknown>) => unknown;
 
-/** Registers a native WeChat Page. No DOM renderer or JSX compiler is needed. */
+/** Registers a native WeChat Page host. TSX pages enter through mountPage. */
 export function definePage(setup: (query: Query) => Bindings | void, options: RuntimeOptions = {}): void {
   if (typeof Page !== 'function') throw new Error('WeChat Page global is unavailable');
   Page({
