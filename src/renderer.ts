@@ -99,8 +99,14 @@ function sameTuple(a: unknown, b: unknown): boolean {
   return true;
 }
 const validatedTuples = new WeakSet<object>();
-function columnCell(value: unknown, column: number, textMask: number, prev?: unknown): unknown {
-  if ((textMask & (1 << column)) !== 0 && (typeof value === 'boolean' || value == null)) return '';
+type TextMask = number | readonly number[];
+function isTextColumn(textMask: TextMask, column: number): boolean {
+  if (typeof textMask === 'number') return column < 31 && (textMask & (1 << column)) !== 0;
+  const word = textMask[column >>> 5] ?? 0;
+  return (word & (1 << (column & 31))) !== 0;
+}
+function columnCell(value: unknown, column: number, textMask: TextMask, prev?: unknown): unknown {
+  if (isTextColumn(textMask, column) && (typeof value === 'boolean' || value == null)) return '';
   if (value == null || typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) throw new TypeError('Data bindings must contain JSON values');
@@ -109,21 +115,29 @@ function columnCell(value: unknown, column: number, textMask: number, prev?: unk
   if (typeof value === 'object') return snapshot(value, undefined, prev);
   throw new TypeError('Data bindings must contain JSON values');
 }
-function acceptTuple(row: unknown): void {
+function acceptTuple(row: unknown): unknown[] {
   if (!Array.isArray(row)) throw new TypeError('A tuple row needs an array');
-  if (validatedTuples.has(row)) return;
+  if (validatedTuples.has(row)) return row;
+  let copy: unknown[] | undefined;
   for (let j = 0; j < row.length; j++) {
     const item = row[j];
-    if (item == null || typeof item === 'string' || typeof item === 'boolean') continue;
+    if (item === undefined) { (copy ??= row.slice())[j] = null; continue; }
+    if (item === null || typeof item === 'string' || typeof item === 'boolean') continue;
     if (typeof item === 'number' && Number.isFinite(item)) continue;
-    if (typeof item === 'object') { snapshot(item); continue; }
+    if (typeof item === 'object') {
+      const snapped = snapshot(item);
+      if (snapped !== item || copy) (copy ??= row.slice())[j] = snapped;
+      continue;
+    }
     throw new TypeError('Data bindings must contain JSON values');
   }
-  validatedTuples.add(row);
+  const result = copy ?? row;
+  validatedTuples.add(result);
+  return result;
 }
 /** Parallel scalar columns. `dirty === null` rebuilds; a short list writes only those rows. */
 export function projectColumns(previous: readonly unknown[][], dirty: number[] | null, rows: readonly unknown[],
-  project: (row: unknown, index: number) => readonly unknown[], width = 0, textMask = 0): { columns: unknown[][]; dirty: number[] | null; edits: number[]; rows: readonly unknown[] } {
+  project: (row: unknown, index: number) => readonly unknown[], width = 0, textMask: TextMask = 0): { columns: unknown[][]; dirty: number[] | null; edits: number[]; rows: readonly unknown[] } {
   const source = Array.isArray(rows) ? rows : [];
   if (!Array.isArray(rows) || rows.length === 0) {
     return { columns: Array.from({ length: width }, () => []), dirty: null, edits: [], rows: source };
@@ -205,8 +219,12 @@ function indexedRows(value: unknown): { rows: unknown[][]; dirty: number[] | nul
 function tupleColumn(value: unknown): unknown[][] {
   if (value == null || value === false) return [];
   if (!Array.isArray(value)) throw new TypeError('A tuple list needs an array');
-  for (let i = 0; i < value.length; i++) acceptTuple(value[i]);
-  return value as unknown[][];
+  let copy: unknown[][] | undefined;
+  for (let i = 0; i < value.length; i++) {
+    const accepted = acceptTuple(value[i]);
+    if (accepted !== value[i] || copy) (copy ??= (value as unknown[][]).slice())[i] = accepted;
+  }
+  return copy ?? (value as unknown[][]);
 }
 function scalarColumn(value: unknown): unknown[] {
   if (value == null || value === false) return [];
@@ -798,18 +816,23 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                     const rows = packed.rows;
                     if (packed.dirty && !packed.dirty.length) return;
                     if (previous && packed.dirty && previous.length === rows.length && packed.dirty.length < rows.length) {
-                      record[slot] = rows;
+                      let nextRows = rows;
                       for (let n = 0; n < packed.dirty.length; n++) {
                         const index = packed.dirty[n]!;
-                        acceptTuple(rows[index]);
+                        const accepted = acceptTuple(rows[index]);
+                        if (accepted !== rows[index]) {
+                          if (nextRows === rows) nextRows = rows.slice();
+                          nextRows[index] = accepted;
+                        }
                         mark(`.${slot}[${index}]`);
                       }
-                      previous = rows;
+                      record[slot] = nextRows;
+                      previous = nextRows;
                       return;
                     }
-                    for (let i = 0; i < rows.length; i++) acceptTuple(rows[i]);
-                    previous = rows;
-                    record[slot] = rows;
+                    const nextRows = tupleColumn(rows);
+                    previous = nextRows;
+                    record[slot] = nextRows;
                     mark('.' + slot);
                     return;
                   }

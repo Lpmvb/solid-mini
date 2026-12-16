@@ -179,7 +179,7 @@ export async function buildApp(config) {
   } finally { await rm(stage, { recursive: true, force: true }); }
 }
 
-/** Poll content hashes so rename/save and newly imported source files are observed. */
+/** Poll file metadata fingerprints (path, mtime, size) so rename/save and newly imported source files are observed. */
 export async function watchApp(configuration, { interval = 250, onBuild = () => {}, onError = console.error } = {}) {
   if (!Number.isFinite(interval) || interval < 25) throw new Error('Watch interval must be at least 25ms');
   const resolve = typeof configuration === 'function' ? configuration : () => configuration;

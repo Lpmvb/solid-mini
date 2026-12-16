@@ -2,6 +2,7 @@ import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 
 const constructors = { String, Number, Boolean, Array, Object };
+const unsafeNames = new Set(['__proto__', 'prototype', 'constructor']);
 export const PAGE_SWITCH_KEYS = ['listenPageScroll', 'canShareToOthers', 'canShareToTimeline'];
 
 export function isPlainObject(value) {
@@ -27,6 +28,7 @@ function assertPlainJson(value, label, seen = new Set()) {
     if (seen.has(value)) throw new TypeError(`${label} cannot contain circular references`);
     seen.add(value);
     for (const [key, item] of Object.entries(value)) {
+      if (unsafeNames.has(key)) throw new TypeError(`Unsafe config key in ${label}: ${key}`);
       if (item !== undefined) assertPlainJson(item, `${label}.${key}`, seen);
     }
     seen.delete(value);
@@ -79,6 +81,9 @@ export function validateComponentNativeOptions(entry, label = 'component') {
       throw new TypeError(`${label}.relations must be a plain object`);
     }
     for (const [target, relation] of Object.entries(entry.relations)) {
+      if (unsafeNames.has(target)) {
+        throw new TypeError(`Unsafe relation key in ${label}.relations: ${target}`);
+      }
       if (!isPlainObject(relation)) {
         throw new TypeError(`${label}.relations[${JSON.stringify(target)}] must be a plain object`);
       }

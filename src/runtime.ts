@@ -1,6 +1,6 @@
 import { createContext, createRoot, createSignal, DEV, getContext, getObserver, getOwner, onCleanup,
   runWithOwner, setContext } from '@solidjs/signals';
-import { checkKey } from './json.js';
+import { checkKey, unsafeNames } from './json.js';
 
 export type MiniEvent<D = unknown> = {
   type: string;
@@ -96,6 +96,7 @@ interface Scope {
   hooks: Map<HookName, Hook[]>;
   pageConfig?: PageConfig;
   safeContext?: HostContext;
+  disposed?: boolean;
   /** Renderer checks that follow a native property change without a computation. */
   props?: Set<() => void>;
   /** The host's root owner; set once setup starts. */
@@ -187,6 +188,7 @@ function mount(
     dispose() {
       if (disposed) return;
       disposed = true;
+      scope.disposed = true;
       try { disposeRoot(); }
       finally {
         // Newest first: removing the last-added member keeps the host's shape fast.
@@ -269,7 +271,8 @@ function hook(name: HookName, callback: Hook, kind?: Scope['kind']): void {
   list.push(callback);
   scope.hooks.set(name, list);
   // Hooks of the host's own owner end with the scope itself.
-  if (getOwner() !== scope.owner) onCleanup(() => {
+  const owner = getOwner();
+  if (owner && owner !== scope.owner) onCleanup(() => {
     const index = list.indexOf(callback);
     if (index !== -1) list.splice(index, 1);
   });
@@ -327,7 +330,10 @@ export function useHostContext(): HostContext {
   for (const key of safeHostMethods) {
     const member = host[key];
     if (typeof member === 'function') {
-      context[key] = member.bind(scope.host);
+      context[key] = (...args: unknown[]) => {
+        if (scope.disposed) return undefined;
+        return member.apply(scope.host, args);
+      };
     }
   }
   return (scope.safeContext = Object.freeze(context) as HostContext);
@@ -407,6 +413,37 @@ export interface ComponentOptions<P extends Record<string, PropertyDeclaration>>
 /** Native property observers feed a signal; setup runs once per attached instance. */
 export function defineComponent<P extends Record<string, PropertyDeclaration> = {}>(options: ComponentOptions<P>): void {
   if (typeof Component !== 'function') throw new Error('WeChat Component global is unavailable');
+  const isRecord = (value: unknown): value is Record<string, unknown> => {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+    const proto = Object.getPrototypeOf(value);
+    return proto === Object.prototype || proto === null;
+  };
+  let behaviors: string[] | undefined;
+  if (options.behaviors !== undefined) {
+    if (!Array.isArray(options.behaviors) || options.behaviors.some(item => typeof item !== 'string')) {
+      throw new TypeError('Component behaviors must be an array of strings');
+    }
+    behaviors = [...options.behaviors];
+  }
+  let externalClasses: string[] | undefined;
+  if (options.externalClasses !== undefined) {
+    if (!Array.isArray(options.externalClasses) || options.externalClasses.some(item => typeof item !== 'string')) {
+      throw new TypeError('Component externalClasses must be an array of strings');
+    }
+    externalClasses = [...options.externalClasses];
+  }
+  let relations: Record<string, ComponentRelation> | undefined;
+  if (options.relations !== undefined) {
+    if (!isRecord(options.relations)) {
+      throw new TypeError('Component relations must be a plain object');
+    }
+    relations = {};
+    for (const [target, relation] of Object.entries(options.relations)) {
+      if (unsafeNames.has(target)) throw new TypeError(`Unsafe component relation key: ${target}`);
+      if (!isRecord(relation)) throw new TypeError(`Component relations[${JSON.stringify(target)}] must be a plain object`);
+      relations[target] = { ...relation };
+    }
+  }
   const declarations = (options.properties ?? {}) as Record<string, PropertyDeclaration>;
   const propertyNames = Object.keys(declarations);
   for (const key of propertyNames) checkKey(key);
@@ -424,9 +461,9 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
     data: { ...options.data },
     properties: declarations,
     options: options.options,
-    ...(options.behaviors !== undefined ? { behaviors: options.behaviors } : {}),
-    ...(options.externalClasses !== undefined ? { externalClasses: options.externalClasses } : {}),
-    ...(options.relations !== undefined ? { relations: options.relations } : {}),
+    ...(behaviors !== undefined ? { behaviors } : {}),
+    ...(externalClasses !== undefined ? { externalClasses } : {}),
+    ...(relations !== undefined ? { relations } : {}),
     // Scalar properties only need their top-level path; containers keep deep wildcards.
     observers: propertyNames.length ? Object.fromEntries(propertyNames.map(key =>
       [scalarProperties.has(key) ? key : `${key}.**`, observe])) : {},

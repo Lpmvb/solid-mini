@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { SourceMap } from 'node:module';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -8,12 +9,14 @@ import {
   flush, getOwner, onAddToFavorites, onAttached, onCleanup, onDetached, onError, onHide, onLoad,
   onMove, onPageScroll, onPullDownRefresh, onReachBottom, onReady, onResize, onRouteDone,
   onSaveExitState, onShareAppMessage, onShareTimeline, onShow, onTabItemTap, onUnload,
-  useGlobalContext, useHostContext, useInstance,
+  runWithOwner, useGlobalContext, useHostContext, useInstance, visibleRange,
 } from '../dist/index.js';
-import { mountComponent, mountPage, template } from '../dist/renderer.js';
+import { mountComponent, mountPage, projectColumns, template } from '../dist/renderer.js';
+import { createBridge } from '../dist/bridge.js';
 import { buildApp, buildComponent, buildPage } from '../compiler/index.mjs';
 import { loadConfig } from '../compiler/config.mjs';
 import { appGuest } from './helpers/app-guest.mjs';
+import { tsxGuest } from './helpers/tsx-guest.mjs';
 
 const isDev = process.execArgv.includes('--conditions=development');
 const temporary = await mkdtemp(path.join(tmpdir(), 'solid-mini-rezor-'));
@@ -292,6 +295,10 @@ test('useHostContext binds safe native methods to host and excludes setData and 
   for (const entry of calls) assert.equal(entry[1], h.instance);
 
   componentDefinition.lifetimes.detached.call(h.instance);
+  // Calling bound methods after host disposal safely no-ops without invoking the detached instance
+  assert.equal(triggerEvent('after-detach', { value: 2 }), undefined);
+  assert.equal(getPageId(), undefined);
+  assert.equal(calls.length, 13);
 
   // Missing optional methods are omitted rather than undefined placeholders
   let minimalCtx;
@@ -603,4 +610,184 @@ test('config layer rejects invalid behaviors, externalClasses, relations and Pag
     }),
     /relations must be a plain object/,
   );
+
+  // Prototype-pollution keys in relations are rejected at both config and runtime layers
+  await assert.rejects(
+    buildComponent({ entry: compEntry, outdir: path.join(dir, 'out-proto'), relations: JSON.parse('{"__proto__":{"type":"parent"}}') }),
+    /Unsafe relation key/,
+  );
+  await assert.rejects(
+    buildComponent({ entry: compEntry, outdir: path.join(dir, 'out-proto2'), relations: { '../p': JSON.parse('{"constructor":"bad"}') } }),
+    /Unsafe config key/,
+  );
+  assert.throws(() => defineComponent({ behaviors: 'bad', setup() {} }), /behaviors must be an array of strings/);
+  assert.throws(() => defineComponent({ externalClasses: [1], setup() {} }), /externalClasses must be an array of strings/);
+  assert.throws(() => defineComponent({ relations: JSON.parse('{"__proto__":{}}'), setup() {} }), /Unsafe component relation key/);
+  const srcBehaviors = ['wx://form-field'];
+  const srcRelations = { '../p': { type: 'parent' } };
+  defineComponent({ behaviors: srcBehaviors, relations: srcRelations, setup() {} });
+  srcBehaviors.push('mutated');
+  srcRelations['../p'].type = 'child';
+  assert.deepEqual(componentDefinition.behaviors, ['wx://form-field']);
+  assert.deepEqual(componentDefinition.relations, { '../p': { type: 'parent' } });
+});
+
+test('review regressions: GlobalContext first-frame sync, key defaultValue mismatch warning, and unowned hook registration', () => {
+  // P2-5: Same-page provider value is visible on synchronous first frame without flashing defaultValue
+  const FirstFrame = createGlobalContext('light');
+  mountPage(() => {
+    useGlobalContext(FirstFrame, 'dark');
+    const theme = useGlobalContext(FirstFrame);
+    return template('page', { theme }, {}, {});
+  });
+  const h = mockHost();
+  pageDefinition.onLoad.call(h.instance, {});
+  assert.equal(h.patches.length, 1);
+  assert.equal(h.patches[0].__sm.theme, 'dark');
+  flush();
+  assert.equal(h.patches.length, 1, 'No redundant second setData after settle');
+  pageDefinition.onUnload.call(h.instance);
+
+  // Unsynced provider disposed before flush reverts consumer cleanly
+  const Ephemeral = createGlobalContext('base');
+  const seen = [];
+  const stopConsumer = createRoot(dispose => {
+    const read = useGlobalContext(Ephemeral);
+    createEffect(() => read(), value => { seen.push(value); });
+    return dispose;
+  });
+  const stopProvider = createRoot(dispose => {
+    useGlobalContext(Ephemeral, 'temp');
+    return dispose;
+  });
+  assert.equal(useGlobalContext(Ephemeral)(), 'temp');
+  stopProvider();
+  flush();
+  assert.equal(useGlobalContext(Ephemeral)(), 'base');
+  assert.equal(seen.at(-1), 'base');
+  stopConsumer();
+
+  // P2-6: Key reuse with different defaultValue warns in dev mode
+  const key = 'rezor:dup-default-test';
+  const c1 = createGlobalContext('a', key);
+  const dup = captureWarnings(() => createGlobalContext('b', key));
+  assert.equal(dup.result, c1);
+  if (isDev) {
+    assert.equal(dup.warnings.length, 1);
+    assert.match(dup.warnings[0], /different defaultValue/);
+  } else {
+    assert.equal(dup.warnings.length, 0);
+  }
+
+  // P2-7: Hook registered inside runWithOwner(null, ...) during setup does not fail on onCleanup
+  let shown = 0;
+  definePage(() => {
+    runWithOwner(null, () => { onShow(() => { shown++; }); });
+  });
+  const p = mockHost();
+  pageDefinition.onLoad.call(p.instance, {});
+  pageDefinition.onShow.call(p.instance);
+  assert.equal(shown, 1);
+  pageDefinition.onUnload.call(p.instance);
+});
+
+test('review regressions: tuple snapshot isolation, VirtualFor source map lines, >31 column textMask, NaN scrollTop, empty pageId', async () => {
+  // P1-2: acceptTuple snapshots object cells and normalizes undefined -> null
+  const mutable = { a: 1, b: undefined };
+  let capturedPatch;
+  mountPage(() => template('p', { v0: () => [['k1', mutable]] }, {}, {}, {}, {}, {}, {}, {}, {}, { v0: true }));
+  const h = mockHost({
+    setData(patch, done) {
+      capturedPatch = patch;
+      done?.();
+    },
+  });
+  pageDefinition.onLoad.call(h.instance, {});
+  flush();
+  mutable.a = 999;
+  assert.deepEqual(capturedPatch.__sm.v0[0][1], { a: 1, b: null });
+  pageDefinition.onUnload.call(h.instance);
+
+  // P1-3: VirtualFor source map keeps exact original line numbers
+  const vfDir = path.join(temporary, 'vf-map');
+  await mkdir(vfDir, { recursive: true });
+  const vfEntry = path.join(vfDir, 'vf.tsx');
+  const vfSource = [
+    "import { createList, VirtualFor } from 'solid-mini';",
+    'export default function Page() {',
+    "  const rows = createList([{ id: 1, name: 'one' }], { key: 'id' });",
+    "  const markerValue = 'exact-line-check';",
+    '  return <view><text>{markerValue}</text><VirtualFor each={rows.rows()} itemHeight={40} height={200}>{row =>',
+    '    <text data-id={row.id}>{row.name}</text>}</VirtualFor></view>;',
+    '}',
+    '',
+  ].join('\n');
+  await writeFile(vfEntry, vfSource);
+  const vfBuilt = await buildPage({ entry: vfEntry, outdir: path.join(vfDir, 'out'), development: isDev });
+  const vfCode = await readFile(vfBuilt.javascript, 'utf8');
+  const vfMap = new SourceMap(JSON.parse(await readFile(vfBuilt.javascript + '.map', 'utf8')));
+  const vfLines = vfCode.split('\n');
+  const genLine = vfLines.findIndex(line => line.includes('exact-line-check'));
+  const mapped = vfMap.findEntry(genLine, vfLines[genLine].indexOf('exact-line-check'));
+  assert.equal(mapped.originalLine, 3);
+
+  // P1-4: Columnar For with 33 columns blanks text column 31 and preserves boolean attr column 32
+  const wideEntry = path.join(vfDir, 'wide.tsx');
+  const fields = Array.from({ length: 33 }, (_, i) => `f${i}`);
+  const rowObj = `{ id: 1, ${fields.map((name, i) => `${name}: ${i === 31 || i === 32 ? 'false' : i}`).join(', ')} }`;
+  const cellsJsx = fields.map((name, i) => (
+    i === 32
+      ? `<view data-last={row.${name}} />`
+      : `<text>{row.${name}}</text>`
+  )).join('');
+  await writeFile(wideEntry, `import { For } from 'solid-js';
+import { createList } from 'solid-mini';
+export default function Wide() {
+  const list = createList([${rowObj}], { key: 'id' });
+  return <view><For each={list.rows()}>{row => <view>${cellsJsx}</view>}</For></view>;
+}
+`);
+  const wideBuilt = await buildPage({ entry: wideEntry, outdir: path.join(vfDir, 'wide-out'), development: isDev });
+  const g = tsxGuest(wideBuilt);
+  g.flush();
+  // Column 0 is id (text/attr), column 31 is text (blanked to ''), column 32 is data-last attr (stays false)
+  const wideData = g.host.data.__sm;
+  const colValues = Array.from({ length: 33 }, (_, i) => wideData[`v${i}`][0]);
+  assert.equal(colValues[31], '');
+  assert.equal(colValues[32], false);
+  g.unload();
+
+  // Direct projectColumns numeric textMask does not wrap at column 32
+  const proj = projectColumns([], null, [{ a: false, b: false }], row => {
+    const out = new Array(33).fill(0);
+    out[0] = row.a;
+    out[32] = row.b;
+    return out;
+  }, 33, 1);
+  assert.equal(proj.columns[0][0], '');
+  assert.equal(proj.columns[32][0], false);
+
+  // P3-3: visibleRange guards NaN scrollTop
+  const range = visibleRange(100, NaN, 40, 200, 2);
+  assert.equal(range.start, 0);
+  assert.equal(range.padTop, 0);
+  assert.equal(Number.isFinite(range.padBottom), true);
+
+  // P3-2: Empty string getPageId() does not group unrelated hosts together
+  let grouped = 0;
+  const mkEmptyPageHost = () => ({
+    data: {},
+    getPageId: () => '',
+    groupSetData(cb) { grouped++; cb(); },
+    setData(_patch, done) { done?.(); },
+  });
+  const b1 = createBridge(mkEmptyPageHost(), () => {});
+  const b2 = createBridge(mkEmptyPageHost(), () => {});
+  const ch = { prepare: () => ({ patch: { a: 1 }, acknowledge() {}, failed() {} }) };
+  b1.submit(ch);
+  b2.submit(ch);
+  flush();
+  assert.equal(grouped, 0);
+  b1.stop();
+  b2.stop();
 });

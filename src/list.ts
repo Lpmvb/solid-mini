@@ -1,5 +1,5 @@
 import {
-  createEffect, createSignal, getObserver, getOwner, onCleanup, runWithOwner, untrack,
+  createEffect, createSignal, getObserver, getOwner, isDisposed, onCleanup, onSettled, runWithOwner, untrack,
   type Accessor,
 } from '@solidjs/signals';
 import { snapshot, unsafeNames } from './json.js';
@@ -54,11 +54,18 @@ function isolate(row: Row): Row {
   }
   return copy;
 }
-/** The update callback never receives the live mirror. A write throws in every build and cannot land. */
-function rowView(mirror: Row): ReadonlyRow<object> {
+/** The update callback never receives the live mirror. Deep writes throw in every build and cannot land. */
+function rowView<T extends object>(mirror: T): ReadonlyRow<T> {
   return new Proxy(mirror, {
+    get(target, key, receiver) {
+      const value = Reflect.get(target, key, receiver);
+      if (value !== null && typeof value === 'object') return rowView(value as object);
+      return value;
+    },
     set() { throw new TypeError('List row is readonly in update; return a patch'); },
-  }) as ReadonlyRow<object>;
+    defineProperty() { throw new TypeError('List row is readonly in update; return a patch'); },
+    deleteProperty() { throw new TypeError('List row is readonly in update; return a patch'); },
+  }) as ReadonlyRow<T>;
 }
 function trackRow(committed: Row): { proxy: Row; signals: Map<string, FieldSlot> } {
   const signals = new Map<string, FieldSlot>();
@@ -128,10 +135,17 @@ export function createList<T extends object, K extends keyof T & string>(
   let queue: RecordState[] = [];
   let queueSpare: RecordState[] = [];
   const arm = { current: false };
+  const owned = !!getOwner();
   const [tick, setTick] = createSignal(0);
   const scratchKeys: string[] = [];
   const scratchVals: unknown[] = [];
   let scratchDepth = 0;
+  function armDrain() {
+    if (arm.current) return;
+    arm.current = true;
+    if (owned) setTick(n => n + 1);
+    else runWithOwner(null, () => onSettled(drainQueue));
+  }
   function slotOf(record: RecordState): Slot {
     return record.slot ??= {
       full: false, delta: {}, mirror: record.mirror, committed: record.committed, queued: false, applying: false,
@@ -148,7 +162,7 @@ export function createList<T extends object, K extends keyof T & string>(
       slot.full = full;
     } else if (full) slot.full = true;
     if (!slot.queued) { slot.queued = true; queue.push(record); }
-    if (!arm.current) { arm.current = true; setTick(n => n + 1); }
+    armDrain();
   }
   function drainQueue() {
     const batch = queue;
@@ -165,7 +179,7 @@ export function createList<T extends object, K extends keyof T & string>(
     }
     batch.length = 0;
   }
-  if (getOwner()) createEffect(tick, {
+  if (owned) createEffect(tick, {
     effect() { drainQueue(); },
     error(error) { throw error; },
   });
@@ -211,7 +225,6 @@ export function createList<T extends object, K extends keyof T & string>(
   }
   const [version, setVersion] = createSignal(0);
   const [revision, setRevision] = createSignal(0);
-  const DISPOSED = 1 << 6;
   type CursorOwner = NonNullable<ReturnType<typeof getOwner>>;
   interface ChangeCursor { structural: boolean; indexes: number[]; owner: CursorOwner | null }
   const subscribers = new Set<ChangeCursor>();
@@ -251,7 +264,7 @@ export function createList<T extends object, K extends keyof T & string>(
   function noteIndex(index: number) {
     if (!subscribers.size) return;
     for (const cursor of subscribers) {
-      if (cursor.owner && (cursor.owner._flags & DISPOSED)) {
+      if (cursor.owner && isDisposed(cursor.owner)) {
         cursors.delete(cursor.owner);
         closeCursor(cursor);
         continue;
@@ -309,7 +322,7 @@ export function createList<T extends object, K extends keyof T & string>(
         record.mirror[name] = stored;
         slot.delta[name] = stored;
       }
-      if (!arm.current) { arm.current = true; setTick(n => n + 1); }
+      armDrain();
       noteIndex(record.index);
     } finally {
       if (shared) {

@@ -978,10 +978,20 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
                   : `${slot}[index]`;
               })
               .replace(/__smc(\d+)/g, (_, index) => `${slotOf.get(tuples.columns[Number(index)])}[index]`);
-            let textMask = 0;
-            ordered.forEach((column, index) => {
-              if (index < 31 && column.text && !column.attr) textMask |= 1 << index;
-            });
+            let textMaskExpr;
+            if (ordered.length <= 31) {
+              let textMask = 0;
+              ordered.forEach((column, index) => {
+                if (column.text && !column.attr) textMask |= 1 << index;
+              });
+              textMaskExpr = f.createNumericLiteral(String(textMask));
+            } else {
+              const words = new Array(Math.ceil(ordered.length / 32)).fill(0);
+              ordered.forEach((column, index) => {
+                if (column.text && !column.attr) words[index >>> 5] |= 1 << (index & 31);
+              });
+              textMaskExpr = f.createArrayLiteralExpression(words.map(word => f.createNumericLiteral(String(word >>> 0))));
+            }
             const list = id('__sm_list');
             const row = id(tuples.param);
             const cells = f.createArrayLiteralExpression(ordered.map(column => column.expr));
@@ -995,7 +1005,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               && each.expression.name.text === 'rows' ? each.expression.expression : undefined;
             const packedCall = (dirty, rows) => f.createCallExpression(id('__sm_projectColumns'), undefined, [
               id('__sm_prev'), dirty, rows, mapper,
-              f.createNumericLiteral(String(ordered.length)), f.createNumericLiteral(String(textMask)),
+              f.createNumericLiteral(String(ordered.length)), textMaskExpr,
             ]);
             const read = listSource
               ? f.createCallExpression(f.createArrowFunction(undefined, undefined, [], undefined,
@@ -1151,8 +1161,9 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     const header = `import { template as __sm_template, nativeProps as __sm_nativeProps${needsIndexed ? ', projectColumns as __sm_projectColumns' : ''}${needsVirtual ? ', bindVirtualWindow as __sm_bindVirtualWindow' : ''}${listHelpers}${page ? ', mountPage as __sm_mountPage' : ''}${component ? ', mountComponent as __sm_mountComponent' : ''} } from 'solid-mini/renderer';\n` +
       (needsVirtual ? `import { createSignal as __sm_createSignal } from 'solid-mini';\n` : '') +
       `import { createComponent as __sm_createComponent, merge as __sm_merge } from 'solid-js';\n`;
+    const headerLines = (header.match(/\n/g) ?? []).length;
     const map = JSON.parse(emitted.sourceMapText);
-    map.mappings = ';;' + map.mappings;
+    map.mappings = ';'.repeat(headerLines) + map.mappings;
     map.sourcesContent = [source];
     const code = header + emitted.outputText.replace(/\/\/# sourceMappingURL=.*\n?$/, '')
       + (page ? `\n__sm_mountPage(${defaultName}${pageOptions ? `, ${pageOptions}` : ''});\n` : '')

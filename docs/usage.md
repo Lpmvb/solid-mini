@@ -275,7 +275,7 @@ export default function Tasks() {
 
 **同轮修改后立即读取 rows 再整表 replace 排序，可能用旧快照覆盖尚未提交的修改。** 推荐单独维护排序 signal，用 memo 生成展示顺序，不为排序重写业务源；完整写法见 [workspace.ts](../examples/tsx-workbench/src/workspace.ts)。
 
-**增删、清空、重排目前仍可能整列表提交**，不是所有操作都变成单行 patch。大列表先减少显示行数与字段，避免为不可见行维护大量本地 effect；当前没有可直接启用的 TSX 虚拟列表。
+**增删、清空、重排目前仍可能整列表提交**，不是所有操作都变成单行 patch。固定行高的长列表可使用 `<VirtualFor each={...} itemHeight={40} height={200} overscan={2}>` 仅发送可视窗口行并跳过离屏更新；普通列表仍建议先减少显示行数与字段，避免为不可见行维护大量本地 effect。
 
 ### Show 与局部状态
 
@@ -551,7 +551,7 @@ export default function NativeBadge() {
 当前不做，也没有剩余排期：
 
 - SSR/hydration、DOM ref、Solid Web/DOM API，直接写 wx:/bind/catch/capture 指令；原生 spread 的属性名必须在构建时确定。
-- npm/plugin 原生组件路径、业务公共 chunk、任意配置函数、正式包发布。watch 配置支持普通值与 properties 所需的 String/Number/Boolean/Array/Object 构造器。分包和 HMR 不做。完整微信 JSX 类型不补。
+- npm/plugin 原生组件路径、业务公共 chunk、任意配置函数、正式包发布。watch 配置支持普通值与 properties 所需的 String/Number/Boolean/Array/Object 构造器。应用配置已支持 `app.subPackages` 分包；HMR 与完整微信 JSX 类型不做。
 - 框架级微信渲染完成 nextTick。实验列投影和窗口化不接入 TSX。公开组件剩余成本和 TSX 体积不再排期优化。
 - 安卓快速输入和旧 INPUT LAB 预览闪退的排查已经结束。失败记录留在原报告，没有新的修复运行。开发者工具鼠标/键盘绑定不再排期；显式派发不是真实输入。
 - 正式四组性能封签、发布环境冷启动、FPS 和独立 JS heap 的排期已经结束。已有数字仍只代表原来的测量。节点身份的后续归因不再排期，旧缺 ID 反例保留。递归插槽、样式选择器、原生查询和更深层级不再另做验收。

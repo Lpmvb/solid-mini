@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createList, flush, createRoot, createMemo, createEffect } from '../dist/index.js';
+import { createList, flush, createRoot, createMemo, createEffect, getOwner } from '../dist/index.js';
+import { isDisposed } from '@solidjs/signals';
 
 const options = { key: 'id' };
 const fixture = () => [{ id: 1, amount: 10, label: 'A' }, { id: 2, amount: 20, label: 'B' }];
@@ -229,4 +230,42 @@ test('deterministic mixed updates replay correctly on owned rows', () => {
     assert.deepEqual(JSON.parse(JSON.stringify(list.committedRows())), expected, `seed ${seed} committed`);
     dispose();
   }
+});
+
+test('unowned createList drains updates on settle and deep rowView blocks nested mutations', () => {
+  const list = createList([{ id: 1, amount: 10, meta: { count: 1 } }], options);
+  const seen = [];
+  const dispose = createRoot(dispose => {
+    createEffect(() => list.rows()[0].amount, value => { seen.push(value); });
+    return dispose;
+  });
+  flush();
+  assert.deepEqual(seen, [10]);
+  list.update(1, { amount: 25 });
+  assert.equal(list.rows()[0].amount, 10);
+  flush();
+  assert.equal(list.rows()[0].amount, 25);
+  assert.equal(list.committedRows()[0].amount, 25);
+  assert.deepEqual(seen, [10, 25]);
+  assert.throws(() => list.update(1, row => { row.meta.count = 99; return {}; }), /readonly/);
+  assert.equal(list.peekRows()[0].meta.count, 1);
+  dispose();
+});
+
+test('a disposed cursor owner is detected through the public isDisposed API', () => {
+  const list = createList(fixture(), options);
+  let owner;
+  const dispose = createRoot(dispose => {
+    owner = getOwner();
+    assert.equal(isDisposed(owner), false);
+    assert.equal(list.takeChanges(), null);
+    return dispose;
+  });
+  list.update(1, { amount: 11 });
+  dispose();
+  assert.equal(isDisposed(owner), true, '@solidjs/signals isDisposed must see disposed owners in this build');
+  // The evicted cursor no longer receives index notifications; updates still commit for live readers.
+  list.update(2, { amount: 22 });
+  flush();
+  assert.equal(list.committedRows()[1].amount, 22);
 });

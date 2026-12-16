@@ -14,7 +14,8 @@ export function visibleRange(total: number, scrollTop: number, itemHeight: numbe
   const view = typeof viewport === 'number' && viewport > 0 && Number.isFinite(viewport) ? viewport : 0;
   const extra = typeof overscan === 'number' && overscan > 0 && Number.isFinite(overscan) ? Math.floor(overscan) : 0;
   const span = Math.max(1, Math.ceil(view / height) + extra * 2);
-  const start = Math.max(0, Math.min(count, Math.floor(Math.max(0, scrollTop) / height) - extra));
+  const offset = typeof scrollTop === 'number' && Number.isFinite(scrollTop) && scrollTop > 0 ? scrollTop : 0;
+  const start = Math.max(0, Math.min(count, Math.floor(offset / height) - extra));
   const end = Math.min(count, start + span);
   return { start, end, padTop: start * height, padBottom: Math.max(0, count - end) * height };
 }

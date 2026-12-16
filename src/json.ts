@@ -43,9 +43,6 @@ function snapshotFlat(value: object, prev?: unknown): unknown {
   }
   const prior = prev && typeof prev === 'object' && !Array.isArray(prev) ? prev as Record<string, unknown> : undefined;
   const keys = Object.keys(value);
-  if (prior && Object.keys(prior).length !== keys.length) {
-    // A new or removed key cannot reuse the previous object. Children still can.
-  }
   const result: Record<string, unknown> = {};
   let same = !!prior && Object.keys(prior).length === keys.length;
   for (const key of keys) {
