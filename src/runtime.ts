@@ -410,14 +410,36 @@ export interface ComponentOptions<P extends Record<string, PropertyDeclaration>>
   setup: (props: ComponentProps<P>) => Bindings | void;
 }
 
+const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+/** Native options copied away from the caller's objects; unsafe keys still throw, callbacks stay references. */
+function copyNativeOption(value: unknown, label: string, seen = new Set<object>()): unknown {
+  if (Array.isArray(value)) {
+    if (seen.has(value)) throw new TypeError(`${label} cannot contain circular references`);
+    seen.add(value);
+    const result = value.map((item, index) => copyNativeOption(item, `${label}[${index}]`, seen));
+    seen.delete(value);
+    return result;
+  }
+  if (isPlainRecord(value)) {
+    if (seen.has(value)) throw new TypeError(`${label} cannot contain circular references`);
+    seen.add(value);
+    const result: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (unsafeNames.has(key)) throw new TypeError(`Unsafe component option key in ${label}: ${key}`);
+      result[key] = copyNativeOption(item, `${label}.${key}`, seen);
+    }
+    seen.delete(value);
+    return result;
+  }
+  return value;
+}
 /** Native property observers feed a signal; setup runs once per attached instance. */
 export function defineComponent<P extends Record<string, PropertyDeclaration> = {}>(options: ComponentOptions<P>): void {
   if (typeof Component !== 'function') throw new Error('WeChat Component global is unavailable');
-  const isRecord = (value: unknown): value is Record<string, unknown> => {
-    if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-    const proto = Object.getPrototypeOf(value);
-    return proto === Object.prototype || proto === null;
-  };
   let behaviors: string[] | undefined;
   if (options.behaviors !== undefined) {
     if (!Array.isArray(options.behaviors) || options.behaviors.some(item => typeof item !== 'string')) {
@@ -434,14 +456,14 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
   }
   let relations: Record<string, ComponentRelation> | undefined;
   if (options.relations !== undefined) {
-    if (!isRecord(options.relations)) {
+    if (!isPlainRecord(options.relations)) {
       throw new TypeError('Component relations must be a plain object');
     }
     relations = {};
     for (const [target, relation] of Object.entries(options.relations)) {
       if (unsafeNames.has(target)) throw new TypeError(`Unsafe component relation key: ${target}`);
-      if (!isRecord(relation)) throw new TypeError(`Component relations[${JSON.stringify(target)}] must be a plain object`);
-      relations[target] = { ...relation };
+      if (!isPlainRecord(relation)) throw new TypeError(`Component relations[${JSON.stringify(target)}] must be a plain object`);
+      relations[target] = copyNativeOption(relation, `relations[${JSON.stringify(target)}]`) as ComponentRelation;
     }
   }
   const declarations = (options.properties ?? {}) as Record<string, PropertyDeclaration>;

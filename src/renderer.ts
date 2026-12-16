@@ -101,7 +101,10 @@ function sameTuple(a: unknown, b: unknown): boolean {
 const validatedTuples = new WeakSet<object>();
 type TextMask = number | readonly number[];
 function isTextColumn(textMask: TextMask, column: number): boolean {
-  if (typeof textMask === 'number') return column < 31 && (textMask & (1 << column)) !== 0;
+  if (typeof textMask === 'number') {
+    if (column >= 31) throw new TypeError('A numeric textMask covers at most 31 columns; pass a word array');
+    return (textMask & (1 << column)) !== 0;
+  }
   const word = textMask[column >>> 5] ?? 0;
   return (word & (1 << (column & 31))) !== 0;
 }
@@ -115,7 +118,8 @@ function columnCell(value: unknown, column: number, textMask: TextMask, prev?: u
   if (typeof value === 'object') return snapshot(value, undefined, prev);
   throw new TypeError('Data bindings must contain JSON values');
 }
-function acceptTuple(row: unknown): unknown[] {
+/** `previous` is the row sent last time, so unchanged object cells keep their snapshot identity. */
+function acceptTuple(row: unknown, previous?: unknown): unknown[] {
   if (!Array.isArray(row)) throw new TypeError('A tuple row needs an array');
   if (validatedTuples.has(row)) return row;
   let copy: unknown[] | undefined;
@@ -125,7 +129,8 @@ function acceptTuple(row: unknown): unknown[] {
     if (item === null || typeof item === 'string' || typeof item === 'boolean') continue;
     if (typeof item === 'number' && Number.isFinite(item)) continue;
     if (typeof item === 'object') {
-      const snapped = snapshot(item);
+      const prev = Array.isArray(previous) ? previous[j] : undefined;
+      const snapped = snapshot(item, undefined, prev);
       if (snapped !== item || copy) (copy ??= row.slice())[j] = snapped;
       continue;
     }
@@ -216,12 +221,12 @@ function indexedRows(value: unknown): { rows: unknown[][]; dirty: number[] | nul
   if (!Array.isArray(record.rows) || (record.dirty !== null && !Array.isArray(record.dirty))) return;
   return { rows: record.rows as unknown[][], dirty: record.dirty as number[] | null };
 }
-function tupleColumn(value: unknown): unknown[][] {
+function tupleColumn(value: unknown, previous?: readonly unknown[][]): unknown[][] {
   if (value == null || value === false) return [];
   if (!Array.isArray(value)) throw new TypeError('A tuple list needs an array');
   let copy: unknown[][] | undefined;
   for (let i = 0; i < value.length; i++) {
-    const accepted = acceptTuple(value[i]);
+    const accepted = acceptTuple(value[i], previous?.[i]);
     if (accepted !== value[i] || copy) (copy ??= (value as unknown[][]).slice())[i] = accepted;
   }
   return copy ?? (value as unknown[][]);
@@ -819,7 +824,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                       let nextRows = rows;
                       for (let n = 0; n < packed.dirty.length; n++) {
                         const index = packed.dirty[n]!;
-                        const accepted = acceptTuple(rows[index]);
+                        const accepted = acceptTuple(rows[index], previous[index]);
                         if (accepted !== rows[index]) {
                           if (nextRows === rows) nextRows = rows.slice();
                           nextRows[index] = accepted;
@@ -830,13 +835,13 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                       previous = nextRows;
                       return;
                     }
-                    const nextRows = tupleColumn(rows);
+                    const nextRows = tupleColumn(rows, previous);
                     previous = nextRows;
                     record[slot] = nextRows;
                     mark('.' + slot);
                     return;
                   }
-                  const validated = tupleColumn(next);
+                  const validated = tupleColumn(next, previous);
                   if (previous && previous.length === validated.length) {
                     let dirty = 0;
                     for (let i = 0; i < validated.length; i++) {

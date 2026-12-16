@@ -249,6 +249,12 @@ test('unowned createList drains updates on settle and deep rowView blocks nested
   assert.deepEqual(seen, [10, 25]);
   assert.throws(() => list.update(1, row => { row.meta.count = 99; return {}; }), /readonly/);
   assert.equal(list.peekRows()[0].meta.count, 1);
+  // The same live object keeps one proxy identity, and prototype edits are blocked too.
+  list.update(1, row => {
+    assert.equal(row.meta, row.meta);
+    assert.throws(() => Object.setPrototypeOf(row.meta, null), /readonly/);
+    return {};
+  });
   dispose();
 });
 

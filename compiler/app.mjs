@@ -4,7 +4,7 @@ import { watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { buildPage, buildRuntime, runtimeConditions, runtimeModules } from './index.mjs';
-import { validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
+import { assertSafeConfigKeys, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
 const manifestName = '.solid-mini-build.json';
@@ -27,6 +27,7 @@ async function files(directory) {
 }
 
 function validate(config) {
+  assertSafeConfigKeys(config, 'config');
   const { pages = {}, components = {}, app = {} } = config;
   if (!Object.keys(pages).length) throw new Error('Declare at least one page');
   const routes = [...Object.keys(pages), ...Object.keys(components)];

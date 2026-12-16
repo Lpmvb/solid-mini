@@ -11,6 +11,25 @@ export function isPlainObject(value) {
   return proto === Object.prototype || proto === null;
 }
 
+/** Walk every plain object and array in a config value, rejecting prototype-polluting keys.
+ * Other values (constructors, ports, paths) are left to their own validators. */
+export function assertSafeConfigKeys(value, label, seen = new Set()) {
+  if (seen.has(value)) return;
+  if (Array.isArray(value)) {
+    seen.add(value);
+    for (let i = 0; i < value.length; i++) assertSafeConfigKeys(value[i], `${label}[${i}]`, seen);
+    seen.delete(value);
+    return;
+  }
+  if (!isPlainObject(value)) return;
+  seen.add(value);
+  for (const [key, item] of Object.entries(value)) {
+    if (unsafeNames.has(key)) throw new TypeError(`Unsafe config key in ${label}: ${key}`);
+    assertSafeConfigKeys(item, `${label}.${key}`, seen);
+  }
+  seen.delete(value);
+}
+
 function assertPlainJson(value, label, seen = new Set()) {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
   if (typeof value === 'number') {
@@ -94,6 +113,7 @@ export function validateComponentNativeOptions(entry, label = 'component') {
 
 export function validateLoadedConfig(config) {
   if (!isPlainObject(config)) return;
+  assertSafeConfigKeys(config, 'config');
   validatePageSwitches(config, 'config');
   validateComponentNativeOptions(config, 'config');
   if (isPlainObject(config.pages)) {

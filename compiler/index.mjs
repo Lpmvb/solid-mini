@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractPageSwitches, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
+import { assertSafeConfigKeys, extractPageSwitches, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -1214,6 +1214,7 @@ export async function buildPage({ entry, outdir, minify = false, development = f
   const conditions = runtimeConditions({ development, observe });
   if (!['page', 'component'].includes(kind)) throw new Error('Unknown build kind');
   validatePageSwitches({ listenPageScroll, canShareToOthers, canShareToTimeline, config }, kind);
+  assertSafeConfigKeys(config, `${kind}.config`);
   validateComponentNativeOptions({ behaviors, externalClasses, relations }, kind);
   const { flags: pageFlags, jsonConfig } = extractPageSwitches(
     { listenPageScroll, canShareToOthers, canShareToTimeline },

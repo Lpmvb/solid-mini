@@ -54,9 +54,13 @@ function isolate(row: Row): Row {
   }
   return copy;
 }
+/** One readonly proxy per live object, so `row.meta === row.meta` keeps holding inside updates. */
+const rowViews = new WeakMap<object, object>();
 /** The update callback never receives the live mirror. Deep writes throw in every build and cannot land. */
 function rowView<T extends object>(mirror: T): ReadonlyRow<T> {
-  return new Proxy(mirror, {
+  const cached = rowViews.get(mirror);
+  if (cached) return cached as ReadonlyRow<T>;
+  const view = new Proxy(mirror, {
     get(target, key, receiver) {
       const value = Reflect.get(target, key, receiver);
       if (value !== null && typeof value === 'object') return rowView(value as object);
@@ -65,7 +69,10 @@ function rowView<T extends object>(mirror: T): ReadonlyRow<T> {
     set() { throw new TypeError('List row is readonly in update; return a patch'); },
     defineProperty() { throw new TypeError('List row is readonly in update; return a patch'); },
     deleteProperty() { throw new TypeError('List row is readonly in update; return a patch'); },
-  }) as ReadonlyRow<T>;
+    setPrototypeOf() { throw new TypeError('List row is readonly in update; return a patch'); },
+  }) as unknown as ReadonlyRow<T>;
+  rowViews.set(mirror, view as unknown as object);
+  return view;
 }
 function trackRow(committed: Row): { proxy: Row; signals: Map<string, FieldSlot> } {
   const signals = new Map<string, FieldSlot>();

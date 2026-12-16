@@ -757,13 +757,18 @@ export default function Wide() {
   assert.equal(colValues[32], false);
   g.unload();
 
-  // Direct projectColumns numeric textMask does not wrap at column 32
-  const proj = projectColumns([], null, [{ a: false, b: false }], row => {
+  // Direct projectColumns numeric textMask cannot address column 32: it throws instead of wrapping
+  const wideRow = () => {
     const out = new Array(33).fill(0);
-    out[0] = row.a;
-    out[32] = row.b;
+    out[0] = false;
+    out[32] = false;
     return out;
-  }, 33, 1);
+  };
+  assert.throws(
+    () => projectColumns([], null, [{ a: false, b: false }], wideRow, 33, 1),
+    /at most 31 columns/,
+  );
+  const proj = projectColumns([], null, [{ a: false, b: false }], wideRow, 33, [1]);
   assert.equal(proj.columns[0][0], '');
   assert.equal(proj.columns[32][0], false);
 
@@ -790,4 +795,67 @@ export default function Wide() {
   assert.equal(grouped, 0);
   b1.stop();
   b2.stop();
+});
+
+test('tuple object cells keep their snapshot so a full recompute sends no duplicate patch', () => {
+  const nested = { a: 1 };
+  const [tick, setTick] = createSignal(0);
+  mountPage(() => template('p', {
+    v0: () => [['k1', nested, tick() * 0]],
+    label: () => `t${tick()}`,
+  }, {}, {}, {}, {}, {}, {}, {}, {}, { v0: true }));
+  const h = mockHost();
+  pageDefinition.onLoad.call(h.instance, {});
+  flush();
+  const first = h.patches.length;
+  setTick(1);
+  flush();
+  assert.equal(h.patches.length, first + 1);
+  const patch = h.patches.at(-1);
+  assert.deepEqual(patch, { '__sm.label': 't1' });
+  pageDefinition.onUnload.call(h.instance);
+});
+
+test('unsafe config keys are rejected outside relations, and relations copy deeply with the same key guard', async () => {
+  const dir = await mkdtemp(path.join(temporary, 'config-safe-'));
+  const entryFile = path.join(dir, 'page.tsx');
+  await writeFile(entryFile, 'export default () => <view/>;');
+  const configFile = path.join(dir, 'config.mjs');
+  await writeFile(configFile, `export default {
+  pages: { 'pages/home/index': { entry: ${JSON.stringify(entryFile)}, config: JSON.parse('{"__proto__":{"tabBar":1}}') } },
+};
+`);
+  await assert.rejects(loadConfig(configFile), /Unsafe config key/);
+  const plainFile = path.join(dir, 'plain.mjs');
+  await writeFile(plainFile, `export default {
+  pages: { 'pages/home/index': { entry: ${JSON.stringify(entryFile)} } },
+  extra: JSON.parse('{"__proto__":{"polluted":1}}'),
+};
+`);
+  await assert.rejects(loadConfig(plainFile), /Unsafe config key/);
+  await assert.rejects(
+    buildApp({
+      root: dir,
+      outdir: path.join(dir, 'out'),
+      pages: { 'pages/home/index': { entry: entryFile } },
+      app: { usingComponents: JSON.parse('{"__proto__":"/x"}') },
+    }),
+    /Unsafe config key/,
+  );
+  await assert.rejects(
+    buildPage({ entry: entryFile, outdir: path.join(dir, 'out-page'), config: JSON.parse('{"__proto__":{"tabBar":1}}') }),
+    /Unsafe config key/,
+  );
+
+  // Runtime relation options copy nested objects and reject nested unsafe keys
+  const body = { type: 'parent', nested: { keep: 1 }, linked() {} };
+  const source = { '../p': body };
+  defineComponent({ relations: source, setup() {} });
+  body.nested.keep = 2;
+  assert.deepEqual(componentDefinition.relations, { '../p': { type: 'parent', nested: { keep: 1 }, linked: body.linked } });
+  assert.equal(typeof componentDefinition.relations['../p'].linked, 'function');
+  assert.throws(
+    () => defineComponent({ relations: { '../p': { type: 'parent', nested: JSON.parse('{"constructor":1}') } }, setup() {} }),
+    /Unsafe component option key/,
+  );
 });
