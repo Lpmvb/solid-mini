@@ -813,6 +813,13 @@ test('tuple object cells keep their snapshot so a full recompute sends no duplic
   assert.equal(h.patches.length, first + 1);
   const patch = h.patches.at(-1);
   assert.deepEqual(patch, { '__sm.label': 't1' });
+  // A changed nested object is not served from the old snapshot.
+  nested.a = 2;
+  setTick(2);
+  flush();
+  const changed = h.patches.at(-1);
+  assert.equal(Object.keys(changed).some(key => key.startsWith('__sm.v0')), true);
+  assert.equal(JSON.stringify(changed).includes('"a":2'), true);
   pageDefinition.onUnload.call(h.instance);
 });
 
@@ -844,6 +851,14 @@ test('unsafe config keys are rejected outside relations, and relations copy deep
   );
   await assert.rejects(
     buildPage({ entry: entryFile, outdir: path.join(dir, 'out-page'), config: JSON.parse('{"__proto__":{"tabBar":1}}') }),
+    /Unsafe config key/,
+  );
+  await assert.rejects(
+    buildComponent({ entry: entryFile, outdir: path.join(dir, 'out-comp'), properties: JSON.parse('{"__proto__":{"type":"Object"}}') }),
+    /Unsafe config key/,
+  );
+  await assert.rejects(
+    buildComponent({ entry: entryFile, outdir: path.join(dir, 'out-comp2'), options: JSON.parse('{"__proto__":{"multipleSlots":true}}') }),
     /Unsafe config key/,
   );
 

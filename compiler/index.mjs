@@ -1215,6 +1215,8 @@ export async function buildPage({ entry, outdir, minify = false, development = f
   if (!['page', 'component'].includes(kind)) throw new Error('Unknown build kind');
   validatePageSwitches({ listenPageScroll, canShareToOthers, canShareToTimeline, config }, kind);
   assertSafeConfigKeys(config, `${kind}.config`);
+  assertSafeConfigKeys(properties, `${kind}.properties`);
+  assertSafeConfigKeys(options, `${kind}.options`);
   validateComponentNativeOptions({ behaviors, externalClasses, relations }, kind);
   const { flags: pageFlags, jsonConfig } = extractPageSwitches(
     { listenPageScroll, canShareToOthers, canShareToTimeline },
