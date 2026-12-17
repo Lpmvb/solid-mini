@@ -20,8 +20,8 @@ test('runtime pins and package boundaries stay exact', () => {
   for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
     assert.equal(exact(version), true, `${name}@${version}`);
   }
-  assert.equal(pkg.dependencies['solid-js'], '2.0.4');
-  assert.equal(pkg.dependencies['@solidjs/signals'], '2.0.4');
+  assert.equal(pkg.dependencies['solid-js'], '2.0.5');
+  assert.equal(pkg.dependencies['@solidjs/signals'], '2.0.5');
   assert.equal(pkg.devDependencies.typescript, '7.0.2');
   assert.equal(pkg.dependencies['typescript-compiler'], 'npm:typescript@6.0.3');
   assert.equal(pkg.dependencies.esbuild, '0.28.2');

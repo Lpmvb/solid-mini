@@ -5,8 +5,8 @@ import { checkKey, unsafeNames } from './json.js';
 export type MiniEvent<D = unknown> = {
   type: string;
   detail: D;
-  currentTarget: { dataset: Record<string, unknown> };
-  target?: { dataset: Record<string, unknown> };
+  currentTarget: { id?: string; dataset: Record<string, unknown> };
+  target?: { id?: string; dataset: Record<string, unknown> };
 };
 export type Query = Record<string, string | undefined>;
 export type Methods = Record<string, (...args: any[]) => unknown>;

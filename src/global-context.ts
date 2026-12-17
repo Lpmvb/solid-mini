@@ -43,7 +43,7 @@ export function createGlobalContext<T>(defaultValue: T, key?: string): GlobalCon
   const [getBox, setBox] = runWithOwner(null, () =>
     createSignal<{ value: T; force: boolean }>(
       { value: defaultValue, force: false },
-      { equals: (prev, next) => !next.force && Object.is(prev.value, next.value) },
+      { equals: (prev, next) => !next.force && Object.is(prev.value, next.value), ownedWrite: true },
     ),
   );
   const store: GlobalContextStore<T> = {

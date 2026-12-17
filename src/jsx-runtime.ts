@@ -5,6 +5,7 @@ import type { MiniEvent } from './runtime.js';
 export namespace JSX {
   export type Element = SolidElement;
   export interface ElementChildrenAttribute { children: {} }
+  type EventHandler = (event: MiniEvent) => unknown;
   export type Attributes = {
     children?: SolidElement;
     id?: string;
@@ -12,29 +13,114 @@ export namespace JSX {
     style?: string;
     slot?: string;
     hidden?: boolean;
-    onTap?: (event: MiniEvent) => unknown;
-    onLongPress?: (event: MiniEvent) => unknown;
-    onInput?: (event: MiniEvent) => unknown;
-    onChange?: (event: MiniEvent) => unknown;
-    onConfirm?: (event: MiniEvent) => unknown;
-    onFocus?: (event: MiniEvent) => unknown;
-    onBlur?: (event: MiniEvent) => unknown;
-    onTouchStart?: (event: MiniEvent) => unknown;
-    onTouchMove?: (event: MiniEvent) => unknown;
-    onTouchEnd?: (event: MiniEvent) => unknown;
-    onTouchCancel?: (event: MiniEvent) => unknown;
-    onScroll?: (event: MiniEvent) => unknown;
-    onScrollToUpper?: (event: MiniEvent) => unknown;
-    onScrollToLower?: (event: MiniEvent) => unknown;
+    onTap?: EventHandler;
+    catchTap?: EventHandler;
+    onLongPress?: EventHandler;
+    catchLongPress?: EventHandler;
+    onInput?: EventHandler;
+    catchInput?: EventHandler;
+    onChange?: EventHandler;
+    catchChange?: EventHandler;
+    onConfirm?: EventHandler;
+    catchConfirm?: EventHandler;
+    onFocus?: EventHandler;
+    catchFocus?: EventHandler;
+    onBlur?: EventHandler;
+    catchBlur?: EventHandler;
+    onTouchStart?: EventHandler;
+    catchTouchStart?: EventHandler;
+    onTouchMove?: EventHandler;
+    catchTouchMove?: EventHandler;
+    onTouchEnd?: EventHandler;
+    catchTouchEnd?: EventHandler;
+    onTouchCancel?: EventHandler;
+    catchTouchCancel?: EventHandler;
+    onScroll?: EventHandler;
+    catchScroll?: EventHandler;
+    onScrollToUpper?: EventHandler;
+    catchScrollToUpper?: EventHandler;
+    onScrollToLower?: EventHandler;
+    catchScrollToLower?: EventHandler;
     [name: `data-${string}`]: string | number | boolean | undefined;
   };
   export interface IntrinsicElements {
-    view: Attributes;
-    text: Attributes;
-    button: Attributes & { disabled?: boolean; loading?: boolean; type?: string };
-    input: Attributes & { value?: string | number; placeholder?: string; type?: string; disabled?: boolean };
-    image: Attributes & { src?: string; mode?: string };
-    'scroll-view': Attributes & { 'scroll-y'?: boolean; 'scroll-x'?: boolean };
+    view: Attributes & { 'hover-class'?: string; 'hover-stop-propagation'?: boolean; 'hover-start-time'?: number; 'hover-stay-time'?: number };
+    text: Attributes & { selectable?: boolean; 'user-select'?: boolean; space?: string; decode?: boolean };
+    button: Attributes & {
+      disabled?: boolean; loading?: boolean; type?: string; size?: string; plain?: boolean;
+      'form-type'?: string; 'open-type'?: string; 'hover-class'?: string;
+    };
+    input: Attributes & {
+      value?: string | number; placeholder?: string; type?: string; password?: boolean;
+      disabled?: boolean; maxlength?: number; focus?: boolean; 'confirm-type'?: string; name?: string;
+    };
+    textarea: Attributes & {
+      value?: string; placeholder?: string; disabled?: boolean; maxlength?: number;
+      'auto-height'?: boolean; focus?: boolean; fixed?: boolean; name?: string;
+    };
+    image: Attributes & {
+      src?: string; mode?: string; 'lazy-load'?: boolean; 'show-menu-by-longpress'?: boolean;
+      onLoad?: EventHandler; onError?: EventHandler;
+    };
+    'scroll-view': Attributes & {
+      'scroll-y'?: boolean; 'scroll-x'?: boolean; 'scroll-top'?: number | string; 'scroll-left'?: number | string;
+      'scroll-into-view'?: string; 'scroll-with-animation'?: boolean; 'enable-flex'?: boolean; enhanced?: boolean;
+      'lower-threshold'?: number; 'upper-threshold'?: number;
+    };
+    form: Attributes & { onSubmit?: EventHandler; catchSubmit?: EventHandler; onReset?: EventHandler; catchReset?: EventHandler };
+    picker: Attributes & {
+      mode?: string; range?: unknown[]; 'range-key'?: string; value?: unknown; disabled?: boolean;
+      start?: string; end?: string; fields?: string; name?: string;
+      onCancel?: EventHandler; catchCancel?: EventHandler;
+    };
+    'picker-view': Attributes & { value?: number[]; 'indicator-style'?: string; 'indicator-class'?: string; 'mask-style'?: string; 'mask-class'?: string };
+    'picker-view-column': Attributes;
+    swiper: Attributes & {
+      'indicator-dots'?: boolean; 'indicator-color'?: string; 'indicator-active-color'?: string;
+      autoplay?: boolean; current?: number; interval?: number; duration?: number; circular?: boolean; vertical?: boolean;
+      onTransition?: EventHandler; onAnimationFinish?: EventHandler;
+    };
+    'swiper-item': Attributes & { 'item-id'?: string };
+    navigator: Attributes & {
+      url?: string; 'open-type'?: string; delta?: number; target?: string; 'hover-class'?: string;
+      onSuccess?: EventHandler; onFail?: EventHandler; onComplete?: EventHandler;
+    };
+    switch: Attributes & { checked?: boolean; disabled?: boolean; type?: string; color?: string; name?: string };
+    checkbox: Attributes & { value?: string; disabled?: boolean; checked?: boolean; color?: string };
+    'checkbox-group': Attributes & { name?: string };
+    radio: Attributes & { value?: string; checked?: boolean; disabled?: boolean; color?: string };
+    'radio-group': Attributes & { name?: string };
+    slider: Attributes & {
+      min?: number; max?: number; step?: number; disabled?: boolean; value?: number;
+      color?: string; 'selected-color'?: string; 'active-color'?: string; 'background-color'?: string;
+      'show-value'?: boolean; name?: string; onChanging?: EventHandler; catchChanging?: EventHandler;
+    };
+    progress: Attributes & {
+      percent?: number; 'show-info'?: boolean; 'border-radius'?: number | string; 'stroke-width'?: number | string;
+      color?: string; 'active-color'?: string; 'background-color'?: string; active?: boolean;
+    };
+    label: Attributes & { for?: string };
+    'rich-text': Attributes & { nodes?: unknown; space?: string };
+    canvas: Attributes & { type?: string; 'canvas-id'?: string; 'disable-scroll'?: boolean; onError?: EventHandler };
+    video: Attributes & {
+      src?: string; poster?: string; controls?: boolean; autoplay?: boolean; loop?: boolean; muted?: boolean;
+      'object-fit'?: string; onPlay?: EventHandler; onPause?: EventHandler; onEnded?: EventHandler;
+      onTimeUpdate?: EventHandler; onError?: EventHandler;
+    };
+    'web-view': Attributes & { src?: string; onMessage?: EventHandler; onLoad?: EventHandler; onError?: EventHandler };
+    'cover-view': Attributes & { 'scroll-top'?: number | string };
+    'cover-image': Attributes & { src?: string; onLoad?: EventHandler; onError?: EventHandler };
+    'movable-area': Attributes & { 'scale-area'?: boolean };
+    'movable-view': Attributes & {
+      direction?: string; inertia?: boolean; 'out-of-bounds'?: boolean; x?: number | string; y?: number | string;
+      disabled?: boolean; scale?: boolean; 'scale-min'?: number; 'scale-max'?: number; 'scale-value'?: number;
+    };
+    'page-container': Attributes & {
+      show?: boolean; duration?: number; 'z-index'?: number; overlay?: boolean; position?: string; round?: boolean;
+      'close-on-slide-down'?: boolean; 'overlay-style'?: string; 'custom-style'?: string;
+      onEnter?: EventHandler; onLeave?: EventHandler; onAfterEnter?: EventHandler; onAfterLeave?: EventHandler;
+    };
+    'root-portal': Attributes & { enable?: boolean };
     block: { children?: SolidElement; slot?: string };
     slot: { name?: string };
   }
@@ -43,4 +129,5 @@ export namespace JSX {
 /** Extend IntrinsicElements with an explicit registered native component tag. */
 export type NativeAttributes<Props = {}> = JSX.Attributes & Props & {
   [event: `on${string}`]: ((event: MiniEvent) => unknown) | undefined;
+  [event: `catch${string}`]: ((event: MiniEvent) => unknown) | undefined;
 };

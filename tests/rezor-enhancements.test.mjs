@@ -1218,3 +1218,133 @@ export default function Page() {
   await writeFile(nanConfigFile, 'export default { pages: {}, extra: Number.NaN };\n');
   await assert.rejects(loadConfig(nanConfigFile), /finite JSON numbers/);
 });
+
+test('Solid 2.0.5 alignment: solid-mini For/Show fast paths, @solidjs/signals exports, catch* events, expanded tags, observe attribution, no internal root leaks', async () => {
+  const dir = await mkdtemp(path.join(temporary, 'solid205-'));
+  const fire = (guest, type, id, elemId) => {
+    const key = `sm${type[0].toUpperCase()}${type.slice(1)}`;
+    guest.host.__sm_event({ type, detail: {}, currentTarget: { id: elemId, dataset: { [key]: id } } });
+  };
+
+  // P0-2: For and Show imported from 'solid-mini' still take compiler fast paths (columnar wx:for & static wx:if)
+  const fastEntry = path.join(dir, 'fast.tsx');
+  await writeFile(fastEntry, `import { createList, createSignal, For, Show } from 'solid-mini';
+export default function Page() {
+  const list = createList([{ id: 1, name: 'A' }, { id: 2, name: 'B' }], { key: 'id' });
+  const [ok, setOk] = createSignal(true);
+  return (
+    <view>
+      <Show when={ok()} fallback={<text>off</text>}><text>on</text></Show>
+      <For each={list.rows()}>{row => <view><text>{row.id}</text><text>{row.name}</text></view>}</For>
+      <button onTap={() => setOk(v => !v)}>toggle</button>
+    </view>
+  );
+}
+`);
+  const fastBuilt = await buildPage({ entry: fastEntry, outdir: path.join(dir, 'out-fast'), development: isDev });
+  const fastWxml = await readFile(fastBuilt.wxml, 'utf8');
+  assert.match(fastWxml, /wx:if="/, 'Show imported from solid-mini must lower to static wx:if');
+  assert.match(fastWxml, /wx:for="/, 'For imported from solid-mini must lower to columnar wx:for');
+  assert.equal(fastWxml.includes('sm_list'), false, 'Columnar For from solid-mini must not fall back to sm_list');
+
+  // P0-3: @solidjs/signals unique public exports work in TSX entries via shared vendor; solid-js/internal is rejected
+  const sigEntry = path.join(dir, 'signals-exports.tsx');
+  await writeFile(sigEntry, `import { ContextNotFoundError, NoOwnerError, getContext, setContext, storePath } from '@solidjs/signals';
+import { createContext, useContext } from 'solid-js';
+const Required = createContext<string>();
+export default function Page() {
+  let caught = false;
+  try { useContext(Required); } catch (err) { caught = err instanceof ContextNotFoundError; }
+  return <text>{caught && typeof NoOwnerError === 'function' && typeof getContext === 'function' && typeof setContext === 'function' && typeof storePath === 'function' ? 'ok' : 'bad'}</text>;
+}
+`);
+  const sigBuilt = await buildPage({ entry: sigEntry, outdir: path.join(dir, 'out-sig'), development: isDev });
+  const sigGuest = tsxGuest(sigBuilt);
+  sigGuest.flush();
+  assert.equal(sigGuest.host.data.__sm.c0.v, 'ok');
+  sigGuest.unload();
+
+  const internalEntry = path.join(dir, 'bad-internal.tsx');
+  await writeFile(internalEntry, `import { createErrorBoundary } from 'solid-js/internal';
+export default () => <text>{String(!!createErrorBoundary)}</text>;
+`);
+  await assert.rejects(
+    buildPage({ entry: internalEntry, outdir: path.join(dir, 'out-internal'), development: isDev }),
+    /solid-js\/internal/,
+  );
+
+  // P1-4 & P1-5: catch* stop-propagation events (including delegated For rows & custom components) and expanded WeChat tags
+  const eventsEntry = path.join(dir, 'events-tags.tsx');
+  await writeFile(eventsEntry, `import { createList, createSignal, For } from 'solid-mini';
+export default function Page() {
+  const [hits, setHits] = createSignal<string[]>([]);
+  const list = createList([{ id: 1, label: 'R1' }], { key: 'id' });
+  return (
+    <form onSubmit={() => setHits(h => [...h, 'submit'])}>
+      <textarea placeholder="bio" />
+      <picker mode="selector" onCancel={() => {}} />
+      <swiper><swiper-item><switch checked /></swiper-item></swiper>
+      <button id="stop" catchTap={() => setHits(h => [...h, 'catch'])}>stop</button>
+      <For each={list.rows()}>{row => (
+        <view catchTap={() => setHits(h => [...h, row.label])}><text>{row.id}</text><text>{row.label}</text></view>
+      )}</For>
+      <text>{hits().join(',')}</text>
+    </form>
+  );
+}
+`);
+  const evBuilt = await buildPage({ entry: eventsEntry, outdir: path.join(dir, 'out-ev'), development: isDev });
+  const evWxml = await readFile(evBuilt.wxml, 'utf8');
+  assert.match(evWxml, /<form[^>]*bindsubmit="__sm_event"/);
+  assert.match(evWxml, /<button[^>]*catchtap="__sm_event"/);
+  assert.match(evWxml, /<view[^>]*data-sm-idx="\{\{index\}\}"[^>]*catchtap="__sm_event"/);
+  assert.match(evWxml, /<textarea/);
+  assert.match(evWxml, /<swiper><swiper-item><switch/);
+  const evGuest = tsxGuest(evBuilt);
+  evGuest.flush();
+  fire(evGuest, 'tap', evGuest.host.data.__sm.e2, 'stop');
+  evGuest.flush();
+  assert.equal(evGuest.host.data.__sm.c0.v, 'catch');
+  evGuest.unload();
+
+  // Duplicate onTap + catchTap on same element or raw lowercase catchtap are rejected
+  const dupEvEntry = path.join(dir, 'dup-ev.tsx');
+  await writeFile(dupEvEntry, `export default () => <button onTap={() => {}} catchTap={() => {}}>x</button>;`);
+  await assert.rejects(buildPage({ entry: dupEvEntry, outdir: path.join(dir, 'out-dup-ev') }), /Duplicate event handler for tap/);
+  const rawCatchEntry = path.join(dir, 'raw-catch.tsx');
+  await writeFile(rawCatchEntry, `export default () => <button catchtap={() => {}}>x</button>;`);
+  await assert.rejects(buildPage({ entry: rawCatchEntry, outdir: path.join(dir, 'out-raw-catch') }), /native directives/);
+
+  // P1-6: observe build injects component name/loc and wraps event dispatch in OBSERVE.attribution.withInteraction
+  const obsEntry = path.join(dir, 'obs.tsx');
+  await writeFile(obsEntry, `import { createSignal } from 'solid-js';
+import { attribution, feedback } from 'solid-js/attribution';
+attribution.enable();
+function Counter(props: { value: number }) { return <text>{props.value}</text>; }
+export default function Page() {
+  const [n, setN] = createSignal(0);
+  (globalThis as any).__test.obsFeedback = () => feedback();
+  return <view><Counter value={n()} /><button id="inc" onTap={() => setN(v => v + 1)}>+</button></view>;
+}
+`);
+  const obsBuilt = await buildPage({ entry: obsEntry, outdir: path.join(dir, 'out-obs'), observe: true });
+  const obsJs = await readFile(obsBuilt.javascript, 'utf8');
+  assert.match(obsJs, /"Counter",\s*"obs\.tsx:/, 'observe build must inject component name and source location');
+  const obsGuest = tsxGuest(obsBuilt);
+  obsGuest.flush();
+  fire(obsGuest, 'tap', obsGuest.host.data.__sm.e0, 'inc');
+  obsGuest.flush();
+  const report = obsGuest.state.obsFeedback();
+  assert.ok(report.interactions.length > 0, 'tap event under observe build must record interaction attribution');
+  assert.equal(report.interactions[0].interaction, 'tap on #inc');
+  obsGuest.unload();
+
+  const prodObsBuilt = await buildPage({ entry: obsEntry, outdir: path.join(dir, 'out-prod-obs'), development: false, observe: false });
+  const prodObsJs = await readFile(prodObsBuilt.javascript, 'utf8');
+  assert.doesNotMatch(prodObsJs, /"Counter",\s*"obs\.tsx:/, 'production build must omit component loc metadata');
+
+  // P2-7: internal helpers captureHostScope / onNativeProps are no longer leaked from package root
+  const rootModule = await import('../dist/index.js');
+  assert.equal('captureHostScope' in rootModule, false);
+  assert.equal('onNativeProps' in rootModule, false);
+});

@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createRoot, flatten, getOwner, onCleanup, runWithOwner, untrack, type Owner } from '@solidjs/signals';
+import { createEffect, createMemo, createRoot, flatten, getOwner, OBSERVE, onCleanup, runWithOwner, untrack, type Owner } from '@solidjs/signals';
 import { readsBoundary } from './solid.js';
 import { observeBinding, trackDeep } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
@@ -703,7 +703,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                         if (staticList && !rowOwner) createRoot(dispose => {
                           rowDispose = dispose;
                           rowOwner = getOwner();
-                        });
+                        }, { transparent: true });
                         const mount = () => {
                           target.dispose = attach(() => value, () => `${projection ? projection.path() : path()}.items[${target.index}]${staticList ? '' : '.node'}`,
                             holder, 'node', staticList, undefined, projection, descendants);
@@ -728,7 +728,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                 }
               };
               updateRows(value);
-            }));
+            }, { transparent: true }));
             return;
           }
           updateRows = () => {};
@@ -971,7 +971,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                 record[slot] = { bad: true, v: previous };
                 mark('.' + slot);
                 bindingError(error);
-              }, true);
+              }, true, true);
             };
             const attrs = Object.keys(node.nativeAttrs);
             const lastAttr: unknown[] = attrs.map(() => null);
@@ -993,7 +993,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                 record[slot] = { v: previous };
                 mark('.' + slot);
                 bindingError(error);
-              }, true);
+              }, true, true);
             };
             const bindTexts = () => { texts.forEach(bindText); attrs.forEach(bindAttr); };
             // Native slots read properties (and, on a fixed root, state) that WXML
@@ -1100,7 +1100,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
             }
           };
           if (shared) view(() => {});
-          else runWithOwner(node.owner, () => createRoot(view));
+          else runWithOwner(node.owner, () => createRoot(view, { transparent: true }));
         };
         // Solid 2.0.4 runs a user effect's error arm even when an ancestor
         // boundary already owns the compute error. Rethrowing keeps it there.
@@ -1126,7 +1126,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
         return disposeAttached;
       };
       // A native component's root lives exactly as long as its host's own owner.
-      return inline ? body(() => {}) : createRoot(body);
+      return inline ? body(() => {}) : createRoot(body, { transparent: true });
     }
     onCleanup(() => {
       active = false;
@@ -1151,7 +1151,15 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
         const type = event.type.toLowerCase();
         const key = `sm${type[0]!.toUpperCase()}${type.slice(1)}`;
         const id = event.currentTarget?.dataset?.[key];
-        if (typeof id === 'string') return handlers.get(id)?.(event);
+        if (typeof id !== 'string') return;
+        const handler = handlers.get(id);
+        if (!handler) return;
+        if (OBSERVE) {
+          const target = typeof event.currentTarget?.id === 'string' && event.currentTarget.id
+            ? `#${event.currentTarget.id}` : undefined;
+          return OBSERVE.attribution.withInteraction({ type, target }, () => handler(event));
+        }
+        return handler(event);
     };
     return { methods: {
       __sm_event: dispatch,

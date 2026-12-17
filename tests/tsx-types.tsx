@@ -8,8 +8,8 @@ import {
   createErrorBoundary, createLoadingBoundary, createRevealOrder,
   onAddToFavorites, onError, onMove, onPageScroll, onPullDownRefresh, onReachBottom,
   onResize, onRouteDone, onSaveExitState, onShareAppMessage, onShareTimeline, onTabItemTap,
-  useGlobalContext, useHostContext,
-  type Component, type ComponentProps, type GlobalContext, type HostContext, type PageConfig, type ParentComponent,
+  useGlobalContext, useHostContext, VirtualFor,
+  type Component, type ComponentProps, type GlobalContext, type HostContext, type NoFn, type PageConfig, type ParentComponent, type VirtualForProps,
 } from 'solid-mini';
 
 declare module 'solid-mini/jsx-runtime' {
@@ -122,4 +122,33 @@ export function RezorEnhancementTypes() {
   onMove(() => {});
   onError(err => err);
   return <text>{readTheme()}{String(badSetData)}{String(badGroupSetData)}</text>;
+}
+
+export function Solid205AlignmentTypes() {
+  const list = createList([{ id: '1', label: 'row' }], { key: 'id' });
+  const btnProps: ComponentProps<'button'> = { disabled: false, catchTap: (event: MiniEvent) => event.type };
+  const pickerProps: ComponentProps<'picker'> = { mode: 'selector', range: ['a', 'b'], onCancel: () => {} };
+  const vfProps: VirtualForProps<{ id: string; label: string }> = {
+    each: list.rows(), itemHeight: 40, height: 200, overscan: 2, children: row => <text>{row.label}</text>,
+  };
+  const nonFnValue: NoFn<string> = 'ok';
+  // @ts-expect-error ComponentProps<'button'> enforces button prop types
+  const badBtnProp: ComponentProps<'button'> = { disabled: 'yes' };
+  // @ts-expect-error catchTap must be a function
+  const badCatch = <button catchTap="nope" />;
+  // @ts-expect-error VirtualFor requires height
+  const badVf = <VirtualFor each={list.rows()} itemHeight={40}>{row => <text>{row.label}</text>}</VirtualFor>;
+  // @ts-expect-error VirtualFor itemHeight must be a number
+  const badVfHeight = <VirtualFor each={list.rows()} itemHeight="40" height={200}>{row => <text>{row.label}</text>}</VirtualFor>;
+  return (
+    <form onSubmit={() => {}}>
+      <button {...btnProps}>{nonFnValue}</button>
+      <typed-counter value={1} catchValueChange={(event: MiniEvent) => event.detail} />
+      <picker {...pickerProps} />
+      <textarea placeholder="note" auto-height />
+      <swiper indicator-dots circular><swiper-item><switch checked /></swiper-item></swiper>
+      <VirtualFor each={list.rows()} itemHeight={40} height={200} overscan={2}>{row => <text>{row.label}</text>}</VirtualFor>
+      {String(vfProps.height)}{String(badBtnProp)}{String(badCatch)}{String(badVf)}{String(badVfHeight)}
+    </form>
+  );
 }

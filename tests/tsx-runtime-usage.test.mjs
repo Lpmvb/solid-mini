@@ -65,7 +65,7 @@ test('all pinned public non-hydration Solid values are exported by the mini runt
   });
   const checker = program.getTypeChecker();
   const exportsOf = filename => checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(filename)));
-  const excluded = new Set(['Hydration', 'NoHydration', 'enableHydration', 'isHydratable', 'isHydrating']);
+  const excluded = new Set(['Hydration', 'NoHydration', 'enableHydration', 'isHydratable', 'isHydrating', 'onHydrationEnd']);
   const names = exportsOf(source).filter(symbol => {
     const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
     return target.flags & ts.SymbolFlags.Value && !excluded.has(symbol.name);

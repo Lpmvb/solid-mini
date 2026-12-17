@@ -1,6 +1,6 @@
 # Solid 2 支持与平台边界
 
-以仓库精确锁定的 **`solid-js` / `@solidjs/signals@2.0.4`** 为准。目标是支持该版本除 SSR、hydration 和 DOM 外的公开核心能力；不承诺此后版本的 API。实现直接使用上游引擎，只为 WXML 的不透明模板记录适配异步和错误边界。桥接调用 `trackDeep`：2.0.4 的 `deep(undefined)` 会读缺失 target 的 `_fam` 并抛错，`undefined` 仍按 JSON 编码成 `null`。
+以仓库精确锁定的 **`solid-js` / `@solidjs/signals@2.0.5`** 为准。目标是支持该版本除 SSR、hydration 和 DOM 外的公开核心能力；不承诺此后版本的 API。实现直接使用上游引擎，只为 WXML 的不透明模板记录适配异步和错误边界。桥接继续通过 `trackDeep` 包装 `deep`（`2.0.5` 已在重写后的 Store 引擎中原地修复 `deep(undefined)`），`undefined` 仍按 JSON 编码成 `null`。
 
 可运行示例：[Solid 2交互实验室](../examples/solid2-lab/README.md)。执行 `npm run build:solid2-lab` 后导入 `examples/solid2-lab`，交互体验异步重试、乐观回滚、列表身份、Reveal和lazy。
 
@@ -11,7 +11,7 @@
 | signal、memo、effect、store | 上游实现；支持函数形式的派生可写状态、draft setter、异步 memo 与 async iterable |
 | action、optimistic signal/store | 上游实现；已验证立即显示、成功提交、失败回滚与原生绑定联动 |
 | projection、reconcile、deep、snapshot | 上游实现；投影与深层状态可进入现有 JSON 绑定 |
-| owner、root、cleanup、settled、reaction、外部 source | 直接转出上游公开 API；沿用同一响应式引擎；不重写调度器。`createRoot`/`createOwner`/`runWithOwner`/`isDisposed`、`createRenderEffect`/`createTrackedEffect`/`createReaction`、`untrack`、`mapArray`、`flatten` 已在页面里验证行为；`enableExternalSource`、`affects`、`markRaw`、`createDeepProxy`、`shareAsyncIterable` 等其余转出项只核对了导出存在 |
+| owner、root、cleanup、settled、reaction、外部 source | 直接转出上游公开 API；沿用同一响应式引擎；不重写调度器。`createRoot`/`createOwner`/`runWithOwner`/`isDisposed`、`createRenderEffect`/`createTrackedEffect`/`createReaction`、`untrack`、`mapArray`、`flatten` 已在页面里验证行为；`@solidjs/signals` 独有的公开导出（`ContextNotFoundError`、`NoOwnerError`、`getContext`、`setContext`、`storePath` 等）亦纳入共享 vendor；`enableExternalSource`、`affects`、`markRaw` 等其余转出项只核对了导出存在 |
 | props 与 Context | getter props、`merge`、`omit`、`children().toArray()`、`<Context value={...}>`、`useContext` |
 | 函数组件与 JSX | 成员组件 `<UI.Label />`、多 children、Fragment、组件 props 展开；Fragment 表达式保持惰性 |
 | 控制流 | Show、For 三种身份模式、Switch/Match、Repeat；使用上游实现 |
@@ -20,13 +20,13 @@
 | refresh、until、resolve、latest、isPending | 使用上游异步协议；已验证刷新、等待、流式结果和过期结果丢弃 |
 | 原生组件的属性 | 每个属性在第一次被追踪读取时才建立自己的 signal：只读某个属性的 memo/effect 不随其他属性变化重跑，内容相同的重复更新不触发；未追踪的读取（事件回调、setup 顶层）直接取当前值。已验证 memo、effect、`createOptimistic` + `action`、`Loading` 在原生组件内联动 |
 | keyed 原生行列表 | `keyed={row => row.id}` 的单属性原生行编译为列表绑定；数据源可以是 signal、store（draft、`reconcile`）、projection、异步 memo。未就绪时走 `Loading`，非数组、缺 key、key 重复在 `Errored` 内进入 fallback 并可恢复，边界外报告错误并保留上次列表 |
-| 原生属性展开与事件 | 有限静态属性集合的响应式展开；回调替换/移除保持事件 ID，卸载后旧 ID 失效 |
-| DEV、OBSERVE、attribution | development / observe 构建条件；诊断子路径也使用共享 vendor；普通页面不强制带入未使用诊断代码 |
+| 原生属性展开与事件 | 有限静态属性集合的响应式展开；支持 `on*`（`bind*`）与 `catch*`（`catch*` 阻止冒泡）；回调替换/移除保持事件 ID，卸载后旧 ID 失效 |
+| DEV、OBSERVE、attribution | development / observe 构建条件；诊断子路径共享 vendor，编译器向 `createComponent` 注入组件名与源码位置，事件派发包裹 `OBSERVE.attribution.withInteraction`；普通生产构建零开销 |
 | refresh runtime | 支持 `solid-js/refresh` 子路径共享运行时；生产下遵循上游惰性空实现。watch 尚未自动注入 HMR wrapper 或连接热更新传输 |
 
 公开导出清单由[运行时契约测试](../tests/tsx-runtime-usage.test.mjs)读取已锁定包的 `.d.ts` 自动核对，同时核对包根类型和实际 vendor 导出。清单核对证明可用入口；[组合行为测试](../tests/solid2.test.mjs)验证渲染联动，不能把所有导出存在理解为所有排列组合都已真机验收。
 
-推荐从 `solid-js` 导入标准 API，从 `solid-mini` 导入微信 hooks。包根也转出非 DOM 核心 API；`ComponentProps<typeof Child>` 提取 Solid 函数组件参数，同时兼容原有 `ComponentProps<原生属性声明>`。标准类型别名 `SolidComponentProps` 亦可使用。JSX 原生类型从 `solid-mini/jsx-runtime` 导入。
+推荐从 `solid-js` 导入标准 API，从 `solid-mini` 导入微信 hooks（从 `solid-mini` 导入 `For`/`Show` 同样享有编译器快路径下沉）。包根也转出非 DOM 核心 API；`ComponentProps<T>` 同时支持提取内置原生标签属性（如 `ComponentProps<'button'>`）、Solid 函数组件参数（`ComponentProps<typeof Child>`）以及原生属性声明（`ComponentProps<{ value: NumberConstructor }>`）。标准类型别名 `SolidComponentProps` 亦可使用。JSX 原生类型从 `solid-mini/jsx-runtime` 导入。
 
 ## 异步、错误与重新加载
 

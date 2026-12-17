@@ -1,4 +1,5 @@
 import { createMemo, type Accessor } from '@solidjs/signals';
+import type { Element as SolidElement } from 'solid-js';
 
 export interface WindowRange {
   start: number;
@@ -65,7 +66,15 @@ export function bindVirtualWindow<T extends object>(
   return { rows: () => view().rows, padTop: () => view().padTop, padBottom: () => view().padBottom };
 }
 
+export interface VirtualForProps<T extends object> {
+  each: readonly T[] | undefined | null | false;
+  itemHeight: number;
+  height: number;
+  overscan?: number;
+  children: (row: T) => SolidElement;
+}
+
 /** Compiled `<VirtualFor>` is replaced before this runs. A direct call is a mistake. */
-export function VirtualFor(): never {
+export function VirtualFor<T extends object>(_props: VirtualForProps<T>): SolidElement {
   throw new Error('VirtualFor is compiled to native WXML');
 }

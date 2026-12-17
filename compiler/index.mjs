@@ -13,10 +13,22 @@ export function runtimeConditions({ development = false, observe = false } = {})
   if (development && observe) throw new Error('Choose development or observe, not both');
   return ['browser', ...(development ? ['development'] : observe ? ['observe'] : [])];
 }
-const nativeTags = new Set(['view', 'text', 'button', 'input', 'image', 'scroll-view', 'block']);
-const eventNames = new Map(['Tap', 'LongPress', 'Input', 'Change', 'Confirm', 'Focus', 'Blur',
-  'TouchStart', 'TouchMove', 'TouchEnd', 'TouchCancel', 'Scroll', 'ScrollToUpper', 'ScrollToLower']
-  .map(name => [`on${name}`, name.toLowerCase()]));
+const nativeTags = new Set([
+  'view', 'text', 'button', 'input', 'textarea', 'image', 'scroll-view', 'block',
+  'form', 'picker', 'picker-view', 'picker-view-column', 'swiper', 'swiper-item',
+  'navigator', 'switch', 'checkbox', 'checkbox-group', 'radio', 'radio-group',
+  'slider', 'progress', 'label', 'rich-text', 'canvas', 'video', 'web-view',
+  'cover-view', 'cover-image', 'movable-area', 'movable-view', 'page-container', 'root-portal',
+]);
+const nativeEventList = [
+  'Tap', 'LongPress', 'Input', 'Change', 'Confirm', 'Focus', 'Blur',
+  'TouchStart', 'TouchMove', 'TouchEnd', 'TouchCancel', 'Scroll', 'ScrollToUpper', 'ScrollToLower',
+  'Submit', 'Reset', 'Cancel', 'Load', 'Error', 'AnimationFinish', 'Transition', 'Changing',
+  'Play', 'Pause', 'Ended', 'TimeUpdate', 'Message', 'Success', 'Fail', 'Complete',
+  'Enter', 'Leave', 'AfterEnter', 'AfterLeave',
+];
+const eventNames = new Map(nativeEventList.map(name => [`on${name}`, name.toLowerCase()]));
+const catchEventNames = new Map(nativeEventList.map(name => [`catch${name}`, name.toLowerCase()]));
 const xml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 const invocation = (slot, extra = '') => `<template is="{{${slot}.t}}" data="{{...${slot}${extra ? `, ${extra}` : ''}}}"/>`;
@@ -43,7 +55,8 @@ export class CompileError extends Error {
 
 /** Compile one module. Imported TSX modules are assembled by buildPage. */
 export function compileModule(source, { filename = 'page.tsx', sourcePath = filename, page = false, component = false,
-  allowSlots = component, nativeContext = component, nativeComponents = {}, componentOptions = '{}', pageOptions = '', nativeProperties = [] } = {}) {
+  allowSlots = component, nativeContext = component, nativeComponents = {}, componentOptions = '{}', pageOptions = '', nativeProperties = [],
+  diagnostics = false } = {}) {
   const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const fail = (node, message) => { throw new CompileError(file, node, message); };
   const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
@@ -62,17 +75,17 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
   }
   const nativeForNames = new Set(file.statements.filter(ts.isImportDeclaration)
-    .filter(node => node.moduleSpecifier.text === 'solid-js' && !node.importClause?.isTypeOnly)
+    .filter(node => ['solid-js', 'solid-mini'].includes(node.moduleSpecifier.text) && !node.importClause?.isTypeOnly)
     .flatMap(node => ts.isNamedImports(node.importClause?.namedBindings ?? {})
       ? node.importClause.namedBindings.elements.filter(specifier => !specifier.isTypeOnly && (specifier.propertyName ?? specifier.name).text === 'For')
         .map(specifier => specifier.name.text) : []));
   const showNames = new Set(file.statements.filter(ts.isImportDeclaration)
-    .filter(node => node.moduleSpecifier.text === 'solid-js' && !node.importClause?.isTypeOnly)
+    .filter(node => ['solid-js', 'solid-mini'].includes(node.moduleSpecifier.text) && !node.importClause?.isTypeOnly)
     .flatMap(node => ts.isNamedImports(node.importClause?.namedBindings ?? {})
       ? node.importClause.namedBindings.elements.filter(specifier => !specifier.isTypeOnly && (specifier.propertyName ?? specifier.name).text === 'Show')
         .map(specifier => specifier.name.text) : []));
   const virtualForNames = new Set(file.statements.filter(ts.isImportDeclaration)
-    .filter(node => ['solid-js', 'solid-mini'].includes(node.moduleSpecifier.text) && !node.importClause?.isTypeOnly)
+    .filter(node => node.moduleSpecifier.text === 'solid-mini' && !node.importClause?.isTypeOnly)
     .flatMap(node => ts.isNamedImports(node.importClause?.namedBindings ?? {})
       ? node.importClause.namedBindings.elements.filter(specifier => !specifier.isTypeOnly && (specifier.propertyName ?? specifier.name).text === 'VirtualFor')
         .map(specifier => specifier.name.text) : []));
@@ -448,10 +461,14 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         if (names.has('children')) fail(node, 'children cannot be provided both as a prop and nested content');
         entries.push(['children', componentChildren(children)]);
       }
-      if (!sources.length) return f.createCallExpression(id('__sm_createComponent'), undefined, [opening.tagName, getters(entries)]);
+      const diagArgs = diagnostics ? (() => {
+        const pos = file.getLineAndCharacterOfPosition(opening.getStart(file));
+        return [str(opening.tagName.getText(file)), str(`${filename}:${pos.line + 1}:${pos.character + 1}`)];
+      })() : [];
+      if (!sources.length) return f.createCallExpression(id('__sm_createComponent'), undefined, [opening.tagName, getters(entries), ...diagArgs]);
       append();
       return f.createCallExpression(id('__sm_createComponent'), undefined, [opening.tagName,
-        f.createCallExpression(id('__sm_merge'), undefined, sources)]);
+        f.createCallExpression(id('__sm_merge'), undefined, sources), ...diagArgs]);
     }
     function meaningfulChildren(node) {
       return childrenOf(node).filter(child => ts.isJsxText(child) ? !!jsxText(child)
@@ -633,19 +650,23 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           const tag = childOpening.tagName.getText(file);
           if (!nativeTags.has(tag) || isComponent(childOpening.tagName)) { failed = true; return undefined; }
           const attrs = [];
+          const boundEventTypes = new Set();
           let hasRowIdx = false;
           for (const attr of childOpening.attributes.properties) {
             if (!ts.isJsxAttribute(attr)) { failed = true; return undefined; }
             const key = attr.name.getText(file);
-            if (eventNames.has(key)) {
+            if (eventNames.has(key) || catchEventNames.has(key)) {
               const source = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
               if (!source) { failed = true; return undefined; }
-              const type = eventNames.get(key);
+              const isCatch = catchEventNames.has(key);
+              const type = isCatch ? catchEventNames.get(key) : eventNames.get(key);
+              if (boundEventTypes.has(type)) { failed = true; return undefined; }
+              boundEventTypes.add(type);
               const slot = `e${events.length + pendingEvents.length}`;
               pendingEvents.push([slot, source]);
               attrs.push(`data-sm-${type}="{{${slot}}}"`);
               if (!hasRowIdx) { attrs.push('data-sm-idx="{{index}}"'); hasRowIdx = true; }
-              attrs.push(`bind${type}="__sm_event"`);
+              attrs.push(`${isCatch ? 'catch' : 'bind'}${type}="__sm_event"`);
               continue;
             }
             if (key.startsWith('on') || key.startsWith('wx-') || key.startsWith('data-sm-') || /^(bind|catch|capture-)/.test(key)
@@ -1102,7 +1123,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         }
         const custom = Object.hasOwn(nativeComponents, tag);
         if (!nativeTags.has(tag) && !custom && !(allowSlots && tag === 'slot')) fail(opening, `Unsupported native tag: ${tag}`);
-        const attrs = [], names = new Set();
+        const attrs = [], names = new Set(), boundEventTypes = new Set();
         let attributes = opening.attributes.properties;
         if (attributes.some(ts.isJsxSpreadAttribute)) {
           const sources = [], entries = [], keys = new Set();
@@ -1134,15 +1155,21 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           const key = ts.isStringLiteral(attr.name) ? attr.name.text : attr.name.getText(file);
           if (names.has(key)) fail(attr, `Duplicate attribute: ${key}`);
           names.add(key);
-          if (key.startsWith('data-sm-') || key.startsWith('wx:') || /^(bind|catch|capture-)/.test(key)) {
+          const isBindEvent = eventNames.has(key) || (custom && /^on[A-Z][a-zA-Z0-9]*$/.test(key));
+          const isCatchEvent = catchEventNames.has(key) || (custom && /^catch[A-Z][a-zA-Z0-9]*$/.test(key));
+          if (!isCatchEvent && (key.startsWith('data-sm-') || key.startsWith('wx:') || /^(bind|catch|capture-)/.test(key))) {
             fail(attr, 'Use JSX events and Solid control flow; native directives/internal datasets are reserved');
           }
-          if (eventNames.has(key) || custom && /^on[A-Z][a-zA-Z0-9]*$/.test(key)) {
+          if (isBindEvent || isCatchEvent) {
             if (!attr.initializer || !ts.isJsxExpression(attr.initializer)) fail(attr, 'An event requires a function expression');
-            const type = eventNames.get(key) ?? key.slice(2).toLowerCase();
+            const type = isCatchEvent
+              ? (catchEventNames.get(key) ?? key.slice(5).toLowerCase())
+              : (eventNames.get(key) ?? key.slice(2).toLowerCase());
+            if (boundEventTypes.has(type)) fail(attr, `Duplicate event handler for ${type}`);
+            boundEventTypes.add(type);
             const slot = `e${events.length}`;
             events.push([slot, arrow(attributeValue(attr))]);
-            attrs.push(`data-sm-${type}="{{${slot}}}"`, `bind${type}="__sm_event"`);
+            attrs.push(`data-sm-${type}="{{${slot}}}"`, `${isCatchEvent ? 'catch' : 'bind'}${type}="__sm_event"`);
           } else {
             if (key.startsWith('on') || ['ref', 'children', 'key'].includes(key)) fail(attr, `Unsupported attribute: ${key}`);
             if (!/^[a-z][a-z0-9-]*$/.test(key)) fail(attr, 'Native attributes use lowercase names');
@@ -1291,6 +1318,9 @@ export async function buildPage({ entry, outdir, minify = false, development = f
   const result = await build({ entryPoints: [entry], outfile: output, bundle: true, format: 'cjs', platform: 'neutral',
     target: 'es2020', sourcemap: true, minify, conditions, metafile: true, plugins: [{
       name: 'solid-mini-tsx', setup(builder) {
+      builder.onResolve({ filter: /^solid-js\/internal$/ }, () => ({
+          errors: [{ text: 'Importing solid-js/internal is not supported in Mini Program entries; use solid-js or solid-mini so all entries share one runtime.' }],
+        }));
       builder.onResolve({ filter: runtimeModules }, () =>
           ({ path: externalRuntime, external: true }));
         builder.onLoad({ filter: /\.tsx$/ }, async args => {
@@ -1301,6 +1331,7 @@ export async function buildPage({ entry, outdir, minify = false, development = f
             page: args.path === entry && kind === 'page', component: args.path === entry && kind === 'component',
             allowSlots: kind === 'component', nativeContext: kind === 'component',
             nativeComponents, componentOptions, pageOptions, nativeProperties: Object.keys(properties),
+            diagnostics: development || observe,
           });
           modules.set(args.path, compiled);
           return { contents: compiled.code, loader: 'ts', resolveDir: path.dirname(args.path) };

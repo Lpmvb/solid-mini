@@ -136,6 +136,9 @@ export async function buildApp(config) {
         format: 'cjs', platform: 'neutral', target: 'es2020', sourcemap: true, minify, metafile: true,
         conditions: runtimeConditions({ development, observe }), plugins: [{
           name: 'solid-mini-app-runtime', setup(builder) {
+            builder.onResolve({ filter: /^solid-js\/internal$/ }, () => ({
+              errors: [{ text: 'Importing solid-js/internal is not supported in Mini Program entries; use solid-js or solid-mini so all entries share one runtime.' }],
+            }));
             builder.onResolve({ filter: runtimeModules },
               () => ({ path: './vendor/solid-mini.js', external: true }));
           },

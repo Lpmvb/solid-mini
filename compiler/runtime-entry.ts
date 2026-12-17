@@ -1,4 +1,12 @@
 export * from 'solid-js';
+export {
+  $RECORD, $REFRESH, $TARGET,
+  ContextNotFoundError, NoOwnerError,
+  SUPPORTS_PROXY, clearSnapshots, getContext,
+  markSnapshotScope, peekNextChildId, releaseSnapshotScope,
+  setContext, setSnapshotCapture,
+  storeHasFamily, storeHasOptimisticFamily, storeIsShallow, storePath,
+} from '@solidjs/signals';
 export * from 'solid-js/attribution';
 export * from 'solid-js/refresh';
 export { Errored, Loading, Reveal, createErrorBoundary, createLoadingBoundary, createRevealOrder } from '../src/solid.js';
@@ -22,3 +30,4 @@ export { createGlobalContext, useGlobalContext } from '../src/global-context.js'
 export type { GlobalContext } from '../src/global-context.js';
 export { createList } from '../src/list.js';
 export { VirtualFor } from '../src/window.js';
+export type { VirtualForProps } from '../src/window.js';
