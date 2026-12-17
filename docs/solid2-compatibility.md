@@ -96,7 +96,7 @@ type ButtonProps = {
 const Button = (props: ButtonProps) => <button {...props}>确定</button>;
 ```
 
-可用对象字面量、函数返回类型、可选属性、联合类型以及导入的具体类型。`any`、`unknown`、`Record<string, ...>`、字符串索引签名无法生成确定的 WXML 属性名，编译报错。构建时能确定的集合之外，运行时若出现额外可枚举属性也会报错，不静默丢弃。`children` 用嵌套 JSX 转发；不要将它混入原生属性展开，可先用 `omit(props, 'children')`。
+可用对象字面量、函数返回类型、可选属性、联合类型以及导入的具体类型。`any`、`unknown`、`Record<string, ...>`、字符串索引签名无法生成确定的 WXML 属性名，编译报错。若从 `ComponentProps<'button'>` 这类内置标签类型衍生展开对象，需用 `Pick<ComponentProps<'button'>, 'disabled' | 'catchTap'>` 收缩为有限属性集合（去掉 `data-*` 索引签名与 `children`，且同一事件在展开类型中至多保留 `on*` 或 `catch*` 其一；若需要在展开后切换冒泡语义，可在展开后显式写 `<button {...props} catchTap={fn} />` 覆盖）。构建时能确定的集合之外，运行时若出现额外可枚举属性也会报错，不静默丢弃。`children` 用嵌套 JSX 转发；不要将它混入原生属性展开，可先用 `omit(props, 'children')`。`<VirtualFor>` 属于纯编译期窗口语法：`itemHeight`/`height`/`overscan` 须为数字字面量，行体须为嵌套单参数箭头表达式，不支持 props 展开或行内事件。
 
 原生 `class` / `style` 仍是字符串；原生属性遵循微信的小写和连字符命名。DOM 的 style 对象、classList、ref、directive、Portal、网页元素和 DOM 事件语义不适用于 WXML。逻辑组件上的 ref 是普通业务 prop，并非 DOM 引用。
 

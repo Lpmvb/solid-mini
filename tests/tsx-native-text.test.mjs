@@ -137,7 +137,8 @@ test('fixed native For leaves inline without changing keyed row descriptors or a
     [imports, '<Each each={rows()}>{row => <Logical info={row}/>}</Each>'],
     [imports, '<Each each={rows()}>{row => { return <coupon-card info={row}/> }}</Each>'],
     ["import { For as Each } from './custom';", '<Each each={rows()}>{row => <coupon-card info={row}/>}</Each>'],
-    [imports + ' function shadow(Each) { return Each; }', '<Each each={rows()}>{row => <coupon-card info={row}/>}</Each>'],
+    [imports, '{((Each) => <Each each={rows()}>{row => <coupon-card info={row}/>}</Each>)(Custom)}'],
+    [imports + ' const Each = Custom;', '<Each each={rows()}>{row => <coupon-card info={row}/>}</Each>'],
   ]) assert.doesNotMatch(compile(header, body), /wx:for="{{c0\.items}}"/);
 });
 

@@ -2,7 +2,7 @@
 
 使用 **Solid 2 响应式 + 原生 WXML/WXSS** 开发微信小程序的原型，参考 [Vue Mini](https://github.com/vue-mini/vue-mini) 的逻辑层桥接方式。仓库只保留 **TSX 模式**：业务编写函数组件，编译器生成原生 WXML/WXSS，运行时通过一个共享 bridge 提交 `setData`。手写 WXML 与手动 `data` 绑定模式已移除。
 
-当前固定 `solid-js` / `@solidjs/signals@2.0.4`，使用同一响应式核心，没有引入 DOM renderer；包尚未发布。TSX 已覆盖函数组件、响应式 props、事件、`<Show>`、`<For>`、原生组件和多页共享引擎；提供 watch、原始 TSX source map 与行列诊断。手机列表性能与进程内存已有历史实测；其余排期已结束，历史报告保持原测量。TSX 用法与边界见 [docs/tsx.md](docs/tsx.md)。
+当前固定 `solid-js` / `@solidjs/signals@2.0.5`，使用同一响应式核心，没有引入 DOM renderer；包尚未发布。TSX 已覆盖函数组件、响应式 props、事件、`<Show>`、`<For>`、原生组件和多页共享引擎；提供 watch、原始 TSX source map 与行列诊断。手机列表性能与进程内存已有历史实测；其余排期已结束，历史报告保持原测量。TSX 用法与边界见 [docs/tsx.md](docs/tsx.md)。
 
 **从这里开始：[solid-mini 中文使用指南](docs/usage.md)**，包含可构建的最小 TSX 项目、状态/组件/列表/输入/生命周期/原生组件写法，特别注明 Solid 2 签名、行身份和当前限制。
 
@@ -76,7 +76,7 @@ export default function Tasks() {
 
 ## 响应式和生命周期约定
 
-包根转出锁定的 Solid 2.0.4 核心 API，包括响应式状态、异步边界、控制流、action/optimistic、projection 与相应类型；SSR/hydration 和 DOM 不在支持范围。范围、示例与原生限制见 [Solid 2 支持说明](docs/solid2-compatibility.md)。
+包根转出锁定的 Solid 2.0.5 核心 API，包括响应式状态、异步边界、控制流、action/optimistic、projection 与相应类型；SSR/hydration 和 DOM 不在支持范围。范围、示例与原生限制见 [Solid 2 支持说明](docs/solid2-compatibility.md)。
 
 这套 API 遵循 Solid **2**：
 

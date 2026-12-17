@@ -1,6 +1,6 @@
 # solid-mini 使用指南
 
-适用于当前仓库的 `solid-mini@0.1.0` 原型，响应式版本锁定为 `solid-js` / `@solidjs/signals@2.0.4`。用法与限制核对于 2026-10-19，版本钉于 2026-11-26。
+适用于当前仓库的 `solid-mini@0.1.0` 原型，响应式版本锁定为 `solid-js` / `@solidjs/signals@2.0.5`。用法与限制核对于 2026-10-19，版本已同步至 `2.0.5`。
 
 solid-mini 用 Solid 管理逻辑与状态，编译出微信原生 WXML/WXSS；没有浏览器 DOM。本文使用 **TSX + 普通函数组件**：业务不写 `setup`、`data`、`methods` 或手写 WXML。
 
@@ -544,13 +544,13 @@ export default function NativeBadge() {
 
 ## 当前限制与验收
 
-当前 JSX 基础类型包含 `view`、`text`、`button`、`input`、`image`、`scroll-view`、`block`、`slot` 及 Fragment，并非完整微信标签/属性表。自定义原生标签需显式类型扩展与构建注册，不能只用类型断言跳过运行时能力检查。
+当前 JSX 基础类型包含 33 个常用微信内置标签（`view`、`text`、`button`、`input`、`textarea`、`image`、`scroll-view`、`block`、`form`、`picker`/`picker-view`/`picker-view-column`、`swiper`/`swiper-item`、`navigator`、`switch`、`checkbox`/`checkbox-group`、`radio`/`radio-group`、`slider`、`progress`、`label`、`rich-text`、`canvas`、`video`、`web-view`、`cover-view`/`cover-image`、`movable-area`/`movable-view`、`page-container`、`root-portal`）、`slot` 及 Fragment，并非完整微信标签/属性表。自定义原生标签需显式类型扩展与构建注册，不能只用类型断言跳过运行时能力检查。
 
-事件支持 Tap、LongPress、Input/Change/Confirm/Focus/Blur、TouchStart/Move/End/Cancel、Scroll/ScrollToUpper/ScrollToLower，对应 `on...` 写法。属性使用微信小写/连字符形式，如 `scroll-y`。
+事件支持 34 个内置微信事件（基础交互、表单/滑块/选择器、媒体/画布/web-view、swiper/navigator/page-container），均对应 `on...`（`bind*`）与 `catch...`（阻止冒泡 `catch*`）写法；自定义组件也支持 `on*`/`catch*`（含连字符事件如 `onItem-select`）。属性使用微信小写/连字符形式，如 `scroll-y`。
 
 当前不做，也没有剩余排期：
 
-- SSR/hydration、DOM ref、Solid Web/DOM API，直接写 wx:/bind/catch/capture 指令；原生 spread 的属性名必须在构建时确定。
+- SSR/hydration、DOM ref、Solid Web/DOM API，直接手写原生 `wx:` / `bind*` / `catch*` / `capture-*` 指令（阻止冒泡用 JSX `catch*`）；原生 spread 的属性名必须在构建时确定。
 - npm/plugin 原生组件路径、业务公共 chunk、任意配置函数、正式包发布。watch 配置支持普通值与 properties 所需的 String/Number/Boolean/Array/Object 构造器。应用配置已支持 `app.subPackages` 分包；HMR 与完整微信 JSX 类型不做。
 - 框架级微信渲染完成 nextTick。列投影与 `<VirtualFor>` 窗口化已接入 TSX。公开组件剩余成本和 TSX 体积不再排期优化。
 - 安卓快速输入和旧 INPUT LAB 预览闪退的排查已经结束。失败记录留在原报告，没有新的修复运行。开发者工具鼠标/键盘绑定不再排期；显式派发不是真实输入。

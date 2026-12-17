@@ -126,29 +126,54 @@ export function RezorEnhancementTypes() {
 
 export function Solid205AlignmentTypes() {
   const list = createList([{ id: '1', label: 'row' }], { key: 'id' });
-  const btnProps: ComponentProps<'button'> = { disabled: false, catchTap: (event: MiniEvent) => event.type };
-  const pickerProps: ComponentProps<'picker'> = { mode: 'selector', range: ['a', 'b'], onCancel: () => {} };
-  const vfProps: VirtualForProps<{ id: string; label: string }> = {
-    each: list.rows(), itemHeight: 40, height: 200, overscan: 2, children: row => <text>{row.label}</text>,
+  // ComponentProps<'tag'> extracts full intrinsic types; narrow with Pick<> when spreading onto native tags.
+  const fullBtnProps: ComponentProps<'button'> = { disabled: false, catchTap: (event: MiniEvent) => event.type };
+  const btnSpread: Pick<ComponentProps<'button'>, 'disabled' | 'catchTap'> = {
+    disabled: fullBtnProps.disabled,
+    catchTap: fullBtnProps.catchTap,
   };
+  const pickerSpread: Pick<ComponentProps<'picker'>, 'mode' | 'range' | 'onCancel'> = {
+    mode: 'selector',
+    range: ['a', 'b'],
+    onCancel: () => {},
+  };
+  // VirtualForProps<T> describes the JSX contract (compile-time requires numeric literals & nested row arrow, no spread).
+  const checkVfProps = (p: VirtualForProps<{ id: string; label: string }>) => p.height;
   const nonFnValue: NoFn<string> = 'ok';
+  const noop = (event: MiniEvent) => event.type;
   // @ts-expect-error ComponentProps<'button'> enforces button prop types
   const badBtnProp: ComponentProps<'button'> = { disabled: 'yes' };
   // @ts-expect-error catchTap must be a function
   const badCatch = <button catchTap="nope" />;
+  // @ts-expect-error NativeAttributes custom event names must start with uppercase after on/catch
+  const badLowerEvent = <typed-counter value={1} onfoo={noop} />;
+  // @ts-expect-error NativeAttributes rejects lowercase catch* and hyphen directly after on/catch
+  const badLowerCatch = <typed-counter value={1} catchfoo={noop} />;
+  // @ts-expect-error NativeAttributes type rejects hyphen directly after on/catch
+  const badDashEvent: NativeAttributes<{ value: number }> = { value: 1, 'on-tap': noop };
   // @ts-expect-error VirtualFor requires height
   const badVf = <VirtualFor each={list.rows()} itemHeight={40}>{row => <text>{row.label}</text>}</VirtualFor>;
   // @ts-expect-error VirtualFor itemHeight must be a number
   const badVfHeight = <VirtualFor each={list.rows()} itemHeight="40" height={200}>{row => <text>{row.label}</text>}</VirtualFor>;
   return (
-    <form onSubmit={() => {}}>
-      <button {...btnProps}>{nonFnValue}</button>
-      <typed-counter value={1} catchValueChange={(event: MiniEvent) => event.detail} />
-      <picker {...pickerProps} />
+    <form onSubmit={noop} catchReset={noop}>
+      <button {...btnSpread}>{nonFnValue}</button>
+      <typed-counter value={1} catchValueChange={noop} onItem-select={noop} catchItem-select={noop} />
+      <picker {...pickerSpread} />
       <textarea placeholder="note" auto-height />
-      <swiper indicator-dots circular><swiper-item><switch checked /></swiper-item></swiper>
+      <image src="/a.png" catchLoad={noop} catchError={noop} />
+      <swiper indicator-dots circular catchTransition={noop} catchAnimationFinish={noop}>
+        <swiper-item><switch checked /></swiper-item>
+      </swiper>
+      <navigator url="/pages/b/index" catchSuccess={noop} catchFail={noop} catchComplete={noop} />
+      <canvas type="2d" catchError={noop} />
+      <video src="/a.mp4" catchPlay={noop} catchPause={noop} catchEnded={noop} catchTimeUpdate={noop} catchError={noop} />
+      <web-view src="https://example.com" catchMessage={noop} catchLoad={noop} catchError={noop} />
+      <cover-image src="/a.png" catchLoad={noop} catchError={noop} />
+      <page-container show catchEnter={noop} catchLeave={noop} catchAfterEnter={noop} catchAfterLeave={noop} />
       <VirtualFor each={list.rows()} itemHeight={40} height={200} overscan={2}>{row => <text>{row.label}</text>}</VirtualFor>
-      {String(vfProps.height)}{String(badBtnProp)}{String(badCatch)}{String(badVf)}{String(badVfHeight)}
+      {String(checkVfProps({ each: list.rows(), itemHeight: 40, height: 200, children: row => <text>{row.label}</text> }))}
+      {String(badBtnProp)}{String(badCatch)}{String(badLowerEvent)}{String(badLowerCatch)}{String(badDashEvent)}{String(badVf)}{String(badVfHeight)}
     </form>
   );
 }

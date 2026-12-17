@@ -66,6 +66,15 @@ export function bindVirtualWindow<T extends object>(
   return { rows: () => view().rows, padTop: () => view().padTop, padBottom: () => view().padBottom };
 }
 
+/**
+ * Props for compiled `<VirtualFor>`.
+ *
+ * Compile-time constraints enforced by `solid-mini/compiler`:
+ * - `itemHeight`, `height`, and `overscan` must be numeric literals (not variables or expressions).
+ * - Provide the row template as a nested single-identifier arrow expression (`{row => <text>{row.name}</text>}`),
+ *   not as a `children={...}` attribute or destructured/block callback.
+ * - JSX `{...props}` spread, inline event handlers, and custom components inside the row tree are rejected at compile time.
+ */
 export interface VirtualForProps<T extends object> {
   each: readonly T[] | undefined | null | false;
   itemHeight: number;

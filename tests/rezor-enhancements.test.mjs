@@ -1348,3 +1348,246 @@ export default function Page() {
   assert.equal('captureHostScope' in rootModule, false);
   assert.equal('onNativeProps' in rootModule, false);
 });
+
+test('review b1d76ab regressions: nativeRowKey catch*, spread on*/catch*, lexical scoping, fast-path directives, internal subpaths, hyphen events, OBSERVE DCE, signals nativeState', async () => {
+  const dir = await mkdtemp(path.join(temporary, 'review-b1d76ab-'));
+  const fire = (guest, type, id, elemId) => {
+    const key = `sm${type[0].toUpperCase()}${type.slice(1).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase())}`;
+    guest.host.__sm_event({ type, detail: { ok: true }, currentTarget: { id: elemId, dataset: { [key]: id } } });
+  };
+
+  // P1-1: keyed For with single catchTap={row()} attribute must NOT take stateless nativeRowKey fast path
+  const p11Entry = path.join(dir, 'p11.tsx');
+  await writeFile(p11Entry, `import { createSignal, For } from 'solid-js';
+export default function Page() {
+  const [hits, setHits] = createSignal(0);
+  const fn = () => setHits(n => n + 1);
+  const items = [Object.assign(() => fn(), { id: 1 })];
+  return <view><For each={items} keyed={row => row.id}>{row => <view catchTap={row()} />}</For><text>{hits()}</text></view>;
+}
+`);
+  const p11Built = await buildPage({ entry: p11Entry, outdir: path.join(dir, 'out-p11'), development: isDev });
+  const p11Wxml = await readFile(p11Built.wxml, 'utf8');
+  assert.equal(p11Wxml.includes('wx:for="{{v0}}" wx:key="id"><view data-sm-tap="{{e0}}"'), false,
+    'catchTap single-attr row must not inline dangling {{e0}} into keyed wx:for');
+  const p11Guest = tsxGuest(p11Built);
+  p11Guest.flush();
+  const firstItem = p11Guest.host.data.__sm.c0.items[0];
+  const rowEventId = firstItem.e0 ?? firstItem.node?.e0;
+  assert.equal(typeof rowEventId, 'string', 'row catchTap event must be registered');
+  fire(p11Guest, 'tap', rowEventId);
+  p11Guest.flush();
+  assert.equal(p11Guest.host.data.__sm.c1.v, 1);
+  p11Guest.unload();
+
+  // P1-2: native spread allows later explicit catchTap to override earlier spread onTap; rejects un-narrowed onTap+catchTap pair
+  const p12Override = path.join(dir, 'p12-override.tsx');
+  await writeFile(p12Override, `import { createSignal } from 'solid-js';
+import type { ComponentProps, MiniEvent } from 'solid-mini';
+type BaseBtn = Pick<ComponentProps<'button'>, 'disabled' | 'onTap'>;
+export default function Page() {
+  const [log, setLog] = createSignal('');
+  const props: BaseBtn = { disabled: false, onTap: () => setLog('bind') };
+  const narrowed: Pick<ComponentProps<'button'>, 'disabled' | 'catchTap'> = {
+    disabled: false,
+    catchTap: (_e: MiniEvent) => setLog('picked'),
+  };
+  return (
+    <view>
+      <button {...props} catchTap={() => setLog('override')}>a</button>
+      <button {...narrowed}>b</button>
+      <text>{log()}</text>
+    </view>
+  );
+}
+`);
+  const p12Built = await buildPage({ entry: p12Override, outdir: path.join(dir, 'out-p12'), development: isDev });
+  const p12Wxml = await readFile(p12Built.wxml, 'utf8');
+  assert.match(p12Wxml, /<button[^>]*catchtap="__sm_event">a<\/button>/);
+  assert.doesNotMatch(p12Wxml, /bindtap="__sm_event">a<\/button>/);
+  const p12Guest = tsxGuest(p12Built);
+  p12Guest.flush();
+  fire(p12Guest, 'tap', p12Guest.host.data.__sm.e0);
+  p12Guest.flush();
+  assert.equal(p12Guest.host.data.__sm.c0.v, 'override');
+  fire(p12Guest, 'tap', p12Guest.host.data.__sm.e1);
+  p12Guest.flush();
+  assert.equal(p12Guest.host.data.__sm.c0.v, 'picked');
+  p12Guest.unload();
+
+  const p12Conflict = path.join(dir, 'p12-conflict.tsx');
+  await writeFile(p12Conflict, `import type { MiniEvent } from 'solid-mini';
+type Both = { onTap?: (e: MiniEvent) => void; catchTap?: (e: MiniEvent) => void };
+export default function Page() {
+  const p: Both = { onTap: () => {} };
+  return <button {...p}>bad</button>;
+}
+`);
+  await assert.rejects(
+    buildPage({ entry: p12Conflict, outdir: path.join(dir, 'out-p12-conflict') }),
+    /Duplicate event handler for tap.*Pick<ComponentProps<'button'>/,
+  );
+
+  const p12BothExplicit = path.join(dir, 'p12-explicit.tsx');
+  await writeFile(p12BothExplicit, `type Base = { disabled?: boolean };
+export default function Page() {
+  const p: Base = { disabled: false };
+  return <button onTap={() => {}} {...p} catchTap={() => {}}>bad</button>;
+}
+`);
+  await assert.rejects(
+    buildPage({ entry: p12BothExplicit, outdir: path.join(dir, 'out-p12-explicit') }),
+    /Duplicate event handler for tap/,
+  );
+
+  // P1-3 & P2-5: lexical scoping ignores TS type parameters and sibling function locals, supports namespace imports, and respects FunctionExpression/ClassExpression/EnumDeclaration shadowing
+  const p13Entry = path.join(dir, 'p13-lexical.tsx');
+  await writeFile(p13Entry, `import { createList, VirtualFor } from 'solid-mini';
+import * as SM from 'solid-mini';
+type IgnoreParam = (VirtualFor: string, For: number, Show: boolean) => void;
+interface IgnoreIface { render(VirtualFor: number): void }
+function siblingHelper(VirtualFor: any, For: any) { return [VirtualFor, For]; }
+export default function Page() {
+  const list = createList([{ id: 1, name: 'v1' }], { key: 'id' });
+  const _use: IgnoreParam = () => {};
+  const _iface: IgnoreIface = { render() {} };
+  void siblingHelper(_use, _iface);
+  return (
+    <view>
+      <VirtualFor each={list.rows()} itemHeight={40} height={120}>{row => <text>{row.name}</text>}</VirtualFor>
+      <SM.VirtualFor each={list.rows()} itemHeight={40} height={120}>{row => <text>{row.name}</text>}</SM.VirtualFor>
+      <SM.Show when={true} fallback={<text>no</text>}><text>yes</text></SM.Show>
+    </view>
+  );
+}
+`);
+  const p13Built = await buildPage({ entry: p13Entry, outdir: path.join(dir, 'out-p13'), development: isDev });
+  const p13Wxml = await readFile(p13Built.wxml, 'utf8');
+  assert.equal((p13Wxml.match(/<scroll-view scroll-y="true"/g) ?? []).length, 2, 'Both direct and namespace VirtualFor must lower to scroll-view');
+  assert.match(p13Wxml, /wx:if="/, 'Namespace SM.Show must lower to static wx:if');
+  const p13Guest = tsxGuest(p13Built);
+  p13Guest.flush();
+  assert.equal(p13Guest.host.data.__sm.v0[0][1], 'v1');
+  assert.equal(p13Guest.host.data.__sm.v3[0][1], 'v1');
+  assert.deepEqual(p13Guest.errors, []);
+  p13Guest.unload();
+
+  const p25Entry = path.join(dir, 'p25-shadow.tsx');
+  await writeFile(p25Entry, `import { For, Show } from 'solid-js';
+const rec = function For(props: { each: { name: string }[]; children?: any }) {
+  return props.each.length
+    ? <view><For each={props.each.slice(1)}>{r => <text>{r.name}</text>}</For></view>
+    : <text>done</text>;
+};
+const C = class Show {
+  render() { return <view><Show when={true}><text>cls</text></Show></view>; }
+};
+function withEnum() {
+  enum Show { A = 1 }
+  return <view><Show when={true}><text>{Show.A}</text></Show></view>;
+}
+export default function Page() {
+  void C; void withEnum;
+  return <view>{rec({ each: [] })}<Show when={true}><text>real</text></Show></view>;
+}
+`);
+  const p25Built = await buildPage({ entry: p25Entry, outdir: path.join(dir, 'out-p25'), development: isDev });
+  const p25Wxml = await readFile(p25Built.wxml, 'utf8');
+  assert.equal(p25Wxml.includes('wx:for="{{v'), false, 'Named FunctionExpression For must not be mis-lowered to wx:for');
+  assert.equal((p25Wxml.match(/wx:if="/g) ?? []).length, 1, 'Only top-level Show lowers; ClassExpression and EnumDeclaration Show stay unlowered');
+
+  // P2-1: textColumn and staticShow/staticMarkup reject raw bind*/catch*/data-sm-* attributes
+  for (const [label, src] of [
+    ['textColumn-catchtap', `import { For } from 'solid-js'; export default () => <view><For each={[{ a: 1 }]}>{r => <text catchtap="raw">{r.a}</text>}</For></view>;`],
+    ['textColumn-data-sm', `import { For } from 'solid-js'; export default () => <view><For each={[{ a: 1 }]}>{r => <text data-sm-tap="bad">{r.a}</text>}</For></view>;`],
+    ['staticShow-bindtap', `import { Show } from 'solid-js'; export default () => <view><Show when={true}><button bindtap="raw">x</button></Show></view>;`],
+    ['staticShow-data-sm', `import { Show } from 'solid-js'; export default () => <view><Show when={true}><button data-sm-tap="bad">x</button></Show></view>;`],
+  ]) {
+    const file = path.join(dir, `p21-${label}.tsx`);
+    await writeFile(file, src);
+    await assert.rejects(
+      buildPage({ entry: file, outdir: path.join(dir, `out-p21-${label}`) }),
+      /native directives\/internal datasets are reserved/,
+      label,
+    );
+  }
+
+  // P2-3: solid-js/internal subpaths (like container-trace) are rejected in both buildPage and buildApp
+  const p23Page = path.join(dir, 'p23-subpath.tsx');
+  await writeFile(p23Page, `import { materializeContainerTrace } from 'solid-js/internal/container-trace';
+export default () => <text>{String(!!materializeContainerTrace)}</text>;
+`);
+  await assert.rejects(
+    buildPage({ entry: p23Page, outdir: path.join(dir, 'out-p23-page') }),
+    /solid-js\/internal/,
+  );
+  const p23AppEntry = path.join(dir, 'p23-app.ts');
+  const p23OkPage = path.join(dir, 'p23-ok.tsx');
+  await writeFile(p23OkPage, 'export default () => <view />;');
+  await writeFile(p23AppEntry, `import { materializeContainerTrace } from 'solid-js/internal/container-trace';
+App({ x: !!materializeContainerTrace });
+`);
+  await assert.rejects(
+    buildApp({ root: dir, outdir: 'out-p23-app', appEntry: 'p23-app.ts', pages: { 'pages/a/index': { entry: 'p23-ok.tsx' } } }),
+    /solid-js\/internal/,
+  );
+
+  // P2-6: custom component hyphenated events compile and dispatch via camelCased dataset key
+  const p26Entry = path.join(dir, 'p26-hyphen.tsx');
+  await writeFile(p26Entry, `import { createSignal } from 'solid-js';
+export default function Page() {
+  const [hits, setHits] = createSignal<string[]>([]);
+  return (
+    <view>
+      <custom-item onItem-select={() => setHits(h => [...h, 'bind'])} />
+      <custom-item catchItem-select={() => setHits(h => [...h, 'catch'])} />
+      <text>{hits().join(',')}</text>
+    </view>
+  );
+}
+`);
+  const p26Built = await buildPage({
+    entry: p26Entry,
+    outdir: path.join(dir, 'out-p26'),
+    config: { usingComponents: { 'custom-item': '/components/custom-item/index' } },
+    development: isDev,
+  });
+  const p26Wxml = await readFile(p26Built.wxml, 'utf8');
+  assert.match(p26Wxml, /data-sm-item-select="\{\{e0\}\}" binditem-select="__sm_event"/);
+  assert.match(p26Wxml, /data-sm-item-select="\{\{e1\}\}" catchitem-select="__sm_event"/);
+  const p26Guest = tsxGuest(p26Built);
+  p26Guest.flush();
+  fire(p26Guest, 'item-select', p26Guest.host.data.__sm.e0);
+  fire(p26Guest, 'item-select', p26Guest.host.data.__sm.e1);
+  p26Guest.flush();
+  assert.equal(p26Guest.host.data.__sm.c0.v, 'bind,catch');
+  p26Guest.unload();
+
+  // P3-2: production minified build dead-code-eliminates OBSERVE.attribution.withInteraction from vendor
+  const p32Entry = path.join(dir, 'p32-dce.tsx');
+  await writeFile(p32Entry, `import { createSignal } from 'solid-js';
+export default function Page() {
+  const [n, setN] = createSignal(0);
+  return <button id="inc" onTap={() => setN(v => v + 1)}>{n()}</button>;
+}
+`);
+  const p32Built = await buildPage({ entry: p32Entry, outdir: path.join(dir, 'out-p32'), minify: true, development: false, observe: false });
+  const p32Vendor = await readFile(p32Built.runtime, 'utf8');
+  assert.equal(p32Vendor.includes('withInteraction'), false, 'Production minified vendor must eliminate OBSERVE.attribution.withInteraction dead code');
+
+  // P3-3: createSignal imported from '@solidjs/signals' (named and namespace) lowers to eager nativeState
+  for (const [label, src] of [
+    ['named', `import { createSignal } from '@solidjs/signals';
+export default function C() { const [on] = createSignal(false); return <view class={on() ? 'a' : 'b'} />; }
+`],
+    ['namespace', `import * as Sig from '@solidjs/signals';
+export default function C() { const [on] = Sig.createSignal(false); return <view class={on() ? 'a' : 'b'} />; }
+`],
+  ]) {
+    const file = path.join(dir, `p33-${label}.tsx`);
+    await writeFile(file, src);
+    const built = await buildComponent({ entry: file, outdir: path.join(dir, `out-p33-${label}`) });
+    const js = await readFile(built.javascript, 'utf8');
+    assert.match(js, /"eager": true/, `@solidjs/signals ${label} createSignal must lower to eager nativeState`);
+  }
+});

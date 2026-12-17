@@ -1,4 +1,6 @@
 import { createEffect, createMemo, createRoot, flatten, getOwner, OBSERVE, onCleanup, runWithOwner, untrack, type Owner } from '@solidjs/signals';
+
+declare const __SM_OBSERVE__: boolean | undefined;
 import { readsBoundary } from './solid.js';
 import { observeBinding, trackDeep } from './binding.js';
 import { createBridge, type Channel } from './bridge.js';
@@ -1102,7 +1104,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
           if (shared) view(() => {});
           else runWithOwner(node.owner, () => createRoot(view, { transparent: true }));
         };
-        // Solid 2.0.4 runs a user effect's error arm even when an ancestor
+        // Solid 2.0.5 runs a user effect's error arm even when an ancestor
         // boundary already owns the compute error. Rethrowing keeps it there.
         const inChildBoundary = readsBoundary();
         const childError = inChildBoundary ? (error: unknown) => { throw error; } : report;
@@ -1149,12 +1151,12 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
     const dispatch = (event: MiniEvent) => {
         if (!active || !event || typeof event.type !== 'string' || !event.type) return;
         const type = event.type.toLowerCase();
-        const key = `sm${type[0]!.toUpperCase()}${type.slice(1)}`;
+        const key = `sm${type[0]!.toUpperCase()}${type.slice(1).replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase())}`;
         const id = event.currentTarget?.dataset?.[key];
         if (typeof id !== 'string') return;
         const handler = handlers.get(id);
         if (!handler) return;
-        if (OBSERVE) {
+        if ((typeof __SM_OBSERVE__ === 'undefined' || __SM_OBSERVE__) && OBSERVE) {
           const target = typeof event.currentTarget?.id === 'string' && event.currentTarget.id
             ? `#${event.currentTarget.id}` : undefined;
           return OBSERVE.attribution.withInteraction({ type, target }, () => handler(event));

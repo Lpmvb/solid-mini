@@ -6,6 +6,7 @@ export namespace JSX {
   export type Element = SolidElement;
   export interface ElementChildrenAttribute { children: {} }
   type EventHandler = (event: MiniEvent) => unknown;
+  type EventPair<Name extends string> = { [K in `on${Name}` | `catch${Name}`]?: EventHandler };
   export type Attributes = {
     children?: SolidElement;
     id?: string;
@@ -60,8 +61,7 @@ export namespace JSX {
     };
     image: Attributes & {
       src?: string; mode?: string; 'lazy-load'?: boolean; 'show-menu-by-longpress'?: boolean;
-      onLoad?: EventHandler; onError?: EventHandler;
-    };
+    } & EventPair<'Load' | 'Error'>;
     'scroll-view': Attributes & {
       'scroll-y'?: boolean; 'scroll-x'?: boolean; 'scroll-top'?: number | string; 'scroll-left'?: number | string;
       'scroll-into-view'?: string; 'scroll-with-animation'?: boolean; 'enable-flex'?: boolean; enhanced?: boolean;
@@ -78,13 +78,11 @@ export namespace JSX {
     swiper: Attributes & {
       'indicator-dots'?: boolean; 'indicator-color'?: string; 'indicator-active-color'?: string;
       autoplay?: boolean; current?: number; interval?: number; duration?: number; circular?: boolean; vertical?: boolean;
-      onTransition?: EventHandler; onAnimationFinish?: EventHandler;
-    };
+    } & EventPair<'Transition' | 'AnimationFinish'>;
     'swiper-item': Attributes & { 'item-id'?: string };
     navigator: Attributes & {
       url?: string; 'open-type'?: string; delta?: number; target?: string; 'hover-class'?: string;
-      onSuccess?: EventHandler; onFail?: EventHandler; onComplete?: EventHandler;
-    };
+    } & EventPair<'Success' | 'Fail' | 'Complete'>;
     switch: Attributes & { checked?: boolean; disabled?: boolean; type?: string; color?: string; name?: string };
     checkbox: Attributes & { value?: string; disabled?: boolean; checked?: boolean; color?: string };
     'checkbox-group': Attributes & { name?: string };
@@ -101,15 +99,14 @@ export namespace JSX {
     };
     label: Attributes & { for?: string };
     'rich-text': Attributes & { nodes?: unknown; space?: string };
-    canvas: Attributes & { type?: string; 'canvas-id'?: string; 'disable-scroll'?: boolean; onError?: EventHandler };
+    canvas: Attributes & { type?: string; 'canvas-id'?: string; 'disable-scroll'?: boolean } & EventPair<'Error'>;
     video: Attributes & {
       src?: string; poster?: string; controls?: boolean; autoplay?: boolean; loop?: boolean; muted?: boolean;
-      'object-fit'?: string; onPlay?: EventHandler; onPause?: EventHandler; onEnded?: EventHandler;
-      onTimeUpdate?: EventHandler; onError?: EventHandler;
-    };
-    'web-view': Attributes & { src?: string; onMessage?: EventHandler; onLoad?: EventHandler; onError?: EventHandler };
+      'object-fit'?: string;
+    } & EventPair<'Play' | 'Pause' | 'Ended' | 'TimeUpdate' | 'Error'>;
+    'web-view': Attributes & { src?: string } & EventPair<'Message' | 'Load' | 'Error'>;
     'cover-view': Attributes & { 'scroll-top'?: number | string };
-    'cover-image': Attributes & { src?: string; onLoad?: EventHandler; onError?: EventHandler };
+    'cover-image': Attributes & { src?: string } & EventPair<'Load' | 'Error'>;
     'movable-area': Attributes & { 'scale-area'?: boolean };
     'movable-view': Attributes & {
       direction?: string; inertia?: boolean; 'out-of-bounds'?: boolean; x?: number | string; y?: number | string;
@@ -118,16 +115,19 @@ export namespace JSX {
     'page-container': Attributes & {
       show?: boolean; duration?: number; 'z-index'?: number; overlay?: boolean; position?: string; round?: boolean;
       'close-on-slide-down'?: boolean; 'overlay-style'?: string; 'custom-style'?: string;
-      onEnter?: EventHandler; onLeave?: EventHandler; onAfterEnter?: EventHandler; onAfterLeave?: EventHandler;
-    };
+    } & EventPair<'Enter' | 'Leave' | 'AfterEnter' | 'AfterLeave'>;
     'root-portal': Attributes & { enable?: boolean };
     block: { children?: SolidElement; slot?: string };
     slot: { name?: string };
   }
 }
 
+type UpperLetter =
+  | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M'
+  | 'N' | 'O' | 'P' | 'Q' | 'R' | 'S' | 'T' | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z';
+
 /** Extend IntrinsicElements with an explicit registered native component tag. */
 export type NativeAttributes<Props = {}> = JSX.Attributes & Props & {
-  [event: `on${string}`]: ((event: MiniEvent) => unknown) | undefined;
-  [event: `catch${string}`]: ((event: MiniEvent) => unknown) | undefined;
+  [event: `on${UpperLetter}${string}`]: ((event: MiniEvent) => unknown) | undefined;
+  [event: `catch${UpperLetter}${string}`]: ((event: MiniEvent) => unknown) | undefined;
 };

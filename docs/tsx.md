@@ -2,7 +2,7 @@
 
 入门与编码注意事项见 [solid-mini 使用指南](usage.md)，本文保留编译接口、能力边界与验证证据。
 
-已实现页面/原生组件 TSX → JS/WXML/JSON、多页共享 runtime 与 watch，业务默认导出函数组件，响应式 API 从真正的 `solid-js@2.0.4` 导入。编译器不使用 Solid Web renderer；逻辑组件通过同一页面 bridge 更新微信命名模板。
+已实现页面/原生组件 TSX → JS/WXML/JSON、多页共享 runtime 与 watch，业务默认导出函数组件，响应式 API 从真正的 `solid-js@2.0.5` 导入。编译器不使用 Solid Web renderer；逻辑组件通过同一页面 bridge 更新微信命名模板。
 
 ## 运行与写法
 
@@ -94,9 +94,9 @@ await buildPage({
 
 | 项目 | 当前支持 |
 | --- | --- |
-| 原生标签 | view、text、button、input、image、scroll-view、block；Fragment |
+| 原生标签 | 33 个内置微信标签（view、text、button、input、textarea、image、scroll-view、block、form、picker/picker-view/picker-view-column、swiper/swiper-item、navigator、switch、checkbox/checkbox-group、radio/radio-group、slider、progress、label、rich-text、canvas、video、web-view、cover-view/cover-image、movable-area/movable-view、page-container、root-portal）、组件内 slot 及 Fragment |
 | 展示绑定 | 动态文本、JSON 属性、静态字符串；动态值严格快照校验 |
-| 事件 | onTap、onLongPress、onInput/Change/Confirm/Focus/Blur、TouchStart/Move/End/Cancel、Scroll/ToUpper/ToLower |
+| 事件 | 34 个内置事件均支持 `on*`（`bind*`）与 `catch*`（阻止冒泡 `catch*`）：Tap、LongPress、Input/Change/Confirm/Focus/Blur、TouchStart/Move/End/Cancel、Scroll/ScrollToUpper/ScrollToLower、Submit/Reset、Cancel、Load/Error、Transition/AnimationFinish、Changing、Play/Pause/Ended/TimeUpdate、Message、Success/Fail/Complete、Enter/Leave/AfterEnter/AfterLeave；自定义组件支持 `on*`/`catch*`（含连字符事件如 `onItem-select`） |
 | 逻辑组件 | 函数组件与成员表达式、getter props、spread、多 children、Fragment、Context、Show/For/Switch/Match/Repeat |
 | Solid 2 异步与状态 | Loading/Errored/Reveal、lazy、async memo/iterable、action、optimistic、projection；使用上游引擎 |
 | 列表 | 默认对象身份、显式 keyed 函数、位置模式；增删/重排/空态、嵌套路径与单行补丁 |
@@ -108,7 +108,7 @@ await buildPage({
 
 属性使用微信小写/连字符形式，`class` 和 `style` 当前只提供字符串类型。JSX 类型只覆盖上述标签的基础属性，并非完整微信 typings。事件回调在事件触发时读取当前值，支持替换/移除回调；挂载期间 ID 稳定。原生 spread 支持有限、可推导的属性集合，运行时额外键会报错。`__sm_` 标识符与 `data-sm-*` dataset 为内部保留。
 
-完整版本范围与示例见 [Solid 2 支持说明](solid2-compatibility.md)。SSR/hydration、DOM ref、Web renderer，以及原生 wx:/bind/catch/capture 指令不在支持范围。不要导入 `@solidjs/web` 的 DOM 能力，也不要自行再打包一份响应式引擎。常见 XML 实体及数字字符实体可用；其他命名实体请写成 JavaScript 字符串表达式，编译器会明确拒绝。列投影与 `<VirtualFor>` 窗口化已接入 TSX；早期实验页的性能数字不能直接套用到 TSX 产物。
+完整版本范围与示例见 [Solid 2 支持说明](solid2-compatibility.md)。SSR/hydration、DOM ref、Web renderer，以及直接手写原生 `wx:` / `bind*` / `catch*` / `capture-*` 指令不在支持范围（阻止冒泡请使用 JSX `catchTap` 等 `catch*` 事件属性）。不要导入 `@solidjs/web` 的 DOM 能力，也不要自行再打包一份响应式引擎。常见 XML 实体及数字字符实体可用；其他命名实体请写成 JavaScript 字符串表达式，编译器会明确拒绝。列投影与 `<VirtualFor>` 窗口化已接入 TSX；早期实验页的性能数字不能直接套用到 TSX 产物。
 
 ## 验证证据与下一步
 

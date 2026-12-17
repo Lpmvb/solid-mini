@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { buildPage, buildRuntime, runtimeConditions, runtimeModules } from './index.mjs';
+import { blockedRuntimeError, blockedRuntimeModules, buildPage, buildRuntime, runtimeConditions, runtimeModules } from './index.mjs';
 import { assertSafeConfigKeys, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
@@ -136,8 +136,8 @@ export async function buildApp(config) {
         format: 'cjs', platform: 'neutral', target: 'es2020', sourcemap: true, minify, metafile: true,
         conditions: runtimeConditions({ development, observe }), plugins: [{
           name: 'solid-mini-app-runtime', setup(builder) {
-            builder.onResolve({ filter: /^solid-js\/internal$/ }, () => ({
-              errors: [{ text: 'Importing solid-js/internal is not supported in Mini Program entries; use solid-js or solid-mini so all entries share one runtime.' }],
+            builder.onResolve({ filter: blockedRuntimeModules }, () => ({
+              errors: [{ text: blockedRuntimeError }],
             }));
             builder.onResolve({ filter: runtimeModules },
               () => ({ path: './vendor/solid-mini.js', external: true }));
