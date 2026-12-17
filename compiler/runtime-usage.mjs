@@ -7,7 +7,10 @@ import path from 'node:path';
 // Bindings are resolved by walking scopes, so each file does not need a type checker.
 function unwrap(node) {
   let top = node;
-  while (ts.isCallExpression(top.parent) || ts.isParenthesizedExpression(top.parent)) top = top.parent;
+  while (
+    ts.isParenthesizedExpression(top.parent)
+    || (ts.isCallExpression(top.parent) && top.parent.expression !== top && top.parent.arguments[0] === top)
+  ) top = top.parent;
   return top;
 }
 
@@ -80,8 +83,17 @@ export async function runtimeUsage(javascript, runtimeFile) {
     ts.forEachChild(node, visitRequire);
   };
   visitRequire(source);
+  const isNonValueIdentifier = (node, parent) => (
+    (ts.isPropertyAssignment(parent) && parent.name === node)
+    || (ts.isMethodDeclaration(parent) && parent.name === node)
+    || (ts.isGetAccessorDeclaration(parent) && parent.name === node)
+    || (ts.isSetAccessorDeclaration(parent) && parent.name === node)
+    || (ts.isBindingElement(parent) && parent.propertyName === node)
+    || (ts.isLabeledStatement(parent) && parent.label === node)
+    || (ts.isBreakOrContinueStatement(parent) && parent.label === node)
+  );
   const visitUse = node => {
-    if (ts.isIdentifier(node) && !aliasDecls.has(node)) {
+    if (ts.isIdentifier(node) && !aliasDecls.has(node) && !isNonValueIdentifier(node, node.parent)) {
       const resolved = resolveBinding(node);
       if (resolved && aliasDecls.has(resolved)) {
         const parent = node.parent;

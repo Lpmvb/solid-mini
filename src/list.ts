@@ -161,8 +161,10 @@ export function createList<T extends object, K extends keyof T & string>(
   function enqueue(record: RecordState, full: boolean) {
     const slot = slotOf(record);
     if (slot.applying) {
-      slot.delta = {};
-      slot.full = full;
+      if (!slot.queued) {
+        slot.delta = {};
+        slot.full = full;
+      } else if (full) slot.full = true;
     } else if (!slot.queued) {
       if (slot.delta !== slot.mirror) for (const name in slot.delta) delete slot.delta[name];
       else slot.delta = {};
@@ -176,15 +178,20 @@ export function createList<T extends object, K extends keyof T & string>(
     queue = queueSpare;
     queueSpare = batch;
     arm.current = false;
-    for (const record of batch) {
-      const slot = record.slot!;
-      const change: RowChange = { full: slot.full, delta: slot.delta, mirror: slot.mirror, committed: slot.committed };
-      slot.queued = false;
-      slot.applying = true;
-      publishChange(change);
-      slot.applying = false;
+    let i = 0;
+    try {
+      for (; i < batch.length; i++) {
+        const slot = batch[i]!.slot!;
+        const change: RowChange = { full: slot.full, delta: slot.delta, mirror: slot.mirror, committed: slot.committed };
+        slot.queued = false;
+        slot.applying = true;
+        try { publishChange(change); }
+        finally { slot.applying = false; }
+      }
+    } finally {
+      for (; i < batch.length; i++) batch[i]!.slot!.queued = false;
+      batch.length = 0;
     }
-    batch.length = 0;
   }
   if (owned) createEffect(tick, {
     effect() { drainQueue(); },
@@ -320,9 +327,12 @@ export function createList<T extends object, K extends keyof T & string>(
       }
       const slot = slotOf(record);
       if (slot.applying) {
-        slot.delta = {};
-        slot.full = false;
-        if (!slot.queued) { slot.queued = true; queue.push(record); }
+        if (!slot.queued) {
+          slot.delta = {};
+          slot.full = false;
+          slot.queued = true;
+          queue.push(record);
+        }
       } else if (!slot.queued) {
         for (const name in slot.delta) delete slot.delta[name];
         slot.full = false;
@@ -411,18 +421,18 @@ export function createList<T extends object, K extends keyof T & string>(
     version();
     // Memos run before the commit effect. A tracked read publishes queued writes
     // first; an untracked read before flush still sees the previous commit.
-    if (getObserver()) untrack(publishQueued);
+    if (getObserver()) runWithOwner(null, () => untrack(publishQueued));
     return committedView;
   }
   function subscribeChanges() {
     const cursor = openCursor(getOwner());
     const owner = cursor.owner;
+    const stop = () => closeCursor(cursor);
     // A component root does not re-run, so this cleanup is disposal only.
-    if (owner) runWithOwner(owner, () => onCleanup(() => {
-      cursors.delete(owner);
-      closeCursor(cursor);
-    }));
-    return () => readCursor(cursor);
+    if (owner) runWithOwner(owner, () => onCleanup(stop));
+    const read = () => readCursor(cursor);
+    (read as (() => number[] | null) & { dispose?: () => void }).dispose = stop;
+    return read;
   }
   function takeChanges() {
     const owner = getOwner();

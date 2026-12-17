@@ -3,13 +3,25 @@ import { pathToFileURL } from 'node:url';
 import { validateLoadedConfig } from './config.mjs';
 
 const constructors = [String, Number, Boolean, Array, Object];
-function encode(value) {
+function encode(value, seen = new Set()) {
   if (constructors.includes(value)) return ['constructor', value.name];
-  if (Array.isArray(value)) return ['array', value.map(encode)];
-  if (value && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
-    return ['object', Object.entries(value).map(([key, item]) => [key, encode(item)])];
+  if (Array.isArray(value)) {
+    if (seen.has(value)) throw new TypeError('Config cannot contain circular references');
+    seen.add(value);
+    try { return ['array', value.map(item => encode(item, seen))]; }
+    finally { seen.delete(value); }
   }
-  if (value === null || ['undefined', 'string', 'boolean', 'number'].includes(typeof value)) return ['value', value];
+  if (value && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
+    if (seen.has(value)) throw new TypeError('Config cannot contain circular references');
+    seen.add(value);
+    try { return ['object', Object.entries(value).map(([key, item]) => [key, encode(item, seen)])]; }
+    finally { seen.delete(value); }
+  }
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new TypeError('Config must contain only finite JSON numbers');
+    return ['value', value];
+  }
+  if (value === null || ['undefined', 'string', 'boolean'].includes(typeof value)) return ['value', value];
   throw new TypeError('Config accepts plain values and native property constructors');
 }
 const { default: config } = await import(pathToFileURL(workerData).href);

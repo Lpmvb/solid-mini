@@ -152,21 +152,34 @@ const isContainer = (value: unknown): value is Record<string, unknown> => {
   return proto === Object.prototype || proto === null;
 };
 /** Structural equality of plain native property data. Any other object may have changed in place. */
-function sameData(a: unknown, b: unknown): boolean {
+function sameData(a: unknown, b: unknown, seen = new Set<object>()): boolean {
   if (Object.is(a, b)) return a === null || typeof a !== 'object';
   if (!isContainer(a) || !isContainer(b) || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (seen.has(a)) return false;
   const keys = Object.keys(a);
   if (keys.length !== Object.keys(b).length) return false;
-  for (const key of keys) {
-    if (!Object.prototype.hasOwnProperty.call(b, key) || !sameData(a[key], b[key])) return false;
+  seen.add(a);
+  try {
+    for (const key of keys) {
+      if (!Object.prototype.hasOwnProperty.call(b, key) || !sameData(a[key], b[key], seen)) return false;
+    }
+    return true;
+  } finally {
+    seen.delete(a);
   }
-  return true;
 }
-function copyData(value: unknown): unknown {
+function copyData(value: unknown, seen = new Map<object, unknown>()): unknown {
   if (!isContainer(value)) return value;
-  if (Array.isArray(value)) return value.map(copyData);
-  const result: Record<string, unknown> = {};
-  for (const key of Object.keys(value)) result[key] = copyData(value[key]);
+  if (seen.has(value)) return seen.get(value);
+  if (Array.isArray(value)) {
+    const result: unknown[] = new Array(value.length);
+    seen.set(value, result);
+    for (let i = 0; i < value.length; i++) result[i] = copyData(value[i], seen);
+    return result;
+  }
+  const result: Record<string, unknown> = Object.create(null);
+  seen.set(value, result);
+  for (const key of Object.keys(value)) result[key] = copyData(value[key], seen);
   return result;
 }
 
@@ -345,10 +358,15 @@ declare const Component: (options: Record<string, unknown>) => unknown;
 /** Registers a native WeChat Page host. TSX pages enter through mountPage. */
 export function definePage(setup: (query: Query) => Bindings | void, config: PageConfig = {}): void {
   if (typeof Page !== 'function') throw new Error('WeChat Page global is unavailable');
+  const pageConfig: PageConfig = {
+    listenPageScroll: config.listenPageScroll === true,
+    canShareToOthers: config.canShareToOthers === true,
+    canShareToTimeline: config.canShareToTimeline === true,
+  };
   const definition: Record<string, unknown> = {
     data: {},
     onLoad(this: MiniInstance, query: Query) {
-      mount(this, 'page', () => setup(query), undefined, config);
+      mount(this, 'page', () => setup(query), undefined, pageConfig);
       try { emit(this, 'load', query); }
       catch (error) { states.get(this)?.dispose(); throw error; }
     },
@@ -371,17 +389,17 @@ export function definePage(setup: (query: Query) => Bindings | void, config: Pag
     },
     onRouteDone(this: MiniInstance) { emit(this, 'routeDone'); },
   };
-  if (config.listenPageScroll === true) {
+  if (pageConfig.listenPageScroll) {
     definition.onPageScroll = function (this: MiniInstance, option: PageScrollOption) {
       emit(this, 'pageScroll', option);
     };
   }
-  if (config.canShareToOthers === true) {
+  if (pageConfig.canShareToOthers) {
     definition.onShareAppMessage = function (this: MiniInstance, option: ShareAppMessageOption) {
       return emitFirst(this, 'shareAppMessage', () => ({}), option);
     };
   }
-  if (config.canShareToTimeline === true) {
+  if (pageConfig.canShareToTimeline) {
     definition.onShareTimeline = function (this: MiniInstance) {
       return emitFirst(this, 'shareTimeline', () => ({}));
     };

@@ -315,3 +315,44 @@ test('structural edits evict disposed takeChanges cursors without disrupting liv
   flush();
   assert.equal(list.committedRows().length, 2);
 });
+
+test('committedRows tracked read with active row field signals stays unowned in dev mode and subscribeChanges cleanup preserves takeChanges', () => {
+  const list = createList([{ id: 1, amount: 10 }, { id: 2, amount: 20 }], options);
+  const seen = [];
+  const stop = createRoot(dispose => {
+    createEffect(() => list.rows()[0].amount, value => { seen.push(`row:${value}`); });
+    const memo = createMemo(() => {
+      list.takeChanges();
+      return list.committedRows()[0].amount;
+    });
+    createEffect(memo, value => { seen.push(`memo:${value}`); });
+    return dispose;
+  });
+  flush();
+  assert.deepEqual(seen, ['row:10', 'memo:10']);
+  list.update(1, { amount: 25 });
+  flush();
+  assert.deepEqual(seen, ['row:10', 'memo:10', 'row:25', 'memo:25']);
+  stop();
+
+  // subscribeChanges cleanup on the same owner must not remove takeChanges cursor from cursors map
+  const list2 = createList(fixture(), options);
+  let sub;
+  const seenSame = [];
+  const stopSameOwner = createRoot(dispose => {
+    sub = list2.subscribeChanges();
+    assert.equal(sub(), null);
+    createEffect(() => ({ dirty: list2.takeChanges() }), ({ dirty }) => { seenSame.push(dirty); });
+    return dispose;
+  });
+  flush();
+  assert.deepEqual(seenSame, [null]);
+  list2.update(1, { amount: 15 });
+  flush();
+  assert.deepEqual(seenSame, [null, [0]]);
+  assert.deepEqual(sub(), [0]);
+  stopSameOwner();
+  list2.update(2, { amount: 25 });
+  flush();
+  assert.equal(list2.committedRows()[1].amount, 25);
+});

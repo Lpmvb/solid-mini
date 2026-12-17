@@ -148,16 +148,15 @@ export function projectColumns(previous: readonly unknown[][], dirty: number[] |
   if (!Array.isArray(rows) || rows.length === 0) {
     return { columns: Array.from({ length: width }, () => []), dirty: null, edits: [], rows: source };
   }
-  const sampleCells = project(rows[0], 0);
-  const sample = sampleCells.map((value, column) => columnCell(value, column, textMask));
-  const span = width || sample.length;
+  let sampleCells: readonly unknown[] | undefined;
+  const span = width || (sampleCells = project(rows[0], 0)).length;
   if (Array.isArray(dirty) && previous.length === span && (previous[0]?.length ?? 0) === rows.length) {
     const columns = previous.slice() as unknown[][];
     const edits: number[] = [];
     for (let n = 0; n < dirty.length; n++) {
       const index = dirty[n]!;
       if (index < 0 || index >= rows.length) continue;
-      const cells = index === 0 ? sampleCells : project(rows[index], index);
+      const cells = index === 0 && sampleCells ? sampleCells : project(rows[index], index);
       for (let c = 0; c < span; c++) {
         const before = columns[c]![index];
         const value = columnCell(cells[c], c, textMask, before);
@@ -169,11 +168,17 @@ export function projectColumns(previous: readonly unknown[][], dirty: number[] |
     }
     return { columns, dirty, edits, rows: source };
   }
+  sampleCells ??= project(rows[0], 0);
+  const canReuse = previous.length === span && (previous[0]?.length ?? 0) === rows.length;
   const columns = Array.from({ length: span }, () => new Array(rows.length));
-  for (let c = 0; c < span; c++) columns[c]![0] = sample[c];
+  for (let c = 0; c < span; c++) {
+    columns[c]![0] = columnCell(sampleCells[c], c, textMask, canReuse ? previous[c]![0] : undefined);
+  }
   for (let i = 1; i < rows.length; i++) {
     const cells = project(rows[i], i);
-    for (let c = 0; c < span; c++) columns[c]![i] = columnCell(cells[c], c, textMask);
+    for (let c = 0; c < span; c++) {
+      columns[c]![i] = columnCell(cells[c], c, textMask, canReuse ? previous[c]![i] : undefined);
+    }
   }
   return { columns, dirty: null, edits: [], rows: source };
 }
@@ -208,8 +213,25 @@ export function listRows(source: unknown): readonly unknown[] {
   const value = typeof read === 'function' ? (read as () => unknown).call(source) : undefined;
   return Array.isArray(value) ? value : [];
 }
-/** One change cursor per call site. A plain object has no cursor and reports no indexes. */
+/** One change cursor per call site. A function source re-subscribes when the list identity switches. */
 export function listChanges(source: unknown): () => number[] | null {
+  if (typeof source === 'function') {
+    const readSource = source as () => unknown;
+    const scopeOwner = getOwner();
+    let current: unknown = Symbol();
+    let currentRead: (() => number[] | null) & { dispose?: () => void } = () => null;
+    const close = () => { currentRead.dispose?.(); currentRead = () => null; };
+    if (scopeOwner) onCleanup(close);
+    return () => {
+      const next = readSource();
+      if (next !== current) {
+        close();
+        current = next;
+        currentRead = runWithOwner(null, () => listChanges(next)) as (() => number[] | null) & { dispose?: () => void };
+      }
+      return currentRead();
+    };
+  }
   if (isListState(source)) {
     const subscribe = (source as { subscribeChanges?: () => () => number[] | null }).subscribeChanges;
     if (typeof subscribe === 'function') return subscribe.call(source);
@@ -305,6 +327,13 @@ export function template(name: string, bindings: Record<string, Read>,
       const value = createMemo(read, { lazy: true });
       return [slot, () => value];
     }));
+    // Stateful list cursors must not be drained twice by the boundary memo and view binding.
+    if (Object.keys(tupleLists).length) {
+      bindings = Object.fromEntries(Object.entries(bindings).map(([slot, read]) => [
+        slot,
+        tupleLists[slot] ? createMemo(read, { lazy: true }) : read,
+      ]));
+    }
   }
   const node: Template = { [marker]: true, name, owner: getOwner(), bindings, events, children, nativeText, nativeLists, nativeAttrs, state, keyedRows, scalarLists, tupleLists, tupleEvents };
   if (!boundary) return node;
@@ -318,9 +347,12 @@ export function template(name: string, bindings: Record<string, Read>,
         if (kind !== 0) {
           const value = bindings[slot]!();
           if (typeof kind === 'number') {
-            const columns = (value as { columns?: unknown }).columns;
+            const columns = value && typeof value === 'object' ? (value as { columns?: unknown }).columns : undefined;
             if (!Array.isArray(columns)) throw new TypeError('A column list needs columns');
-          } else tupleColumn(value);
+          } else {
+            const packed = indexedRows(value);
+            tupleColumn(packed ? packed.rows : value);
+          }
         }
       }
       else if (slot in scalarLists) scalarColumn(bindings[slot]!());
@@ -792,6 +824,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                   if (indexes) {
                     for (let n = 0; n < indexes.length; n++) {
                       const index = indexes[n]!;
+                      if (index < 0 || index >= length) continue;
                       for (let c = 0; c < width; c++) {
                         const value = columns[c]![index];
                         if (previous![c]![index] === value || (previous![c]![index] === 0 && value === 0)) continue;
@@ -1114,13 +1147,14 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
       onAttached(() => { attached = true; if (hasDirty()) connected().initialize(submit); });
     } else connected().initialize(initialize);
     const dispatch = (event: MiniEvent) => {
+        if (!active || !event || typeof event.type !== 'string' || !event.type) return;
         const type = event.type.toLowerCase();
-        const key = `sm${type[0]?.toUpperCase()}${type.slice(1)}`;
-        const id = event.currentTarget.dataset[key];
-        if (active && typeof id === 'string') return handlers.get(id)?.(event);
+        const key = `sm${type[0]!.toUpperCase()}${type.slice(1)}`;
+        const id = event.currentTarget?.dataset?.[key];
+        if (typeof id === 'string') return handlers.get(id)?.(event);
     };
     return { methods: {
       __sm_event: dispatch,
-      __sm_relay(event: MiniEvent<MiniEvent>) { return dispatch(event.detail); },
+      __sm_relay(event: MiniEvent<MiniEvent>) { return event?.detail ? dispatch(event.detail) : undefined; },
     } };
 }
