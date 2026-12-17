@@ -1557,8 +1557,9 @@ export default function Page() {
   assert.match(p26Wxml, /data-sm-item-select="\{\{e1\}\}" catchitem-select="__sm_event"/);
   const p26Guest = tsxGuest(p26Built);
   p26Guest.flush();
-  fire(p26Guest, 'item-select', p26Guest.host.data.__sm.e0);
-  fire(p26Guest, 'item-select', p26Guest.host.data.__sm.e1);
+  // Use literal WeChat dataset key `smItemSelect` directly (avoid mirroring renderer regex in helper)
+  p26Guest.host.__sm_event({ type: 'item-select', detail: { ok: true }, currentTarget: { dataset: { smItemSelect: p26Guest.host.data.__sm.e0 } } });
+  p26Guest.host.__sm_event({ type: 'item-select', detail: { ok: true }, currentTarget: { dataset: { smItemSelect: p26Guest.host.data.__sm.e1 } } });
   p26Guest.flush();
   assert.equal(p26Guest.host.data.__sm.c0.v, 'bind,catch');
   p26Guest.unload();
@@ -1571,9 +1572,11 @@ export default function Page() {
   return <button id="inc" onTap={() => setN(v => v + 1)}>{n()}</button>;
 }
 `);
-  const p32Built = await buildPage({ entry: p32Entry, outdir: path.join(dir, 'out-p32'), minify: true, development: false, observe: false });
-  const p32Vendor = await readFile(p32Built.runtime, 'utf8');
-  assert.equal(p32Vendor.includes('withInteraction'), false, 'Production minified vendor must eliminate OBSERVE.attribution.withInteraction dead code');
+  for (const minify of [false, true]) {
+    const p32Built = await buildPage({ entry: p32Entry, outdir: path.join(dir, `out-p32-${minify}`), minify, development: false, observe: false });
+    const p32Vendor = await readFile(p32Built.runtime, 'utf8');
+    assert.equal(p32Vendor.includes('withInteraction'), false, `Production vendor (minify=${minify}) must eliminate OBSERVE.attribution.withInteraction dead code`);
+  }
 
   // P3-3: createSignal imported from '@solidjs/signals' (named and namespace) lowers to eager nativeState
   for (const [label, src] of [
@@ -1589,5 +1592,114 @@ export default function C() { const [on] = Sig.createSignal(false); return <view
     const built = await buildComponent({ entry: file, outdir: path.join(dir, `out-p33-${label}`) });
     const js = await readFile(built.javascript, 'utf8');
     assert.match(js, /"eager": true/, `@solidjs/signals ${label} createSignal must lower to eager nativeState`);
+  }
+
+  // d5fb4fd review regressions: namespace var isolation, CaseBlock/static{} shadowing, type-only namespace merging,
+  // parameter default var separation, spread non-expression event validation, and fast-path reserved/duplicate guards
+  const nsVarEntry = path.join(dir, 'ns-var-isolation.tsx');
+  await writeFile(nsVarEntry, `import { createList, Show, VirtualFor } from 'solid-mini';
+namespace Helper { export var VirtualFor = 1; export var Show = 2; }
+namespace VirtualFor { export type HelperType = number; }
+namespace Show { export interface Meta { id: string } }
+namespace LocalShadow {
+  if (true) { var Show = (_p: any) => <text>ns-local</text>; }
+  export const el = <view><Show when={true}><text>ns-inner</text></Show></view>;
+}
+export function defaultParam(el = <VirtualFor each={[{ id: 1, name: 'dp' }]} itemHeight={40} height={120}>{r => <text>{r.name}</text>}</VirtualFor>) {
+  var VirtualFor = 1;
+  void VirtualFor;
+  return el;
+}
+export default function Page() {
+  const list = createList([{ id: 1, name: 'ok' }], { key: 'id' });
+  const _t: VirtualFor.HelperType = Helper.VirtualFor + Helper.Show;
+  const _m: Show.Meta = { id: String(_t) };
+  void _m; void LocalShadow.el;
+  return (
+    <view>
+      <VirtualFor each={list.rows()} itemHeight={40} height={120}>{r => <text>{r.name}</text>}</VirtualFor>
+      <Show when={true}><text>real</text></Show>
+    </view>
+  );
+}
+`);
+  const nsVarBuilt = await buildPage({ entry: nsVarEntry, outdir: path.join(dir, 'out-ns-var'), development: isDev });
+  const nsVarWxml = await readFile(nsVarBuilt.wxml, 'utf8');
+  assert.equal((nsVarWxml.match(/<scroll-view scroll-y="true"/g) ?? []).length, 2,
+    'Unrelated namespace var, type-only namespace merge, and function-body var must not break VirtualFor lowering');
+  assert.equal((nsVarWxml.match(/wx:if="/g) ?? []).length, 1,
+    'Top-level Show lowers despite unrelated namespace var & type-only merge; namespace-internal var Show stays shadowed');
+  const nsVarGuest = tsxGuest(nsVarBuilt);
+  nsVarGuest.flush();
+  assert.equal(nsVarGuest.host.data.__sm.v0[0][1], 'ok');
+  assert.deepEqual(nsVarGuest.errors, []);
+  nsVarGuest.unload();
+
+  const scopeEntry = path.join(dir, 'case-static-shadow.tsx');
+  await writeFile(scopeEntry, `import { Show, VirtualFor } from 'solid-mini';
+class Holder {
+  static el: any;
+  static {
+    if (true) { var Show = (_p: any) => <text>static-local</text>; }
+    Holder.el = <view><Show when={true}><text>inside-static</text></Show></view>;
+  }
+}
+export default function Page() {
+  void Holder.el;
+  switch (1) {
+    case 1:
+      const VirtualFor = (_p: any) => <text>case-vf</text>;
+      const Show = (_p: any) => <text>case-show</text>;
+    case 2:
+      return (
+        <view>
+          <VirtualFor each={[{ id: 1, name: 'a' }]} itemHeight={40} height={120}>{r => <text>{r.name}</text>}</VirtualFor>
+          <Show when={true}><text>case-inner</text></Show>
+        </view>
+      );
+  }
+  return <view />;
+}
+`);
+  const scopeBuilt = await buildPage({ entry: scopeEntry, outdir: path.join(dir, 'out-case-static'), development: isDev });
+  const scopeWxml = await readFile(scopeBuilt.wxml, 'utf8');
+  assert.equal(scopeWxml.includes('<scroll-view'), false, 'CaseBlock fallthrough const VirtualFor must shadow VirtualFor');
+  assert.equal(scopeWxml.includes('wx:if='), false, 'CaseBlock const Show and static{} var Show must shadow Show');
+
+  // Spread explicit non-expression event handlers are rejected at compile time
+  for (const [label, code] of [
+    ['string', `import type { ComponentProps } from 'solid-mini'; export default () => { const p: Pick<ComponentProps<'button'>, 'disabled'> = { disabled: false }; return <button {...p} catchTap="bad" />; };`],
+    ['bool', `import type { ComponentProps } from 'solid-mini'; export default () => { const p: Pick<ComponentProps<'button'>, 'disabled'> = { disabled: false }; return <button {...p} catchTap />; };`],
+  ]) {
+    const file = path.join(dir, `spread-ev-${label}.tsx`);
+    await writeFile(file, code);
+    await assert.rejects(
+      buildPage({ entry: file, outdir: path.join(dir, `out-spread-ev-${label}`) }),
+      /An event requires a function expression/,
+      label,
+    );
+  }
+
+  // Fast paths reject reserved ref/key/children attributes and duplicate attributes/props
+  for (const [label, src, match] of [
+    ['textColumn-key', `import { For } from 'solid-js'; export default () => <view><For each={[{ a: 1 }]}>{r => <text key="k">{r.a}</text>}</For></view>;`, /Unsupported attribute: key/],
+    ['textColumn-dup-attr', `import { For } from 'solid-js'; export default () => <view><For each={[{ a: 1 }]}>{r => <text class="a" class="b">{r.a}</text>}</For></view>;`, /Duplicate attribute: class/],
+    ['textColumn-dup-prop', `import { For } from 'solid-js'; export default () => <view><For each={[{ a: 1 }]} each={[{ a: 2 }]}>{r => <text>{r.a}</text>}</For></view>;`, /Duplicate prop: each/],
+    ['staticShow-ref', `import { Show } from 'solid-js'; export default () => <view><Show when={true}><view ref="r">hi</view></Show></view>;`, /Unsupported attribute: ref/],
+    ['staticShow-dup-attr', `import { Show } from 'solid-js'; export default () => <view><Show when={true}><view class="a" class="b">hi</view></Show></view>;`, /Duplicate attribute: class/],
+    ['staticShow-dup-prop', `import { Show } from 'solid-js'; export default () => <view><Show when={false} when={true}><text>hi</text></Show></view>;`, /Duplicate prop: when/],
+    ['tupleFor-children', `import { For } from 'solid-js'; export default () => <view><For each={[{ id: 1, a: 'x' }]}>{r => <view children="c">{r.a}</view>}</For></view>;`, /Unsupported attribute: children/],
+    ['tupleFor-dup-attr', `import { For } from 'solid-js'; export default () => <view><For each={[{ id: 1, a: 'x' }]}>{r => <view class="a" class="b">{r.a}</view>}</For></view>;`, /Duplicate attribute: class/],
+    ['virtualFor-key', `import { VirtualFor } from 'solid-mini'; export default () => <VirtualFor each={[{ id: 1, a: 'x' }]} itemHeight={40} height={120}>{r => <view key={r.id}>{r.a}</view>}</VirtualFor>;`, /Unsupported attribute: key/],
+    ['virtualFor-dup-attr', `import { VirtualFor } from 'solid-mini'; export default () => <VirtualFor each={[{ id: 1, a: 'x' }]} itemHeight={40} height={120}>{r => <view class="a" class="b">{r.a}</view>}</VirtualFor>;`, /Duplicate attribute: class/],
+    ['virtualFor-dup-prop', `import { VirtualFor } from 'solid-mini'; export default () => <VirtualFor each={[{ id: 1, a: 'x' }]} each={[{ id: 2, a: 'y' }]} itemHeight={40} height={120}>{r => <view>{r.a}</view>}</VirtualFor>;`, /Duplicate prop: each/],
+  ]) {
+    const file = path.join(dir, `fp-${label}.tsx`);
+    await writeFile(file, src);
+    await assert.rejects(
+      buildPage({ entry: file, outdir: path.join(dir, `out-fp-${label}`) }),
+      match,
+      label,
+    );
   }
 });

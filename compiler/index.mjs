@@ -114,11 +114,25 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     return false;
   };
   const isAmbient = node => ts.canHaveModifiers(node) && ts.getModifiers(node)?.some(m => m.kind === ts.SyntaxKind.DeclareKeyword);
+  const isInstantiatedNamespace = node => {
+    if (isAmbient(node) || !node.body) return false;
+    if (ts.isModuleDeclaration(node.body)) return isInstantiatedNamespace(node.body);
+    if (!ts.isModuleBlock(node.body)) return false;
+    return node.body.statements.some(statement => {
+      if (isAmbient(statement) || ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)
+        || ts.isEmptyStatement(statement)) return false;
+      if (ts.isModuleDeclaration(statement)) return isInstantiatedNamespace(statement);
+      if (ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly) return false;
+      if (ts.isExportDeclaration(statement) && statement.isTypeOnly) return false;
+      return true;
+    });
+  };
   const hasVarBinding = (root, name) => {
     let found = false;
     const walk = node => {
       if (found || isAmbient(node)) return;
-      if (node !== root && (ts.isFunctionLike(node) || ts.isClassLike(node) || ts.isTypeNode(node)
+      if (node !== root && (ts.isFunctionLike(node) || ts.isClassLike(node) || ts.isModuleDeclaration(node)
+        || ts.isClassStaticBlockDeclaration(node) || ts.isTypeNode(node)
         || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node))) return;
       if (ts.isVariableDeclarationList(node) && !(node.flags & ts.NodeFlags.BlockScoped)) {
         if (node.declarations.some(d => bindsName(name, d.name))) { found = true; return; }
@@ -132,7 +146,8 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     if (isAmbient(statement)) return false;
     if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) || ts.isEnumDeclaration(statement))
       && statement.name && statement.name.text === name) return true;
-    if (ts.isModuleDeclaration(statement) && ts.isIdentifier(statement.name) && statement.name.text === name) return true;
+    if (ts.isModuleDeclaration(statement) && ts.isIdentifier(statement.name)
+      && statement.name.text === name && isInstantiatedNamespace(statement)) return true;
     if (ts.isVariableStatement(statement)) {
       return statement.declarationList.declarations.some(d => bindsName(name, d.name));
     }
@@ -140,23 +155,27 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
   };
   const isShadowed = ident => {
     const name = ident.text;
+    let child = ident;
     let scope = ident.parent;
     while (scope) {
       if (ts.isFunctionLike(scope)) {
         if (scope.parameters.some(param => bindsName(name, param.name))) return true;
         if ((ts.isFunctionExpression(scope) || ts.isFunctionDeclaration(scope)) && scope.name?.text === name) return true;
-        if (scope.body && hasVarBinding(scope.body, name)) return true;
+        if (scope.body && child === scope.body && hasVarBinding(scope.body, name)) return true;
       }
       if (ts.isClassLike(scope) && scope.name?.text === name) return true;
+      if (ts.isClassStaticBlockDeclaration(scope) && hasVarBinding(scope.body, name)) return true;
       if (ts.isCatchClause(scope) && scope.variableDeclaration && bindsName(name, scope.variableDeclaration.name)) return true;
       if ((ts.isForStatement(scope) || ts.isForInStatement(scope) || ts.isForOfStatement(scope))
         && scope.initializer && ts.isVariableDeclarationList(scope.initializer)
         && scope.initializer.declarations.some(d => bindsName(name, d.name))) return true;
-      if (ts.isBlock(scope) || ts.isSourceFile(scope) || ts.isModuleBlock(scope)
-        || ts.isCaseClause(scope) || ts.isDefaultClause(scope)) {
+      if (ts.isCaseBlock(scope)
+        && scope.clauses.some(clause => clause.statements.some(statement => statementBinds(statement, name)))) return true;
+      if (ts.isBlock(scope) || ts.isSourceFile(scope) || ts.isModuleBlock(scope)) {
         if (scope.statements.some(statement => statementBinds(statement, name))) return true;
-        if (ts.isSourceFile(scope) && hasVarBinding(scope, name)) return true;
+        if ((ts.isSourceFile(scope) || ts.isModuleBlock(scope)) && hasVarBinding(scope, name)) return true;
       }
+      child = scope;
       scope = scope.parent;
     }
     return false;
@@ -628,15 +647,22 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           || /^(?:on|catch)[A-Z]/.test(name) || /^(?:bind|catch|capture-)/.test(name)) return;
         return { key: key.body.name.text, each };
       }
+      const isValidFastAttr = name => !eventNames.has(name) && !catchEventNames.has(name)
+        && !name.startsWith('on') && !name.startsWith('wx-') && !name.startsWith('wx:')
+        && !name.startsWith('data-sm-') && !/^(bind|catch|capture-)/.test(name)
+        && !['ref', 'children', 'key'].includes(name) && /^[a-z][a-z0-9-]*$/.test(name);
       /** `<For each={rows}>{row => <text>{row.amount}</text>}</For>` is one text column, not a component per row. */
       function textColumn(node) {
         if (!ts.isJsxElement(node)) return;
         const opening = node.openingElement;
         if (!isSpecial(opening.tagName, 'For')) return;
         let each;
+        const seenProps = new Set();
         for (const attr of opening.attributes.properties) {
           if (!ts.isJsxAttribute(attr)) return;
           const name = attr.name.getText(file);
+          if (seenProps.has(name)) return;
+          seenProps.add(name);
           if (name === 'each') {
             if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) return;
             each = attr.initializer.expression;
@@ -653,13 +679,12 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         let body = callback.body;
         while (ts.isParenthesizedExpression(body)) body = body.expression;
         if (!ts.isJsxElement(body) || body.openingElement.tagName.getText(file) !== 'text') return;
-        const attrs = [];
+        const attrs = [], seenAttrs = new Set();
         for (const attr of body.openingElement.attributes.properties) {
           if (!ts.isJsxAttribute(attr) || !attr.initializer || !ts.isStringLiteral(attr.initializer)) return;
           const name = attr.name.getText(file);
-          if (eventNames.has(name) || catchEventNames.has(name) || name.startsWith('on') || name.startsWith('wx-')
-            || name.startsWith('wx:') || name.startsWith('data-sm-') || /^(bind|catch|capture-)/.test(name)) return;
-          if (!/^[a-z][a-z0-9-]*$/.test(name)) return;
+          if (seenAttrs.has(name) || !isValidFastAttr(name)) return;
+          seenAttrs.add(name);
           const value = literal(attr.initializer);
           if (value.includes('{{')) return;
           attrs.push(`${name}="${xml(value)}"`);
@@ -674,10 +699,12 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         const opening = node.openingElement;
         if (!isSpecial(opening.tagName, 'For')) return;
         let each;
+        const seenProps = new Set();
         for (const attr of opening.attributes.properties) {
           if (!ts.isJsxAttribute(attr)) return;
           const name = attr.name.getText(file);
-          if (name !== 'each') return;
+          if (name !== 'each' || seenProps.has(name)) return;
+          seenProps.add(name);
           if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) return;
           each = attr.initializer.expression;
         }
@@ -726,12 +753,14 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           const childOpening = ts.isJsxElement(child) ? child.openingElement : child;
           const tag = childOpening.tagName.getText(file);
           if (!nativeTags.has(tag) || isComponent(childOpening.tagName)) { failed = true; return undefined; }
-          const attrs = [];
+          const attrs = [], seenAttrs = new Set();
           const boundEventTypes = new Set();
           let hasRowIdx = false;
           for (const attr of childOpening.attributes.properties) {
             if (!ts.isJsxAttribute(attr)) { failed = true; return undefined; }
             const key = attr.name.getText(file);
+            if (seenAttrs.has(key)) { failed = true; return undefined; }
+            seenAttrs.add(key);
             if (eventNames.has(key) || catchEventNames.has(key)) {
               const source = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
               if (!source) { failed = true; return undefined; }
@@ -746,8 +775,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               attrs.push(`${isCatch ? 'catch' : 'bind'}${type}="__sm_event"`);
               continue;
             }
-            if (key.startsWith('on') || key.startsWith('wx-') || key.startsWith('data-sm-') || /^(bind|catch|capture-)/.test(key)
-              || !/^[a-z][a-z0-9-]*$/.test(key)) { failed = true; return undefined; }
+            if (!isValidFastAttr(key)) { failed = true; return undefined; }
             if (attr.initializer && ts.isStringLiteral(attr.initializer)) {
               const value = literal(attr.initializer);
               if (value.includes('{{')) { failed = true; return undefined; }
@@ -803,13 +831,12 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         const opening = ts.isJsxElement(node) ? node.openingElement : node;
         const tag = opening.tagName.getText(file);
         if (!nativeTags.has(tag) || isComponent(opening.tagName)) return;
-        const attrs = [];
+        const attrs = [], seenAttrs = new Set();
         for (const attr of opening.attributes.properties) {
           if (!ts.isJsxAttribute(attr) || !attr.initializer || !ts.isStringLiteral(attr.initializer)) return;
           const name = attr.name.getText(file);
-          if (eventNames.has(name) || catchEventNames.has(name) || name.startsWith('on') || name.startsWith('wx-')
-            || name.startsWith('wx:') || name.startsWith('data-sm-') || /^(bind|catch|capture-)/.test(name)
-            || !/^[a-z][a-z0-9-]*$/.test(name)) return;
+          if (seenAttrs.has(name) || !isValidFastAttr(name)) return;
+          seenAttrs.add(name);
           const value = literal(attr.initializer);
           if (value.includes('{{')) return;
           attrs.push(`${name}="${xml(value)}"`);
@@ -822,9 +849,12 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       function staticShow(node) {
         if (!ts.isJsxElement(node) || !isSpecial(node.openingElement.tagName, 'Show')) return;
         let when, fallback;
+        const seenProps = new Set();
         for (const attr of node.openingElement.attributes.properties) {
           if (!ts.isJsxAttribute(attr)) return;
           const name = attr.name.getText(file);
+          if (seenProps.has(name)) return;
+          seenProps.add(name);
           if (name === 'when') {
             if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) return;
             when = attr.initializer.expression;
@@ -856,9 +886,12 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           const value = Number(init.expression.text);
           return Number.isFinite(value) ? value : undefined;
         };
+        const seenProps = new Set();
         for (const attr of opening.attributes.properties) {
           if (!ts.isJsxAttribute(attr)) fail(attr, 'VirtualFor does not take a spread');
           const name = attr.name.getText(file);
+          if (seenProps.has(name)) fail(attr, `Duplicate prop: ${name}`);
+          seenProps.add(name);
           if (name === 'each') {
             if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) {
               fail(attr, 'VirtualFor each needs an expression');
@@ -917,12 +950,14 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
           const childOpening = ts.isJsxElement(child) ? child.openingElement : child;
           const childTag = childOpening.tagName.getText(file);
           if (!nativeTags.has(childTag) || isComponent(childOpening.tagName)) { failed = true; return undefined; }
-          const attrs = [];
+          const attrs = [], seenAttrs = new Set();
           for (const attr of childOpening.attributes.properties) {
             if (!ts.isJsxAttribute(attr)) { failed = true; return undefined; }
             const key = attr.name.getText(file);
-            if (eventNames.has(key) || key.startsWith('on') || key.startsWith('wx-') || key.startsWith('data-sm-')
-              || /^(bind|catch|capture-)/.test(key) || !/^[a-z][a-z0-9-]*$/.test(key)) { failed = true; return undefined; }
+            if (seenAttrs.has(key)) fail(attr, `Duplicate attribute: ${key}`);
+            seenAttrs.add(key);
+            if (['ref', 'children', 'key'].includes(key)) fail(attr, `Unsupported attribute: ${key}`);
+            if (!isValidFastAttr(key)) { failed = true; return undefined; }
             if (attr.initializer && ts.isStringLiteral(attr.initializer)) {
               const value = literal(attr.initializer);
               if (value.includes('{{')) { failed = true; return undefined; }
@@ -1227,6 +1262,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               if (names.has(key)) fail(attr, `Duplicate attribute: ${key}`);
               const info = eventInfo(key);
               if (info) {
+                if (!attr.initializer || !ts.isJsxExpression(attr.initializer)) fail(attr, 'An event requires a function expression');
                 if (explicitEvents.has(info.type)) fail(attr, `Duplicate event handler for ${info.type}`);
                 explicitEvents.set(info.type, key);
                 // A later explicit event attribute selects bind vs catch for this event type,
@@ -1341,7 +1377,8 @@ export async function buildRuntime({ outfile, minify = false, development = fals
   const vendor = await build({
     stdin: { contents: `export ${names ? `{${names.join(',')}}` : '*'} from './compiler/runtime-entry.ts';`, resolveDir: root },
     outfile, bundle: true, format: 'cjs', platform: 'neutral', target: 'es2020',
-    conditions: runtimeConditions({ development, observe }), minify, metafile: true,
+    conditions: runtimeConditions({ development, observe }), minify,
+    minifySyntax: minify || (!development && !observe), metafile: true,
     define: { __SM_OBSERVE__: String(Boolean(development || observe)) },
     banner: { js: 'var queueMicrotask = typeof queueMicrotask === "function" ? queueMicrotask : function(fn) { Promise.resolve().then(fn); };\nvar performance = typeof performance === "undefined" ? { now: function() { return Date.now(); } } : performance;' },
   });
