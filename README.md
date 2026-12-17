@@ -115,7 +115,7 @@ TSX renderer 把命名模板与惰性绑定交给共享 bridge。同一 Solid fl
 
 数据仅接受普通 JSON 对象、数组、字符串、布尔值、有限数值和 null；undefined 转为 null。函数、BigInt、Date、类实例、循环引用会报错。方法不得覆盖原生成员，禁止危险原型键。异步同步错误进入可选 `onError`，默认使用 `console.error`；初次 setup 或配置错误同步抛出。微信单次 setData 大小限制仍适用，目前没有自动拆包。
 
-当前未实现 App 组合式 API、分享/滚动等全部页面 hooks、Vue 风格 provide/inject、微信视图完成后的 nextTick、跨模块业务代码拆包及 TSX 实验列投影。TSX 中已验证上游 Solid Context。
+当前未实现 App 组合式 API、Vue 风格 provide/inject、微信视图完成后的 nextTick、跨模块业务代码拆包。页面生命周期 hooks 见 [docs/usage.md](docs/usage.md)；列投影与 `<VirtualFor>` 窗口化已接入 TSX，TSX 中已验证上游 Solid Context。
 
 ## 验证
 

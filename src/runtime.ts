@@ -1,6 +1,6 @@
 import { createContext, createRoot, createSignal, DEV, getContext, getObserver, getOwner, onCleanup,
   runWithOwner, setContext } from '@solidjs/signals';
-import { checkKey } from './json.js';
+import { checkKey, unsafeNames } from './json.js';
 
 export type MiniEvent<D = unknown> = {
   type: string;
@@ -96,6 +96,7 @@ interface Scope {
   hooks: Map<HookName, Hook[]>;
   pageConfig?: PageConfig;
   safeContext?: HostContext;
+  disposed?: boolean;
   /** Renderer checks that follow a native property change without a computation. */
   props?: Set<() => void>;
   /** The host's root owner; set once setup starts. */
@@ -151,21 +152,34 @@ const isContainer = (value: unknown): value is Record<string, unknown> => {
   return proto === Object.prototype || proto === null;
 };
 /** Structural equality of plain native property data. Any other object may have changed in place. */
-function sameData(a: unknown, b: unknown): boolean {
+function sameData(a: unknown, b: unknown, seen = new Set<object>()): boolean {
   if (Object.is(a, b)) return a === null || typeof a !== 'object';
   if (!isContainer(a) || !isContainer(b) || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (seen.has(a)) return false;
   const keys = Object.keys(a);
   if (keys.length !== Object.keys(b).length) return false;
-  for (const key of keys) {
-    if (!Object.prototype.hasOwnProperty.call(b, key) || !sameData(a[key], b[key])) return false;
+  seen.add(a);
+  try {
+    for (const key of keys) {
+      if (!Object.prototype.hasOwnProperty.call(b, key) || !sameData(a[key], b[key], seen)) return false;
+    }
+    return true;
+  } finally {
+    seen.delete(a);
   }
-  return true;
 }
-function copyData(value: unknown): unknown {
+function copyData(value: unknown, seen = new Map<object, unknown>()): unknown {
   if (!isContainer(value)) return value;
-  if (Array.isArray(value)) return value.map(copyData);
-  const result: Record<string, unknown> = {};
-  for (const key of Object.keys(value)) result[key] = copyData(value[key]);
+  if (seen.has(value)) return seen.get(value);
+  if (Array.isArray(value)) {
+    const result: unknown[] = new Array(value.length);
+    seen.set(value, result);
+    for (let i = 0; i < value.length; i++) result[i] = copyData(value[i], seen);
+    return result;
+  }
+  const result: Record<string, unknown> = Object.create(null);
+  seen.set(value, result);
+  for (const key of Object.keys(value)) result[key] = copyData(value[key], seen);
   return result;
 }
 
@@ -187,6 +201,7 @@ function mount(
     dispose() {
       if (disposed) return;
       disposed = true;
+      scope.disposed = true;
       try { disposeRoot(); }
       finally {
         // Newest first: removing the last-added member keeps the host's shape fast.
@@ -269,7 +284,8 @@ function hook(name: HookName, callback: Hook, kind?: Scope['kind']): void {
   list.push(callback);
   scope.hooks.set(name, list);
   // Hooks of the host's own owner end with the scope itself.
-  if (getOwner() !== scope.owner) onCleanup(() => {
+  const owner = getOwner();
+  if (owner && owner !== scope.owner) onCleanup(() => {
     const index = list.indexOf(callback);
     if (index !== -1) list.splice(index, 1);
   });
@@ -327,7 +343,10 @@ export function useHostContext(): HostContext {
   for (const key of safeHostMethods) {
     const member = host[key];
     if (typeof member === 'function') {
-      context[key] = member.bind(scope.host);
+      context[key] = (...args: unknown[]) => {
+        if (scope.disposed) return undefined;
+        return member.apply(scope.host, args);
+      };
     }
   }
   return (scope.safeContext = Object.freeze(context) as HostContext);
@@ -339,10 +358,15 @@ declare const Component: (options: Record<string, unknown>) => unknown;
 /** Registers a native WeChat Page host. TSX pages enter through mountPage. */
 export function definePage(setup: (query: Query) => Bindings | void, config: PageConfig = {}): void {
   if (typeof Page !== 'function') throw new Error('WeChat Page global is unavailable');
+  const pageConfig: PageConfig = {
+    listenPageScroll: config.listenPageScroll === true,
+    canShareToOthers: config.canShareToOthers === true,
+    canShareToTimeline: config.canShareToTimeline === true,
+  };
   const definition: Record<string, unknown> = {
     data: {},
     onLoad(this: MiniInstance, query: Query) {
-      mount(this, 'page', () => setup(query), undefined, config);
+      mount(this, 'page', () => setup(query), undefined, pageConfig);
       try { emit(this, 'load', query); }
       catch (error) { states.get(this)?.dispose(); throw error; }
     },
@@ -365,17 +389,17 @@ export function definePage(setup: (query: Query) => Bindings | void, config: Pag
     },
     onRouteDone(this: MiniInstance) { emit(this, 'routeDone'); },
   };
-  if (config.listenPageScroll === true) {
+  if (pageConfig.listenPageScroll) {
     definition.onPageScroll = function (this: MiniInstance, option: PageScrollOption) {
       emit(this, 'pageScroll', option);
     };
   }
-  if (config.canShareToOthers === true) {
+  if (pageConfig.canShareToOthers) {
     definition.onShareAppMessage = function (this: MiniInstance, option: ShareAppMessageOption) {
       return emitFirst(this, 'shareAppMessage', () => ({}), option);
     };
   }
-  if (config.canShareToTimeline === true) {
+  if (pageConfig.canShareToTimeline) {
     definition.onShareTimeline = function (this: MiniInstance) {
       return emitFirst(this, 'shareTimeline', () => ({}));
     };
@@ -404,9 +428,69 @@ export interface ComponentOptions<P extends Record<string, PropertyDeclaration>>
   setup: (props: ComponentProps<P>) => Bindings | void;
 }
 
+const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+/** Native options copied away from the caller's objects; unsafe keys still throw, callbacks stay references. */
+function copyNativeOption(value: unknown, label: string, seen = new Set<object>()): unknown {
+  if (Array.isArray(value)) {
+    if (seen.has(value)) throw new TypeError(`${label} cannot contain circular references`);
+    seen.add(value);
+    const result = value.map((item, index) => copyNativeOption(item, `${label}[${index}]`, seen));
+    seen.delete(value);
+    return result;
+  }
+  if (isPlainRecord(value)) {
+    if (seen.has(value)) throw new TypeError(`${label} cannot contain circular references`);
+    seen.add(value);
+    const result: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (unsafeNames.has(key)) throw new TypeError(`Unsafe component option key in ${label}: ${key}`);
+      result[key] = copyNativeOption(item, `${label}.${key}`, seen);
+    }
+    seen.delete(value);
+    return result;
+  }
+  return value;
+}
 /** Native property observers feed a signal; setup runs once per attached instance. */
 export function defineComponent<P extends Record<string, PropertyDeclaration> = {}>(options: ComponentOptions<P>): void {
   if (typeof Component !== 'function') throw new Error('WeChat Component global is unavailable');
+  let behaviors: string[] | undefined;
+  if (options.behaviors !== undefined) {
+    if (!Array.isArray(options.behaviors) || options.behaviors.some(item => typeof item !== 'string')) {
+      throw new TypeError('Component behaviors must be an array of strings');
+    }
+    behaviors = [...options.behaviors];
+  }
+  let externalClasses: string[] | undefined;
+  if (options.externalClasses !== undefined) {
+    if (!Array.isArray(options.externalClasses) || options.externalClasses.some(item => typeof item !== 'string')) {
+      throw new TypeError('Component externalClasses must be an array of strings');
+    }
+    externalClasses = [...options.externalClasses];
+  }
+  let relations: Record<string, ComponentRelation> | undefined;
+  if (options.relations !== undefined) {
+    if (!isPlainRecord(options.relations)) {
+      throw new TypeError('Component relations must be a plain object');
+    }
+    relations = {};
+    for (const [target, relation] of Object.entries(options.relations)) {
+      if (unsafeNames.has(target)) throw new TypeError(`Unsafe component relation key: ${target}`);
+      if (!isPlainRecord(relation)) throw new TypeError(`Component relations[${JSON.stringify(target)}] must be a plain object`);
+      relations[target] = copyNativeOption(relation, `relations[${JSON.stringify(target)}]`) as ComponentRelation;
+    }
+  }
+  let componentOptions: Record<string, unknown> | undefined;
+  if (options.options !== undefined) {
+    if (!isPlainRecord(options.options)) {
+      throw new TypeError('Component options must be a plain object');
+    }
+    componentOptions = copyNativeOption(options.options, 'options') as Record<string, unknown>;
+  }
   const declarations = (options.properties ?? {}) as Record<string, PropertyDeclaration>;
   const propertyNames = Object.keys(declarations);
   for (const key of propertyNames) checkKey(key);
@@ -423,10 +507,10 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
   Component({
     data: { ...options.data },
     properties: declarations,
-    options: options.options,
-    ...(options.behaviors !== undefined ? { behaviors: options.behaviors } : {}),
-    ...(options.externalClasses !== undefined ? { externalClasses: options.externalClasses } : {}),
-    ...(options.relations !== undefined ? { relations: options.relations } : {}),
+    options: componentOptions,
+    ...(behaviors !== undefined ? { behaviors } : {}),
+    ...(externalClasses !== undefined ? { externalClasses } : {}),
+    ...(relations !== undefined ? { relations } : {}),
     // Scalar properties only need their top-level path; containers keep deep wildcards.
     observers: propertyNames.length ? Object.fromEntries(propertyNames.map(key =>
       [scalarProperties.has(key) ? key : `${key}.**`, observe])) : {},

@@ -99,8 +99,18 @@ function sameTuple(a: unknown, b: unknown): boolean {
   return true;
 }
 const validatedTuples = new WeakSet<object>();
-function columnCell(value: unknown, column: number, textMask: number, prev?: unknown): unknown {
-  if ((textMask & (1 << column)) !== 0 && (typeof value === 'boolean' || value == null)) return '';
+type TextMask = number | readonly number[];
+function isTextColumn(textMask: TextMask, column: number): boolean {
+  if (typeof textMask === 'number') {
+    if (textMask === 0) return false;
+    if (column >= 31) throw new TypeError('A numeric textMask covers at most 31 columns; pass a word array');
+    return (textMask & (1 << column)) !== 0;
+  }
+  const word = textMask[column >>> 5] ?? 0;
+  return (word & (1 << (column & 31))) !== 0;
+}
+function columnCell(value: unknown, column: number, textMask: TextMask, prev?: unknown): unknown {
+  if (isTextColumn(textMask, column) && (typeof value === 'boolean' || value == null)) return '';
   if (value == null || typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) throw new TypeError('Data bindings must contain JSON values');
@@ -109,35 +119,44 @@ function columnCell(value: unknown, column: number, textMask: number, prev?: unk
   if (typeof value === 'object') return snapshot(value, undefined, prev);
   throw new TypeError('Data bindings must contain JSON values');
 }
-function acceptTuple(row: unknown): void {
+/** `previous` is the row sent last time, so unchanged object cells keep their snapshot identity. */
+function acceptTuple(row: unknown, previous?: unknown): unknown[] {
   if (!Array.isArray(row)) throw new TypeError('A tuple row needs an array');
-  if (validatedTuples.has(row)) return;
+  if (validatedTuples.has(row)) return row;
+  let copy: unknown[] | undefined;
   for (let j = 0; j < row.length; j++) {
     const item = row[j];
-    if (item == null || typeof item === 'string' || typeof item === 'boolean') continue;
+    if (item === undefined) { (copy ??= row.slice())[j] = null; continue; }
+    if (item === null || typeof item === 'string' || typeof item === 'boolean') continue;
     if (typeof item === 'number' && Number.isFinite(item)) continue;
-    if (typeof item === 'object') { snapshot(item); continue; }
+    if (typeof item === 'object') {
+      const prev = Array.isArray(previous) ? previous[j] : undefined;
+      const snapped = snapshot(item, undefined, prev);
+      if (snapped !== item || copy) (copy ??= row.slice())[j] = snapped;
+      continue;
+    }
     throw new TypeError('Data bindings must contain JSON values');
   }
-  validatedTuples.add(row);
+  const result = copy ?? row;
+  validatedTuples.add(result);
+  return result;
 }
 /** Parallel scalar columns. `dirty === null` rebuilds; a short list writes only those rows. */
 export function projectColumns(previous: readonly unknown[][], dirty: number[] | null, rows: readonly unknown[],
-  project: (row: unknown, index: number) => readonly unknown[], width = 0, textMask = 0): { columns: unknown[][]; dirty: number[] | null; edits: number[]; rows: readonly unknown[] } {
+  project: (row: unknown, index: number) => readonly unknown[], width = 0, textMask: TextMask = 0): { columns: unknown[][]; dirty: number[] | null; edits: number[]; rows: readonly unknown[] } {
   const source = Array.isArray(rows) ? rows : [];
   if (!Array.isArray(rows) || rows.length === 0) {
     return { columns: Array.from({ length: width }, () => []), dirty: null, edits: [], rows: source };
   }
-  const sampleCells = project(rows[0], 0);
-  const sample = sampleCells.map((value, column) => columnCell(value, column, textMask));
-  const span = width || sample.length;
+  let sampleCells: readonly unknown[] | undefined;
+  const span = width || (sampleCells = project(rows[0], 0)).length;
   if (Array.isArray(dirty) && previous.length === span && (previous[0]?.length ?? 0) === rows.length) {
     const columns = previous.slice() as unknown[][];
     const edits: number[] = [];
     for (let n = 0; n < dirty.length; n++) {
       const index = dirty[n]!;
       if (index < 0 || index >= rows.length) continue;
-      const cells = index === 0 ? sampleCells : project(rows[index], index);
+      const cells = index === 0 && sampleCells ? sampleCells : project(rows[index], index);
       for (let c = 0; c < span; c++) {
         const before = columns[c]![index];
         const value = columnCell(cells[c], c, textMask, before);
@@ -149,11 +168,17 @@ export function projectColumns(previous: readonly unknown[][], dirty: number[] |
     }
     return { columns, dirty, edits, rows: source };
   }
+  sampleCells ??= project(rows[0], 0);
+  const canReuse = previous.length === span && (previous[0]?.length ?? 0) === rows.length;
   const columns = Array.from({ length: span }, () => new Array(rows.length));
-  for (let c = 0; c < span; c++) columns[c]![0] = sample[c];
+  for (let c = 0; c < span; c++) {
+    columns[c]![0] = columnCell(sampleCells[c], c, textMask, canReuse ? previous[c]![0] : undefined);
+  }
   for (let i = 1; i < rows.length; i++) {
     const cells = project(rows[i], i);
-    for (let c = 0; c < span; c++) columns[c]![i] = columnCell(cells[c], c, textMask);
+    for (let c = 0; c < span; c++) {
+      columns[c]![i] = columnCell(cells[c], c, textMask, canReuse ? previous[c]![i] : undefined);
+    }
   }
   return { columns, dirty: null, edits: [], rows: source };
 }
@@ -188,8 +213,25 @@ export function listRows(source: unknown): readonly unknown[] {
   const value = typeof read === 'function' ? (read as () => unknown).call(source) : undefined;
   return Array.isArray(value) ? value : [];
 }
-/** One change cursor per call site. A plain object has no cursor and reports no indexes. */
+/** One change cursor per call site. A function source re-subscribes when the list identity switches. */
 export function listChanges(source: unknown): () => number[] | null {
+  if (typeof source === 'function') {
+    const readSource = source as () => unknown;
+    const scopeOwner = getOwner();
+    let current: unknown = Symbol();
+    let currentRead: (() => number[] | null) & { dispose?: () => void } = () => null;
+    const close = () => { currentRead.dispose?.(); currentRead = () => null; };
+    if (scopeOwner) onCleanup(close);
+    return () => {
+      const next = readSource();
+      if (next !== current) {
+        close();
+        current = next;
+        currentRead = runWithOwner(null, () => listChanges(next)) as (() => number[] | null) & { dispose?: () => void };
+      }
+      return currentRead();
+    };
+  }
   if (isListState(source)) {
     const subscribe = (source as { subscribeChanges?: () => () => number[] | null }).subscribeChanges;
     if (typeof subscribe === 'function') return subscribe.call(source);
@@ -202,11 +244,15 @@ function indexedRows(value: unknown): { rows: unknown[][]; dirty: number[] | nul
   if (!Array.isArray(record.rows) || (record.dirty !== null && !Array.isArray(record.dirty))) return;
   return { rows: record.rows as unknown[][], dirty: record.dirty as number[] | null };
 }
-function tupleColumn(value: unknown): unknown[][] {
+function tupleColumn(value: unknown, previous?: readonly unknown[][]): unknown[][] {
   if (value == null || value === false) return [];
   if (!Array.isArray(value)) throw new TypeError('A tuple list needs an array');
-  for (let i = 0; i < value.length; i++) acceptTuple(value[i]);
-  return value as unknown[][];
+  let copy: unknown[][] | undefined;
+  for (let i = 0; i < value.length; i++) {
+    const accepted = acceptTuple(value[i], previous?.[i]);
+    if (accepted !== value[i] || copy) (copy ??= (value as unknown[][]).slice())[i] = accepted;
+  }
+  return copy ?? (value as unknown[][]);
 }
 function scalarColumn(value: unknown): unknown[] {
   if (value == null || value === false) return [];
@@ -281,6 +327,13 @@ export function template(name: string, bindings: Record<string, Read>,
       const value = createMemo(read, { lazy: true });
       return [slot, () => value];
     }));
+    // Stateful list cursors must not be drained twice by the boundary memo and view binding.
+    if (Object.keys(tupleLists).length) {
+      bindings = Object.fromEntries(Object.entries(bindings).map(([slot, read]) => [
+        slot,
+        tupleLists[slot] ? createMemo(read, { lazy: true }) : read,
+      ]));
+    }
   }
   const node: Template = { [marker]: true, name, owner: getOwner(), bindings, events, children, nativeText, nativeLists, nativeAttrs, state, keyedRows, scalarLists, tupleLists, tupleEvents };
   if (!boundary) return node;
@@ -294,9 +347,12 @@ export function template(name: string, bindings: Record<string, Read>,
         if (kind !== 0) {
           const value = bindings[slot]!();
           if (typeof kind === 'number') {
-            const columns = (value as { columns?: unknown }).columns;
+            const columns = value && typeof value === 'object' ? (value as { columns?: unknown }).columns : undefined;
             if (!Array.isArray(columns)) throw new TypeError('A column list needs columns');
-          } else tupleColumn(value);
+          } else {
+            const packed = indexedRows(value);
+            tupleColumn(packed ? packed.rows : value);
+          }
         }
       }
       else if (slot in scalarLists) scalarColumn(bindings[slot]!());
@@ -768,6 +824,7 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                   if (indexes) {
                     for (let n = 0; n < indexes.length; n++) {
                       const index = indexes[n]!;
+                      if (index < 0 || index >= length) continue;
                       for (let c = 0; c < width; c++) {
                         const value = columns[c]![index];
                         if (previous![c]![index] === value || (previous![c]![index] === 0 && value === 0)) continue;
@@ -798,22 +855,27 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                     const rows = packed.rows;
                     if (packed.dirty && !packed.dirty.length) return;
                     if (previous && packed.dirty && previous.length === rows.length && packed.dirty.length < rows.length) {
-                      record[slot] = rows;
+                      const nextRows = previous.slice();
+                      let changed = false;
                       for (let n = 0; n < packed.dirty.length; n++) {
                         const index = packed.dirty[n]!;
-                        acceptTuple(rows[index]);
+                        if (index < 0 || index >= rows.length) continue;
+                        nextRows[index] = acceptTuple(rows[index], previous[index]);
                         mark(`.${slot}[${index}]`);
+                        changed = true;
                       }
-                      previous = rows;
+                      if (!changed) return;
+                      record[slot] = nextRows;
+                      previous = nextRows;
                       return;
                     }
-                    for (let i = 0; i < rows.length; i++) acceptTuple(rows[i]);
-                    previous = rows;
-                    record[slot] = rows;
+                    const nextRows = tupleColumn(rows, previous);
+                    previous = nextRows;
+                    record[slot] = nextRows;
                     mark('.' + slot);
                     return;
                   }
-                  const validated = tupleColumn(next);
+                  const validated = tupleColumn(next, previous);
                   if (previous && previous.length === validated.length) {
                     let dirty = 0;
                     for (let i = 0; i < validated.length; i++) {
@@ -1085,13 +1147,14 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
       onAttached(() => { attached = true; if (hasDirty()) connected().initialize(submit); });
     } else connected().initialize(initialize);
     const dispatch = (event: MiniEvent) => {
+        if (!active || !event || typeof event.type !== 'string' || !event.type) return;
         const type = event.type.toLowerCase();
-        const key = `sm${type[0]?.toUpperCase()}${type.slice(1)}`;
-        const id = event.currentTarget.dataset[key];
-        if (active && typeof id === 'string') return handlers.get(id)?.(event);
+        const key = `sm${type[0]!.toUpperCase()}${type.slice(1)}`;
+        const id = event.currentTarget?.dataset?.[key];
+        if (typeof id === 'string') return handlers.get(id)?.(event);
     };
     return { methods: {
       __sm_event: dispatch,
-      __sm_relay(event: MiniEvent<MiniEvent>) { return dispatch(event.detail); },
+      __sm_relay(event: MiniEvent<MiniEvent>) { return event?.detail ? dispatch(event.detail) : undefined; },
     } };
 }

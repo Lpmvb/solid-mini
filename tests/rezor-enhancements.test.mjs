@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { SourceMap } from 'node:module';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -8,12 +9,15 @@ import {
   flush, getOwner, onAddToFavorites, onAttached, onCleanup, onDetached, onError, onHide, onLoad,
   onMove, onPageScroll, onPullDownRefresh, onReachBottom, onReady, onResize, onRouteDone,
   onSaveExitState, onShareAppMessage, onShareTimeline, onShow, onTabItemTap, onUnload,
-  useGlobalContext, useHostContext, useInstance,
+  runWithOwner, useGlobalContext, useHostContext, useInstance, visibleRange,
 } from '../dist/index.js';
-import { mountComponent, mountPage, template } from '../dist/renderer.js';
+import { mountComponent, mountPage, projectColumns, template } from '../dist/renderer.js';
+import { createBridge } from '../dist/bridge.js';
 import { buildApp, buildComponent, buildPage } from '../compiler/index.mjs';
 import { loadConfig } from '../compiler/config.mjs';
+import { runtimeUsage } from '../compiler/runtime-usage.mjs';
 import { appGuest } from './helpers/app-guest.mjs';
+import { tsxGuest } from './helpers/tsx-guest.mjs';
 
 const isDev = process.execArgv.includes('--conditions=development');
 const temporary = await mkdtemp(path.join(tmpdir(), 'solid-mini-rezor-'));
@@ -292,6 +296,10 @@ test('useHostContext binds safe native methods to host and excludes setData and 
   for (const entry of calls) assert.equal(entry[1], h.instance);
 
   componentDefinition.lifetimes.detached.call(h.instance);
+  // Calling bound methods after host disposal safely no-ops without invoking the detached instance
+  assert.equal(triggerEvent('after-detach', { value: 2 }), undefined);
+  assert.equal(getPageId(), undefined);
+  assert.equal(calls.length, 13);
 
   // Missing optional methods are omitted rather than undefined placeholders
   let minimalCtx;
@@ -603,4 +611,610 @@ test('config layer rejects invalid behaviors, externalClasses, relations and Pag
     }),
     /relations must be a plain object/,
   );
+
+  // Prototype-pollution keys in relations are rejected at both config and runtime layers
+  await assert.rejects(
+    buildComponent({ entry: compEntry, outdir: path.join(dir, 'out-proto'), relations: JSON.parse('{"__proto__":{"type":"parent"}}') }),
+    /Unsafe relation key/,
+  );
+  await assert.rejects(
+    buildComponent({ entry: compEntry, outdir: path.join(dir, 'out-proto2'), relations: { '../p': JSON.parse('{"constructor":"bad"}') } }),
+    /Unsafe config key/,
+  );
+  assert.throws(() => defineComponent({ behaviors: 'bad', setup() {} }), /behaviors must be an array of strings/);
+  assert.throws(() => defineComponent({ externalClasses: [1], setup() {} }), /externalClasses must be an array of strings/);
+  assert.throws(() => defineComponent({ relations: JSON.parse('{"__proto__":{}}'), setup() {} }), /Unsafe component relation key/);
+  const srcBehaviors = ['wx://form-field'];
+  const srcRelations = { '../p': { type: 'parent' } };
+  defineComponent({ behaviors: srcBehaviors, relations: srcRelations, setup() {} });
+  srcBehaviors.push('mutated');
+  srcRelations['../p'].type = 'child';
+  assert.deepEqual(componentDefinition.behaviors, ['wx://form-field']);
+  assert.deepEqual(componentDefinition.relations, { '../p': { type: 'parent' } });
+});
+
+test('review regressions: GlobalContext first-frame sync, key defaultValue mismatch warning, and unowned hook registration', () => {
+  // P2-5: Same-page provider value is visible on synchronous first frame without flashing defaultValue
+  const FirstFrame = createGlobalContext('light');
+  mountPage(() => {
+    useGlobalContext(FirstFrame, 'dark');
+    const theme = useGlobalContext(FirstFrame);
+    return template('page', { theme }, {}, {});
+  });
+  const h = mockHost();
+  pageDefinition.onLoad.call(h.instance, {});
+  assert.equal(h.patches.length, 1);
+  assert.equal(h.patches[0].__sm.theme, 'dark');
+  flush();
+  assert.equal(h.patches.length, 1, 'No redundant second setData after settle');
+  pageDefinition.onUnload.call(h.instance);
+
+  // Unsynced provider disposed before flush reverts consumer cleanly
+  const Ephemeral = createGlobalContext('base');
+  const seen = [];
+  const stopConsumer = createRoot(dispose => {
+    const read = useGlobalContext(Ephemeral);
+    createEffect(() => read(), value => { seen.push(value); });
+    return dispose;
+  });
+  const stopProvider = createRoot(dispose => {
+    useGlobalContext(Ephemeral, 'temp');
+    return dispose;
+  });
+  assert.equal(useGlobalContext(Ephemeral)(), 'temp');
+  stopProvider();
+  flush();
+  assert.equal(useGlobalContext(Ephemeral)(), 'base');
+  assert.equal(seen.at(-1), 'base');
+  stopConsumer();
+
+  // P2-6: Key reuse with different defaultValue warns in dev mode
+  const key = 'rezor:dup-default-test';
+  const c1 = createGlobalContext('a', key);
+  const dup = captureWarnings(() => createGlobalContext('b', key));
+  assert.equal(dup.result, c1);
+  if (isDev) {
+    assert.equal(dup.warnings.length, 1);
+    assert.match(dup.warnings[0], /different defaultValue/);
+  } else {
+    assert.equal(dup.warnings.length, 0);
+  }
+
+  // P2-7: Hook registered inside runWithOwner(null, ...) during setup does not fail on onCleanup
+  let shown = 0;
+  definePage(() => {
+    runWithOwner(null, () => { onShow(() => { shown++; }); });
+  });
+  const p = mockHost();
+  pageDefinition.onLoad.call(p.instance, {});
+  pageDefinition.onShow.call(p.instance);
+  assert.equal(shown, 1);
+  pageDefinition.onUnload.call(p.instance);
+});
+
+test('review regressions: tuple snapshot isolation, VirtualFor source map lines, >31 column textMask, NaN scrollTop, empty pageId', async () => {
+  // P1-2: acceptTuple snapshots object cells and normalizes undefined -> null
+  const mutable = { a: 1, b: undefined };
+  let capturedPatch;
+  mountPage(() => template('p', { v0: () => [['k1', mutable]] }, {}, {}, {}, {}, {}, {}, {}, {}, { v0: true }));
+  const h = mockHost({
+    setData(patch, done) {
+      capturedPatch = patch;
+      done?.();
+    },
+  });
+  pageDefinition.onLoad.call(h.instance, {});
+  flush();
+  mutable.a = 999;
+  assert.deepEqual(capturedPatch.__sm.v0[0][1], { a: 1, b: null });
+  pageDefinition.onUnload.call(h.instance);
+
+  // P1-3: VirtualFor source map keeps exact original line numbers
+  const vfDir = path.join(temporary, 'vf-map');
+  await mkdir(vfDir, { recursive: true });
+  const vfEntry = path.join(vfDir, 'vf.tsx');
+  const vfSource = [
+    "import { createList, VirtualFor } from 'solid-mini';",
+    'export default function Page() {',
+    "  const rows = createList([{ id: 1, name: 'one' }], { key: 'id' });",
+    "  const markerValue = 'exact-line-check';",
+    '  return <view><text>{markerValue}</text><VirtualFor each={rows.rows()} itemHeight={40} height={200}>{row =>',
+    '    <text data-id={row.id}>{row.name}</text>}</VirtualFor></view>;',
+    '}',
+    '',
+  ].join('\n');
+  await writeFile(vfEntry, vfSource);
+  const vfBuilt = await buildPage({ entry: vfEntry, outdir: path.join(vfDir, 'out'), development: isDev });
+  const vfCode = await readFile(vfBuilt.javascript, 'utf8');
+  const vfMap = new SourceMap(JSON.parse(await readFile(vfBuilt.javascript + '.map', 'utf8')));
+  const vfLines = vfCode.split('\n');
+  const genLine = vfLines.findIndex(line => line.includes('exact-line-check'));
+  const mapped = vfMap.findEntry(genLine, vfLines[genLine].indexOf('exact-line-check'));
+  assert.equal(mapped.originalLine, 3);
+
+  // P1-4: Columnar For with 33 columns blanks text column 31 and preserves boolean attr column 32
+  const wideEntry = path.join(vfDir, 'wide.tsx');
+  const fields = Array.from({ length: 33 }, (_, i) => `f${i}`);
+  const rowObj = `{ id: 1, ${fields.map((name, i) => `${name}: ${i === 31 || i === 32 ? 'false' : i}`).join(', ')} }`;
+  const cellsJsx = fields.map((name, i) => (
+    i === 32
+      ? `<view data-last={row.${name}} />`
+      : `<text>{row.${name}}</text>`
+  )).join('');
+  await writeFile(wideEntry, `import { For } from 'solid-js';
+import { createList } from 'solid-mini';
+export default function Wide() {
+  const list = createList([${rowObj}], { key: 'id' });
+  return <view><For each={list.rows()}>{row => <view>${cellsJsx}</view>}</For></view>;
+}
+`);
+  const wideBuilt = await buildPage({ entry: wideEntry, outdir: path.join(vfDir, 'wide-out'), development: isDev });
+  const g = tsxGuest(wideBuilt);
+  g.flush();
+  // Column 0 is id (text/attr), column 31 is text (blanked to ''), column 32 is data-last attr (stays false)
+  const wideData = g.host.data.__sm;
+  const colValues = Array.from({ length: 33 }, (_, i) => wideData[`v${i}`][0]);
+  assert.equal(colValues[31], '');
+  assert.equal(colValues[32], false);
+  g.unload();
+
+  // Direct projectColumns numeric textMask cannot address column 32: it throws instead of wrapping
+  const wideRow = () => {
+    const out = new Array(33).fill(0);
+    out[0] = false;
+    out[32] = false;
+    return out;
+  };
+  assert.throws(
+    () => projectColumns([], null, [{ a: false, b: false }], wideRow, 33, 1),
+    /at most 31 columns/,
+  );
+  const proj = projectColumns([], null, [{ a: false, b: false }], wideRow, 33, [1]);
+  assert.equal(proj.columns[0][0], '');
+  assert.equal(proj.columns[32][0], false);
+
+  // P3-3: visibleRange guards NaN scrollTop
+  const range = visibleRange(100, NaN, 40, 200, 2);
+  assert.equal(range.start, 0);
+  assert.equal(range.padTop, 0);
+  assert.equal(Number.isFinite(range.padBottom), true);
+
+  // P3-2: Empty string getPageId() does not group unrelated hosts together
+  let grouped = 0;
+  const mkEmptyPageHost = () => ({
+    data: {},
+    getPageId: () => '',
+    groupSetData(cb) { grouped++; cb(); },
+    setData(_patch, done) { done?.(); },
+  });
+  const b1 = createBridge(mkEmptyPageHost(), () => {});
+  const b2 = createBridge(mkEmptyPageHost(), () => {});
+  const ch = { prepare: () => ({ patch: { a: 1 }, acknowledge() {}, failed() {} }) };
+  b1.submit(ch);
+  b2.submit(ch);
+  flush();
+  assert.equal(grouped, 0);
+  b1.stop();
+  b2.stop();
+});
+
+test('tuple object cells keep their snapshot so a full recompute sends no duplicate patch', () => {
+  const nested = { a: 1 };
+  const [tick, setTick] = createSignal(0);
+  mountPage(() => template('p', {
+    v0: () => [['k1', nested, tick() * 0]],
+    label: () => `t${tick()}`,
+  }, {}, {}, {}, {}, {}, {}, {}, {}, { v0: true }));
+  const h = mockHost();
+  pageDefinition.onLoad.call(h.instance, {});
+  flush();
+  const first = h.patches.length;
+  setTick(1);
+  flush();
+  assert.equal(h.patches.length, first + 1);
+  const patch = h.patches.at(-1);
+  assert.deepEqual(patch, { '__sm.label': 't1' });
+  // A changed nested object is not served from the old snapshot.
+  nested.a = 2;
+  setTick(2);
+  flush();
+  const changed = h.patches.at(-1);
+  assert.equal(Object.keys(changed).some(key => key.startsWith('__sm.v0')), true);
+  assert.equal(JSON.stringify(changed).includes('"a":2'), true);
+  pageDefinition.onUnload.call(h.instance);
+});
+
+test('unsafe config keys are rejected outside relations, and relations copy deeply with the same key guard', async () => {
+  const dir = await mkdtemp(path.join(temporary, 'config-safe-'));
+  const entryFile = path.join(dir, 'page.tsx');
+  await writeFile(entryFile, 'export default () => <view/>;');
+  const configFile = path.join(dir, 'config.mjs');
+  await writeFile(configFile, `export default {
+  pages: { 'pages/home/index': { entry: ${JSON.stringify(entryFile)}, config: JSON.parse('{"__proto__":{"tabBar":1}}') } },
+};
+`);
+  await assert.rejects(loadConfig(configFile), /Unsafe config key/);
+  const plainFile = path.join(dir, 'plain.mjs');
+  await writeFile(plainFile, `export default {
+  pages: { 'pages/home/index': { entry: ${JSON.stringify(entryFile)} } },
+  extra: JSON.parse('{"__proto__":{"polluted":1}}'),
+};
+`);
+  await assert.rejects(loadConfig(plainFile), /Unsafe config key/);
+  await assert.rejects(
+    buildApp({
+      root: dir,
+      outdir: path.join(dir, 'out'),
+      pages: { 'pages/home/index': { entry: entryFile } },
+      app: { usingComponents: JSON.parse('{"__proto__":"/x"}') },
+    }),
+    /Unsafe config key/,
+  );
+  await assert.rejects(
+    buildPage({ entry: entryFile, outdir: path.join(dir, 'out-page'), config: JSON.parse('{"__proto__":{"tabBar":1}}') }),
+    /Unsafe config key/,
+  );
+  await assert.rejects(
+    buildComponent({ entry: entryFile, outdir: path.join(dir, 'out-comp'), properties: JSON.parse('{"__proto__":{"type":"Object"}}') }),
+    /Unsafe config key/,
+  );
+  await assert.rejects(
+    buildComponent({ entry: entryFile, outdir: path.join(dir, 'out-comp2'), options: JSON.parse('{"__proto__":{"multipleSlots":true}}') }),
+    /Unsafe config key/,
+  );
+
+  // Runtime relation options copy nested objects and reject nested unsafe keys
+  const body = { type: 'parent', nested: { keep: 1 }, linked() {} };
+  const source = { '../p': body };
+  defineComponent({ relations: source, setup() {} });
+  body.nested.keep = 2;
+  assert.deepEqual(componentDefinition.relations, { '../p': { type: 'parent', nested: { keep: 1 }, linked: body.linked } });
+  assert.equal(typeof componentDefinition.relations['../p'].linked, 'function');
+  assert.throws(
+    () => defineComponent({ relations: { '../p': { type: 'parent', nested: JSON.parse('{"constructor":1}') } }, setup() {} }),
+    /Unsafe component option key/,
+  );
+});
+
+test('second review regressions: unsynced defaultValue revert, packed.dirty snapshot preservation, wide default textMask, defineComponent options guard', () => {
+  // P1: Unsynced provider reverts back to defaultValue before first flush still notifies consumer
+  const RevertCtx = createGlobalContext('light');
+  const [theme, setTheme] = createSignal('dark');
+  mountPage(() => {
+    useGlobalContext(RevertCtx, theme);
+    const current = useGlobalContext(RevertCtx);
+    return template('page', { theme: current }, {}, {});
+  });
+  const gh = mockHost();
+  pageDefinition.onLoad.call(gh.instance, {});
+  assert.equal(gh.patches.length, 1);
+  assert.equal(gh.patches[0].__sm.theme, 'dark');
+  setTheme('light');
+  flush();
+  assert.equal(gh.patches.length, 2);
+  assert.equal(gh.patches[1]['__sm.theme'], 'light');
+  pageDefinition.onUnload.call(gh.instance);
+
+  // P1: packed.dirty incremental tuple update preserves clean row snapshots and ignores out-of-range dirty indices
+  const raw0 = { a: 1, b: undefined };
+  const [packed, setPacked] = createSignal({
+    rows: [['k0', raw0], ['k1', { a: 1 }]],
+    dirty: null,
+  });
+  mountPage(() => template('p', { v0: packed }, {}, {}, {}, {}, {}, {}, {}, {}, { v0: true }));
+  const th = mockHost();
+  pageDefinition.onLoad.call(th.instance, {});
+  flush();
+  assert.deepEqual(th.patches[0].__sm.v0[0][1], { a: 1, b: null });
+  raw0.a = 999;
+  setPacked({ rows: [['k0', raw0], ['k1', { a: 2 }]], dirty: [1] });
+  flush();
+  assert.deepEqual(th.patches.at(-1), { '__sm.v0[1]': ['k1', { a: 2 }] });
+  const beforeNoop = th.patches.length;
+  // Clean index 0 must still match its initial { a: 1, b: null } snapshot, not mutated raw0
+  setPacked([['k0', { a: 1, b: undefined }], ['k1', { a: 2 }]]);
+  flush();
+  assert.equal(th.patches.length, beforeNoop);
+  // Out-of-range dirty indices are safely ignored
+  setPacked({ rows: [['k0', { a: 1, b: undefined }], ['k1', { a: 2 }]], dirty: [99] });
+  flush();
+  assert.equal(th.patches.length, beforeNoop);
+  pageDefinition.onUnload.call(th.instance);
+
+  // P2: projectColumns with default/zero numeric textMask supports >31 columns without throwing
+  const wideRow = () => {
+    const out = new Array(33).fill(0);
+    out[0] = false;
+    out[32] = false;
+    return out;
+  };
+  const projDefault = projectColumns([], null, [{ a: false }], wideRow, 33);
+  assert.equal(projDefault.columns[0][0], false);
+  assert.equal(projDefault.columns[32][0], false);
+  const projZero = projectColumns([], null, [{ a: false }], wideRow, 33, 0);
+  assert.equal(projZero.columns[0][0], false);
+  assert.equal(projZero.columns[32][0], false);
+
+  // P3: defineComponent validates and deep-copies options.options against unsafe keys and caller mutation
+  assert.throws(() => defineComponent({ options: null, setup() {} }), /Component options must be a plain object/);
+  assert.throws(() => defineComponent({ options: [], setup() {} }), /Component options must be a plain object/);
+  assert.throws(
+    () => defineComponent({ options: JSON.parse('{"__proto__":{"multipleSlots":true}}'), setup() {} }),
+    /Unsafe component option key/,
+  );
+  assert.throws(
+    () => defineComponent({ options: { nested: JSON.parse('{"constructor":1}') }, setup() {} }),
+    /Unsafe component option key/,
+  );
+  const rawOptions = { multipleSlots: true, nested: { mode: 'isolated' } };
+  defineComponent({ options: rawOptions, setup() {} });
+  rawOptions.multipleSlots = false;
+  rawOptions.nested.mode = 'mutated';
+  assert.deepEqual(componentDefinition.options, { multipleSlots: true, nested: { mode: 'isolated' } });
+});
+
+test('third review regressions: boundary columnar For, dynamic listSource, projectColumns reuse/laziness, compiler leaks, runtime/usage guards', async () => {
+  const dir = await mkdtemp(path.join(temporary, 'review3-'));
+  const fire = (guest, type, id) => {
+    const key = `sm${type[0].toUpperCase()}${type.slice(1)}`;
+    guest.host.__sm_event({ type, detail: {}, currentTarget: { dataset: { [key]: id } } });
+  };
+
+  // P1-2: Columnar <For each={list.rows()}> inside <Errored> delivers subsequent list.update() patches
+  const errForEntry = path.join(dir, 'err-for.tsx');
+  await writeFile(errForEntry, `import { For } from 'solid-js';
+import { createList, Errored } from 'solid-mini';
+export default function Page() {
+  const list = createList([{ id: 1, label: 'A' }, { id: 2, label: 'B' }], { key: 'id' });
+  return (
+    <Errored fallback={() => <text>err</text>}>
+      <view>
+        <For each={list.rows()}>{row => <view><text>{row.id}</text><text>{row.label}</text></view>}</For>
+        <button onTap={() => list.update(1, { label: 'A2' })}>go</button>
+      </view>
+    </Errored>
+  );
+}
+`);
+  const errForBuilt = await buildPage({ entry: errForEntry, outdir: path.join(dir, 'out-err-for'), development: isDev });
+  const errGuest = tsxGuest(errForBuilt);
+  errGuest.flush();
+  assert.deepEqual(errGuest.host.data.__sm.v1, ['A', 'B']);
+  fire(errGuest, 'tap', errGuest.host.data.__sm.e0);
+  errGuest.flush();
+  assert.deepEqual(errGuest.host.data.__sm.v1, ['A2', 'B']);
+  errGuest.unload();
+
+  // P1-2b: Packed { rows, dirty } tuple list works inside <Errored> boundary without throwing
+  const packedErrEntry = path.join(dir, 'packed-err.tsx');
+  await writeFile(packedErrEntry, `import { createSignal, Errored } from 'solid-mini';
+import { template } from 'solid-mini/renderer';
+export default function Page() {
+  const [packedVal, setPackedVal] = createSignal<any>({ rows: [['k0', 'one']], dirty: null });
+  return (
+    <Errored fallback={() => <text>err</text>}>
+      <view>
+        {template('sm_packed', { v0: packedVal }, {}, {}, {}, {}, {}, {}, {}, {}, { v0: true })}
+        <button onTap={() => setPackedVal({ rows: [['k0', 'two']], dirty: [0] })}>go</button>
+      </view>
+    </Errored>
+  );
+}
+`);
+  const packedErrBuilt = await buildPage({ entry: packedErrEntry, outdir: path.join(dir, 'out-packed-err'), development: isDev });
+  const peGuest = tsxGuest(packedErrBuilt);
+  peGuest.flush();
+  assert.deepEqual(peGuest.host.data.__sm.c0.v0, [['k0', 'one']]);
+  fire(peGuest, 'tap', peGuest.host.data.__sm.e0);
+  peGuest.flush();
+  assert.deepEqual(peGuest.host.data.__sm.c0.v0, [['k0', 'two']]);
+  peGuest.unload();
+
+  // P1-3: Dynamic listSource switching works in both columnar <For> and <VirtualFor>
+  const dynForEntry = path.join(dir, 'dyn-for.tsx');
+  await writeFile(dynForEntry, `import { For } from 'solid-js';
+import { createList, createSignal } from 'solid-mini';
+export default function Page() {
+  const a = createList([{ id: 1, label: 'A1' }], { key: 'id' });
+  const b = createList([{ id: 2, label: 'B1' }], { key: 'id' });
+  const [cur, setCur] = createSignal(a);
+  return (
+    <view>
+      <For each={cur().rows()}>{row => <view><text>{row.id}</text><text>{row.label}</text></view>}</For>
+      <button onTap={() => setCur(b)}>switch</button>
+      <button onLongPress={() => b.update(2, { label: 'B2' })}>editB</button>
+    </view>
+  );
+}
+`);
+  const dynForBuilt = await buildPage({ entry: dynForEntry, outdir: path.join(dir, 'out-dyn-for'), development: isDev });
+  const dfGuest = tsxGuest(dynForBuilt);
+  dfGuest.flush();
+  assert.deepEqual(dfGuest.host.data.__sm.v1, ['A1']);
+  fire(dfGuest, 'tap', dfGuest.host.data.__sm.e0);
+  dfGuest.flush();
+  assert.deepEqual(dfGuest.host.data.__sm.v1, ['B1']);
+  fire(dfGuest, 'longpress', dfGuest.host.data.__sm.e1);
+  dfGuest.flush();
+  assert.deepEqual(dfGuest.host.data.__sm.v1, ['B2']);
+  dfGuest.unload();
+
+  const dynVForEntry = path.join(dir, 'dyn-vfor.tsx');
+  await writeFile(dynVForEntry, `import { createList, createSignal, VirtualFor } from 'solid-mini';
+export default function Page() {
+  const a = createList([{ id: 1, label: 'A1' }], { key: 'id' });
+  const b = createList([{ id: 2, label: 'B1' }], { key: 'id' });
+  const [cur, setCur] = createSignal(a);
+  return (
+    <view>
+      <VirtualFor each={cur().rows()} itemHeight={40} height={200}>{row => <view><text>{row.id}</text><text>{row.label}</text></view>}</VirtualFor>
+      <button onTap={() => setCur(b)}>switch</button>
+      <button onLongPress={() => b.update(2, { label: 'B2' })}>editB</button>
+    </view>
+  );
+}
+`);
+  const dynVForBuilt = await buildPage({ entry: dynVForEntry, outdir: path.join(dir, 'out-dyn-vfor'), development: isDev });
+  const dvGuest = tsxGuest(dynVForBuilt);
+  dvGuest.flush();
+  assert.deepEqual(dvGuest.host.data.__sm.v0, [[1, 1, 'A1']]);
+  fire(dvGuest, 'tap', dvGuest.host.data.__sm.e1);
+  dvGuest.flush();
+  assert.deepEqual(dvGuest.host.data.__sm.v0, [[2, 2, 'B1']]);
+  fire(dvGuest, 'longpress', dvGuest.host.data.__sm.e2);
+  dvGuest.flush();
+  assert.deepEqual(dvGuest.host.data.__sm.v0, [[2, 2, 'B2']]);
+  dvGuest.unload();
+
+  // P2-4: projectColumns reuses unchanged object snapshots on full rebuild and skips row 0 on incremental edits
+  let row0Calls = 0;
+  const rowsInput = [{ id: 1, meta: { x: 1 }, label: 'A' }, { id: 2, meta: { x: 2 }, label: 'B' }];
+  const firstProj = projectColumns([], null, rowsInput, (r, i) => {
+    if (i === 0) row0Calls++;
+    return [r.id, r.meta, r.label];
+  }, 3, 0);
+  assert.equal(row0Calls, 1);
+  // Incremental edit on row 1 (or empty dirty) must not re-project row 0
+  projectColumns(firstProj.columns, [1], rowsInput, (r, i) => {
+    if (i === 0) row0Calls++;
+    return [r.id, r.meta, r.label];
+  }, 3, 0);
+  assert.equal(row0Calls, 1);
+  // Full rebuild with same length reuses unchanged object cell snapshot identity
+  const fullRebuild = projectColumns(firstProj.columns, null, [{ id: 1, meta: { x: 1 }, label: 'A2' }, rowsInput[1]], r => [r.id, r.meta, r.label], 3, 0);
+  assert.equal(fullRebuild.columns[1][0], firstProj.columns[1][0]);
+  assert.equal(fullRebuild.columns[1][1], firstProj.columns[1][1]);
+
+  // End-to-end: columnar For with external signal does not resend unchanged object attribute cells
+  const extObjEntry = path.join(dir, 'ext-obj.tsx');
+  await writeFile(extObjEntry, `import { For } from 'solid-js';
+import { createList, createSignal } from 'solid-mini';
+export default function Page() {
+  const list = createList([
+    { id: 1, meta: { x: 1 }, label: 'A' },
+    { id: 2, meta: { x: 2 }, label: 'B' },
+  ], { key: 'id' });
+  const [prefix, setPrefix] = createSignal('p0');
+  return (
+    <view>
+      <For each={list.rows()}>{row => <view data-meta={row.meta}><text>{row.id}</text><text>{prefix() + ':' + row.label}</text></view>}</For>
+      <button onTap={() => setPrefix('p1')}>bump</button>
+    </view>
+  );
+}
+`);
+  const extBuilt = await buildPage({ entry: extObjEntry, outdir: path.join(dir, 'out-ext'), development: isDev });
+  const extGuest = tsxGuest(extBuilt);
+  extGuest.flush();
+  const patchStart = extGuest.patches.length;
+  fire(extGuest, 'tap', extGuest.host.data.__sm.e0);
+  extGuest.flush();
+  assert.deepEqual(extGuest.patches.slice(patchStart), [{ '__sm.v2[0]': 'p1:A', '__sm.v2[1]': 'p1:B' }]);
+  extGuest.unload();
+
+  // P2-5: wxmlExpression failure does not leak unused __sm_s0 native state
+  const leakEntry = path.join(dir, 'leak-state.tsx');
+  await writeFile(leakEntry, `import { createSignal } from 'solid-mini';
+const fmt = (n: number) => String(n);
+export default function Comp() {
+  const [count, setCount] = createSignal(0);
+  return <view data-x={count() + fmt(1)} onTap={() => setCount(c => c + 1)} />;
+}
+`);
+  const leakBuilt = await buildPage({ entry: leakEntry, outdir: path.join(dir, 'out-leak'), kind: 'component', development: isDev });
+  assert.equal((await readFile(leakBuilt.javascript, 'utf8')).includes('__sm_s0'), false);
+  assert.equal((await readFile(leakBuilt.wxml, 'utf8')).includes('__sm_s0'), false);
+
+  // P2-7: tupleFor fallback does not leave orphaned JSX templates from event handlers
+  const fallbackEntry = path.join(dir, 'tuple-fallback.tsx');
+  await writeFile(fallbackEntry, `import { For, Show } from 'solid-js';
+import { createSignal } from 'solid-mini';
+export default function Page() {
+  const [modal, setModal] = createSignal<any>(null);
+  const rows = [{ id: 1, label: 'A', active: true }];
+  return (
+    <view>
+      <For each={rows}>{row => (
+        <view onTap={() => setModal(<view><text>popup</text></view>)}>
+          <Show when={row.active}><text>{row.label}</text></Show>
+        </view>
+      )}</For>
+      {modal()}
+    </view>
+  );
+}
+`);
+  const fbBuilt = await buildPage({ entry: fallbackEntry, outdir: path.join(dir, 'out-fb'), development: isDev });
+  const fbWxml = await readFile(fbBuilt.wxml, 'utf8');
+  const popupMatches = fbWxml.match(/popup/g) ?? [];
+  assert.equal(popupMatches.length, 1, 'JSX inside failed tupleFor event handler must only be emitted once');
+
+  // P3-8: Cyclic native component properties do not overflow copyData/sameData, and definePage snapshots PageConfig
+  const cyclic = { name: 'a' };
+  cyclic.self = cyclic;
+  let propRead = 0;
+  defineComponent({
+    properties: { payload: Object },
+    setup(props) {
+      createEffect(() => props.payload, () => { propRead++; });
+    },
+  });
+  const ch = mockHost({ properties: { payload: cyclic } });
+  componentDefinition.lifetimes.attached.call(ch.instance);
+  flush();
+  assert.equal(propRead, 1);
+  componentDefinition.observers['payload.**'].call(ch.instance);
+  flush();
+  assert.equal(propRead, 2);
+  componentDefinition.lifetimes.detached.call(ch.instance);
+
+  const mutablePageCfg = { listenPageScroll: false };
+  definePage(() => { onPageScroll(() => {}); }, mutablePageCfg);
+  mutablePageCfg.listenPageScroll = true;
+  assert.equal('onPageScroll' in pageDefinition, false);
+  const ph = mockHost();
+  const cfgWarn = captureWarnings(() => pageDefinition.onLoad.call(ph.instance, {}));
+  if (isDev) assert.equal(cfgWarn.warnings.length, 1);
+  pageDefinition.onUnload.call(ph.instance);
+
+  // P3-9: dispatch and __sm_relay safely ignore malformed events
+  mountPage(() => template('p', {}, {}, {}));
+  const dh = mockHost();
+  pageDefinition.onLoad.call(dh.instance, {});
+  assert.doesNotThrow(() => dh.instance.__sm_event(null));
+  assert.doesNotThrow(() => dh.instance.__sm_event({ type: '', detail: {}, currentTarget: null }));
+  assert.doesNotThrow(() => dh.instance.__sm_relay({ type: 'smrelay', detail: null, currentTarget: { dataset: {} } }));
+  pageDefinition.onUnload.call(dh.instance);
+
+  // P3-10: runtimeUsage escapes helper(require(...)) and keeps tree-shaking when minified alias matches object key
+  const usageDir = path.join(dir, 'usage');
+  await mkdir(usageDir, { recursive: true });
+  const fakeRuntime = path.join(usageDir, 'vendor.js');
+  await writeFile(fakeRuntime, '');
+  const escapedFile = path.join(usageDir, 'escaped.js');
+  await writeFile(escapedFile, "const x = helper(other, require('./vendor.js')); console.log(x.createSignal);\n");
+  assert.equal(await runtimeUsage(escapedFile, fakeRuntime), undefined);
+  const keyCollisionFile = path.join(usageDir, 'collision.js');
+  await writeFile(keyCollisionFile, "var e = __toESM(require('./vendor.js')); var obj = { e: 1 }; e.createSignal(obj.e);\n");
+  assert.deepEqual(await runtimeUsage(keyCollisionFile, fakeRuntime), ['createSignal', 'flush']);
+
+  // P3-11: optionsSource and config-worker reject circular references and non-finite numbers
+  const simpleEntry = path.join(dir, 'simple.tsx');
+  await writeFile(simpleEntry, 'export default () => <view/>;');
+  const cycOpt = {};
+  cycOpt.self = cycOpt;
+  await assert.rejects(
+    buildComponent({ entry: simpleEntry, outdir: path.join(dir, 'out-cyc'), options: cycOpt }),
+    /circular references/,
+  );
+  await assert.rejects(
+    buildComponent({ entry: simpleEntry, outdir: path.join(dir, 'out-nan'), options: { count: Number.NaN } }),
+    /finite JSON numbers/,
+  );
+  const cycConfigFile = path.join(dir, 'cyc-config.mjs');
+  await writeFile(cycConfigFile, 'const c = { pages: {} }; c.self = c; export default c;\n');
+  await assert.rejects(loadConfig(cycConfigFile), /circular references/);
+  const nanConfigFile = path.join(dir, 'nan-config.mjs');
+  await writeFile(nanConfigFile, 'export default { pages: {}, extra: Number.NaN };\n');
+  await assert.rejects(loadConfig(nanConfigFile), /finite JSON numbers/);
 });

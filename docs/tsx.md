@@ -80,7 +80,7 @@ await buildPage({
 
 产物为 `index.js`、`index.js.map`、`index.wxml`、`index.json`、`vendor/solid-mini.js`，以及 `index.recursive/index.js`、`index.recursive/index.json`、`index.recursive/index.wxml`。递归helper目录必须随入口一起部署；当前逐入口复制模板定义，helper JS尚未随minify压缩。导入的 TSX 模块共同生成 WXML；一页内 `solid-js`、`solid-mini` 与 renderer 引用同一 vendor。构建显式选择上游 browser/client 条件，避免 Node 默认的 server 入口；这里的 browser 条件不引入 DOM。vendor 的 signals 与 bridge 去重，并在宿主没有 `queueMicrotask` 或 `performance` 时提供回退。development/observe 构建会调用 `performance.now`。
 
-这是单页入口，多页应使用 `buildApp`，不能分别调用 `buildPage` 后声称 runtime 已去重。`esbuild` 与 `typescript-compiler` 是包的 dependencies，编译器从 `src` 打包运行时；包仍为 private，尚未发布。分包与 HMR 不做，当前也没有业务公共 chunk。`index.js.map` 已合成转换链并保留原始 TSX sourcesContent，生成表达式与业务方法均有原行号回归；编译错误通过 esbuild location 指向原 TSX 行/列。
+这是单页入口，多页应使用 `buildApp`，不能分别调用 `buildPage` 后声称 runtime 已去重。`esbuild` 与 `typescript-compiler` 是包的 dependencies，编译器从 `src` 打包运行时；包仍为 private，尚未发布。`buildApp` 已支持 `app.subPackages` 分包；HMR 不做，当前也没有业务公共 chunk。`index.js.map` 已合成转换链并保留原始 TSX sourcesContent，生成表达式与业务方法均有原行号回归；编译错误通过 esbuild location 指向原 TSX 行/列。
 
 ## 递归组件的原生边界
 
@@ -108,7 +108,7 @@ await buildPage({
 
 属性使用微信小写/连字符形式，`class` 和 `style` 当前只提供字符串类型。JSX 类型只覆盖上述标签的基础属性，并非完整微信 typings。事件回调在事件触发时读取当前值，支持替换/移除回调；挂载期间 ID 稳定。原生 spread 支持有限、可推导的属性集合，运行时额外键会报错。`__sm_` 标识符与 `data-sm-*` dataset 为内部保留。
 
-完整版本范围与示例见 [Solid 2 支持说明](solid2-compatibility.md)。SSR/hydration、DOM ref、Web renderer，以及原生 wx:/bind/catch/capture 指令不在支持范围。不要导入 `@solidjs/web` 的 DOM 能力，也不要自行再打包一份响应式引擎。常见 XML 实体及数字字符实体可用；其他命名实体请写成 JavaScript 字符串表达式，编译器会明确拒绝。实验列投影和窗口化不接入 TSX，不能继承其性能数字。
+完整版本范围与示例见 [Solid 2 支持说明](solid2-compatibility.md)。SSR/hydration、DOM ref、Web renderer，以及原生 wx:/bind/catch/capture 指令不在支持范围。不要导入 `@solidjs/web` 的 DOM 能力，也不要自行再打包一份响应式引擎。常见 XML 实体及数字字符实体可用；其他命名实体请写成 JavaScript 字符串表达式，编译器会明确拒绝。列投影与 `<VirtualFor>` 窗口化已接入 TSX；早期实验页的性能数字不能直接套用到 TSX 产物。
 
 ## 验证证据与下一步
 
@@ -190,7 +190,7 @@ await buildApp({
 
 buildApp 支持 appEntry、应用/入口 style 和 JSON config；只有一份 vendor，普通业务模块仍按入口打包。编译完所有入口后，按最终 CJS 中实际保留的 runtime 引用构建导出集合，包含 App 入口；按符号解析，避免同名局部变量污染。namespace 逃逸或动态索引无法静态确定时保留全量导出，flush 始终保留给宿主集成。直接 buildRuntime 默认全量；两个独立应用构建必须字节一致。路由、引用与输出范围被检查，真实路径统一后才判断注册。编译在临时目录完成，失败保留旧产物；所有权清单拒绝覆盖手改文件，仅删除自身旧产物，不承诺磁盘复制失败的多文件事务。
 
-CLI 为 `node compiler/cli.mjs build|watch <config.mjs>`。也可调用 `watchApp(configOrResolver, { onBuild, onError, interval })`，返回句柄的 `close()` 等待当前构建结束。root 内按内容监听 TS/TSX、JS/MJS/CJS、JSON、WXSS，包括新增导入、rename-save 和配置 helper；配置每次在新 Worker 中加载，支持普通值及 properties 的 String/Number/Boolean/Array/Object 构造器。错误后继续监听并保留旧产物。改变 root/outdir 需重启；root 外依赖、node_modules、npm/plugin 原生组件路径、分包、HMR 和任意配置函数不支持。watch 不自动运行类型检查或控制微信工具，类型检查另用 tsc。
+CLI 为 `node compiler/cli.mjs build|watch <config.mjs>`。也可调用 `watchApp(configOrResolver, { onBuild, onError, interval })`，返回句柄的 `close()` 等待当前构建结束。root 内按文件指纹（路径、mtime、大小）监听 TS/TSX、JS/MJS/CJS、JSON、WXSS，包括新增导入、rename-save 和配置 helper；配置每次在新 Worker 中加载，支持普通值及 properties 的 String/Number/Boolean/Array/Object 构造器。错误后继续监听并保留旧产物。改变 root/outdir 需重启；root 外依赖、node_modules、npm/plugin 原生组件路径、HMR 和任意配置函数不支持（多页构建支持 `app.subPackages` 分包）。watch 不自动运行类型检查或控制微信工具，类型检查另用 tsc。
 
 原始 TSX map 保留 sourcesContent，测试同时核对 JSX 表达式与普通方法的原文件行号。编译诊断返回原文件/行/列和源码行；不把 TypeScript 语义检查混同于转译。
 

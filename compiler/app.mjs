@@ -4,7 +4,7 @@ import { watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { buildPage, buildRuntime, runtimeConditions, runtimeModules } from './index.mjs';
-import { validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
+import { assertSafeConfigKeys, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
 const manifestName = '.solid-mini-build.json';
@@ -27,6 +27,7 @@ async function files(directory) {
 }
 
 function validate(config) {
+  assertSafeConfigKeys(config, 'config');
   const { pages = {}, components = {}, app = {} } = config;
   if (!Object.keys(pages).length) throw new Error('Declare at least one page');
   const routes = [...Object.keys(pages), ...Object.keys(components)];
@@ -179,7 +180,7 @@ export async function buildApp(config) {
   } finally { await rm(stage, { recursive: true, force: true }); }
 }
 
-/** Poll content hashes so rename/save and newly imported source files are observed. */
+/** Poll file metadata fingerprints (path, mtime, size) so rename/save and newly imported source files are observed. */
 export async function watchApp(configuration, { interval = 250, onBuild = () => {}, onError = console.error } = {}) {
   if (!Number.isFinite(interval) || interval < 25) throw new Error('Watch interval must be at least 25ms');
   const resolve = typeof configuration === 'function' ? configuration : () => configuration;

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractPageSwitches, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
+import { assertSafeConfigKeys, extractPageSwitches, validateComponentNativeOptions, validatePageSwitches } from './config.mjs';
 import { runtimeUsage } from './runtime-usage.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -258,42 +258,51 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     ? `'${text}'` : undefined;
   /** JavaScript whose WXML reading is identical: literals, operators, native property paths and root state. */
   function wxmlExpression(node, root) {
-    const part = value => wxmlExpression(value, root);
-    if (ts.isParenthesizedExpression(node)) { const inner = part(node.expression); return inner && `(${inner})`; }
-    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return wxmlText(node.text);
-    if (ts.isNumericLiteral(node)) return /^\d+(\.\d+)?$/.test(node.text) ? node.text : undefined;
-    if (node.kind === ts.SyntaxKind.TrueKeyword) return 'true';
-    if (node.kind === ts.SyntaxKind.FalseKeyword) return 'false';
-    if (node.kind === ts.SyntaxKind.NullKeyword) return 'null';
-    if (ts.isTemplateExpression(node)) {
-      const parts = [wxmlText(node.head.text)];
-      for (const span of node.templateSpans) parts.push(part(span.expression), wxmlText(span.literal.text));
-      // A leading string keeps every + a concatenation, as in the template literal.
-      return parts.every(Boolean) ? `(${parts.map((value, index) => index % 2 ? `(${value})` : value)
-        .filter((value, index) => !index || value !== "''").join(' + ')})` : undefined;
+    const pending = root ? new Map() : undefined;
+    const visitExpr = current => {
+      if (ts.isParenthesizedExpression(current)) { const inner = visitExpr(current.expression); return inner && `(${inner})`; }
+      if (ts.isStringLiteral(current) || ts.isNoSubstitutionTemplateLiteral(current)) return wxmlText(current.text);
+      if (ts.isNumericLiteral(current)) return /^\d+(\.\d+)?$/.test(current.text) ? current.text : undefined;
+      if (current.kind === ts.SyntaxKind.TrueKeyword) return 'true';
+      if (current.kind === ts.SyntaxKind.FalseKeyword) return 'false';
+      if (current.kind === ts.SyntaxKind.NullKeyword) return 'null';
+      if (ts.isTemplateExpression(current)) {
+        const parts = [wxmlText(current.head.text)];
+        for (const span of current.templateSpans) parts.push(visitExpr(span.expression), wxmlText(span.literal.text));
+        // A leading string keeps every + a concatenation, as in the template literal.
+        return parts.every(Boolean) ? `(${parts.map((value, index) => index % 2 ? `(${value})` : value)
+          .filter((value, index) => !index || value !== "''").join(' + ')})` : undefined;
+      }
+      if (ts.isConditionalExpression(current)) {
+        const parts = [visitExpr(current.condition), visitExpr(current.whenTrue), visitExpr(current.whenFalse)];
+        return parts.every(Boolean) ? `((${parts[0]}) ? (${parts[1]}) : (${parts[2]}))` : undefined;
+      }
+      if (ts.isPrefixUnaryExpression(current) && current.operator === ts.SyntaxKind.ExclamationToken) {
+        const operand = visitExpr(current.operand); return operand && `!(${operand})`;
+      }
+      if (ts.isBinaryExpression(current)) {
+        const operator = { [ts.SyntaxKind.EqualsEqualsEqualsToken]: '===', [ts.SyntaxKind.ExclamationEqualsEqualsToken]: '!==',
+          [ts.SyntaxKind.AmpersandAmpersandToken]: '&&', [ts.SyntaxKind.BarBarToken]: '||', [ts.SyntaxKind.PlusToken]: '+',
+          [ts.SyntaxKind.MinusToken]: '-', [ts.SyntaxKind.AsteriskToken]: '*' }[current.operatorToken.kind];
+        const left = operator && visitExpr(current.left), right = left && visitExpr(current.right);
+        return right ? `((${left}) ${operator} (${right}))` : undefined;
+      }
+      if (pending && ts.isCallExpression(current) && !current.arguments.length && !current.questionDotToken
+        && ts.isIdentifier(current.expression) && stateSignals.has(current.expression.text)) {
+        const names = [...stateSignals.keys()], key = `__sm_s${names.indexOf(current.expression.text)}`;
+        pending.set(key, current.expression.text);
+        return `__sm_p_${key}`;
+      }
+      return nativeTextPath(current);
+    };
+    const result = visitExpr(node);
+    if (result && pending) {
+      for (const [key, name] of pending) {
+        nativeState[key] = stateSignals.get(name);
+        root.set(key, name);
+      }
     }
-    if (ts.isConditionalExpression(node)) {
-      const parts = [part(node.condition), part(node.whenTrue), part(node.whenFalse)];
-      return parts.every(Boolean) ? `((${parts[0]}) ? (${parts[1]}) : (${parts[2]}))` : undefined;
-    }
-    if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
-      const operand = part(node.operand); return operand && `!(${operand})`;
-    }
-    if (ts.isBinaryExpression(node)) {
-      const operator = { [ts.SyntaxKind.EqualsEqualsEqualsToken]: '===', [ts.SyntaxKind.ExclamationEqualsEqualsToken]: '!==',
-        [ts.SyntaxKind.AmpersandAmpersandToken]: '&&', [ts.SyntaxKind.BarBarToken]: '||', [ts.SyntaxKind.PlusToken]: '+',
-        [ts.SyntaxKind.MinusToken]: '-', [ts.SyntaxKind.AsteriskToken]: '*' }[node.operatorToken.kind];
-      const left = operator && part(node.left), right = left && part(node.right);
-      return right ? `((${left}) ${operator} (${right}))` : undefined;
-    }
-    if (root && ts.isCallExpression(node) && !node.arguments.length && !node.questionDotToken
-      && ts.isIdentifier(node.expression) && stateSignals.has(node.expression.text)) {
-      const names = [...stateSignals.keys()], key = `__sm_s${names.indexOf(node.expression.text)}`;
-      nativeState[key] = stateSignals.get(node.expression.text);
-      root.set(key, node.expression.text);
-      return `__sm_p_${key}`;
-    }
-    return nativeTextPath(node);
+    return result;
   }
   /** Safe pure expression over the row parameter: no JSX, assignments, functions or side effects. */
   function analyzeRowExpression(node, param) {
@@ -589,7 +598,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         if (!ts.isJsxElement(body) && !ts.isJsxSelfClosingElement(body)) return;
         const columns = [];
         const columnAt = new Map();
-        const localEvents = [];
+        const pendingEvents = [];
         let external = false;
         let failed = false;
         const columnOf = (expr, kind) => {
@@ -632,28 +641,8 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               const source = attr.initializer && ts.isJsxExpression(attr.initializer) && attr.initializer.expression;
               if (!source) { failed = true; return undefined; }
               const type = eventNames.get(key);
-              const slot = `e${events.length + localEvents.length}`;
-              const ev = id('__sm_ev'), handler = id('__sm_h');
-              const check = f.createBinaryExpression(
-                f.createBinaryExpression(handler, f.createToken(ts.SyntaxKind.ExclamationEqualsToken), f.createNull()),
-                f.createToken(ts.SyntaxKind.AmpersandAmpersandToken),
-                f.createBinaryExpression(f.createTypeOfExpression(handler),
-                  f.createToken(ts.SyntaxKind.ExclamationEqualsEqualsToken), str('function')));
-              const factory = f.createArrowFunction(undefined, undefined, [
-                f.createParameterDeclaration(undefined, undefined, id(param)),
-                f.createParameterDeclaration(undefined, undefined, ev),
-              ], undefined, f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
-                f.createVariableStatement(undefined, f.createVariableDeclarationList([
-                  f.createVariableDeclaration(handler, undefined, undefined, expression(source)),
-                ], ts.NodeFlags.Const)),
-                f.createIfStatement(check, f.createThrowStatement(f.createNewExpression(id('TypeError'), undefined,
-                  [str('TSX event handlers must be functions')]))),
-                f.createReturnStatement(f.createConditionalExpression(
-                  f.createBinaryExpression(handler, f.createToken(ts.SyntaxKind.EqualsEqualsToken), f.createNull()),
-                  f.createToken(ts.SyntaxKind.QuestionToken), id('undefined'),
-                  f.createToken(ts.SyntaxKind.ColonToken), f.createCallExpression(handler, undefined, [ev]))),
-              ], true));
-              localEvents.push([slot, arrow(factory)]);
+              const slot = `e${events.length + pendingEvents.length}`;
+              pendingEvents.push([slot, source]);
               attrs.push(`data-sm-${type}="{{${slot}}}"`);
               if (!hasRowIdx) { attrs.push('data-sm-idx="{{index}}"'); hasRowIdx = true; }
               attrs.push(`bind${type}="__sm_event"`);
@@ -679,6 +668,29 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         };
         const markup = emitTuple(body);
         if (failed || !markup || !columns.length) return;
+        const localEvents = pendingEvents.map(([slot, source]) => {
+          const ev = id('__sm_ev'), handler = id('__sm_h');
+          const check = f.createBinaryExpression(
+            f.createBinaryExpression(handler, f.createToken(ts.SyntaxKind.ExclamationEqualsToken), f.createNull()),
+            f.createToken(ts.SyntaxKind.AmpersandAmpersandToken),
+            f.createBinaryExpression(f.createTypeOfExpression(handler),
+              f.createToken(ts.SyntaxKind.ExclamationEqualsEqualsToken), str('function')));
+          const factory = f.createArrowFunction(undefined, undefined, [
+            f.createParameterDeclaration(undefined, undefined, id(param)),
+            f.createParameterDeclaration(undefined, undefined, ev),
+          ], undefined, f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+            f.createVariableStatement(undefined, f.createVariableDeclarationList([
+              f.createVariableDeclaration(handler, undefined, undefined, expression(source)),
+            ], ts.NodeFlags.Const)),
+            f.createIfStatement(check, f.createThrowStatement(f.createNewExpression(id('TypeError'), undefined,
+              [str('TSX event handlers must be functions')]))),
+            f.createReturnStatement(f.createConditionalExpression(
+              f.createBinaryExpression(handler, f.createToken(ts.SyntaxKind.EqualsEqualsToken), f.createNull()),
+              f.createToken(ts.SyntaxKind.QuestionToken), id('undefined'),
+              f.createToken(ts.SyntaxKind.ColonToken), f.createCallExpression(handler, undefined, [ev]))),
+          ], true));
+          return [slot, arrow(factory)];
+        });
         return { each, param, columns, markup, localEvents, external };
       }
       /** `<Show>` whose branches are literal native trees is wx:if / wx:else. No template dispatch. */
@@ -869,12 +881,20 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
         };
         const cells = [keyColumn.expr, ...columns.map(column =>
           column.text && !column.attr ? textCell(column.expr) : column.expr)];
+        const sourceHolder = listSource ? id(`__sm_vsrc_${serial}`) : undefined;
         const readItems = fn(listSource
-          ? f.createCallExpression(id('__sm_listRows'), undefined, [expression(listSource)])
+          ? f.createCallExpression(id('__sm_listRows'), undefined, [sourceHolder])
           : expression(each));
         const readChanges = listSource
-          ? f.createCallExpression(id('__sm_listChanges'), undefined, [expression(listSource)])
+          ? f.createCallExpression(id('__sm_listChanges'), undefined, [
+            fn(f.createBinaryExpression(sourceHolder, f.createToken(ts.SyntaxKind.EqualsToken), expression(listSource))),
+          ])
           : id('undefined');
+        if (sourceHolder) {
+          propDeclarations.push(f.createVariableStatement(undefined, f.createVariableDeclarationList([
+            f.createVariableDeclaration(sourceHolder, undefined, undefined, undefined),
+          ], ts.NodeFlags.Let)));
+        }
         propDeclarations.push(f.createVariableStatement(undefined, f.createVariableDeclarationList([
           f.createVariableDeclaration(f.createArrayBindingPattern([
             f.createBindingElement(undefined, undefined, scroll),
@@ -978,10 +998,20 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
                   : `${slot}[index]`;
               })
               .replace(/__smc(\d+)/g, (_, index) => `${slotOf.get(tuples.columns[Number(index)])}[index]`);
-            let textMask = 0;
-            ordered.forEach((column, index) => {
-              if (index < 31 && column.text && !column.attr) textMask |= 1 << index;
-            });
+            let textMaskExpr;
+            if (ordered.length <= 31) {
+              let textMask = 0;
+              ordered.forEach((column, index) => {
+                if (column.text && !column.attr) textMask |= 1 << index;
+              });
+              textMaskExpr = f.createNumericLiteral(String(textMask));
+            } else {
+              const words = new Array(Math.ceil(ordered.length / 32)).fill(0);
+              ordered.forEach((column, index) => {
+                if (column.text && !column.attr) words[index >>> 5] |= 1 << (index & 31);
+              });
+              textMaskExpr = f.createArrayLiteralExpression(words.map(word => f.createNumericLiteral(String(word >>> 0))));
+            }
             const list = id('__sm_list');
             const row = id(tuples.param);
             const cells = f.createArrayLiteralExpression(ordered.map(column => column.expr));
@@ -995,18 +1025,21 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
               && each.expression.name.text === 'rows' ? each.expression.expression : undefined;
             const packedCall = (dirty, rows) => f.createCallExpression(id('__sm_projectColumns'), undefined, [
               id('__sm_prev'), dirty, rows, mapper,
-              f.createNumericLiteral(String(ordered.length)), f.createNumericLiteral(String(textMask)),
+              f.createNumericLiteral(String(ordered.length)), textMaskExpr,
             ]);
             const read = listSource
               ? f.createCallExpression(f.createArrowFunction(undefined, undefined, [], undefined,
                 f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
                   f.createVariableStatement(undefined, f.createVariableDeclarationList([
                     f.createVariableDeclaration(id('__sm_prev'), undefined, undefined, f.createArrayLiteralExpression()),
+                    f.createVariableDeclaration(id('__sm_src'), undefined, undefined, undefined),
                     f.createVariableDeclaration(id('__sm_read'), undefined, undefined,
-                      f.createCallExpression(id('__sm_listChanges'), undefined, [expression(listSource)])),
+                      f.createCallExpression(id('__sm_listChanges'), undefined, [arrow(id('__sm_src'))])),
                   ], ts.NodeFlags.Let)),
                   f.createReturnStatement(f.createArrowFunction(undefined, undefined, [], undefined,
                     f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+                      f.createExpressionStatement(f.createBinaryExpression(id('__sm_src'),
+                        f.createToken(ts.SyntaxKind.EqualsToken), expression(listSource))),
                       f.createVariableStatement(undefined, f.createVariableDeclarationList([
                         f.createVariableDeclaration(id('__sm_dirty'), undefined, undefined,
                           f.createCallExpression(id('__sm_read'), undefined, [])),
@@ -1014,7 +1047,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
                       f.createVariableStatement(undefined, f.createVariableDeclarationList([
                         f.createVariableDeclaration(id('__sm_packed'), undefined, undefined, packedCall(
                           tuples.external ? f.createNull() : id('__sm_dirty'),
-                          f.createCallExpression(id('__sm_listRows'), undefined, [expression(listSource)]),
+                          f.createCallExpression(id('__sm_listRows'), undefined, [id('__sm_src')]),
                         )),
                       ], ts.NodeFlags.Const)),
                       f.createExpressionStatement(f.createBinaryExpression(id('__sm_prev'),
@@ -1023,17 +1056,26 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
                       f.createReturnStatement(id('__sm_packed')),
                     ], true))),
                 ], true)), undefined, [])
-              : f.createArrowFunction(undefined, undefined, [], undefined,
+              : f.createCallExpression(f.createArrowFunction(undefined, undefined, [], undefined,
                 f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
                   f.createVariableStatement(undefined, f.createVariableDeclarationList([
-                    f.createVariableDeclaration(list, undefined, undefined, expression(tuples.each)),
                     f.createVariableDeclaration(id('__sm_prev'), undefined, undefined, f.createArrayLiteralExpression()),
-                  ], ts.NodeFlags.Const)),
-                  f.createReturnStatement(f.createConditionalExpression(
-                    f.createCallExpression(f.createPropertyAccessExpression(id('Array'), 'isArray'), undefined, [list]),
-                    f.createToken(ts.SyntaxKind.QuestionToken), packedCall(f.createNull(), list),
-                    f.createToken(ts.SyntaxKind.ColonToken), packedCall(f.createNull(), f.createArrayLiteralExpression()))),
-                ], true));
+                  ], ts.NodeFlags.Let)),
+                  f.createReturnStatement(f.createArrowFunction(undefined, undefined, [], undefined,
+                    f.createToken(ts.SyntaxKind.EqualsGreaterThanToken), f.createBlock([
+                      f.createVariableStatement(undefined, f.createVariableDeclarationList([
+                        f.createVariableDeclaration(list, undefined, undefined, expression(tuples.each)),
+                        f.createVariableDeclaration(id('__sm_packed'), undefined, undefined, f.createConditionalExpression(
+                          f.createCallExpression(f.createPropertyAccessExpression(id('Array'), 'isArray'), undefined, [list]),
+                          f.createToken(ts.SyntaxKind.QuestionToken), packedCall(f.createNull(), list),
+                          f.createToken(ts.SyntaxKind.ColonToken), packedCall(f.createNull(), f.createArrayLiteralExpression()))),
+                      ], ts.NodeFlags.Const)),
+                      f.createExpressionStatement(f.createBinaryExpression(id('__sm_prev'),
+                        f.createToken(ts.SyntaxKind.EqualsToken),
+                        f.createPropertyAccessExpression(id('__sm_packed'), 'columns'))),
+                      f.createReturnStatement(id('__sm_packed')),
+                    ], true))),
+                ], true)), undefined, []);
             bindings.push([slots[0], read]);
             tupleLists.push([slots[0], f.createNumericLiteral(String(ordered.length))]);
             for (let index = 1; index < slots.length; index++) {
@@ -1151,8 +1193,9 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     const header = `import { template as __sm_template, nativeProps as __sm_nativeProps${needsIndexed ? ', projectColumns as __sm_projectColumns' : ''}${needsVirtual ? ', bindVirtualWindow as __sm_bindVirtualWindow' : ''}${listHelpers}${page ? ', mountPage as __sm_mountPage' : ''}${component ? ', mountComponent as __sm_mountComponent' : ''} } from 'solid-mini/renderer';\n` +
       (needsVirtual ? `import { createSignal as __sm_createSignal } from 'solid-mini';\n` : '') +
       `import { createComponent as __sm_createComponent, merge as __sm_merge } from 'solid-js';\n`;
+    const headerLines = (header.match(/\n/g) ?? []).length;
     const map = JSON.parse(emitted.sourceMapText);
-    map.mappings = ';;' + map.mappings;
+    map.mappings = ';'.repeat(headerLines) + map.mappings;
     map.sourcesContent = [source];
     const code = header + emitted.outputText.replace(/\/\/# sourceMappingURL=.*\n?$/, '')
       + (page ? `\n__sm_mountPage(${defaultName}${pageOptions ? `, ${pageOptions}` : ''});\n` : '')
@@ -1179,12 +1222,25 @@ export async function buildRuntime({ outfile, minify = false, development = fals
   return { file: path.resolve(outfile), inputs: Object.keys(vendor.metafile.inputs).filter(file => file !== '<stdin>') };
 }
 
-function optionsSource(value) {
+function optionsSource(value, seen = new Set()) {
   if ([String, Number, Boolean, Array, Object].includes(value)) return value.name;
-  if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(optionsSource).join(',')}]`;
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new TypeError('Component declarations must contain only finite JSON numbers');
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    if (seen.has(value)) throw new TypeError('Component declarations cannot contain circular references');
+    seen.add(value);
+    try { return `[${value.map(item => optionsSource(item, seen)).join(',')}]`; }
+    finally { seen.delete(value); }
+  }
   if (value && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
-    return `{${Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => `${JSON.stringify(key)}:${optionsSource(item)}`).join(',')}}`;
+    if (seen.has(value)) throw new TypeError('Component declarations cannot contain circular references');
+    seen.add(value);
+    try {
+      return `{${Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => `${JSON.stringify(key)}:${optionsSource(item, seen)}`).join(',')}}`;
+    } finally { seen.delete(value); }
   }
   throw new TypeError('Component declarations accept JSON values and String/Number/Boolean/Array/Object constructors');
 }
@@ -1203,6 +1259,9 @@ export async function buildPage({ entry, outdir, minify = false, development = f
   const conditions = runtimeConditions({ development, observe });
   if (!['page', 'component'].includes(kind)) throw new Error('Unknown build kind');
   validatePageSwitches({ listenPageScroll, canShareToOthers, canShareToTimeline, config }, kind);
+  assertSafeConfigKeys(config, `${kind}.config`);
+  assertSafeConfigKeys(properties, `${kind}.properties`);
+  assertSafeConfigKeys(options, `${kind}.options`);
   validateComponentNativeOptions({ behaviors, externalClasses, relations }, kind);
   const { flags: pageFlags, jsonConfig } = extractPageSwitches(
     { listenPageScroll, canShareToOthers, canShareToTimeline },

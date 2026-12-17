@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createList, flush, createRoot, createMemo, createEffect } from '../dist/index.js';
+import { createList, flush, createRoot, createMemo, createEffect, getOwner } from '../dist/index.js';
+import { isDisposed } from '@solidjs/signals';
 
 const options = { key: 'id' };
 const fixture = () => [{ id: 1, amount: 10, label: 'A' }, { id: 2, amount: 20, label: 'B' }];
@@ -229,4 +230,129 @@ test('deterministic mixed updates replay correctly on owned rows', () => {
     assert.deepEqual(JSON.parse(JSON.stringify(list.committedRows())), expected, `seed ${seed} committed`);
     dispose();
   }
+});
+
+test('unowned createList drains updates on settle and deep rowView blocks nested mutations', () => {
+  const list = createList([{ id: 1, amount: 10, meta: { count: 1 } }], options);
+  const seen = [];
+  const dispose = createRoot(dispose => {
+    createEffect(() => list.rows()[0].amount, value => { seen.push(value); });
+    return dispose;
+  });
+  flush();
+  assert.deepEqual(seen, [10]);
+  list.update(1, { amount: 25 });
+  assert.equal(list.rows()[0].amount, 10);
+  flush();
+  assert.equal(list.rows()[0].amount, 25);
+  assert.equal(list.committedRows()[0].amount, 25);
+  assert.deepEqual(seen, [10, 25]);
+  assert.throws(() => list.update(1, row => { row.meta.count = 99; return {}; }), /readonly/);
+  assert.equal(list.peekRows()[0].meta.count, 1);
+  // The same live object keeps one proxy identity, and prototype edits are blocked too.
+  list.update(1, row => {
+    assert.equal(row.meta, row.meta);
+    assert.throws(() => Object.setPrototypeOf(row.meta, null), /readonly/);
+    return {};
+  });
+  dispose();
+});
+
+test('a disposed cursor owner is detected through the public isDisposed API', () => {
+  const list = createList(fixture(), options);
+  let owner;
+  const dispose = createRoot(dispose => {
+    owner = getOwner();
+    assert.equal(isDisposed(owner), false);
+    assert.equal(list.takeChanges(), null);
+    return dispose;
+  });
+  list.update(1, { amount: 11 });
+  dispose();
+  assert.equal(isDisposed(owner), true, '@solidjs/signals isDisposed must see disposed owners in this build');
+  // The evicted cursor no longer receives index notifications; updates still commit for live readers.
+  list.update(2, { amount: 22 });
+  flush();
+  assert.equal(list.committedRows()[1].amount, 22);
+});
+
+test('structural edits evict disposed takeChanges cursors without disrupting live readers', () => {
+  const list = createList(fixture(), options);
+  const disposedOwners = [];
+  for (let i = 0; i < 3; i++) {
+    const dispose = createRoot(dispose => {
+      disposedOwners.push(getOwner());
+      assert.equal(list.takeChanges(), null);
+      return dispose;
+    });
+    dispose();
+  }
+  for (const owner of disposedOwners) {
+    assert.equal(isDisposed(owner), true);
+  }
+  const seen = [];
+  const stopLive = createRoot(dispose => {
+    createEffect(() => ({ dirty: list.takeChanges() }), ({ dirty }) => { seen.push(dirty); });
+    return dispose;
+  });
+  flush();
+  assert.deepEqual(seen, [null]);
+
+  // Structural edits alone (without field update()) evict disposed cursors and still notify live readers.
+  list.append({ id: 3, amount: 30, label: 'C' });
+  flush();
+  list.remove(1);
+  flush();
+  list.replace([{ id: 10, amount: 100, label: 'X' }]);
+  flush();
+  list.update(10, { amount: 101 });
+  flush();
+  assert.deepEqual(seen, [null, null, null, null, [0]]);
+  stopLive();
+
+  // After all cursors are disposed, structural edits cleanly evict the last subscriber.
+  list.append({ id: 11, amount: 110, label: 'Y' });
+  flush();
+  assert.equal(list.committedRows().length, 2);
+});
+
+test('committedRows tracked read with active row field signals stays unowned in dev mode and subscribeChanges cleanup preserves takeChanges', () => {
+  const list = createList([{ id: 1, amount: 10 }, { id: 2, amount: 20 }], options);
+  const seen = [];
+  const stop = createRoot(dispose => {
+    createEffect(() => list.rows()[0].amount, value => { seen.push(`row:${value}`); });
+    const memo = createMemo(() => {
+      list.takeChanges();
+      return list.committedRows()[0].amount;
+    });
+    createEffect(memo, value => { seen.push(`memo:${value}`); });
+    return dispose;
+  });
+  flush();
+  assert.deepEqual(seen, ['row:10', 'memo:10']);
+  list.update(1, { amount: 25 });
+  flush();
+  assert.deepEqual(seen, ['row:10', 'memo:10', 'row:25', 'memo:25']);
+  stop();
+
+  // subscribeChanges cleanup on the same owner must not remove takeChanges cursor from cursors map
+  const list2 = createList(fixture(), options);
+  let sub;
+  const seenSame = [];
+  const stopSameOwner = createRoot(dispose => {
+    sub = list2.subscribeChanges();
+    assert.equal(sub(), null);
+    createEffect(() => ({ dirty: list2.takeChanges() }), ({ dirty }) => { seenSame.push(dirty); });
+    return dispose;
+  });
+  flush();
+  assert.deepEqual(seenSame, [null]);
+  list2.update(1, { amount: 15 });
+  flush();
+  assert.deepEqual(seenSame, [null, [0]]);
+  assert.deepEqual(sub(), [0]);
+  stopSameOwner();
+  list2.update(2, { amount: 25 });
+  flush();
+  assert.equal(list2.committedRows()[1].amount, 25);
 });

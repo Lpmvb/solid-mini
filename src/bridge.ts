@@ -30,7 +30,7 @@ function pump(): void {
     const host = item.host;
     const page = typeof host.groupSetData === 'function' && typeof host.getPageId === 'function'
       ? host.getPageId() : undefined;
-    const key = page ?? host;
+    const key = page || host;
     const group = pages.get(key) ?? [];
     group.push(item);
     pages.set(key, group);
