@@ -1,6 +1,6 @@
 # API 参考
 
-本文按 `package.json` 的四个导出入口整理全部公开 API、类型与行为约束。
+以下按 `package.json` 的四个导出入口列出全部公开 API、类型签名与调用约束。
 
 ## 1. `solid-mini`
 
@@ -17,7 +17,7 @@
 
 ### 1.2 Solid 2 边界适配（`src/solid.ts`）
 
-针对 WXML 不透明模板记录做了读取适配，签名与上游 Solid 2 一致：
+为适配 WXML 不透明模板记录的读取方式，以下导出覆盖了上游实现，签名与 Solid 2 一致：
 
 - `Loading` / `createLoadingBoundary(read, fallback, options?)`
 - `Errored` / `createErrorBoundary(read, fallback)`
@@ -34,40 +34,47 @@
 
 ### 1.4 生命周期 Hooks 与宿主访问（`src/runtime.ts`）
 
-全部必须在页面/组件 `setup` 或其同步子 owner 内调用，否则抛错：
+以下函数必须在页面或组件 `setup` 或其同步子 owner 内调用，否则抛错。
 
-- **仅页面**：
-  - `onLoad(fn: (query: Query) => unknown): void`
-  - `onUnload(fn: () => unknown): void`
-  - `onPullDownRefresh(fn: () => unknown): void`
-  - `onReachBottom(fn: () => unknown): void`
-  - `onPageScroll(fn: (option: PageScrollOption) => unknown): void`
-  - `onShareAppMessage(fn: (option: ShareAppMessageOption) => ShareAppMessageContent | void): void`
-  - `onShareTimeline(fn: () => ShareTimelineContent | void): void`
-  - `onAddToFavorites(fn: (option: AddToFavoritesOption) => AddToFavoritesContent | void): void`
-  - `onTabItemTap(fn: (option: TabItemTapOption) => unknown): void`
-  - `onSaveExitState(fn: () => SaveExitStateResult | void): void`
-- **页面与原生组件通用**：
-  - `onReady(fn: () => unknown): void`
-  - `onShow(fn: () => unknown): void`
-  - `onHide(fn: () => unknown): void`
-  - `onResize(fn: (option: ResizeOption) => unknown): void`
-  - `onRouteDone(fn: () => unknown): void`
-- **仅原生组件**：
-  - `onAttached(fn: () => unknown): void`
-  - `onDetached(fn: () => unknown): void`
-  - `onMove(fn: () => unknown): void`（对应微信 `lifetimes.moved`）
-  - `onError(fn: (error: unknown) => unknown): void`（对应微信 `lifetimes.error`）
-- **宿主访问**：
-  - `useHostContext(): HostContext` — 返回冻结的安全宿主方法集合（不含 `setData`/`groupSetData`，销毁后调用返回 `undefined`）。
-  - `useInstance(): MiniInstance` — 返回当前原始微信页面/组件实例。
+#### 仅页面
+
+- `onLoad(fn: (query: Query) => unknown): void`
+- `onUnload(fn: () => unknown): void`
+- `onPullDownRefresh(fn: () => unknown): void`
+- `onReachBottom(fn: () => unknown): void`
+- `onPageScroll(fn: (option: PageScrollOption) => unknown): void`
+- `onShareAppMessage(fn: (option: ShareAppMessageOption) => ShareAppMessageContent | void): void`
+- `onShareTimeline(fn: () => ShareTimelineContent | void): void`
+- `onAddToFavorites(fn: (option: AddToFavoritesOption) => AddToFavoritesContent | void): void`
+- `onTabItemTap(fn: (option: TabItemTapOption) => unknown): void`
+- `onSaveExitState(fn: () => SaveExitStateResult | void): void`
+
+#### 页面与原生组件通用
+
+- `onReady(fn: () => unknown): void`
+- `onShow(fn: () => unknown): void`
+- `onHide(fn: () => unknown): void`
+- `onResize(fn: (option: ResizeOption) => unknown): void`
+- `onRouteDone(fn: () => unknown): void`
+
+#### 仅原生组件
+
+- `onAttached(fn: () => unknown): void`
+- `onDetached(fn: () => unknown): void`
+- `onMove(fn: () => unknown): void`（对应微信 `lifetimes.moved`）
+- `onError(fn: (error: unknown) => unknown): void`（对应微信 `lifetimes.error`）
+
+#### 宿主访问
+
+- `useHostContext(): HostContext`：返回冻结的宿主方法集合（不含 `setData`/`groupSetData`），宿主销毁后调用返回 `undefined`。
+- `useInstance(): MiniInstance`：返回当前原始微信页面或组件实例。
 
 ### 1.5 全局响应式 Context（`src/global-context.ts`）
 
 - `createGlobalContext<T>(defaultValue: T, key?: string): GlobalContext<T>`
   - 创建由 Solid signal 驱动的全局 Context。传入非空字符串 `key` 时会在共享运行时注册表内去重，使多个独立打包入口共享同一 store。
 - `useGlobalContext<T>(context: GlobalContext<T>): Accessor<T>`
-  - 消费全局 Context，返回细粒度 `Accessor<T>`。
+  - 消费全局 Context，返回响应式 `Accessor<T>`（仅在调用方读取时建立订阅）。
 - `useGlobalContext<T>(context: GlobalContext<T>, source: T | Accessor<T>): Accessor<T>`
   - 在当前响应式 owner 内注册为该 Context 的活跃 Provider；`source` 可为静态值或 `Accessor<T>`，owner 清理时自动恢复为 `defaultValue`。
 
@@ -90,7 +97,7 @@
 | `peekRows` | `() => readonly ReadonlyRow<T>[]` | 无订阅读取镜像行视图（包含尚未 flush 的写入） |
 | `committedRows` | `() => readonly ReadonlyRow<T>[]` | 读取已提交行视图（追踪结构变更，在 tracked 读取时会先排空待提交队列） |
 | `subscribeChanges` | `() => () => number[] \| null` | 创建调用方私有变更游标：`null` 表示发生结构变更，否则返回自上次读取以来变更的行下标列表；返回的读取函数附带 `.dispose()` 并在当前 owner 销毁时自动清理 |
-| `takeChanges` | `() => number[] \| null` | 与 `subscribeChanges` 相同契约，按当前 `getOwner()` 复用游标 |
+| `takeChanges` | `() => number[] \| null` | 返回值语义与 `subscribeChanges` 相同，按当前 `getOwner()` 复用游标 |
 
 ### 1.7 虚拟窗口（`src/window.ts`）
 
@@ -150,7 +157,7 @@
 - `buildRuntime({ outfile, minify?, development?, observe?, exports? })`
   - 生成 CJS 格式的共享运行时 `vendor/solid-mini.js`，返回 `{ file, inputs }`。
 - `buildApp(config)`
-  - 校验配置并在临时目录并行构建全部页面、原生组件、`app.js`、裁剪后的共享 `vendor/solid-mini.js`、`app.json` 与样式文件，通过 `.solid-mini-build.json` 校验后原子落盘。
+  - 校验配置，并在临时目录并行构建全部页面、原生组件、`app.js`、裁剪后的共享 `vendor/solid-mini.js`、`app.json` 与样式文件；通过 `.solid-mini-build.json` 校验后原子写入目标目录。
   - 返回 `{ outdir, entries, runtime, runtimeInputs, inputs, files }`。
 - `watchApp(configuration, { interval?, onBuild?, onError? }?)`
   - `configuration` 可为静态配置对象或每次重建调用的异步加载函数（如 `() => loadConfig(file)`）。

@@ -12,11 +12,11 @@ node compiler/cli.mjs watch [config.mjs]
 `config.mjs` 默认为当前目录下的 `solid-mini.config.mjs`。
 
 - `build`：加载配置并执行一次完整构建，完成后输出入口数与输出目录。
-- `watch`：首次构建后持续监听源码与配置变更，支持 `SIGINT` / `SIGTERM` 优雅退出。
+- `watch`：首次构建后持续监听源码与配置变更，收到 `SIGINT` 或 `SIGTERM` 时关闭 watcher 并退出进程（退出码 `0`）。
 
 ## 2. 配置文件 `solid-mini.config.mjs`
 
-配置文件通过独立 `Worker` 线程加载（`compiler/config-worker.mjs`），因此 `watch` 模式下修改配置及其依赖的辅助模块会自动重新加载。配置只接受普通 JSON 值与原生属性构造函数（`String`、`Number`、`Boolean`、`Array`、`Object`），且拒绝 `__proto__`、`prototype`、`constructor` 键和循环引用。
+配置文件通过独立 `Worker` 线程加载（`compiler/config-worker.mjs`），因此 `watch` 模式下修改配置及其依赖的辅助模块会自动重新加载。配置只接受普通 JSON 值与原生属性构造函数（`String`、`Number`、`Boolean`、`Array`、`Object`），拒绝 `__proto__`、`prototype`、`constructor` 键和循环引用。
 
 ### 完整配置结构
 
@@ -96,14 +96,14 @@ export default {
 - `@solidjs/signals`、`@solidjs/signals/attribution`
 - `solid-mini`、`solid-mini/renderer`
 
-显式禁止导入 `solid-js/internal`（直接报错），确保所有页面、组件和 `app.js` 共享同一个响应式调度器和全局上下文注册表。
+重定向外部模块使所有页面、组件和 `app.js` 共享同一个响应式调度器与全局上下文注册表；构建器同时禁止导入 `solid-js/internal`，遇到该导入直接报错。
 
-打包完所有业务入口后，`compiler/runtime-usage.mjs` 会用 `typescript-compiler` 扫描生成的 CJS AST：
+打包完所有业务入口后，`compiler/runtime-usage.mjs` 使用 `typescript-compiler` 扫描生成的 CJS AST：
 
 - 收集每个入口实际从 `vendor/solid-mini.js` 读取的导出名并求并集（始终保留 `flush`），仅将这些符号打包进 `vendor/solid-mini.js`。
 - 如果任一入口以动态方式访问或向外传递整个运行时命名空间对象，则自动回退为保留 `compiler/runtime-entry.ts` 的全量导出。
 
-`buildRuntime` 还会注入顶部 banner，为缺少全局 `queueMicrotask` 或 `performance.now` 的小程序基础库/测试 VM 提供兜底实现（分别回退到 `Promise.resolve().then` 和 `Date.now`）。
+`buildRuntime` 还会注入顶部 banner，为缺少全局 `queueMicrotask` 或 `performance.now` 的小程序基础库或测试 VM 提供兜底实现（分别回退到 `Promise.resolve().then` 和 `Date.now`）。
 
 ## 4. `development` 与 `observe` 条件
 
@@ -121,9 +121,9 @@ export default {
 
 `buildApp` 先在 `<outdir>` 同级的临时目录 `.solid-mini-build-*` 中完成所有页面、组件、runtime 和配置文件编译：
 
-- 如果编译出错，临时目录会被清理，上一次成功构建的 `<outdir>` 保持完好。
-- 写入前会比对 `<outdir>/.solid-mini-build.json` 中记录的 SHA-256 哈希；如果发现目标文件已被人工修改，则中止写入并报错，避免覆盖手改文件。
-- 写入时会删除上次清单中存在、但本次不再生成的旧产物，并更新 `.solid-mini-build.json`。
+- 编译出错时，构建器清理临时目录，上一次成功构建的 `<outdir>` 保持不变。
+- 写入前比对 `<outdir>/.solid-mini-build.json` 中记录的 SHA-256 哈希；若目标文件与记录不一致（说明经过人工修改），构建器中止写入并报错，避免覆盖手改内容。
+- 写入时删除上次清单中存在但本次不再生成的旧产物，并更新 `.solid-mini-build.json`。
 
 ### `watchApp`
 
@@ -133,24 +133,58 @@ export default {
 
 ## 6. 编译期降级优化
 
-编译器针对常见 JSX 模式自动选择最优的 WXML 输出，而非对所有节点都走通用动态模板：
+编译器按 JSX 结构选择更轻量的 WXML 输出路径，只在无法静态降级时回退到通用动态模板。
 
-1. **静态 `<Show>` -> 原生 `wx:if` / `wx:else`**：当 `when` 分支和可选 `fallback` 仅由静态原生标签与静态字符串属性构成时，只生成单个布尔值槽位 `vN` 和原生条件块。
-2. **纯文本 `<For>` -> `scalarLists` 单列数组**：形如 `<For each={rows}>{row => <text class="...">{expr}</text>}</For>`（可选 `keyed={true}`），直接映射为单个文本数组绑定 `<text wx:for="{{vN}}">{{item}}</text>`，不创建行级 Solid owner。
-3. **固定原生行 `<For>` -> SoA 列投影（`projectColumns`）**：不带 `keyed`/`fallback`、行体为固定原生标签树且所有动态表达式只依赖行参数（纯表达式，无副作用、无嵌套 JSX/函数）时，将每列拆为平行数组 `vN`、`vN+1`...；事件通过模板级委托 + `data-sm-idx="{{index}}"` 派发。若 `each` 为 `list.rows()`（来自 `createList`），利用增量变更游标仅提交变动单元格路径 `vK[index]`。若投影了 `row.id`，自动以 `wx:key="*this"` 作为主键列，否则使用 `wx:key="index"`。
-4. **无状态 Keyed 原生组件 `<For>` -> `keyedRows`**：形如 `<For each={rows()} keyed={row => row.id}>{row => <my-card info={row()} />}</For>`（自闭合标签且仅有一个属性接收 `row()`），编译为 `<block wx:for="{{vN}}" wx:key="id"><my-card info="{{item}}"/></block>`，运行时按 key 复用未变化行的快照。
-5. **`<VirtualFor>` -> 原生 `scroll-view` 窗口**：生成固定高度 `<scroll-view scroll-y="true">` + `padding-top`/`padding-bottom` 占位 + `bindVirtualWindow`，只向视图层发送可见窗口及 `overscan` 范围内的行元组。
-6. **原生组件固定根（`nativeRoot` & `eager`）**：当原生组件默认导出函数末尾只有单个顶层 JSX 返回且不含属性展开时，根模板直接内联到组件 WXML 根部；对 `props.xxx` 路径与顶层字面量初始化的 `createSignal(literal)`，简单表达式（字面量、模板字符串、三元、`!`、`===`/`!==`/`&&`/`||`/`+`/`-`/`*`）直接下沉给 WXML 求值。如果组件根部没有其他动态绑定和动态子节点，则标记 `eager: true`，首帧直接由微信 WXML 绘制而无需等待 JS `setData`。
-7. **按需递归边界（`<name>.recursive/`）**：仅当生成的 WXML 含有动态 `<template is="{{...">` 或缺少固定入口模板时，编译器才输出 `<name>.recursive/`（内部注册 `sm-internal-node` 虚拟宿主组件，`virtualHost: true, styleIsolation: 'shared'`）及通用 `sm_text`、`sm_list`、`sm_recursive` 模板，用于突破微信 WXML `<template>` 不能自递归的限制并通过 `bindsmrelay` 转发事件。
+### 6.1 静态 `<Show>` 降级为原生 `wx:if` / `wx:else`
+
+当 `when` 分支和可选 `fallback` 仅由静态原生标签与静态字符串属性构成时，编译器只生成单个布尔值槽位 `vN` 和原生 `<block wx:if>` / `<block wx:else>` 块。
+
+### 6.2 纯文本 `<For>` 降级为 `scalarLists` 单列数组
+
+形如 `<For each={rows}>{row => <text class="...">{expr}</text>}</For>`（可选 `keyed={true}`）的列表，直接映射为单个文本数组绑定 `<text wx:for="{{vN}}">{{item}}</text>`，不创建行级 Solid owner。
+
+### 6.3 固定原生行 `<For>` 降级为 SoA 列投影（`projectColumns`）
+
+满足以下条件时，编译器将每列拆为平行数组 `vN`、`vN+1`...，事件通过模板级委托配合 `data-sm-idx="{{index}}"` 派发：
+
+- 不带 `keyed` / `fallback`；
+- 行体为固定原生标签树；
+- 所有动态表达式只依赖行参数，且为纯表达式（无副作用、无嵌套 JSX 或函数）。
+
+若 `each` 为 `list.rows()`（来自 `createList`），运行时利用增量变更游标仅提交变动单元格路径 `vK[index]`。若投影了 `row.id`，编译器自动以 `wx:key="*this"` 作为主键列；否则使用 `wx:key="index"`。
+
+### 6.4 无状态 Keyed 原生组件 `<For>` 降级为 `keyedRows`
+
+形如 `<For each={rows()} keyed={row => row.id}>{row => <my-card info={row()} />}</For>`（自闭合标签且仅有一个属性接收 `row()`）的列表，编译为 `<block wx:for="{{vN}}" wx:key="id"><my-card info="{{item}}"/></block>`。运行时按 key 复用未变化行的快照。
+
+### 6.5 `<VirtualFor>` 降级为原生 `scroll-view` 窗口
+
+编译为固定高度的 `<scroll-view scroll-y="true">`、`padding-top`/`padding-bottom` 占位与 `bindVirtualWindow`，只向视图层发送可见窗口及 `overscan` 范围内的行元组。
+
+### 6.6 原生组件固定根（`nativeRoot` 与 `eager`）
+
+当原生组件默认导出函数末尾只有单个顶层 JSX 返回且不含属性展开时，编译器将根模板直接内联到组件 WXML 根部。对 `props.xxx` 路径与顶层字面量初始化的 `createSignal(literal)`，简单表达式（字面量、模板字符串、三元、`!`、`===`/`!==`/`&&`/`||`/`+`/`-`/`*`）直接下沉给 WXML 求值。
+
+如果组件根部没有其他动态绑定和动态子节点，编译器会标记 `eager: true`，首帧直接由微信 WXML 绘制，无需等待 JS `setData`。
+
+### 6.7 按需递归边界（`<name>.recursive/`）
+
+仅当生成的 WXML 含有动态 `<template is="{{...">` 或缺少固定入口模板时，编译器才输出 `<name>.recursive/`（内部注册 `sm-internal-node` 虚拟宿主组件，`virtualHost: true, styleIsolation: 'shared'`）以及通用 `sm_text`、`sm_list`、`sm_recursive` 模板，用来绕过微信 WXML `<template>` 不能自递归的限制，并通过 `bindsmrelay` 转发事件。
 
 ## 7. 编译期保留字与报错
 
 以下写法会在编译阶段抛出 `CompileError`（带 `file:line:column` 位置信息）：
 
 - 使用以 `__sm_` 开头的标识符。
+
 - 页面或原生组件入口缺少默认导出的函数组件。
-- 在原生标签上使用未支持的标签名（或非组件中使用 `<slot>`）、非小写连字符属性名、`ref`/`key`/`children`/`on*`（未注册事件）或 `wx:`/`bind*`/`catch*`/`capture-*`/`data-sm-*`。
+
+- 在原生标签上使用未支持的标签名（或在非组件中使用 `<slot>`）、非小写连字符属性名、`ref`/`key`/`children`/未注册的 `on*` 事件，或 `wx:`/`bind*`/`catch*`/`capture-*`/`data-sm-*`。
+
 - 原生事件属性未传表达式，或同一标签对同一事件名重复绑定（包括展开中混用 `on*` 与 `catch*`）。
+
 - 原生标签展开使用了 `any`、`unknown`、索引签名或调用签名类型。
-- `VirtualFor` 缺少 `each`/`itemHeight`/`height`，参数不是数字字面量，或行体包含组件/事件/展开/非纯表达式。
+
+- `VirtualFor` 缺少 `each`/`itemHeight`/`height`，参数不是数字字面量，或行体包含组件、事件、展开或非纯表达式。
+
 - JSX 文本或字面量属性中直接出现 `{{`，或使用了除 `&amp;`、`&lt;`、`&gt;`、`&quot;`、`&apos;`、`&nbsp;` 及合法数字实体之外的 HTML 命名实体。

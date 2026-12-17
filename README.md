@@ -1,13 +1,13 @@
 # solid-mini
 
-基于 **Solid 2 响应式内核（`solid-js` / `@solidjs/signals@2.0.5`）** 的微信小程序 TSX 框架原型。业务代码编写普通 TSX 函数组件，编译器在构建期生成原生 WXML、JSON 与 CJS 逻辑代码，运行时将响应式变更收敛到单个共享桥接层并通过 `setData` / `groupSetData` 提交到微信视图层，不引入浏览器 DOM 或虚拟 DOM。
+使用 TSX 编写微信小程序页面与原生组件，由 Solid 2（`solid-js` / `@solidjs/signals@2.0.5`）驱动响应式更新。编译器在构建期生成原生 WXML、JSON 与 CJS 逻辑代码；运行时将状态变更汇总到单个共享桥接层，通过 `setData` 或 `groupSetData` 提交到微信视图层，不引入浏览器 DOM 或虚拟 DOM。
 
-> 当前包处于 `0.1.0` 私有开发阶段（`"private": true`），所有命令在仓库根目录执行。
+> 当前包处于 `0.1.0` 私有开发阶段（`"private": true`），所有命令均在仓库根目录执行。
 
 ## 环境与依赖
 
-- **Node.js**：`>=22.12.0`
-- **锁定依赖**：
+- Node.js：`>=22.12.0`
+- 锁定依赖：
   - `solid-js@2.0.5`、`@solidjs/signals@2.0.5`（响应式核心与控制流）
   - `esbuild@0.28.2`（打包与运行时裁剪）
   - `typescript-compiler`（`npm:typescript@6.0.3`，编译器 TSX 转换与 CJS AST 扫描）
@@ -20,7 +20,7 @@ npm ci
 npm run check
 ```
 
-`npm run check` 会依次执行 `src/` 编译、开发态与默认态双条件全量测试、类型契约检查以及全部 5 个示例项目的构建。
+`npm run check` 依次执行 `src/` 编译、开发态与默认态双条件全量测试、`tsconfig.types.json` 类型检查以及全部 5 个示例项目的构建。
 
 ### 最小页面示例
 
@@ -48,12 +48,12 @@ export default function Counter() {
 }
 ```
 
-核心约定：
+编写约定：
 
-1. 页面和原生组件模块默认导出函数组件；组件函数只在挂载时执行一次，状态变化不重跑整段函数。
+1. 页面和原生组件模块必须默认导出函数组件；组件函数只在挂载时执行一次，状态变化不重跑整段函数。
 2. 标准响应式原语与控制流（`createSignal`、`createMemo`、`createStore`、`Show`、`For` 等）可从 `solid-js` 或 `solid-mini` 导入；小程序生命周期、`createList`、`VirtualFor`、`useHostContext`、`createGlobalContext` 从 `solid-mini` 导入。
 3. 不要在组件顶层解构 `props`，应在 JSX、memo、effect 或事件回调里读取 `props.xxx`。
-4. 编写原生标签时使用微信小写/连字符标签与属性（如 `<view class="card">`、`onTap`、`catchTap`），不要手写 `wx:*`、`bind*`、`catch*` 指令。
+4. 原生标签必须使用微信小写或连字符标签名与属性名（如 `<view class="card">`、`onTap`、`catchTap`），不要手写 `wx:*`、`bind*`、`catch*` 指令。
 
 ## 常用脚本
 
@@ -69,7 +69,7 @@ export default function Counter() {
 | `npm run build:solid2-lab` / `dev:solid2-lab` | 构建或 watch Solid 2 特性实验室 `examples/solid2-lab` |
 | `npm run benchmark:tsx` | 在 Node VM 中运行原生路径与 TSX 列表基准测试 |
 
-构建完成后，用微信开发者工具导入对应示例目录即可（各示例 `project.config.json` 已将 `miniprogramRoot` 指向生成的 `miniprogram/`）。
+构建完成后，用微信开发者工具导入对应示例目录。各示例的 `project.config.json` 已将 `miniprogramRoot` 指向生成的 `miniprogram/`。
 
 ## 示例项目
 
@@ -83,11 +83,11 @@ export default function Counter() {
 
 ## 导出入口
 
-`package.json` 暴露四个子路径：
+`package.json` 导出四个子路径：
 
 - `solid-mini`：响应式 API、Solid 2 边界适配、页面/组件宿主与生命周期 hooks、`createGlobalContext`、`createList`、`VirtualFor` 与核心类型。
 - `solid-mini/jsx-runtime`：TSX 类型定义（`JSX.IntrinsicElements`、`JSX.Attributes`、`NativeAttributes`），仅用于 TypeScript 类型检查。
-- `solid-mini/renderer`：编译器生成的模块调用的渲染辅助函数（`mountPage`、`mountComponent`、`template` 等）。
+- `solid-mini/renderer`：供编译器生成代码调用的渲染辅助函数（`mountPage`、`mountComponent`、`template` 等）。
 - `solid-mini/compiler`：模块编译、单页/组件构建、多页应用构建与 watch 接口。
 
 ## 文档索引
