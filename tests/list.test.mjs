@@ -275,3 +275,43 @@ test('a disposed cursor owner is detected through the public isDisposed API', ()
   flush();
   assert.equal(list.committedRows()[1].amount, 22);
 });
+
+test('structural edits evict disposed takeChanges cursors without disrupting live readers', () => {
+  const list = createList(fixture(), options);
+  const disposedOwners = [];
+  for (let i = 0; i < 3; i++) {
+    const dispose = createRoot(dispose => {
+      disposedOwners.push(getOwner());
+      assert.equal(list.takeChanges(), null);
+      return dispose;
+    });
+    dispose();
+  }
+  for (const owner of disposedOwners) {
+    assert.equal(isDisposed(owner), true);
+  }
+  const seen = [];
+  const stopLive = createRoot(dispose => {
+    createEffect(() => ({ dirty: list.takeChanges() }), ({ dirty }) => { seen.push(dirty); });
+    return dispose;
+  });
+  flush();
+  assert.deepEqual(seen, [null]);
+
+  // Structural edits alone (without field update()) evict disposed cursors and still notify live readers.
+  list.append({ id: 3, amount: 30, label: 'C' });
+  flush();
+  list.remove(1);
+  flush();
+  list.replace([{ id: 10, amount: 100, label: 'X' }]);
+  flush();
+  list.update(10, { amount: 101 });
+  flush();
+  assert.deepEqual(seen, [null, null, null, null, [0]]);
+  stopLive();
+
+  // After all cursors are disposed, structural edits cleanly evict the last subscriber.
+  list.append({ id: 11, amount: 110, label: 'Y' });
+  flush();
+  assert.equal(list.committedRows().length, 2);
+});

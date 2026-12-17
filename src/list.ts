@@ -261,10 +261,15 @@ export function createList<T extends object, K extends keyof T & string>(
     project();
     if (subscribers.size) {
       for (const cursor of subscribers) {
+        if (cursor.owner && isDisposed(cursor.owner)) {
+          cursors.delete(cursor.owner);
+          closeCursor(cursor);
+          continue;
+        }
         cursor.structural = true;
         cursor.indexes = [];
       }
-      setRevision(n => n + 1);
+      if (subscribers.size) setRevision(n => n + 1);
     }
     setVersion(n => n + 1);
   }

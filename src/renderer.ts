@@ -102,6 +102,7 @@ const validatedTuples = new WeakSet<object>();
 type TextMask = number | readonly number[];
 function isTextColumn(textMask: TextMask, column: number): boolean {
   if (typeof textMask === 'number') {
+    if (textMask === 0) return false;
     if (column >= 31) throw new TypeError('A numeric textMask covers at most 31 columns; pass a word array');
     return (textMask & (1 << column)) !== 0;
   }
@@ -821,16 +822,16 @@ function render(component: Read, options: RuntimeOptions, nativeComponent = fals
                     const rows = packed.rows;
                     if (packed.dirty && !packed.dirty.length) return;
                     if (previous && packed.dirty && previous.length === rows.length && packed.dirty.length < rows.length) {
-                      let nextRows = rows;
+                      const nextRows = previous.slice();
+                      let changed = false;
                       for (let n = 0; n < packed.dirty.length; n++) {
                         const index = packed.dirty[n]!;
-                        const accepted = acceptTuple(rows[index], previous[index]);
-                        if (accepted !== rows[index]) {
-                          if (nextRows === rows) nextRows = rows.slice();
-                          nextRows[index] = accepted;
-                        }
+                        if (index < 0 || index >= rows.length) continue;
+                        nextRows[index] = acceptTuple(rows[index], previous[index]);
                         mark(`.${slot}[${index}]`);
+                        changed = true;
                       }
+                      if (!changed) return;
                       record[slot] = nextRows;
                       previous = nextRows;
                       return;

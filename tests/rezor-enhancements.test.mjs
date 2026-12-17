@@ -874,3 +874,80 @@ test('unsafe config keys are rejected outside relations, and relations copy deep
     /Unsafe component option key/,
   );
 });
+
+test('second review regressions: unsynced defaultValue revert, packed.dirty snapshot preservation, wide default textMask, defineComponent options guard', () => {
+  // P1: Unsynced provider reverts back to defaultValue before first flush still notifies consumer
+  const RevertCtx = createGlobalContext('light');
+  const [theme, setTheme] = createSignal('dark');
+  mountPage(() => {
+    useGlobalContext(RevertCtx, theme);
+    const current = useGlobalContext(RevertCtx);
+    return template('page', { theme: current }, {}, {});
+  });
+  const gh = mockHost();
+  pageDefinition.onLoad.call(gh.instance, {});
+  assert.equal(gh.patches.length, 1);
+  assert.equal(gh.patches[0].__sm.theme, 'dark');
+  setTheme('light');
+  flush();
+  assert.equal(gh.patches.length, 2);
+  assert.equal(gh.patches[1]['__sm.theme'], 'light');
+  pageDefinition.onUnload.call(gh.instance);
+
+  // P1: packed.dirty incremental tuple update preserves clean row snapshots and ignores out-of-range dirty indices
+  const raw0 = { a: 1, b: undefined };
+  const [packed, setPacked] = createSignal({
+    rows: [['k0', raw0], ['k1', { a: 1 }]],
+    dirty: null,
+  });
+  mountPage(() => template('p', { v0: packed }, {}, {}, {}, {}, {}, {}, {}, {}, { v0: true }));
+  const th = mockHost();
+  pageDefinition.onLoad.call(th.instance, {});
+  flush();
+  assert.deepEqual(th.patches[0].__sm.v0[0][1], { a: 1, b: null });
+  raw0.a = 999;
+  setPacked({ rows: [['k0', raw0], ['k1', { a: 2 }]], dirty: [1] });
+  flush();
+  assert.deepEqual(th.patches.at(-1), { '__sm.v0[1]': ['k1', { a: 2 }] });
+  const beforeNoop = th.patches.length;
+  // Clean index 0 must still match its initial { a: 1, b: null } snapshot, not mutated raw0
+  setPacked([['k0', { a: 1, b: undefined }], ['k1', { a: 2 }]]);
+  flush();
+  assert.equal(th.patches.length, beforeNoop);
+  // Out-of-range dirty indices are safely ignored
+  setPacked({ rows: [['k0', { a: 1, b: undefined }], ['k1', { a: 2 }]], dirty: [99] });
+  flush();
+  assert.equal(th.patches.length, beforeNoop);
+  pageDefinition.onUnload.call(th.instance);
+
+  // P2: projectColumns with default/zero numeric textMask supports >31 columns without throwing
+  const wideRow = () => {
+    const out = new Array(33).fill(0);
+    out[0] = false;
+    out[32] = false;
+    return out;
+  };
+  const projDefault = projectColumns([], null, [{ a: false }], wideRow, 33);
+  assert.equal(projDefault.columns[0][0], false);
+  assert.equal(projDefault.columns[32][0], false);
+  const projZero = projectColumns([], null, [{ a: false }], wideRow, 33, 0);
+  assert.equal(projZero.columns[0][0], false);
+  assert.equal(projZero.columns[32][0], false);
+
+  // P3: defineComponent validates and deep-copies options.options against unsafe keys and caller mutation
+  assert.throws(() => defineComponent({ options: null, setup() {} }), /Component options must be a plain object/);
+  assert.throws(() => defineComponent({ options: [], setup() {} }), /Component options must be a plain object/);
+  assert.throws(
+    () => defineComponent({ options: JSON.parse('{"__proto__":{"multipleSlots":true}}'), setup() {} }),
+    /Unsafe component option key/,
+  );
+  assert.throws(
+    () => defineComponent({ options: { nested: JSON.parse('{"constructor":1}') }, setup() {} }),
+    /Unsafe component option key/,
+  );
+  const rawOptions = { multipleSlots: true, nested: { mode: 'isolated' } };
+  defineComponent({ options: rawOptions, setup() {} });
+  rawOptions.multipleSlots = false;
+  rawOptions.nested.mode = 'mutated';
+  assert.deepEqual(componentDefinition.options, { multipleSlots: true, nested: { mode: 'isolated' } });
+});

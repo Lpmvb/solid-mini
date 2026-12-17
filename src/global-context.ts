@@ -106,9 +106,10 @@ export function useGlobalContext<T>(context: GlobalContext<T>, ...args: [] | [T 
   store.readUnsynced = false;
   createEffect(readSource, next => {
     if (store.activeProvider !== provider) return;
+    const forceSync = !store.synced && store.readUnsynced;
     store.synced = true;
     store.readUnsynced = false;
-    store.write(next);
+    store.write(next, forceSync);
   });
   onCleanup(() => {
     if (store.activeProvider !== provider) return;

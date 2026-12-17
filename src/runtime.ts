@@ -466,6 +466,13 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
       relations[target] = copyNativeOption(relation, `relations[${JSON.stringify(target)}]`) as ComponentRelation;
     }
   }
+  let componentOptions: Record<string, unknown> | undefined;
+  if (options.options !== undefined) {
+    if (!isPlainRecord(options.options)) {
+      throw new TypeError('Component options must be a plain object');
+    }
+    componentOptions = copyNativeOption(options.options, 'options') as Record<string, unknown>;
+  }
   const declarations = (options.properties ?? {}) as Record<string, PropertyDeclaration>;
   const propertyNames = Object.keys(declarations);
   for (const key of propertyNames) checkKey(key);
@@ -482,7 +489,7 @@ export function defineComponent<P extends Record<string, PropertyDeclaration> = 
   Component({
     data: { ...options.data },
     properties: declarations,
-    options: options.options,
+    options: componentOptions,
     ...(behaviors !== undefined ? { behaviors } : {}),
     ...(externalClasses !== undefined ? { externalClasses } : {}),
     ...(relations !== undefined ? { relations } : {}),
