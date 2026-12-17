@@ -114,16 +114,18 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
     return false;
   };
   const isAmbient = node => ts.canHaveModifiers(node) && ts.getModifiers(node)?.some(m => m.kind === ts.SyntaxKind.DeclareKeyword);
-  const isInstantiatedNamespace = node => {
-    if (isAmbient(node) || !node.body) return false;
-    if (ts.isModuleDeclaration(node.body)) return isInstantiatedNamespace(node.body);
+  const isExported = node => ts.canHaveModifiers(node) && ts.getModifiers(node)?.some(m => m.kind === ts.SyntaxKind.ExportKeyword);
+  const isInstantiatedNamespace = (node, nested = false) => {
+    if ((!nested && isAmbient(node)) || !node.body) return false;
+    if (ts.isModuleDeclaration(node.body)) return isInstantiatedNamespace(node.body, true);
     if (!ts.isModuleBlock(node.body)) return false;
     return node.body.statements.some(statement => {
-      if (isAmbient(statement) || ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)
+      if (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)
         || ts.isEmptyStatement(statement)) return false;
-      if (ts.isModuleDeclaration(statement)) return isInstantiatedNamespace(statement);
+      if (ts.isModuleDeclaration(statement)) return isInstantiatedNamespace(statement, true);
       if (ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly) return false;
       if (ts.isExportDeclaration(statement) && statement.isTypeOnly) return false;
+      if (ts.isImportEqualsDeclaration(statement) && !isExported(statement)) return false;
       return true;
     });
   };
@@ -148,10 +150,47 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       && statement.name && statement.name.text === name) return true;
     if (ts.isModuleDeclaration(statement) && ts.isIdentifier(statement.name)
       && statement.name.text === name && isInstantiatedNamespace(statement)) return true;
+    if (ts.isImportEqualsDeclaration(statement) && !statement.isTypeOnly && statement.name.text === name) return true;
     if (ts.isVariableStatement(statement)) {
       return statement.declarationList.declarations.some(d => bindsName(name, d.name));
     }
     return false;
+  };
+  const findMergedBlocks = (container, segments, index, out) => {
+    if (!container?.statements) return;
+    for (const statement of container.statements) {
+      if (!ts.isModuleDeclaration(statement) || isAmbient(statement)) continue;
+      if (index > 0 && !isExported(statement)) continue;
+      let cur = statement, pos = index;
+      while (cur && ts.isModuleDeclaration(cur) && ts.isIdentifier(cur.name) && cur.name.text === segments[pos]) {
+        pos++;
+        if (pos === segments.length) {
+          if (cur.body && ts.isModuleBlock(cur.body)) out.push(cur.body);
+          break;
+        }
+        if (cur.body && ts.isModuleDeclaration(cur.body)) { cur = cur.body; continue; }
+        if (cur.body && ts.isModuleBlock(cur.body)) findMergedBlocks(cur.body, segments, pos, out);
+        break;
+      }
+    }
+  };
+  const mergedNamespaceExports = (moduleBlock, name) => {
+    const segments = [];
+    let top = moduleBlock.parent;
+    while (top && ts.isModuleDeclaration(top) && ts.isIdentifier(top.name)) {
+      segments.unshift(top.name.text);
+      const next = top.parent;
+      if (next && ts.isModuleBlock(next) && next.parent && ts.isModuleDeclaration(next.parent) && isExported(top)) {
+        top = next.parent;
+      } else {
+        top = next;
+      }
+    }
+    if (!segments.length || !top) return false;
+    const blocks = [];
+    findMergedBlocks(top, segments, 0, blocks);
+    return blocks.some(block => block !== moduleBlock
+      && block.statements.some(statement => isExported(statement) && statementBinds(statement, name)));
   };
   const isShadowed = ident => {
     const name = ident.text;
@@ -174,6 +213,7 @@ export function compileModule(source, { filename = 'page.tsx', sourcePath = file
       if (ts.isBlock(scope) || ts.isSourceFile(scope) || ts.isModuleBlock(scope)) {
         if (scope.statements.some(statement => statementBinds(statement, name))) return true;
         if ((ts.isSourceFile(scope) || ts.isModuleBlock(scope)) && hasVarBinding(scope, name)) return true;
+        if (ts.isModuleBlock(scope) && mergedNamespaceExports(scope, name)) return true;
       }
       child = scope;
       scope = scope.parent;

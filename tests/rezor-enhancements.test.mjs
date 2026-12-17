@@ -1702,4 +1702,52 @@ export default function Page() {
       label,
     );
   }
+
+  // 3a5b195 review regressions: ImportEqualsDeclaration in namespaces, non-ambient declare inside namespace, and merged namespace exports
+  const nsEdgeEntry = path.join(dir, 'ns-import-equals.tsx');
+  await writeFile(nsEdgeEntry, `import { Show, VirtualFor } from 'solid-mini';
+namespace Other {
+  export type MyType = number;
+  export const MyShow = (_p: { when: boolean; children?: any }) => <text>from-other</text>;
+  export const MyList = (_p: { items: string[] }) => <text>custom-list</text>;
+}
+namespace VirtualFor {
+  import Alias = Other.MyType;
+  export type T = Alias;
+}
+namespace NS {
+  import Show = Other.MyShow;
+  import VirtualFor = Other.MyList;
+  export const el = <view><Show when={true}><text>wrong</text></Show><VirtualFor items={['a']} /></view>;
+}
+namespace Merged { export const Show = (_p: { when: boolean; children?: any }) => <text>from-merged</text>; }
+namespace Merged { export const el = <view><Show when={true}><text>wrong-merged</text></Show></view>; }
+namespace Outer {
+  namespace Show { declare const x: number; }
+  void Show;
+  export const el = <view><Show when={true}><text>wrong-declare</text></Show></view>;
+}
+export default function Page() {
+  const _t: VirtualFor.T = 1; void _t; void Outer.el;
+  return (
+    <view>
+      {NS.el}
+      {Merged.el}
+      <VirtualFor each={[{ id: 1, name: 'ok' }]} itemHeight={40} height={120}>{r => <text>{r.name}</text>}</VirtualFor>
+      <Show when={true}><text>real-show</text></Show>
+    </view>
+  );
+}
+`);
+  const nsEdgeBuilt = await buildPage({ entry: nsEdgeEntry, outdir: path.join(dir, 'out-ns-edge'), development: isDev });
+  const nsEdgeWxml = await readFile(nsEdgeBuilt.wxml, 'utf8');
+  assert.equal((nsEdgeWxml.match(/<scroll-view scroll-y="true"/g) ?? []).length, 1,
+    'Non-exported ImportEqualsDeclaration inside merged namespace must not block VirtualFor lowering');
+  assert.equal((nsEdgeWxml.match(/wx:if="/g) ?? []).length, 1,
+    'Only top-level Show lowers; ImportEquals, merged namespace export, and non-ambient declare namespace all shadow Show');
+  const nsEdgeGuest = tsxGuest(nsEdgeBuilt);
+  nsEdgeGuest.flush();
+  assert.equal(nsEdgeGuest.host.data.__sm.v0[0][1], 'ok');
+  assert.deepEqual(nsEdgeGuest.errors, []);
+  nsEdgeGuest.unload();
 });
