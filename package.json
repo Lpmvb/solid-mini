@@ -3,8 +3,12 @@
   "version": "0.1.0",
   "description": "Solid 2 reactive runtime for WeChat Mini Programs",
   "main": "./dist/index.js",
+  "bin": {
+    "solid-mini": "./compiler/cli.mjs"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
     "test": "npm run build && node --conditions=development --test tests/*.test.mjs && node --test tests/*.test.mjs",
     "build:tsx-example": "npm run build && tsc -p tsconfig.tsx.json && node scripts/build-tsx-example.mjs",
     "build:tsx-tasks": "npm run build && tsc -p examples/tsx-tasks/tsconfig.json && node scripts/build-tsx-example.mjs tsx-tasks",
@@ -28,7 +32,6 @@
   "devDependencies": {
     "typescript": "7.0.2"
   },
-  "private": true,
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -49,6 +52,7 @@
     "dist",
     "src",
     "compiler",
+    "skills",
     "README.md",
     "docs"
   ],

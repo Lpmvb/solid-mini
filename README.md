@@ -2,7 +2,6 @@
 
 使用 TSX 编写微信小程序页面与原生组件，由 Solid 2（`solid-js` / `@solidjs/signals@2.0.5`）驱动响应式更新。编译器在构建期生成原生 WXML、JSON 与 CJS 逻辑代码；运行时将状态变更汇总到单个共享桥接层，通过 `setData` 或 `groupSetData` 提交到微信视图层，不引入浏览器 DOM 或虚拟 DOM。
 
-> 当前包处于 `0.1.0` 私有开发阶段（`"private": true`），所有命令均在仓库根目录执行。
 
 ## 环境与依赖
 
@@ -14,6 +13,16 @@
   - `typescript@7.0.2`（`devDependencies`，用于 `tsc` 类型检查与 `src/` 编译）
 
 ## 快速开始
+
+### 业务项目安装使用
+
+```sh
+npm install solid-mini
+npx solid-mini build
+npx solid-mini watch
+```
+
+### 本仓库开发验证
 
 ```sh
 npm ci
@@ -93,6 +102,11 @@ export default function Counter() {
 ## 文档索引
 
 - [开发指南](docs/guide.md)：组件写法、JSX 与事件、列表与虚拟滚动、生命周期、原生组件、全局 Context、Solid 2 异步边界与数据约束。
+
 - [编译器与构建](docs/compiler.md)：CLI、`solid-mini.config.mjs` 配置项、分包、多页共享运行时、编译降级优化与编译期报错规则。
+
 - [API 参考](docs/api.md)：`solid-mini`、`solid-mini/jsx-runtime`、`solid-mini/renderer`、`solid-mini/compiler` 的导出清单与类型签名。
+
 - [架构与基准测试](docs/architecture.md)：桥接层、渲染器脏树、列表状态机、原生属性懒追踪、Solid 2 边界适配以及 `benchmark:tsx` 测量口径。
+
+- [AI 开发 Skill](skills/solid-mini/SKILL.md)：面向 AI 编码助手的项目初始化、选型决策与防踩坑规范（安装 npm 包后位于 `node_modules/solid-mini/skills/solid-mini/SKILL.md`）。

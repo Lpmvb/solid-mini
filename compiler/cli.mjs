@@ -1,9 +1,10 @@
+#!/usr/bin/env node
 import path from 'node:path';
 import { buildApp, watchApp } from './app.mjs';
 import { loadConfig } from './config.mjs';
 
 const [command, filename = 'solid-mini.config.mjs'] = process.argv.slice(2);
-if (!['build', 'watch'].includes(command)) throw new Error('Usage: node compiler/cli.mjs build|watch [config.mjs]');
+if (!['build', 'watch'].includes(command)) throw new Error('Usage: solid-mini build|watch [config.mjs]');
 const configFile = path.resolve(filename);
 const load = () => loadConfig(configFile);
 const report = result => console.log(`Built ${Object.keys(result.entries).length} entries -> ${result.outdir}`);

@@ -15,7 +15,7 @@ const pkg = JSON.parse(read('package.json'));
 const exact = value => typeof value === 'string' && !/[\^~*x<> ]|\b(latest|next)\b/.test(value);
 
 test('runtime pins and package boundaries stay exact', () => {
-  assert.equal(pkg.private, true);
+  assert.equal(pkg.private, undefined);
   assert.equal(pkg.engines.node, '>=22.12.0');
   for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
     assert.equal(exact(version), true, `${name}@${version}`);
@@ -28,7 +28,7 @@ test('runtime pins and package boundaries stay exact', () => {
   for (const name of Object.keys(pkg.dependencies)) {
     assert.equal(/dom|react|vue/i.test(name), false, name);
   }
-  assert.deepEqual(pkg.files, ['dist', 'src', 'compiler', 'README.md', 'docs']);
+  assert.deepEqual(pkg.files, ['dist', 'src', 'compiler', 'skills', 'README.md', 'docs']);
   assert.equal(pkg.exports['./compiler'], './compiler/index.mjs');
   assert.equal(JSON.stringify(pkg.exports).includes('benchmarks'), false);
   assert.equal(pkg.scripts['build:example'], undefined);

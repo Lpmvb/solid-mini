@@ -4,9 +4,11 @@
 
 ## 1. CLI 用法
 
+业务项目通过 `solid-mini` 命令调用（仓库内部开发可直接运行 `node compiler/cli.mjs`）：
+
 ```sh
-node compiler/cli.mjs build [config.mjs]
-node compiler/cli.mjs watch [config.mjs]
+npx solid-mini build [config.mjs]
+npx solid-mini watch [config.mjs]
 ```
 
 `config.mjs` 默认为当前目录下的 `solid-mini.config.mjs`。
